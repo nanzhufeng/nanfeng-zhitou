@@ -1,0 +1,37 @@
+# M3 成本回执历史关系与恢复完整性
+
+MC03/09/12/13/15-M3/18.5；writer01a129ec，ROOT只读协调。沿用Ledger、原Trade/Cash确认、FinancialRecovery、Schema69和既有比较表，不增加金融模型或映射表，不校准任何金融事实。
+
+## 问题与独立红灯
+
+旧v2审计使用回执自身confirmed_account重算成本证明。当前公开Native已证明：把原A账户回执改到同币/同数量/同成本B，同时修改映射、原投影账户和confirmed_account并重算receipt SHA/input SHA，正常Backup仍接受。红灯m3-position-integrity-01a129ec-red2-native.log，错误期待BROKER_POSITION_RECEIPT_ACCOUNT_RELATION_MISMATCH却得到None；首轮rusqlite测试依赖编译失败不算业务红灯。
+
+## 唯一所有者与入口
+
+financial_files原确认事实负责账户关系；broker_position_comparison负责冻结比较回执；FinancialRecovery负责传输认证后的领域审核；BrokerMonthPositionSource消费原回执。比较创建、既有回执冷读、正常备份、已认证恢复预览均沿这些原入口。旧v1数量DTO仅消费，不改造或升级原JSON；真实旧库恢复是独立证据层。
+
+## 历史核验与兼容
+
+读视图confirmed_broker_account_at复用FileReader原Flex成交提交、活动现金原件和原经济事件。原金额/账户/原文/旧parser由原证据核对；关系只来源于原本人确认。按原知悉时点读取，不用最新Raw或当前重算持仓覆盖旧回执。
+
+原合同没有保证毫秒严格递增。新v2证明附带可缺省的confirmation_prefix：原现金日志各账户的through_seq与精确前缀SHA、原已确认文件ID成员。历史审核独立重建原序列前缀、核Hash与合法成员，再读取前缀里的确认事实；后来追加的同毫秒事件不进入旧成员。它是原事实的冻结证据，不是另一个账户关系真相源。字段留在原不可变回执中，无Schema升级或独立映射系统。
+
+旧v1缺cost_proof保持原序列化缺席，仍是数量范围；旧v2缺confirmation_prefix不伪造序列证据。其原Unknown/无confirmed_account仍保持Unknown，不能自动升级；旧v2已声称确认的关系只能按原时间证据独立核，未声称其具有新增前缀级的同毫秒因果证明。旧字节不补字段，不重写JSON/Hash。
+
+正常重算SHA的B关系必须在冷读、Backup和FinancialRecovery拒绝。对恢复负例使用原ManagedVault.create_recovery_backup加密认证传输产生完整包，再由原Runtime RecoveryPrepare进入FinancialRecovery领域审核；不以坏SHA或解密失败代替该负例。financial_migrations只开放原权威Schema目录的只读访问，供既有低层恢复传输使用；低层传输可验结构，仍不能替代原FinancialRecovery领域门禁。
+
+完整恢复只读还捕获原Mobile Runtime的来源句柄分叉：RecoveryConfirm后broker_month_view已失效，既有回执读取被活跃provider门禁拒绝。仅当finance_workspace已指向本人已认证恢复库，且操作严格为BrokerPositionReceipt时，原Runtime使用恢复Ledger自身的Raw/parser/回执审计，不要求实时provider句柄。此前authorize仍强制本人key/access；正常工作区继续原来源句柄核对；比较、解析重建、经济事件及其他写入均不扩大权限。仅当前实际存在的Mobile Runtime持仓来源入口受影响；不虚构Windows或手机GUI验收。
+
+正常恢复入口位于既有RecoveryPanel的“恢复库已归档持仓回执”低频折叠区：当前已认证readonly工作区才接受BrokerPositionRecoveredList，无source/token/网络参数。Storage独立audit_facts后按本人id升序读取最多100条，返回稳定next；普通活动库拒绝该路径，写入仍原门禁。界面从实际Native页列出/展开原JSON，不要求记住Raw/Receipt ID；owner/candidate变化清空缓存并丢弃晚到回复。Ledger只在unlocked且readonly时传candidate，资产关闭后卸载该区。该有界页不称全量账户/全部历史覆盖。
+
+## 验证合同与未完成
+
+独立负例只修改本人独占合成夹具的回执候选，完成后原行原字节恢复；原Trade/Cash/Raw/Frozen全部不校准。后来真实确认、新旧知悉时点碰撞候选与全部v2回执恢复覆盖沿原公开Runtime。时点碰撞候选只将回执副本的知悉时点设为真实后来事件的recorded_ms；不改原事件时间，不用延时制造因果证据，不冒称实际GUI在同毫秒完成两次操作。
+
+真实旧v1 Native DTO已核原文件SHA589cac1a、三条回执无cost_proof、原parser为ibkr-flex-position-source-v1。原Native夹具TempDir与内存Keys在成功退出自动释放；现有DTO不包含旧数据库原行JSON/Hash或认证包，不得重建新None回执假称旧库恢复。该完整实物恢复证据缺口保留，不向用户索要真实资料。
+
+前台真实旧DTO必须显示“历史数量回执（未比较成本）”，不显示数量与成本匹配；新DTO的缺成本/关系Unknown保持原边界。功能审阅只补原ibkr_month_parsed_source条目，不新增常驻按键。实际结果、失败、源码绑定、资源和未验证层见本阶段交接；不得将开发binary/DTO等同手机App、ARM、8owner、折叠或正式签名交付。完整MASTER余项保持，M3前不跳M4。
+
+## 回滚
+
+只撤此次历史核验、可缺省前缀、定向Native/DTO断言与文档增量。保留原1731及成本WIP、原JSON/Hash/Raw/恢复资料和全部失败证据。不回滚真实库、旧APK、签名材料或缓存，不改安全配置。

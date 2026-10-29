@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import {createElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {createServer} from 'vite';
+
+const server=await createServer({server:{middlewareMode:true,watch:null},appType:'custom'});
+try{
+ const {ResearchPublicationSources}=await server.ssrLoadModule('/src/ResearchStudySources.tsx');
+ assert.equal(typeof ResearchPublicationSources,'function','each frozen publication needs its own exact source navigation');
+ const id=n=>n.toString(16).padStart(32,'0'),scope={owner:id(1),catalog:id(2),entity:id(3)};
+ const original={kind:'original',fact:{id:id(20),scope,canonical_source:{archive:'independent-report'},document_sha256:'a'.repeat(64)}};
+ const evidence=n=>({kind:'evidence',fact:{id:id(n),scope,original_report_id:id(20),source:{archive:'independent-report'},locator:{label:`page ${n-10}`},archive_text_reference:{format:'pdf',parser_version:'pdfjs-6.3.289-text-layer-v1',original_sha256:'a'.repeat(64),positions:[{number:n-10,byte_start:n===11?0:59,byte_end:n===11?58:105}]},...(n===12?{supersedes:id(11)}:{})}});
+ const publication=(n,e)=>({id:id(n),version:n-30,confirmed_ms:200+n,frozen_candidate:{scope,thesis_id:id(4),branch:'main',title:`version ${n-30}`,evidence:[{anchor:{evidence_id:id(e),fingerprint:String(e-10).repeat(64)},stance:n===31?'support':'counter'}]}});
+ const facts=[original,evidence(11),evidence(12)],fingerprints={[id(11)]:'1'.repeat(64),[id(12)]:'2'.repeat(64)};
+ const render=(publication,overrides={})=>renderToStaticMarkup(createElement(ResearchPublicationSources,{publication,facts,fingerprints,...overrides}));
+ const v1=publication(31,11),v2=publication(32,12),before=render(v1),after=render(v2);
+ assert.match(before,new RegExp(`正式版本引用来源 ${id(31)}`));
+ assert.match(before,/支持/);assert.match(before,/PDF页 1 \[0, 58\)/);
+ assert.match(before,new RegExp(id(20)));assert.match(before,new RegExp(id(11)));
+ assert.match(before,/精确原报告/);
+ assert.doesNotMatch(before,new RegExp(id(12)));assert.doesNotMatch(before,/PDF页 2/);
+ assert.match(after,/反证/);assert.match(after,/PDF页 2 \[59, 105\)/);
+ assert.doesNotMatch(after,new RegExp(`研究引用证据 ${id(11)}`));
+ assert.equal(render(v1),before,'later evidence and v2 must not replace frozen v1 navigation');
+ const mismatch=render(v1,{fingerprints:{...fingerprints,[id(11)]:'9'.repeat(64)}});
+ assert.match(mismatch,/指纹未能核对/);assert.doesNotMatch(mismatch,/精确原报告|研究正文/);
+ const missing=render(v1,{facts:[original,evidence(12)]});
+ assert.match(missing,/指纹未能核对/);assert.doesNotMatch(missing,new RegExp(`研究引用证据 ${id(12)}`));
+ const foreign=render(v1,{facts:[original,{...evidence(11),fact:{...evidence(11).fact,scope:{...scope,owner:id(99)}}}]});
+ assert.match(foreign,/指纹未能核对/);assert.doesNotMatch(foreign,/精确原报告/);
+ const wrongOriginal=render(v1,{facts:[{...original,fact:{...original.fact,document_sha256:'b'.repeat(64)}},evidence(11)]});
+ assert.match(wrongOriginal,/原报告未在当前证券事实中找到/);assert.doesNotMatch(wrongOriginal,/精确原报告/);
+ const mixed={...v1,frozen_candidate:{...v1.frozen_candidate,evidence:[...v1.frozen_candidate.evidence,...v2.frozen_candidate.evidence]}};
+ const mixedEvidence=evidence(12);mixedEvidence.fact.archive_text_reference.original_sha256='b'.repeat(64);
+ const mixedHtml=render(mixed,{facts:[original,evidence(11),mixedEvidence]});
+ const secondSource=mixedHtml.slice(mixedHtml.indexOf(`aria-label="研究引用证据 ${id(12)}"`));
+ assert.match(secondSource,/原报告未在当前证券事实中找到/,'each frozen link must independently match its original SHA');
+ assert.doesNotMatch(secondSource,/精确原报告/,'another valid link must not lend its original to this mismatched link');
+ const {ResearchPublicationBody}=await server.ssrLoadModule('/src/ResearchPublicationBody.tsx');
+ const readable={...v1,reason:'本人核对首版',frozen_candidate:{...v1.frozen_candidate,body:'首版冻结正文\n<script>仅作资料</script>',time_horizon:'一年',value_drivers:['经营改善'],assumptions:['财报口径不变'],risks:['成本上升'],invalidation_conditions:['利润下降'],catalysts:['下一期披露'],monitoring_metrics:['收入与成本']}};
+ const body=renderToStaticMarkup(createElement(ResearchPublicationBody,{publication:readable}));
+ for(const expected of ['首版冻结正文','本人核对首版','一年','价值驱动','经营改善','关键假设','财报口径不变','风险','成本上升','失效条件','利润下降','催化剂','下一期披露','监控指标','收入与成本'])assert(body.includes(expected),expected);
+ assert.match(body,/&lt;script&gt;/);assert.doesNotMatch(body,/<script>/);
+ assert.equal(renderToStaticMarkup(createElement(ResearchPublicationBody,{publication:readable})),body);
+ console.log('Frozen publication navigation: exact v1/v2 anchors, derived positions, mismatch/missing/foreign rejection verified');
+}finally{await server.close();}

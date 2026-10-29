@@ -1,0 +1,11 @@
+{
+  "build": {
+    "beforeBuildCommand": "node ../identity-service/scripts/stage-windows.mjs && node ../pdf-parser/scripts/stage-windows.mjs && node node_modules/typescript/bin/tsc --noEmit && node node_modules/vite/bin/vite.js build"
+  },
+  "bundle": {
+    "resources": {
+      "../../../target/identity-service-package/": "runtime-resources/identity-service/",
+      "../../../target/pdf-parser-package/": "runtime-resources/pdf-parser/"
+    }
+  }
+}

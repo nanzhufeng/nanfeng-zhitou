@@ -1,0 +1,5 @@
+.asset-more-page {min-height:50vh;padding:12px 0 24px;}
+.asset-more-page[hidden] {display:none;}
+.asset-more-page > nav {display:flex;flex-direction:column;gap:0;}
+body .workspace-product .asset-more-page > nav > button {display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;margin:0;padding:14px 4px;border:0;border-bottom:1px solid #ededed;border-radius:0;background:transparent;color:#242424;text-align:left;font-size:15px;box-shadow:none;}
+.asset-more-page .broker-account-scope {margin-top:16px;}

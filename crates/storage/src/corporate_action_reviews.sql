@@ -1,0 +1,5 @@
+CREATE TABLE corporate_action_review_history(
+ id TEXT PRIMARY KEY NOT NULL CHECK(length(id)=32), action_id TEXT NOT NULL CHECK(length(action_id)=32), position_id TEXT NOT NULL CHECK(length(position_id)=32), proposal_input_sha256 TEXT NOT NULL CHECK(length(proposal_input_sha256)=64), proposal_output_sha256 TEXT NOT NULL CHECK(length(proposal_output_sha256)=64), decision TEXT NOT NULL CHECK(decision IN ('approve','reject')), reviewer TEXT NOT NULL CHECK(length(reviewer)=32), reason TEXT NOT NULL, recorded_ms INTEGER NOT NULL CHECK(recorded_ms>=0), supersedes TEXT UNIQUE, review_json BLOB NOT NULL, review_sha256 TEXT NOT NULL CHECK(length(review_sha256)=64)
+);
+CREATE TRIGGER corporate_action_review_history_no_update BEFORE UPDATE ON corporate_action_review_history BEGIN SELECT RAISE(ABORT,'immutable corporate action review'); END;
+CREATE TRIGGER corporate_action_review_history_no_delete BEFORE DELETE ON corporate_action_review_history BEGIN SELECT RAISE(ABORT,'immutable corporate action review'); END;

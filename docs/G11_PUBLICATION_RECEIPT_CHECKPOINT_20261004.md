@@ -1,0 +1,35 @@
+# G11 正常研究发布、精确核对与版本引用
+
+2026-10-04；唯一串行编码者01a10616-f44f-72d0-ac4a-7efe2a08d426，原主线01a08ba0-6c5c-7be1-939c-23b22d970eac。前任G21 ready后接管，真实env模型门禁启动及App阶段均exit0/targetVerified，双方实际gpt-6.1-sol/medium。MC-00/06/12/13；Research拥有冻结事实及发布算法，UI仅核对当前操作和持久历史。完整G01–G24未完成。
+
+## 已确认行为与最小修复
+
+原ResearchPanel已有缺回执重读及勿重复发布文案；并非完全没有失败反馈。原公开UI红灯g11-publication-ui-red01.log：正常发布对照通过，异owner有效形状回执与未包含本次版本的可读研究报告也被显示为发布成功，1pass/1fail。根因是truthiness判断，而非已证明Native提交了异身份版本。日志保持原件；第一次断言输出整个DOM，后续改布尔断言避免大输出。
+
+ResearchPanel新增会话pendingPublication，显式确认时保留原预览、撤销勾选，专用请求不先采纳任意返回view或宣称成功。原预览完整publication与当前scope/Thesis/branch核对；提交回执及原研究历史精确比较完整冻结内容，无页面私有发布算法。回执不符/丢失仍核原持久历史，不能从坏回执断言未提交。精确读回才解除待核对；未确认时封住重复预览和范围替换，草稿注册覆盖pending。沿既有“读取研究报告”恢复，不增加常驻键：本人明确重读，完整历史不存在本次ID且原候选仍精确一致时解除待核对，允许本人重新审阅预览，不自动重发。合法取消仍经原入口。功能审阅research原行同步。
+
+UI green02原ResearchPanel四合同4/4零skip6892.7575ms：正常、异owner、提交后失联、明确核无提交后重新预览/取消；均只一次发布请求。草稿/候选回执/恢复摘要原三脚本共4/4零skip10170.0859ms。tsc01/02exit0。
+
+## 实际Native与原UI
+
+新identity_research_publication_tests.rs仅测试，identity_client.rs只新增include。原Runtime/Finance/加密Ledger与seed_published_thesis v1；原ResearchSave形成v2候选→原prepare→cancel不发布→重prepare→confirmed发布，返回publication完整等于原preview。重复token拒；旧v1原bytes保持，分别ResearchDecision引用v1/v2原指纹，锁后读拒、Offline原Open及ResearchView重开事实/版本/决定/领域指纹保持。
+
+native01编译错误为测试误用不存在Request::Lock；native02最终全View相等失败是report.request.as_of_ms及其input_fingerprint随读取时点变化，正式事实未丢失。修正按不可变事实/版本/决定/指纹比较，另断言读取时点前进；不改算法或缩减保存重开职责。native03最终1/1零ignored0.48s/Rust18.49s；相邻原research_restored_workspace_rejects_every_write_entry1/1零ignored0.41s/Rust11.70s。
+
+g11-publication-native-actual-01.json是唯一native03原G11_PUBLICATION_NATIVE提取，69028bytes，不手造DTO；绑定原log SHA。原ResearchPublicationNative.interaction.mjs消费真实ready/preview/publication/published/reopened：原证券及研究选择→预览勾选发布→v1/v2正文/冻结来源→分别原日志handoff→重开两版仍可见，1/1零skip5935.5774ms。这里Native下游为原ResearchDecision；类型化TypedDecisionPanel的正常保存、规范执行与复盘链未在本轮贯通，不能冒称G12全部完成。
+
+## 当前普通App与保护
+
+固定D缓存scripts/app.ps1 release，jobs1/stack8388608/finally；exit0/Rust35.41s。805inputs零差，g10-general-capital-app-before-g11-publication-01.json/binding同轮。EXE95D4079AC816E7A6AD2F0B03DC164363FCBCF277226C8344492DC94C337BFAB8；resourcesB2CE3478B4DE32DA200315F6BDC02D711BD005D3C52C648AB2BAD58484DDADCB。6107 PID165876/title南枫智投·普通候选/window25036962/Respondingtrue；直属helper162824/window0。finally两PID清/listeners0。只当前普通隔离启动；未本人登录金融GUI/newKey/安装升级/签名发布。
+
+启动1245WIP全保；baseline三入口1019930/190756/182258及G21前任1019235/190033/181712全部suffix保持。g10-period-file-recovery-audit.py entries41组，原完整24全保；25保护330正式零差。G21前任29证据仅identity_client新增测试include与featureReviewCatalog研究行意差，原G21产品/DTO/log保持。旧唯一g10-reinvestment-v2-adjacent.log原SHA119cefea未恢复，historicalLogProtectionPassed=false/singleLogKnownExceptionAuthorized=true只限事故，不冒恢复、不阻授权工程。workflow01exit0/hardErrors0。
+
+## 下一主要能力
+
+回原完整24及串行接续图，直接推进G12正常研究正式版本→类型化投资决定→原冻结保存/重开→规范执行或复盘引用闭环。先窄读TypedDecisionPanel.tsx（54139bytes/205行，禁全读长render行）及JournalSaveReceipt/TypedDecisionTarget/ValuationDecisionHandoff/ReviewDecisionHandoff原测试，核MC-06/12/13与实际Native原请求。当前TypedDecisionPanel已有savePending、matchesDecisionSave及精确历史重读，不能沿用“没有回执校验”猜测或堆G11字段微枚举；先原正常路径及独立预期证明具体缺层，再最小修复或由证据否定疑点转更大已授权本地主能力。原ResearchPublicationNative回调仅证明交接ID，不等于类型化决定已保存。
+
+真实来源许可/准确率、可信锚、异机、本人GUI/newKey/正式安装签名发布只跳具体缺层。G03新KeyWindows8P0禁旧A/B、清910及明文Sessionfallback，922/910及873未归属不冒满或可删；房产私募保险首版不做；所有connectedAndroidTest永久禁。所有shell显式真实checkout或apps/desktop-mobile，禁父Git/subagent/并行coder/worktree/reset/clean/缓存复制，源码测试脚本手工apply_patch。Node2048单进程concurrency1内存/timeout停排查；Rust固定D/cache cargo.ps1/jobs1/stack8388608/testthreads1/真实taskArgs/LASTEXITCODE/finally。
+
+阶段切换context60.3后停止产品操作，仅静态交接；不因累计rawTokens派发。后继先等g11-publication-handoff-ready-01.json，再真实env双ID模型校验，完整读本检查点及原24/入口byte0约5KB窄读。唯一串行继续全部用户目标，不以本检查点或局部绿灯结束。
+
+唯一后继01a1062c-5b26-7de2-99a9-2e4261b48396已显式gpt-6.1-sol/medium创建，双ID实核exit0/targetVerified；wait_threads已核active/inProgress，等待ready。静态派发审计context63.44，产品测试及拥有的App/helper已结束。最终1249WIP（新增原UI两测试/Native测试/本文），原1245全保；Native原log SHA5DAE5A14FA09655A0803BD8F10BB135370EFED78C80E092CE33A1BD4A2438E3F。后继继续G12正常主要用户能力和完整24；本聊天不回信协调主线。

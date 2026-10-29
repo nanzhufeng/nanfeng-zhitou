@@ -1,0 +1,14 @@
+body .workspace-product .workspace-record-body {margin:20px 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;min-width:0;}
+.workspace-record-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px;margin:20px 0;min-width:0;}
+.workspace-record-fields > div {min-width:0;}
+body .workspace-product .workspace-record-fields dt {font-size:12px;line-height:20px;color:#737373;}
+body .workspace-product .workspace-record-fields dd {margin:6px 0 0;font-size:14px;line-height:1.7;color:#242424;white-space:pre-wrap;overflow-wrap:anywhere;}
+.workspace-record-fields.is-metrics {grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+.workspace-record-fields.is-metrics > div {padding:12px;border-radius:12px;background:#f5f5f5;}
+@media(max-width:600px){.workspace-record-fields{grid-template-columns:minmax(0,1fr);gap:18px;}.workspace-record-fields.is-metrics{grid-template-columns:repeat(2,minmax(0,1fr));}}
+body .workspace-product .ledger-shell .workspace-record-body {margin:20px 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+
+body .workspace-product .workspace-source-snapshot {margin:28px 0;min-width:0;overflow-wrap:anywhere;}
+body .workspace-product .workspace-source-group {margin:24px 0;min-width:0;}
+body .workspace-product .workspace-source-group > details {margin:12px 0;}
+body .workspace-product .workspace-source-snapshot pre {max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;}

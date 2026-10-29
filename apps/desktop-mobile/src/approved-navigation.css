@@ -1,0 +1,91 @@
+/* MC-19: confirmed 2026-10-14 shared geometry; data keeps its domain colours. */
+.workspace-product { --mobile-accent-soft:#ededed; --workbench-text:#242424; --workbench-muted:#737373; }
+.workspace-product .personal-center-page { position:fixed; inset:0; z-index:150; overflow:auto; box-sizing:border-box; margin:0; border:0; border-radius:0; padding:24px max(20px,env(safe-area-inset-left)) 32px; background:#f6f6f6; color:var(--workbench-text); }
+.workspace-product .personal-identity-card { width:100%; display:flex; align-items:center; gap:18px; padding:24px 20px; margin-bottom:26px; background:#fff; border:0; border-radius:16px; color:#242424; text-align:left; }
+.personal-identity-card .profile-dot { width:52px; height:52px; background:#f1f1f1; color:#737373; font-size:21px; }
+.personal-identity-card strong { display:block; font-size:22px; }
+.personal-identity-card small { display:block; margin-top:7px; color:#737373; font-size:14px; }
+.personal-identity-card > svg { margin-left:auto; color:#737373; width:17px; }
+.workspace-product .personal-center-group { display:block; padding:18px 16px; margin:0 0 24px; background:#fff; border:0; border-radius:16px; box-shadow:none; }
+.personal-center-group h2 { margin:0 0 16px; font-size:17px; color:#242424; }
+.personal-quick-links { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.workspace-product .personal-quick-links button { display:flex; align-items:center; gap:10px; min-height:44px; padding:8px 14px; background:#f1f1f1; color:#242424; border:0; border-radius:999px; font-size:14px; }
+.personal-quick-links button > svg:first-child { color:#7c4bb0; }
+.personal-quick-links button:nth-child(2) > svg:first-child { color:#aa760f; }
+.personal-quick-links button:nth-child(3) > svg:first-child { color:#00877c; }
+.personal-quick-links button > svg:last-child { width:14px; margin-left:auto; color:#737373; }
+.workspace-product .personal-center-rows { display:block; margin:0; }
+.workspace-product .personal-center-rows button { display:flex; align-items:center; gap:14px; width:100%; min-height:56px; padding:12px 4px; background:#fff; color:#242424; border:0; border-radius:0; text-align:left; font-size:16px; }
+.workspace-product .personal-center-rows button + button { border-top:1px solid #ececec; }
+.personal-center-rows button > svg:first-child { color:#00877c; flex-shrink:0; }
+.personal-center-rows button:nth-child(even) > svg:first-child { color:#7c4bb0; }
+.personal-center-rows button:nth-child(3) > svg:first-child { color:#aa760f; }
+.personal-center-rows button > svg:last-child { width:15px; margin-left:auto; color:#737373; flex-shrink:0; }
+.workspace-product .personal-center-page button:focus-visible { outline:none; box-shadow:inset 0 0 0 2px #d6d6d6; }
+.workspace-product .personal-center-page button:hover { background:#f4f4f4; }
+.research-workspace-heading, .asset-workspace-heading { padding:20px 20px 14px; background:#fff; border-radius:16px 16px 0 0; margin-top:12px; }
+.research-workspace-heading h1, .asset-workspace-heading h1 { margin:0 0 18px; font-size:22px; color:#242424; }
+.research-workspace-heading nav, .asset-workspace-heading nav { display:flex; align-items:center; flex-wrap:wrap; width:fit-content; padding:4px; gap:2px; background:#f1f1f1; border-radius:22px; }
+.workspace-product .research-workspace-heading button, .workspace-product .asset-workspace-heading button { min-height:40px; border:0; padding:8px 12px; border-radius:999px; background:transparent; color:#242424; font-size:14px; }
+.workspace-product .research-workspace-heading button[aria-current], .workspace-product .asset-workspace-heading button[aria-current] { background:#e5e5e5; color:#c6540a; font-weight:600; }
+.workspace-product .research-workspace-heading ~ .workspace-domain-panel > .workspace-ordinary-page > .workspace-page-head { margin:0; padding:0; }
+.workspace-product .research-workspace-heading ~ .workspace-domain-panel > .workspace-ordinary-page > .workspace-page-head h1 { font-size:18px; }
+.workspace-product .research-workspace-heading ~ .workspace-domain-panel > .workspace-ordinary-page > .workspace-page-head p { color:#737373; }
+.workspace-product .personal-destination-back { min-height:44px; margin-block:8px; background:#ededed; color:#242424; border:0; border-radius:999px; }
+.workspace-product .asset-more-actions { position:relative; padding:0; margin:18px 0 0; border:0; background:transparent; }
+.asset-more-actions > summary { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:7px; width:68px; min-height:66px; border-radius:12px; background:#f1f1f1; color:#242424; font-size:12px; cursor:pointer; list-style:none; }
+.asset-more-actions > summary::-webkit-details-marker { display:none; }
+.asset-more-actions > summary svg { color:#737373; width:25px; height:25px; }
+.asset-more-actions > nav { position:absolute; z-index:5; top:calc(100% + 6px); left:0; width:max-content; min-width:180px; max-width:calc(100vw - 64px); padding:6px; background:#fff; border-radius:11px; box-shadow:0 5px 20px #00000020; }
+.workspace-product .asset-more-actions > nav button { display:block; width:100%; min-height:44px; padding:8px 12px; border:0; border-radius:8px; background:#fff; color:#242424; text-align:left; }
+.workspace-product .asset-more-actions > nav button:hover, .workspace-product .asset-more-actions > nav button:focus-visible { background:#ededed; outline:none; }
+:where(.workspace-product .fund-asset-workspace) { display:grid; grid-template-columns:minmax(0,1fr); min-width:0; gap:20px; }
+:where(.workspace-product .fund-asset-workspace > section) { min-width:0; padding:20px; margin:0; border:0; border-radius:16px; background:#fff; box-shadow:none; }
+.fund-asset-business .workspace-domain-panel { min-width:0; }
+.fund-holdings-scroll { max-width:100%; overflow-x:auto; }
+.fund-asset-summary h2 { margin:0 0 10px; font-size:19px; color:#242424; }
+.fund-asset-summary p { font-size:13px; color:#737373; }
+.asset-primary-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; justify-items:center; gap:12px; margin-top:20px; }
+.workspace-product .asset-primary-actions > button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; box-sizing:border-box; width:max-content; min-width:68px; min-height:66px; padding:10px 14px; border:0; border-radius:12px; background:#f1f1f1; color:#242424; font-size:12px; }
+.asset-primary-actions > button > svg { width:25px; height:25px; color:#7c4bb0; }
+.asset-primary-actions > button:nth-child(2) > svg { color:#00877c; }
+.workspace-product .asset-primary-actions > .asset-more-actions { margin:0; }
+.asset-primary-actions .asset-more-actions > nav { left:auto; right:0; }
+.fund-business-tabs { display:flex; flex-wrap:wrap; gap:2px; width:fit-content; padding:3px; border-radius:999px; background:#f1f1f1; margin-bottom:18px; }
+.workspace-product .fund-business-tabs button { min-height:40px; border:0; border-radius:999px; padding:8px 12px; background:transparent; color:#242424; }
+.workspace-product .fund-business-tabs button[aria-current] { background:#e5e5e5; color:#c6540a; }
+.workspace-product .fund-asset-workspace .fund-holdings-embedded { padding:0; margin:0; border:0; box-shadow:none; background:#fff; }
+.fund-holdings-embedded > summary[hidden] { display:none; }
+.fund-holdings-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+.fund-holdings-heading h2 { margin:0; font-size:18px; }
+.workspace-product .fund-holdings-heading label { display:flex; align-items:center; gap:6px; white-space:nowrap; font-size:12px; color:#737373; }
+.fund-holdings-heading select { min-height:40px; max-width:180px; border-radius:999px; background:#f1f1f1; color:#242424; border:0; padding:8px; }
+.workspace-product .fund-holdings-table td { vertical-align:middle; color:#242424; }
+.asset-security-name { display:flex; flex-direction:column; gap:3px; min-width:150px; }
+.asset-security-name strong { font-weight:600; font-size:14px; color:#242424; }
+.asset-security-name small { font-size:12px; color:#737373; }
+.fund-holding-sources { font-size:12px; color:#737373; margin-block:10px; }
+.workspace-product .asset-visual-page button[aria-pressed="true"] { background:#e7e7e7; color:#c6540a; border-color:transparent; border-radius:999px; }
+.workspace-product .mobile-bottom-nav { background:#fff; box-shadow:0 7px 28px #00000012; border:0; }
+.workspace-product .mobile-bottom-nav button { color:#343434; border-radius:999px; }
+.workspace-product .mobile-bottom-nav button[aria-current="page"] { color:#d76013; background:#e7e7e7; border-radius:999px; }
+/* WebView's default tap tint paints a rectangular layer outside rounded controls. */
+.workspace-product { -webkit-tap-highlight-color:transparent; }
+.workspace-product :is(button,a,summary,[role="button"]):not(:disabled):active { box-shadow:inset 0 0 0 999px #0000000a; }
+.workspace-product :is(button,a,summary,input,select,textarea,[role="button"]):focus-visible,
+.workspace-product .mobile-bottom-nav button:focus-visible { outline:none; box-shadow:inset 0 0 0 2px #c4c4c4; }
+@media (forced-colors:active) {
+  .workspace-product :is(button,a,summary,input,select,textarea,[role="button"]):focus-visible,
+  .workspace-product .mobile-bottom-nav button:focus-visible { outline:2px solid Highlight; outline-offset:-2px; }
+}
+.workspace-product .fund-asset-workspace p { color:#737373; }
+@media (max-width:1100px) {
+  .workspace-product .mobile-bottom-nav { position:fixed; left:50%; transform:translateX(-50%); bottom:max(16px,env(safe-area-inset-bottom)); width:min(590px,calc(100% - 32px)); margin:0; padding:6px; border-radius:999px; }
+}
+@media (max-width:600px) {
+  .personal-quick-links { grid-template-columns:1fr; }
+  .workspace-product .personal-center-page { padding:16px 16px 28px; }
+  .personal-center-group { margin-bottom:18px; }
+  .workspace-product .research-workspace-heading button { padding-inline:10px; font-size:13px; }
+}
+@media (forced-colors:active) { .workspace-product .personal-center-page button:focus-visible { outline:2px solid Highlight; } }

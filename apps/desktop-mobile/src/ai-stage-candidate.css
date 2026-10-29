@@ -1,0 +1,13 @@
+body .workspace-product .ai-task-stage-records article .ai-task-candidate {margin:16px 0 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;min-width:0;}
+body .workspace-product .ai-task-candidate > summary {min-height:36px;}
+.ai-task-candidate-body {min-width:0;padding-top:12px;color:#242424;font-size:14px;line-height:1.7;overflow-wrap:anywhere;}
+body .workspace-product .ai-task-candidate-body > section {margin:20px 0;padding:0;border:0;background:transparent;}
+body .workspace-product .ai-task-candidate-body h5 {margin:0 0 8px;color:#242424;font-size:14px;line-height:22px;font-weight:600;}
+body .workspace-product .ai-task-candidate-body p {margin:8px 0;color:#242424;white-space:pre-wrap;font-size:14px;line-height:1.7;}
+.ai-task-candidate-body ul {margin:8px 0;padding-left:20px;}
+.ai-task-candidate-body li {margin:6px 0;white-space:pre-wrap;}
+body .workspace-product .ai-task-candidate-body .ai-task-candidate-note {color:#737373;font-size:12px;line-height:20px;}
+body .workspace-product .ai-task-candidate-body .workspace-record-fields {grid-template-columns:minmax(0,1fr);margin:16px 0;gap:12px;}
+body .workspace-product .ai-task-candidate-body .ai-candidate-provenance {margin:20px 0 0;padding:0;border:0;background:transparent;}
+.ai-stage-candidate-error {color:#994d20;font-size:13px;line-height:22px;}
+@media(max-width:600px){body .workspace-product .ai-task-candidate > summary {min-height:44px;}}

@@ -1,0 +1,293 @@
+{
+  "schema": 1,
+  "date": "2026-10-05",
+  "kind": "documentation-only",
+  "master": "docs/MASTER_CONTROL_PLAN.md",
+  "master_bytes": 304174,
+  "master_sha256": "cf957bcfcb287cd87cae96c298b73bd0d50f0d6dcbe16641e310873a28164948",
+  "new_source_count": 3,
+  "bible_chapter_count": 31,
+  "source_records": [
+    {
+      "kind": "new_source",
+      "path": "docs/requirements/mobile-first-20261005/南枫智投_Dashboard设计方向方案.md",
+      "bytes": 13574,
+      "sha256": "f10fcc68b272e632d155138427fc0b7d4f469af43b39554dbd18e17c4fc3583a",
+      "complete_text_present": true
+    },
+    {
+      "kind": "new_source",
+      "path": "docs/requirements/mobile-first-20261005/南枫智投_IBKR自动结单与数据归档方案.md",
+      "bytes": 9384,
+      "sha256": "f6f4a73d9e4a064958c9a934c6e011e14162425e17bd41570c413eb8fd5fb0aa",
+      "complete_text_present": true
+    },
+    {
+      "kind": "new_source",
+      "path": "docs/requirements/mobile-first-20261005/南枫智投_手机优先与折叠屏双形态设计方案.md",
+      "bytes": 16926,
+      "sha256": "5d1948fbf1338eeeed3214222d8cb8c3a06020aef3b31a0269e936da02d0b3c9",
+      "complete_text_present": true
+    },
+    {
+      "kind": "bible",
+      "path": "docs/bible-v2.7-full/docs/00_Baseline_and_Decision_Register.md",
+      "bytes": 7879,
+      "sha256": "84a031a08fd44e60cf96172798741d99b0a5c8280dd648a8eabf4586e821e4ca",
+      "complete_text_present": true
+    },
+    {
+      "kind": "bible",
+      "path": "docs/bible-v2.7-full/docs/01_Product_Vision_Scope_and_Success.md",
+      "bytes": 3964,
+      "sha256": "ea93fa25921d9b397581cc37696f17c9a4bc0bd7b8b1840c90c74a354b2caaf4",
+      "complete_text_present": true
+    },
+    {
+      "kind": "bible",
+      "path": "docs/bible-v2.7-full/docs/02_Information_Architecture_and_User_Flows.md",
+      "bytes": 6185,
+      "sha256": "44dc0ad2bf75c516bc59730b369f7d51a822b5298f8e14211b98358e8fe2822b",
+      "complete_text_present": true
+    },
+    {
+      "kind": "bible",
+      "path": "docs/bible-v2.7-full/docs/03_UI_UX_Design_Specification.md",
+      "bytes": 10021,
+      "sha256": "d6a2ba330e88b3a8c3de813a62c189aa47f9ebc98932b835532b7187f3443b2b",
+      "complete_text_present": true
+    },
+    {
+      "kind": "bible",
+      "path": "docs/bible-v2.7-full/docs/04_System_and_Technical_Architecture.md",
+      "bytes": 6738,
+      "sha256": "045c9708efd2ad16c8afe5678be03adda07c77f037ee1963aad6eb9c46bfa534",
+      "complete_text_present": true
+    },
+    {
+      "kind": "bible",
+      "path": "docs/bible-v2.7-full/docs/05_Core_Ledger_and_Financial_Data_Model.md",
+      "bytes": 5919,
+      "sha256": "995b499f31da8ff5f05068b28a59cd7c7de92dad809557487256aa60662caf02",
+      "complete_text_present": true
+    },
+    {
+      "kind": "bible",
+      "path": "docs/bible-v2.7-full/docs/06_Market_Data_Instrument_and_Corporate_Actions.md",
+      "bytes": 3776,
+      "sha256": "087934b25548809f9ad1c5114a985c6b5aa7f7542b83d49be0f57e1b70a1d90d",
+      "complete_text_present": true
+    },
+    {
+      "kind": "bible",
+      "path": "docs/bible-v2.7-full/docs/07_Transaction_Cost_Basis_and_Return_Engine.md",
+      "bytes": 3514,
+      "sha256": "7a3396accaa7e8f08439195ba8e07502204711b6b82e3abe3e86015c31e79617",
+      "complete_text_present": true
+    },
+    {
+      "kind": "bible",
+      "path": "docs/bible-v2.7-full/docs/08_Portfolio_Terminal_IBKR_and_Eastmoney.md",
+      "bytes": 3997,
+      "sha256": "1e1b21db1a8383be335cadd6db55ac6506d18d730c9e0511a9b830e6932f342b",
+      "complete_text_present": true
+    },
+    {
+      "kind": "bible",
+      "path": "docs/bible-v2.7-full/docs/09_Fund_Center_Specification.md",
+      "bytes": 3657,
+      "sha256": "27ed487c0486d300a4389088173fdd6ff8a437e1d8ff989df07e23a29fd8dd24",
+      "complete_text_present": true
+    },
+    {
+      "kind": "bible",
+      "path": "docs/bible-v2.7-full/docs/10_Data_Connectors_Raw_Archive_Import_and_OCR.md",
+      "bytes": 3560,
+      "sha256": "f1f976ac94845aa9d9cd47b0aec1b7fae022e2516920210cc68c8e61b79bc131",
+      "complete_text_present": true
+    },
+    {
+      "kind": "bible",
+      "path": "docs/bible-v2.7-full/docs/11_Estimated_Position_Reconciliation_Confidence_and_Audit.md",
+      "bytes": 4387,
+      "sha256": "c699e2a22c90f4555e0e395858aab906a8a1509057a5cf833d0ff5eded78e170",
+      "complete_text_present": true
+    },
+    {
+      "kind": "bible",
+      "path": "docs/bible-v2.7-full/docs/12_Company_Research_Hypothesis_Evidence_and_Versioning.md",
+      "bytes": 4251,
+      "sha256": "e301550bdb0e79fb229b3e2f9ec643aa6b31373b62e69698b9d7b9f3b4657941",
+      "complete_text_present": true
+    },
+    {
+      "kind": "bible",
+      "path": "docs/bible-v2.7-full/docs/13_Valuation_Discipline_and_Opportunity_Engine.md",
+      "bytes": 3486,
+      "sha256": "7c5ec7ad45e22b2b966a4177aee47ce0d63207607b54b36fa8bcd27c1cd0e8f6",
+      "complete_text_present": true
+    },
+    {
+      "kind": "bible",
+      "path": "docs/bible-v2.7-full/docs/14_Investment_Journal_Sell_Review_and_Investment_Meeting.md",
+      "bytes": 3478,
+      "sha256": "84ea240ce7a18b212338d060e3ec457272fa4ad751f92c17d77335f15a968ad2",
+      "complete_text_present": true
+    },
+    {
+      "kind": "bible",
+      "path": "docs/bible-v2.7-full/docs/15_Market_Observatory_and_Tool_Ecosystem.md",
+      "bytes": 3622,
+      "sha256": "1b750295924aa51f950d6891c2c2914d25b6648dfa1d0fe02d4113ffb2c673e3",
+      "complete_text_present": true
+    },
+    {
+      "kind": "bible",
+      "path": "docs/bible-v2.7-full/docs/16_Data_Pipeline_Automation_and_Notifications.md",
+      "bytes": 3823,
+      "sha256": "9ab7fce0037c5dc57d3ed35a1d74a50b963c6f79e7cb24e452a4f110067e1e4f",
+      "complete_text_present": true
+    },
+    {
+      "kind": "bible",
+      "path": "docs/bible-v2.7-full/docs/17_App_AI_Provider_Framework_and_AI_Hub_Boundary.md",
+      "bytes": 2601,
+      "sha256": "ea7aa47602b526b2a3510c9b3f0afa1f64cdb608191330e112336cf4e18bf5f8",
+      "complete_text_present": true
+    },
+    {
+      "kind": "bible",
+      "path": "docs/bible-v2.7-full/docs/18_AI_Gateway_Engineering_Routing_and_Model_Governance.md",
+      "bytes": 5205,
+      "sha256": "e0d448cd7bd5bf0b4e434684a16edc5bddfe8ea23bee088a4675f2d28619bd9f",
+      "complete_text_present": true
+    },
+    {
+      "kind": "bible",
+      "path": "docs/bible-v2.7-full/docs/19_AI_Reliability_Privacy_Review_Pack_and_Tool_Runtime.md",
+      "bytes": 4426,
+      "sha256": "9565b9624e8f54dfa2ef2ce2630cf6fb77d86a49a485a8aa915703695e552dcb",
+      "complete_text_present": true
+    },
+    {
+      "kind": "bible",
+      "path": "docs/bible-v2.7-full/docs/20_Security_Identity_Multiuser_and_Event_Sync.md",
+      "bytes": 4440,
+      "sha256": "41f065e25552ad75cd120a138552c776c13762845222dfef4969d8dad0201867",
+      "complete_text_present": true
+    },
+    {
+      "kind": "bible",
+      "path": "docs/bible-v2.7-full/docs/21_Free_Deployment_Cloudflare_and_Operational_Boundaries.md",
+      "bytes": 2197,
+      "sha256": "4bfdca15a34d559c9207a920264726af0445769d23766ce571c4ccc683ef0ef2",
+      "complete_text_present": true
+    },
+    {
+      "kind": "bible",
+      "path": "docs/bible-v2.7-full/docs/22_MVP_Roadmap_Milestones_Sprints_and_Issues.md",
+      "bytes": 6173,
+      "sha256": "18f01ca441867db694b655927590a75eb530cf987e8b0bb0fa002b3b72e907d4",
+      "complete_text_present": true
+    },
+    {
+      "kind": "bible",
+      "path": "docs/bible-v2.7-full/docs/23_Repository_Codex_Workflow_and_Development_Standards.md",
+      "bytes": 3402,
+      "sha256": "211d39e17f76f9b9d096e0ed1a1d1545ae7793c749ea8d8b49e9d8be5acd297e",
+      "complete_text_present": true
+    },
+    {
+      "kind": "bible",
+      "path": "docs/bible-v2.7-full/docs/24_Testing_Data_Quality_and_Release_Gates.md",
+      "bytes": 3567,
+      "sha256": "f70ea479e44614b04b0d808631ba98edf8facc78931bae04a98bf1080301e618",
+      "complete_text_present": true
+    },
+    {
+      "kind": "bible",
+      "path": "docs/bible-v2.7-full/docs/25_Risk_Register_and_Deferred_Items.md",
+      "bytes": 2947,
+      "sha256": "4bdd41efd118059f773997987fa9a3eb5d34ae379c4cf9e738b05a69d733aadb",
+      "complete_text_present": true
+    },
+    {
+      "kind": "bible",
+      "path": "docs/bible-v2.7-full/docs/26_Core_Entity_Data_Dictionary.md",
+      "bytes": 6140,
+      "sha256": "ab59df63f931b48507401517040de276eb64d2d1c644f5a95e425b36e4db73cd",
+      "complete_text_present": true
+    },
+    {
+      "kind": "bible",
+      "path": "docs/bible-v2.7-full/docs/27_Architecture_Freeze_and_Change_Control.md",
+      "bytes": 1673,
+      "sha256": "4f156b1133a53700e4e1890db03b58a348ee6bfd9e899c397375c10f8f3d1b3a",
+      "complete_text_present": true
+    },
+    {
+      "kind": "bible",
+      "path": "docs/bible-v2.7-full/docs/28_AI_Gateway_Reference_Interfaces.md",
+      "bytes": 5406,
+      "sha256": "ed7593128613c4cdde14438f2566fdee812b298e4fe69d04df30a9a3417e01d1",
+      "complete_text_present": true
+    },
+    {
+      "kind": "bible",
+      "path": "docs/bible-v2.7-full/docs/29_Database_Schema_Reference.md",
+      "bytes": 5865,
+      "sha256": "91d93510429c2a0cf17574fd75509588ffe0447552f50ccf17c272543090d1ea",
+      "complete_text_present": true
+    },
+    {
+      "kind": "bible",
+      "path": "docs/bible-v2.7-full/docs/30_External_Review_Integration_Matrix.md",
+      "bytes": 2998,
+      "sha256": "a23e323f3b8bf03b2064f83de2e49087becfe7803266924e5f25cc87ffd8bdae",
+      "complete_text_present": true
+    }
+  ],
+  "missing_mc_anchors": [],
+  "g01_g24_rows": [
+    "G01",
+    "G02",
+    "G03",
+    "G04",
+    "G05",
+    "G06",
+    "G07",
+    "G08",
+    "G09",
+    "G10",
+    "G11",
+    "G12",
+    "G13",
+    "G14",
+    "G15",
+    "G16",
+    "G17",
+    "G18",
+    "G19",
+    "G20",
+    "G21",
+    "G22",
+    "G23",
+    "G24"
+  ],
+  "ai_decision_sections": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10"
+  ],
+  "broken_body_links": [],
+  "all_source_text_present": true,
+  "product_execution": false,
+  "passed": true
+}

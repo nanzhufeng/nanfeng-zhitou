@@ -1,0 +1,10 @@
+body .investment-workspace.workspace-product .portfolio-total-summary{margin:0 var(--canvas-gap,16px) 12px;padding:4px 0 8px;background:transparent;border:0;box-shadow:none;border-radius:0;color:#242424;min-width:0;}
+.portfolio-total-summary>header{display:flex;align-items:center;gap:10px;}
+body .investment-workspace.workspace-product .portfolio-total-summary>header .research-choice-trigger{min-height:36px;width:auto;padding:2px 3px;background:transparent;border:0;box-shadow:none;color:inherit;font-size:16px;font-weight:600;line-height:1.5;overflow:visible;}
+body .investment-workspace.workspace-product .portfolio-total-summary>header .research-choice-trigger::before{background:transparent;}
+.portfolio-total-summary .research-choice-trigger>span{display:inline-flex;align-items:center;gap:6px;}
+body .investment-workspace.workspace-product .portfolio-total-summary>header>button:not(.research-choice-trigger){width:36px;min-width:36px;min-height:36px;padding:8px;background:transparent;border:0;box-shadow:none;color:#777;}
+body .investment-workspace.workspace-product .portfolio-total-summary>header>button:not(.research-choice-trigger)::before{background:transparent;}
+.portfolio-total-summary>header>button .workspace-icon{width:20px;height:20px;color:#777;}
+.portfolio-total-summary>header>button:focus-visible{outline:2px solid #a9a9a9;outline-offset:2px;}
+.portfolio-total-number{display:block;margin-top:6px;font-size:32px;font-weight:600;line-height:1.25;font-variant-numeric:tabular-nums;}

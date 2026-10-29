@@ -1,0 +1,112 @@
+body .workspace-product .ordinary-research-detail {margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#242424;}
+.ordinary-research-detail > summary {display:none;}
+body .workspace-product .ordinary-research-detail > section[aria-label="研究草稿替换确认"] {margin:20px 0;padding:16px;border:0;border-radius:12px;background:#f6f6f6;box-shadow:none;}
+.ordinary-research-detail > section[aria-label="研究草稿替换确认"] p {color:#737373;font-size:12px;line-height:1.7;}
+body .workspace-product .ordinary-research-detail > section[aria-label="研究草稿替换确认"] button {margin:6px 10px 6px 0;padding:8px 14px;border:0;border-radius:10px;background:#eaeaea;color:#242424;font-size:12px;font-weight:400;box-shadow:none;}
+body .workspace-product .ordinary-research-detail .research-workbench-grid {display:block;margin:0;padding:0;}
+body .workspace-product .ordinary-research-detail .research-detail-scope {margin:20px 0 0;padding:0 0 24px;border:0;border-bottom:1px solid #e8e8e8;border-radius:0;background:transparent;box-shadow:none;color:#242424;}
+.research-detail-scope > header {display:flex;align-items:center;justify-content:space-between;gap:20px;margin:0 0 24px;}
+.research-scope-header-actions {display:flex;flex-wrap:wrap;gap:10px;flex-shrink:0;}
+.research-detail-scope .research-company-identity small {color:#737373;font-size:12px;}
+.research-detail-scope h2 {margin:0;font-size:18px;color:#242424;}
+.research-scope-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--form-field-gap,24px);}
+.research-scope-fields label,.research-scope-options label {display:flex;flex-direction:column;gap:10px;min-width:0;color:#737373;font-size:12px;}
+body .workspace-product .research-detail-scope input,body .workspace-product .research-detail-scope select,body .workspace-product .research-detail-scope .research-choice-trigger {width:100%;min-width:0;min-height:var(--form-field-height,38px);padding:10px 12px;border:0;border-radius:10px;background:#f1f1f1;color:#242424;box-shadow:none;font-size:13px;box-sizing:border-box;}
+.research-detail-scope .research-choice-trigger {display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;}
+.research-detail-scope .research-choice-trigger::after {content:'⌄';flex-shrink:0;color:#737373;}
+body .workspace-product .research-detail-scope button:not(.research-choice-trigger),body .workspace-product .ordinary-research-detail .research-detail-heading button {min-height:var(--form-control-height,36px);padding:8px 14px;border:0;border-radius:var(--form-control-radius,10px);background:#eee;color:#242424;font-size:12px;font-weight:400;box-shadow:none;overflow:hidden;}
+.research-detail-scope p {margin:16px 0 0;color:#737373;font-size:12px;line-height:1.7;overflow-wrap:anywhere;}
+.research-scope-pending {margin:0 0 24px;padding:16px;border-radius:12px;background:#f6f6f6;}
+.research-scope-pending p {margin:0 0 12px;}
+body .workspace-product .research-scope-options {margin:20px 0 0;padding:0;border:0;background:transparent;box-shadow:none;}
+.research-scope-options > summary {width:fit-content;color:#737373;font-size:12px;cursor:pointer;}
+.research-scope-options > div {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:16px;}
+.research-scope-options button {align-self:end;}
+body .workspace-product .ordinary-research-detail .research-workbench-content {min-width:0;margin:0;padding:24px 0 0;border:0;background:transparent;}
+body .workspace-product .ordinary-research-detail > p[role=status],body .workspace-product .ordinary-research-detail .research-workbench-content > p[role=status] {margin:12px 0;color:#737373;font-size:12px;line-height:1.7;}
+body .workspace-product .ordinary-research-detail .research-detail-heading {display:flex;align-items:center;justify-content:space-between;gap:20px;margin:0 0 24px;padding:0;border:0;background:transparent;}
+.ordinary-research-detail .research-detail-heading h3 {margin:0;color:#242424;font-size:18px;line-height:1.6;overflow-wrap:anywhere;}
+.ordinary-research-detail .research-detail-heading p {margin:8px 0 0;color:#737373;font-size:12px;line-height:1.7;}
+body .workspace-product .ordinary-research-detail .research-reader {margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+body .workspace-product .ordinary-research-detail .research-reader > .research-reading-tabs {margin:0 0 24px;padding:3px;}
+body .workspace-product .ordinary-research-detail .research-reading-tabs > button {min-height:32px;padding:6px 14px;font-size:13px;line-height:20px;}
+body .workspace-product .ordinary-research-detail .research-reading-pane > details,body .workspace-product .ordinary-research-detail .research-reading-pane article,body .workspace-product .ordinary-research-detail .research-reading-pane section {margin:0 0 24px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#242424;}
+.ordinary-research-detail .research-reading-pane p,.ordinary-research-detail .research-reading-pane li {color:#242424;font-size:13px;line-height:1.8;overflow-wrap:anywhere;}
+.ordinary-research-detail .research-reading-pane h3,.ordinary-research-detail .research-reading-pane h4 {color:#242424;font-size:14px;line-height:1.7;}
+.ordinary-research-detail .research-reading-pane small {color:#737373;font-size:12px;line-height:1.7;}
+.ordinary-research-detail .research-reading-pane details > summary {padding:14px 0;border-bottom:1px solid #e8e8e8;color:#242424;font-size:14px;}
+body .workspace-product .ordinary-research-detail .research-editor-layer details,body .workspace-product .ordinary-research-detail .research-editor-layer section {margin:20px 0;padding:0;border:0;border-top:1px solid #e8e8e8;border-radius:0;background:transparent;box-shadow:none;color:#242424;}
+.ordinary-research-detail .research-editor-layer details > summary {padding:16px 0;color:#242424;font-size:14px;}
+.ordinary-research-detail .research-editor-layer label {color:#737373;font-size:12px;line-height:1.7;}
+.ordinary-research-detail .research-editor-layer p,.ordinary-research-detail .research-editor-layer small {color:#737373;font-size:12px;line-height:1.7;overflow-wrap:anywhere;}
+body .workspace-product .ordinary-research-detail .research-editor-layer input:not([type=checkbox]):not([type=radio]),body .workspace-product .ordinary-research-detail .research-editor-layer textarea,body .workspace-product .ordinary-research-detail .research-editor-layer select {min-width:0;padding:10px 12px;border:0;border-radius:10px;background:#f1f1f1;color:#242424;font:inherit;box-shadow:none;box-sizing:border-box;}
+body .workspace-product .ordinary-research-detail .research-editor-layer button {min-height:var(--form-control-height,36px);padding:8px 14px;border:0;border-radius:var(--form-control-radius,10px);background:#eee;color:#242424;font-size:12px;font-weight:400;box-shadow:none;overflow:hidden;}
+body .workspace-product .ordinary-research-detail .research-fact-review {margin:20px 0;padding:20px 0;border:0;border-top:1px solid #e8e8e8;border-bottom:1px solid #e8e8e8;border-radius:0;background:transparent;box-shadow:none;}
+.ordinary-research-detail .research-fact-review h3,.ordinary-research-detail .research-fact-review h4 {color:#242424;font-size:14px;line-height:1.7;}
+.ordinary-research-detail .research-fact-review .research-reading-text,.ordinary-research-detail .research-fact-review li {color:#242424;font-size:13px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;}
+@media(max-width:600px){
+ .research-scope-fields,.research-scope-options > div {grid-template-columns:minmax(0,1fr);gap:18px;}
+ .research-detail-scope > header {align-items:flex-start;gap:12px;}
+ .research-detail-scope > header {flex-direction:column;margin-bottom:20px;}
+ body .workspace-product .ordinary-research-detail .research-detail-heading {align-items:flex-start;gap:12px;}
+ .ordinary-research-detail .research-detail-heading h3 {font-size:16px;}
+ body .workspace-product .ordinary-research-detail .research-reading-tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;border-radius:16px;}
+ body .workspace-product .ordinary-research-detail .research-reading-tabs > button {min-height:44px;border-radius:12px;}
+}
+
+.ordinary-research-detail .research-original-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;}
+.ordinary-research-detail .research-original-fields > label {display:flex;flex-direction:column;gap:8px;min-width:0;}
+.ordinary-research-detail .research-original-fields > details,.ordinary-research-detail .research-original-fields > p,.ordinary-research-detail .research-original-fields > small,.ordinary-research-detail .research-original-fields > button,.ordinary-research-detail .research-original-fields > label:has(textarea) {grid-column:1 / -1;}
+.ordinary-research-detail .research-original-fields > button {justify-self:start;}
+.ordinary-research-detail .research-original-fields > details {margin:0;border-top:0;}
+.ordinary-research-detail .research-original-fields > label > .research-choice-trigger {width:100%;text-align:left;}
+@media(max-width:600px){.ordinary-research-detail .research-original-fields {grid-template-columns:minmax(0,1fr);}}
+
+body .workspace-product .ordinary-research-detail .market-original-links {margin:24px 0;padding:20px 0;border:0;border-top:1px solid #e8e8e8;border-bottom:1px solid #e8e8e8;border-radius:0;background:transparent;box-shadow:none;}
+.ordinary-research-detail .market-original-links h3 {margin:0 0 14px;color:#242424;font-size:14px;line-height:1.7;}
+.ordinary-research-detail .market-original-links p {color:#737373;font-size:12px;line-height:1.8;overflow-wrap:anywhere;}
+body .workspace-product .ordinary-research-detail .market-original-links button {min-height:var(--form-control-height,36px);max-width:100%;margin:8px 0;padding:8px 14px;border:0;border-radius:var(--form-control-radius,10px);background:#eee;color:#242424;font-size:12px;font-weight:400;box-shadow:none;overflow:hidden;}
+/* Reading density shared by saved candidates, publications and save review. */
+body .workspace-product .ordinary-research-detail .research-reading-groups {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;margin:18px 0 0;}
+body .workspace-product .ordinary-research-detail .research-reading-groups > section,
+body .workspace-product .ordinary-research-detail .research-reading-groups > div {min-width:0;margin:0;padding:14px 16px;border:0;border-radius:12px;background:#f6f6f6;box-shadow:none;}
+.ordinary-research-detail .research-reading-groups h4 {margin:0 0 6px;font-weight:600;}
+.ordinary-research-detail .research-reading-groups ul {margin:0;padding-left:18px;}
+.ordinary-research-detail .research-reading-groups p {margin:0;}
+.ordinary-research-detail .research-candidate-reading > header h3 {margin:0 0 6px;font-size:16px;}
+.ordinary-research-detail .research-candidate-reading > .research-reading-text {margin:14px 0;white-space:pre-wrap;}
+body .workspace-product .ordinary-research-detail .research-reading-meta {margin:6px 0 12px;color:#737373;font-size:12px;}
+body .workspace-product .ordinary-research-detail .research-document-reading {margin:0 0 20px;padding:0 0 20px;border-bottom:1px solid #ededed;}
+body .workspace-product .ordinary-research-detail .research-document-body {display:flex;flex-direction:column;gap:10px;margin:0;}
+.ordinary-research-detail .research-document-heading h3 {margin:0 0 4px;}
+.ordinary-research-detail .research-document-heading p {margin:0;color:#737373;font-size:12px;}
+body .workspace-product .ordinary-research-detail .research-document-body > details {order:2;margin:0;overflow-wrap:anywhere;}
+.ordinary-research-detail .research-document-body > details > summary {width:fit-content;padding:4px 0;border:0;color:#737373;font-size:12px;}
+.ordinary-research-detail .research-document-body > details p {margin:8px 0;color:#737373;font-size:12px;}
+body .workspace-product .ordinary-research-detail .research-original-text {margin:0;padding:14px 16px;border:0;border-radius:10px;background:#f7f7f7;color:#242424;font-family:inherit;font-size:14px;line-height:1.9;}
+@media(max-width:600px){body .workspace-product .ordinary-research-detail .research-reading-groups {grid-template-columns:minmax(0,1fr);gap:10px;}.ordinary-research-detail .research-document-heading p {line-height:1.7;}.ordinary-research-detail .research-candidate-reading > header h3 {font-size:15px;}}
+/* A single page scroll keeps headings and content together above the floating nav. */
+body .workspace-product .ordinary-research-detail .research-reading-pane {max-height:none;overflow:visible;scrollbar-gutter:auto;}
+body .workspace-product .ordinary-research-detail .research-reading-groups li {display:list-item;margin:0;padding:0;border:0;}
+body .workspace-product .ordinary-research-detail .research-reading-groups li + li {margin-top:6px;}
+body .workspace-product .ordinary-research-detail .research-original-text {overflow:visible;max-height:none;}
+
+body .workspace-product .ordinary-research-target {margin:20px 0;padding:16px;border:0;border-radius:12px;background:#f6f6f6;box-shadow:none;}
+body .workspace-product .ordinary-research-target > .workspace-section-heading {margin:0 0 12px;}
+
+/* Reader actions share the same neutral touch surface as the detail heading. */
+body .workspace-product .ordinary-research-detail :is(.research-reading-action,.research-detail-heading button) {width:fit-content;max-width:100%;min-height:var(--form-control-height,36px);padding:8px 14px;border:0;border-radius:999px;background:#eee;color:#242424;font-size:12px;line-height:20px;font-weight:400;box-shadow:none;overflow:hidden;white-space:normal;overflow-wrap:anywhere;}
+body .workspace-product .ordinary-research-detail :is(.research-reading-action,.research-detail-heading button):is(:hover,:active) {background:#e5e5e5;}
+body .workspace-product .ordinary-research-detail :is(.research-reading-action,.research-detail-heading button):focus-visible {outline:0;box-shadow:inset 0 0 0 2px #c4c4c4;}
+@media(max-width:600px){body .workspace-product .ordinary-research-detail :is(.research-reading-action,.research-detail-heading button) {min-height:44px;}}
+
+/* Shared action groups own their widths on both screens. */
+body .workspace-product .research-detail-scope button:not(.research-choice-trigger):not(.workspace-form-actions > button),body .workspace-product .ordinary-research-detail .research-detail-heading button {width:fit-content;}
+
+/* Keep the selected-company reader compact; switching keeps the same controls. */
+body .workspace-product .ordinary-research-detail .research-detail-scope {padding-bottom:16px;}
+.research-detail-scope > header {margin-bottom:12px;}
+body .workspace-product .research-selection-options {margin:0;padding:0;border:0;background:transparent;box-shadow:none;}
+body .workspace-product .research-selection-options > summary {width:fit-content;margin:0;padding:8px 10px;border:0;border-radius:10px;background:#f1f1f1;color:#737373;font-size:12px;line-height:20px;}
+.research-selection-options[open] > .research-scope-fields {margin-top:16px;}
+@media(max-width:600px){.research-detail-scope > header {margin-bottom:12px;}}

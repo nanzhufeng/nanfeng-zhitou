@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1306" height="1205" viewBox="0 0 1306 1205">
+<rect width="1306" height="1205" fill="#F7F7F7"/>
+<image x="42" y="30" width="46" height="46" href="native-assets/avatar.png" preserveAspectRatio="xMidYMid meet"/>
+<text x="101.00" y="60.25" fill="#242424" font-family="Microsoft YaHei" font-size="24" font-weight="700">南枫智投</text>
+<rect x="398" y="30" width="472" height="42" rx="21" fill="#F1F1F1"/>
+<g transform="translate(420,42) scale(0.8333333333333334)" fill="none" stroke="#242424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m21 21-4.34-4.34" />
+  <circle cx="11" cy="11" r="8" />
+</g>
+<text x="456.00" y="56.50" fill="#737373" font-family="Microsoft YaHei" font-size="16" font-weight="400">搜索公司、基金或研究主题</text>
+<g transform="translate(1227,42) scale(0.9583333333333334)" fill="none" stroke="#242424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10.268 21a2 2 0 0 0 3.464 0" />
+  <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />
+</g>
+<circle cx="1254" cy="37" r="4" fill="#E5454D"/>
+<rect x="34" y="99" width="1238" height="953" rx="18" fill="white"/>
+<g transform="translate(55,128) scale(0.8333333333333334)" fill="none" stroke="#242424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m15 18-6-6 6-6" />
+</g>
+<image x="96" y="113" width="47" height="45" href="native-assets/microsoft.png" preserveAspectRatio="xMidYMid meet"/>
+<text x="158.00" y="140.00" fill="#242424" font-family="Microsoft YaHei" font-size="23" font-weight="700">微软</text>
+<text x="225.00" y="140.00" fill="#242424" font-family="Microsoft YaHei" font-size="16" font-weight="400">MSFT</text>
+<text x="158.00" y="161.50" fill="#737373" font-family="Microsoft YaHei" font-size="14" font-weight="400">Microsoft Corporation</text>
+<text x="1069.75" y="148.00" fill="#E5454D" font-family="Microsoft YaHei" font-size="29" font-weight="700">421.80</text>
+<text x="1176.25" y="148.00" fill="#E5454D" font-family="Microsoft YaHei" font-size="17" font-weight="400">+0.62%</text>
+<rect x="54" y="190" width="386.25" height="35.0" rx="17.5" fill="#EFEFEF"/>
+<text x="72.75" y="213.38" fill="#242424" font-family="Microsoft YaHei" font-size="16.25" font-weight="400">概览</text>
+<rect x="119.0" y="193.75" width="60.0" height="27.5" rx="13.75" fill="#E5E5E5"/>
+<text x="132.75" y="213.12" fill="#D55B1C" font-family="Microsoft YaHei" font-size="16.25" font-weight="700">财务</text>
+<text x="192.75" y="213.12" fill="#242424" font-family="Microsoft YaHei" font-size="16.25" font-weight="400">研究</text>
+<text x="252.75" y="213.25" fill="#242424" font-family="Microsoft YaHei" font-size="16.25" font-weight="400">估值</text>
+<text x="312.75" y="213.12" fill="#242424" font-family="Microsoft YaHei" font-size="16.25" font-weight="400">机会</text>
+<text x="372.75" y="213.12" fill="#242424" font-family="Microsoft YaHei" font-size="16.25" font-weight="400">AI分析</text>
+<rect x="54" y="232" width="412.5" height="32.5" rx="16.25" fill="#EFEFEF"/>
+<text x="72.75" y="253.62" fill="#242424" font-family="Microsoft YaHei" font-size="16.25" font-weight="400">盈利预期</text>
+<rect x="151.5" y="235.75" width="125.0" height="25.0" rx="12.5" fill="#E5E5E5"/>
+<text x="165.25" y="253.75" fill="#D55B1C" font-family="Microsoft YaHei" font-size="16.25" font-weight="700">每股现金质量</text>
+<text x="290.25" y="253.88" fill="#242424" font-family="Microsoft YaHei" font-size="16.25" font-weight="400">财务报表</text>
+<text x="382.75" y="253.88" fill="#242424" font-family="Microsoft YaHei" font-size="16.25" font-weight="400">财务指标</text>
+<g transform="translate(55,286) scale(1.0)" fill="none" stroke="#167B70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M13.744 17.736a6 6 0 1 1-7.48-7.48" />
+  <path d="M15 6h1v4" />
+  <path d="m6.134 14.768.866-.5 2 3.464" />
+  <circle cx="16" cy="8" r="6" />
+</g>
+<text x="93.00" y="301.25" fill="#242424" font-family="Microsoft YaHei" font-size="23" font-weight="700">每股现金质量</text>
+<text x="55.00" y="333.50" fill="#737373" font-family="Microsoft YaHei" font-size="15" font-weight="400">期间截至 2026-06-30 · USD</text>
+<rect x="380" y="285" width="153.75390625" height="28" rx="14.0" fill="#EFEFEF"/>
+<rect x="384" y="288" width="49.75390625" height="22" rx="11.0" fill="#E5E5E5"/>
+<text x="394.00" y="303.88" fill="#D55B1C" font-family="Microsoft YaHei" font-size="13" font-weight="700">TTM</text>
+<text x="444.75" y="303.62" fill="#242424" font-family="Microsoft YaHei" font-size="13" font-weight="400">年度</text>
+<text x="492.75" y="303.62" fill="#242424" font-family="Microsoft YaHei" font-size="13" font-weight="400">季度</text>
+<text x="55.00" y="394.25" fill="#242424" font-family="Microsoft YaHei" font-size="17" font-weight="700">每股自由现金流</text>
+<g transform="translate(207,382) scale(0.625)" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="12" cy="12" r="10" />
+  <path d="M12 16v-4" />
+  <path d="M12 8h.01" />
+</g>
+<text x="55.00" y="459.00" fill="#242424" font-family="Microsoft YaHei" font-size="39" font-weight="700">10.20</text>
+<text x="193.00" y="459.00" fill="#737373" font-family="Microsoft YaHei" font-size="16" font-weight="400">美元/股</text>
+<polyline points="644,281 644,489" fill="none" stroke="#E9E9E9" stroke-width="1" stroke-linejoin="round"/>
+<text x="672.00" y="302.75" fill="#242424" font-family="Microsoft YaHei" font-size="20" font-weight="700">每股趋势</text>
+<rect x="796" y="281" width="93.5" height="26" rx="13.0" fill="#EFEFEF"/>
+<rect x="800" y="284" width="42.75" height="20" rx="10.0" fill="#E5E5E5"/>
+<text x="810.88" y="298.50" fill="#D55B1C" font-family="Microsoft YaHei" font-size="13" font-weight="700">3年</text>
+<text x="853.75" y="298.62" fill="#242424" font-family="Microsoft YaHei" font-size="13" font-weight="400">5年</text>
+<rect x="926" y="281" width="165.75" height="26" rx="13.0" fill="#EFEFEF"/>
+<text x="941.00" y="298.88" fill="#242424" font-family="Microsoft YaHei" font-size="13" font-weight="400">EPS</text>
+<rect x="974.75" y="284" width="113.0" height="20" rx="10.0" fill="#E5E5E5"/>
+<text x="985.75" y="298.50" fill="#D55B1C" font-family="Microsoft YaHei" font-size="13" font-weight="700">每股自由现金流</text>
+<g transform="translate(929,383) scale(1.125)" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 16v5" />
+  <path d="M16 14.639V21" />
+  <path d="M20 10.656V21" />
+  <path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15" />
+  <path d="M4 18.463V21" />
+  <path d="M8 14.656V21" />
+</g>
+<text x="891.00" y="447.25" fill="#737373" font-family="Microsoft YaHei" font-size="17" font-weight="400">暂无可比历史</text>
+<polyline points="54,523 1252,523" fill="none" stroke="#E9E9E9" stroke-width="1" stroke-linejoin="round"/>
+<text x="55.00" y="575.00" fill="#242424" font-family="Microsoft YaHei" font-size="21" font-weight="700">现金流构成</text>
+<text x="189.00" y="575.00" fill="#737373" font-family="Microsoft YaHei" font-size="14" font-weight="400">十亿美元</text>
+<text x="127.00" y="618.50" fill="#242424" font-family="Microsoft YaHei" font-size="16" font-weight="400">经营现金流</text>
+<text x="119.88" y="670.62" fill="#167B70" font-family="Microsoft YaHei" font-size="28" font-weight="700">100.00</text>
+<text x="601.00" y="618.50" fill="#242424" font-family="Microsoft YaHei" font-size="16" font-weight="400">现金资本支出</text>
+<text x="610.50" y="670.62" fill="#78539E" font-family="Microsoft YaHei" font-size="28" font-weight="700">25.00</text>
+<text x="1091.00" y="618.50" fill="#242424" font-family="Microsoft YaHei" font-size="16" font-weight="400">自由现金流</text>
+<text x="1092.50" y="670.62" fill="#167B70" font-family="Microsoft YaHei" font-size="28" font-weight="700">75.00</text>
+<text x="396.38" y="664.62" fill="#242424" font-family="Microsoft YaHei" font-size="26" font-weight="400">−</text>
+<text x="879.38" y="666.00" fill="#242424" font-family="Microsoft YaHei" font-size="26" font-weight="400">=</text>
+<polyline points="54,710 1252,710" fill="none" stroke="#E9E9E9" stroke-width="1" stroke-linejoin="round"/>
+<text x="55.00" y="760.50" fill="#242424" font-family="Microsoft YaHei" font-size="21" font-weight="700">股本与稀释</text>
+<text x="672.00" y="760.50" fill="#242424" font-family="Microsoft YaHei" font-size="21" font-weight="700">现金转化</text>
+<polyline points="644,740 644,888" fill="none" stroke="#E9E9E9" stroke-width="1" stroke-linejoin="round"/>
+<text x="55.00" y="805.75" fill="#242424" font-family="Microsoft YaHei" font-size="14" font-weight="400">同期稀释加权平均股数</text>
+<text x="55.00" y="847.50" fill="#242424" font-family="Microsoft YaHei" font-size="24" font-weight="700">7.353</text>
+<text x="55.00" y="877.50" fill="#737373" font-family="Microsoft YaHei" font-size="14" font-weight="400">十亿股</text>
+<text x="262.00" y="805.75" fill="#242424" font-family="Microsoft YaHei" font-size="14" font-weight="400">股权激励</text>
+<text x="262.00" y="847.50" fill="#78539E" font-family="Microsoft YaHei" font-size="24" font-weight="700">12.00</text>
+<text x="262.00" y="877.75" fill="#737373" font-family="Microsoft YaHei" font-size="14" font-weight="400">十亿美元</text>
+<text x="465.00" y="804.75" fill="#242424" font-family="Microsoft YaHei" font-size="14" font-weight="400">SBC/FCF</text>
+<text x="465.00" y="847.50" fill="#242424" font-family="Microsoft YaHei" font-size="24" font-weight="700">16.00</text>
+<text x="465.00" y="876.75" fill="#737373" font-family="Microsoft YaHei" font-size="14" font-weight="400">%</text>
+<text x="674.00" y="805.75" fill="#242424" font-family="Microsoft YaHei" font-size="14" font-weight="400">净利润</text>
+<text x="674.00" y="847.50" fill="#242424" font-family="Microsoft YaHei" font-size="24" font-weight="700">60.00</text>
+<text x="674.00" y="877.75" fill="#737373" font-family="Microsoft YaHei" font-size="14" font-weight="400">十亿美元</text>
+<text x="871.00" y="805.75" fill="#242424" font-family="Microsoft YaHei" font-size="14" font-weight="400">CFO/净利润</text>
+<text x="871.00" y="847.50" fill="#242424" font-family="Microsoft YaHei" font-size="24" font-weight="700">1.67</text>
+<text x="871.00" y="878.00" fill="#737373" font-family="Microsoft YaHei" font-size="14" font-weight="400">倍</text>
+<text x="1079.00" y="805.75" fill="#242424" font-family="Microsoft YaHei" font-size="14" font-weight="400">FCF/净利润</text>
+<text x="1079.00" y="847.50" fill="#242424" font-family="Microsoft YaHei" font-size="24" font-weight="700">1.25</text>
+<text x="1079.00" y="878.00" fill="#737373" font-family="Microsoft YaHei" font-size="14" font-weight="400">倍</text>
+<rect x="54" y="954" width="155" height="34" rx="17" fill="#F1F1F1"/>
+<g transform="translate(67,962.5) scale(0.7083333333333334)" fill="none" stroke="#78539E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <path d="M10 9H8" />
+  <path d="M16 13H8" />
+  <path d="M16 17H8" />
+</g>
+<text x="95.00" y="976.00" fill="#242424" font-family="Microsoft YaHei" font-size="14" font-weight="400">数据详情</text>
+<g transform="translate(184,966) scale(0.4166666666666667)" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m9 18 6-6-6-6" />
+</g>
+<rect x="226" y="954" width="155" height="34" rx="17" fill="#F1F1F1"/>
+<g transform="translate(239,962.5) scale(0.7083333333333334)" fill="none" stroke="#A77520" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10.268 21a2 2 0 0 0 3.464 0" />
+  <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />
+</g>
+<text x="267.00" y="975.75" fill="#242424" font-family="Microsoft YaHei" font-size="14" font-weight="400">提醒设置</text>
+<g transform="translate(356,966) scale(0.4166666666666667)" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m9 18 6-6-6-6" />
+</g>
+<rect x="398" y="954" width="155" height="34" rx="17" fill="#F1F1F1"/>
+<g transform="translate(411,962.5) scale(0.7083333333333334)" fill="none" stroke="#167B70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 16v5" />
+  <path d="M16 14.639V21" />
+  <path d="M20 10.656V21" />
+  <path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15" />
+  <path d="M4 18.463V21" />
+  <path d="M8 14.656V21" />
+</g>
+<text x="439.00" y="975.88" fill="#242424" font-family="Microsoft YaHei" font-size="14" font-weight="400">查看研究</text>
+<g transform="translate(528,966) scale(0.4166666666666667)" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m9 18 6-6-6-6" />
+</g>
+<defs><filter id="navShadow" x="-25%" y="-100%" width="150%" height="300%"><feGaussianBlur stdDeviation="13"/></filter></defs><rect x="359" y="1092" width="588" height="79" rx="39" fill="#000000" opacity="0.08" filter="url(#navShadow)"/>
+<rect x="359" y="1086" width="588" height="79" rx="39" fill="white"/>
+<g transform="translate(412,1103) scale(0.9583333333333334)" fill="none" stroke="#242424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+  <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+</g>
+<text x="412.00" y="1149.50" fill="#242424" font-family="Microsoft YaHei" font-size="14" font-weight="400">首页</text>
+<g transform="translate(524,1103) scale(0.9583333333333334)" fill="none" stroke="#242424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M13 17V9" />
+  <path d="M18 17V5" />
+  <path d="M3 3v16a2 2 0 0 0 2 2h16" />
+  <path d="M8 17v-3" />
+</g>
+<text x="524.00" y="1149.75" fill="#242424" font-family="Microsoft YaHei" font-size="14" font-weight="400">市场</text>
+<rect x="597" y="1093" width="106" height="66" rx="33" fill="#E5E5E5"/>
+<g transform="translate(636,1103) scale(0.9583333333333334)" fill="none" stroke="#D55B1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" />
+</g>
+<text x="636.00" y="1149.75" fill="#D55B1C" font-family="Microsoft YaHei" font-size="14" font-weight="400">自选</text>
+<g transform="translate(748,1103) scale(0.9583333333333334)" fill="none" stroke="#242424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 5v16" />
+  <path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" />
+</g>
+<text x="748.00" y="1149.75" fill="#242424" font-family="Microsoft YaHei" font-size="14" font-weight="400">研究</text>
+<g transform="translate(860,1103) scale(0.9583333333333334)" fill="none" stroke="#242424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z" />
+  <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
+</g>
+<text x="860.00" y="1149.75" fill="#242424" font-family="Microsoft YaHei" font-size="14" font-weight="400">资产</text>
+</svg>

@@ -1,0 +1,22 @@
+.market-observation-handoff {margin:24px 0;padding:18px 20px;border:0;border-radius:12px;background:#f6f6f6;color:#242424;box-shadow:none;}
+.market-observation-handoff header {display:flex;align-items:baseline;flex-wrap:wrap;gap:12px;}
+.market-observation-handoff header > span {font-size:12px;color:#737373;}
+.market-observation-handoff strong {font-size:14px;overflow-wrap:anywhere;}
+.market-observation-handoff p {margin:12px 0;color:#737373;font-size:12px;line-height:1.7;overflow-wrap:anywhere;}
+.market-observation-handoff dl {display:flex;flex-wrap:wrap;gap:12px 24px;margin:12px 0;font-size:12px;line-height:1.7;}
+.market-observation-handoff dl > div {display:flex;flex-wrap:wrap;gap:8px;}
+.market-observation-handoff dt {color:#737373;}.market-observation-handoff dd {margin:0;color:#242424;}
+.market-observation-handoff footer {display:flex;flex-wrap:wrap;gap:12px;margin-top:16px;}
+body .workspace-product .market-observation-handoff button {padding:8px 14px;min-height:34px;border:0;border-radius:10px;background:#eaeaea;color:#242424;font-size:12px;font-weight:400;box-shadow:none;overflow:hidden;}
+@media(min-width:601px){
+ .market-observation-handoff {display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;padding:16px 20px;}
+ .market-observation-handoff > header,.market-observation-handoff > p,.market-observation-handoff > dl {grid-column:1;}
+ .market-observation-handoff > p,.market-observation-handoff > dl {margin:6px 0;}
+ .market-observation-handoff footer {grid-column:2;grid-row:1/5;align-self:center;flex-direction:column;align-items:flex-start;margin:0;}
+}
+@media(max-width:600px){.market-observation-handoff {padding:16px;}.market-observation-handoff dl {flex-direction:column;gap:8px;}}
+.market-observation-handoff > details {grid-column:1;min-width:0;font-size:12px;color:#737373;overflow-wrap:anywhere;}
+.market-observation-handoff > details > summary {width:fit-content;padding:4px 0;cursor:pointer;}
+.market-observation-handoff > details p {margin:8px 0;}
+@media(min-width:601px){.market-observation-handoff footer {grid-row:1/4;flex-direction:row;gap:10px;}.market-observation-handoff {margin:18px 0;padding:14px 18px;}}
+@media(max-width:600px){.market-observation-handoff {margin:16px 0;padding:14px;}.market-observation-handoff footer {margin-top:10px;gap:8px;}}

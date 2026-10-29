@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1306" height="1205" viewBox="0 0 1306 1205">
+<rect width="1306" height="1205" fill="#F7F7F7"/>
+<image x="42" y="30" width="46" height="46" href="native-assets/avatar.png" preserveAspectRatio="xMidYMid meet"/>
+<text x="101.00" y="60.25" fill="#242424" font-family="Microsoft YaHei" font-size="24" font-weight="700">南枫智投</text>
+<rect x="398" y="30" width="472" height="42" rx="21" fill="#F1F1F1"/>
+<g transform="translate(420,42) scale(0.8333333333333334)" fill="none" stroke="#242424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m21 21-4.34-4.34" />
+  <circle cx="11" cy="11" r="8" />
+</g>
+<text x="456.00" y="56.50" fill="#737373" font-family="Microsoft YaHei" font-size="16" font-weight="400">搜索公司、基金或研究主题</text>
+<g transform="translate(1227,42) scale(0.9583333333333334)" fill="none" stroke="#242424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10.268 21a2 2 0 0 0 3.464 0" />
+  <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />
+</g>
+<circle cx="1254" cy="37" r="4" fill="#E5454D"/>
+<rect x="34" y="99" width="1238" height="953" rx="18" fill="white"/>
+<g transform="translate(55,128) scale(0.8333333333333334)" fill="none" stroke="#242424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m15 18-6-6 6-6" />
+</g>
+<image x="96" y="113" width="47" height="45" href="native-assets/microsoft.png" preserveAspectRatio="xMidYMid meet"/>
+<text x="158.00" y="140.00" fill="#242424" font-family="Microsoft YaHei" font-size="23" font-weight="700">微软</text>
+<text x="225.00" y="140.00" fill="#242424" font-family="Microsoft YaHei" font-size="16" font-weight="400">MSFT</text>
+<text x="158.00" y="161.50" fill="#737373" font-family="Microsoft YaHei" font-size="14" font-weight="400">Microsoft Corporation</text>
+<text x="1069.75" y="148.00" fill="#E5454D" font-family="Microsoft YaHei" font-size="29" font-weight="700">421.80</text>
+<text x="1176.25" y="148.00" fill="#E5454D" font-family="Microsoft YaHei" font-size="17" font-weight="400">+0.62%</text>
+<rect x="54" y="190" width="386.25" height="35.0" rx="17.5" fill="#EFEFEF"/>
+<rect x="59.0" y="193.75" width="60.0" height="27.5" rx="13.75" fill="#E5E5E5"/>
+<text x="72.75" y="213.12" fill="#D55B1C" font-family="Microsoft YaHei" font-size="16.25" font-weight="700">概览</text>
+<text x="132.75" y="213.12" fill="#242424" font-family="Microsoft YaHei" font-size="16.25" font-weight="400">财务</text>
+<text x="192.75" y="213.12" fill="#242424" font-family="Microsoft YaHei" font-size="16.25" font-weight="400">研究</text>
+<text x="252.75" y="213.25" fill="#242424" font-family="Microsoft YaHei" font-size="16.25" font-weight="400">估值</text>
+<text x="312.75" y="213.12" fill="#242424" font-family="Microsoft YaHei" font-size="16.25" font-weight="400">机会</text>
+<text x="372.75" y="213.12" fill="#242424" font-family="Microsoft YaHei" font-size="16.25" font-weight="400">AI分析</text>
+<text x="55.00" y="276.75" fill="#242424" font-family="Microsoft YaHei" font-size="20" font-weight="700">走势</text>
+<rect x="856" y="256" width="227.0" height="28" rx="14.0" fill="#EFEFEF"/>
+<rect x="860" y="259" width="42.75" height="22" rx="11.0" fill="#E5E5E5"/>
+<text x="870.88" y="274.12" fill="#D55B1C" font-family="Microsoft YaHei" font-size="13" font-weight="700">1日</text>
+<text x="913.75" y="274.25" fill="#242424" font-family="Microsoft YaHei" font-size="13" font-weight="400">1月</text>
+<text x="956.50" y="274.25" fill="#242424" font-family="Microsoft YaHei" font-size="13" font-weight="400">6月</text>
+<text x="999.25" y="274.62" fill="#242424" font-family="Microsoft YaHei" font-size="13" font-weight="400">1年</text>
+<text x="1042.00" y="274.50" fill="#242424" font-family="Microsoft YaHei" font-size="13" font-weight="400">全部</text>
+<polyline points="108,607.0 1233,607.0" fill="none" stroke="#E9E9E9" stroke-width="1" stroke-linejoin="round"/>
+<text x="67.75" y="611.88" fill="#737373" font-family="Microsoft YaHei" font-size="13" font-weight="400">410</text>
+<polyline points="108,514.6666666666666 1233,514.6666666666666" fill="none" stroke="#E9E9E9" stroke-width="1" stroke-linejoin="round"/>
+<text x="67.75" y="519.54" fill="#737373" font-family="Microsoft YaHei" font-size="13" font-weight="400">415</text>
+<polyline points="108,422.33333333333337 1233,422.33333333333337" fill="none" stroke="#E9E9E9" stroke-width="1" stroke-linejoin="round"/>
+<text x="67.75" y="427.21" fill="#737373" font-family="Microsoft YaHei" font-size="13" font-weight="400">420</text>
+<polyline points="108,330.0 1233,330.0" fill="none" stroke="#E9E9E9" stroke-width="1" stroke-linejoin="round"/>
+<text x="67.75" y="334.88" fill="#737373" font-family="Microsoft YaHei" font-size="13" font-weight="400">425</text>
+<text x="90.88" y="637.00" fill="#737373" font-family="Microsoft YaHei" font-size="13" font-weight="400">09:30</text>
+<text x="278.38" y="637.00" fill="#737373" font-family="Microsoft YaHei" font-size="13" font-weight="400">10:30</text>
+<text x="465.88" y="637.00" fill="#737373" font-family="Microsoft YaHei" font-size="13" font-weight="400">11:30</text>
+<text x="653.38" y="637.00" fill="#737373" font-family="Microsoft YaHei" font-size="13" font-weight="400">13:00</text>
+<text x="840.88" y="637.00" fill="#737373" font-family="Microsoft YaHei" font-size="13" font-weight="400">14:00</text>
+<text x="1028.38" y="637.00" fill="#737373" font-family="Microsoft YaHei" font-size="13" font-weight="400">15:00</text>
+<text x="1215.88" y="637.00" fill="#737373" font-family="Microsoft YaHei" font-size="13" font-weight="400">16:00</text>
+<polyline points="108.0,584.8400000000003 114.25,582.0351527054241 120.5,581.0774957615846 126.75,577.240231354375 133.0,580.4552465077409 139.25,579.9879158604591 145.5,578.5788547998657 151.75,578.1581160622236 158.0,571.7069620784846 164.25,566.2287774626519 170.5,570.9519803574517 176.75,570.6259744008642 183.0,566.3325473774447 189.25,565.8295507412674 195.5,561.7401397328928 201.75,552.3765823211279 208.0,546.7925029575435 214.25,546.3368166753279 220.5,552.3890663774147 226.75,554.1919609940916 233.0,551.1808228095907 239.25,550.2057526380073 245.5,549.2703805485595 251.75,546.4728519974311 258.0,539.7013009644335 264.25,536.1702642265111 270.5,531.7447256866265 276.75,529.5055344594883 283.0,524.9333108496955 289.25,516.201076411722 295.5,509.12666666666644 301.75,507.32982307360163 308.0,507.3905251098128 314.25,501.53867719027244 320.5,505.6648886094641 326.75,505.0686853243409 333.0,506.24872546915316 339.25,505.28313124884227 345.5,506.7449551176257 351.75,504.0554086386311 358.0,514.5019652864851 364.25,516.266874622229 370.5,523.5959132463884 376.75,526.7044963597896 383.0,525.019558557505 389.25,526.599725380994 395.5,529.254921872995 401.75,527.7200986145675 408.0,520.4497222225721 414.25,521.6970370421599 420.5,522.6395287911041 426.75,520.7662503820933 432.99999999999994,521.7813077785696 439.25,518.9598002800489 445.5,517.5717770864854 451.75,517.8576589760364 458.0,522.7878281341472 464.25,520.9880524262402 470.5,519.9807965328596 476.75,521.0172453591533 483.0,520.2066666666669 489.25,524.4902457156852 495.5,525.0583238977024 501.75,521.1480951616617 508.0,517.6764272752079 514.25,514.3469565776277 520.5,513.3654092645734 526.75,510.96052634732104 533.0,505.23924225362794 539.25,498.9631269898017 545.5,495.6940969256548 551.75,491.92093360029986 558.0,486.9677196974486 564.25,484.2061319067239 570.5,485.4033819999255 576.75,481.6621581089287 583.0,472.70350057853784 589.25,472.1243880459515 595.5,465.45065798832843 601.75,462.1587996178255 608.0,456.743770508505 614.25,452.81007860210866 620.5,451.7996927027049 626.75,444.55842036028344 633.0,440.5834168344756 639.25,440.5406468243883 645.5,439.20510591962966 651.75,439.7424960346755 658.0,439.6902136897127 664.25,436.40704067292575 670.5,433.41333333333375 676.75,423.1607231574442 683.0,429.08931503899 689.2500000000001,426.17930038332463 695.5,426.6363237571825 701.75,421.11566259647975 708.0,424.3018461846119 714.25,416.63807709865796 720.5,411.59351867295004 726.75,412.76194050057995 733.0,410.3943812465689 739.25,417.07173518028844 745.5,420.4177347186607 751.75,420.7094165229982 757.9999999999999,417.0715582633596 764.25,418.3902504353015 770.5,415.944182160311 776.75,412.84151950467435 783.0,401.5266070818453 789.25,400.61847590525247 795.5,395.1690966908022 801.75,391.00434324320986 808.0,387.25807965044623 814.25,390.79557992223033 820.5,391.8645389498793 826.75,386.8465372512261 833.0,379.32294992584605 839.25,386.1142638107236 845.5,376.20352059109234 851.75,372.1777391093874 858.0,372.4733333333336 864.2500000000001,374.3666940219956 870.5,373.29070063610635 876.75,376.00408811036164 883.0,376.91593708895243 889.25,381.6573997156493 895.5,384.23571343170056 901.75,379.8731067660332 908.0,379.38149340458125 914.25,379.1122189750743 920.5,377.3412634860917 926.75,376.42791494722957 932.9999999999999,379.6775757368978 939.25,380.5913851778472 945.5,379.00386176667587 951.75,379.5235822546174 958.0,382.30522640158927 964.25,383.59239032708194 970.5000000000001,381.14960044758897 976.75,379.4983568917918 983.0,373.5227446947146 989.25,377.0007294585554 995.5,379.62132971898245 1001.75,377.5634722881321 1008.0,376.0002397968218 1014.25,382.4453458348726 1020.5,388.379251235775 1026.75,391.75931689287904 1033.0,396.6329899257495 1039.25,402.89243397454834 1045.5,407.55999999999983 1051.75,404.93132156873867 1058.0,404.44881600057494 1064.25,405.7114446164233 1070.5,400.7010047334899 1076.75,398.00889896654235 1083.0,394.00531266356586 1089.25,394.34531870403094 1095.5,394.8031832869114 1101.75,394.7928188279157 1108.0,394.7396597564658 1114.25,391.784458622981 1120.5,387.9501547756473 1126.75,388.2440325565508 1133.0,387.40046050728404 1139.25,387.9598550668379 1145.5,381.18153011671285 1151.75,382.833544041837 1158.0,386.7199711826571 1164.25,386.42252784262774 1170.5,385.51009632935956 1176.75,388.17854144650903 1183.0,385.38390714953294 1189.25,393.2323175418885 1195.5,386.4454512565976 1201.75,386.6421444463834 1208.0,387.0406231576837 1214.25,388.7281518277738 1220.5,390.4219880436627 1226.75,393.13997489950646 1233.0,389.09333333333313" fill="none" stroke="#E5454D" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="1233.0" cy="389.09333333333313" r="3.5" fill="#E5454D"/>
+<text x="56.00" y="712.50" fill="#242424" font-family="Microsoft YaHei" font-size="16" font-weight="400">市值</text>
+<g transform="translate(100,701) scale(0.5833333333333334)" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="12" cy="12" r="10" />
+  <path d="M12 16v-4" />
+  <path d="M12 8h.01" />
+</g>
+<text x="56.00" y="751.25" fill="#737373" font-family="Microsoft YaHei" font-size="18" font-weight="400">暂无数据</text>
+<text x="478.00" y="712.50" fill="#242424" font-family="Microsoft YaHei" font-size="16" font-weight="400">市盈率（TTM）</text>
+<g transform="translate(604,701) scale(0.5833333333333334)" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="12" cy="12" r="10" />
+  <path d="M12 16v-4" />
+  <path d="M12 8h.01" />
+</g>
+<text x="478.00" y="751.25" fill="#737373" font-family="Microsoft YaHei" font-size="18" font-weight="400">暂无数据</text>
+<text x="895.00" y="712.25" fill="#242424" font-family="Microsoft YaHei" font-size="16" font-weight="400">52周区间</text>
+<g transform="translate(974,701) scale(0.5833333333333334)" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="12" cy="12" r="10" />
+  <path d="M12 16v-4" />
+  <path d="M12 8h.01" />
+</g>
+<text x="895.00" y="751.25" fill="#737373" font-family="Microsoft YaHei" font-size="18" font-weight="400">暂无数据</text>
+<polyline points="444,695 444,777" fill="none" stroke="#E9E9E9" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="857,695 857,777" fill="none" stroke="#E9E9E9" stroke-width="1" stroke-linejoin="round"/>
+<rect x="55" y="821" width="578" height="64" rx="15" fill="#F1F1F1"/>
+<g transform="translate(74,841) scale(0.9166666666666666)" fill="none" stroke="#78539E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 16v5" />
+  <path d="M16 14.639V21" />
+  <path d="M20 10.656V21" />
+  <path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15" />
+  <path d="M4 18.463V21" />
+  <path d="M8 14.656V21" />
+</g>
+<text x="112.00" y="855.75" fill="#242424" font-family="Microsoft YaHei" font-size="18" font-weight="700">盈利预期</text>
+<g transform="translate(603,847) scale(0.5416666666666666)" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m9 18 6-6-6-6" />
+</g>
+<rect x="670" y="821" width="578" height="64" rx="15" fill="#F1F1F1"/>
+<g transform="translate(689,841) scale(0.9166666666666666)" fill="none" stroke="#167B70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M13.744 17.736a6 6 0 1 1-7.48-7.48" />
+  <path d="M15 6h1v4" />
+  <path d="m6.134 14.768.866-.5 2 3.464" />
+  <circle cx="16" cy="8" r="6" />
+</g>
+<text x="727.00" y="856.25" fill="#242424" font-family="Microsoft YaHei" font-size="18" font-weight="700">每股现金质量</text>
+<g transform="translate(1218,847) scale(0.5416666666666666)" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m9 18 6-6-6-6" />
+</g>
+<rect x="55" y="944" width="259" height="34" rx="17" fill="#F1F1F1"/>
+<g transform="translate(70,953) scale(0.7083333333333334)" fill="none" stroke="#78539E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <path d="M10 9H8" />
+  <path d="M16 13H8" />
+  <path d="M16 17H8" />
+</g>
+<text x="99.00" y="964.75" fill="#242424" font-family="Microsoft YaHei" font-size="14" font-weight="400">公司资料与数据来源</text>
+<g transform="translate(288,956) scale(0.4583333333333333)" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m9 18 6-6-6-6" />
+</g>
+<defs><filter id="navShadow" x="-25%" y="-100%" width="150%" height="300%"><feGaussianBlur stdDeviation="13"/></filter></defs><rect x="359" y="1092" width="588" height="79" rx="39" fill="#000000" opacity="0.08" filter="url(#navShadow)"/>
+<rect x="359" y="1086" width="588" height="79" rx="39" fill="white"/>
+<g transform="translate(412,1103) scale(0.9583333333333334)" fill="none" stroke="#242424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+  <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+</g>
+<text x="412.00" y="1149.50" fill="#242424" font-family="Microsoft YaHei" font-size="14" font-weight="400">首页</text>
+<g transform="translate(524,1103) scale(0.9583333333333334)" fill="none" stroke="#242424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M13 17V9" />
+  <path d="M18 17V5" />
+  <path d="M3 3v16a2 2 0 0 0 2 2h16" />
+  <path d="M8 17v-3" />
+</g>
+<text x="524.00" y="1149.75" fill="#242424" font-family="Microsoft YaHei" font-size="14" font-weight="400">市场</text>
+<rect x="597" y="1093" width="106" height="66" rx="33" fill="#E5E5E5"/>
+<g transform="translate(636,1103) scale(0.9583333333333334)" fill="none" stroke="#D55B1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" />
+</g>
+<text x="636.00" y="1149.75" fill="#D55B1C" font-family="Microsoft YaHei" font-size="14" font-weight="400">自选</text>
+<g transform="translate(748,1103) scale(0.9583333333333334)" fill="none" stroke="#242424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 5v16" />
+  <path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" />
+</g>
+<text x="748.00" y="1149.75" fill="#242424" font-family="Microsoft YaHei" font-size="14" font-weight="400">研究</text>
+<g transform="translate(860,1103) scale(0.9583333333333334)" fill="none" stroke="#242424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z" />
+  <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
+</g>
+<text x="860.00" y="1149.75" fill="#242424" font-family="Microsoft YaHei" font-size="14" font-weight="400">资产</text>
+</svg>

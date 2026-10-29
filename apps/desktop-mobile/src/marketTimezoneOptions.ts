@@ -1,0 +1,22 @@
+export type MarketTimezoneOption={zone:string;label:string};
+export const marketTimezoneOptions:readonly MarketTimezoneOption[]=[
+ {zone:'UTC',label:'协调世界时'},
+ {zone:'America/New_York',label:'美国东部（纽约等）'},
+ {zone:'America/Chicago',label:'美国中部（芝加哥等）'},
+ {zone:'America/Toronto',label:'加拿大东部（多伦多）'},
+ {zone:'America/Mexico_City',label:'墨西哥（墨西哥城）'},
+ {zone:'America/Sao_Paulo',label:'巴西（圣保罗）'},
+ {zone:'Europe/London',label:'英国（伦敦）'},
+ {zone:'Europe/Paris',label:'中欧（巴黎等）'},
+ {zone:'Europe/Zurich',label:'瑞士（苏黎世）'},
+ {zone:'Africa/Johannesburg',label:'南非（约翰内斯堡）'},
+ {zone:'Asia/Dubai',label:'阿联酋（迪拜）'},
+ {zone:'Asia/Kolkata',label:'印度（孟买等）'},
+ {zone:'Asia/Shanghai',label:'中国内地'},
+ {zone:'Asia/Hong_Kong',label:'中国香港'},
+ {zone:'Asia/Singapore',label:'新加坡'},
+ {zone:'Asia/Tokyo',label:'日本（东京）'},
+ {zone:'Asia/Seoul',label:'韩国（首尔）'},
+ {zone:'Australia/Sydney',label:'澳大利亚东部（悉尼）'},
+ {zone:'Pacific/Auckland',label:'新西兰（奥克兰）'},
+];

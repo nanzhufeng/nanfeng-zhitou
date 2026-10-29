@@ -1,0 +1,99 @@
+@import "./confirmed-chrome.css";
+/* Research native-v1: independent page structure. */
+body .workspace-product .confirmed-research-page {
+  width:auto; min-width:0; margin:0 var(--canvas-gap); padding:var(--surface-pad);
+  background:#fff; border:0; border-radius:var(--surface-radius); box-shadow:none;
+  min-height:calc(100dvh - clamp(166px,19.3vw,252px)); box-sizing:border-box;
+}
+body .workspace-product .confirmed-research-heading button { display:grid; place-items:center; min-height:26px; padding:4px clamp(10px,1vw,14px); border:0; border-radius:999px; background:transparent; color:#242424; font-size:clamp(12px,1.245vw,16.25px); line-height:1.25; font-weight:400; }
+body .workspace-product .research-page-content,
+body .workspace-product .research-index-workspace,
+body .workspace-product .research-index-workspace > div,
+body .workspace-product .research-directory-view { display:block; width:auto; min-width:0; padding:0; margin:0; border:0; border-radius:0; background:transparent; box-shadow:none; }
+.research-directory-toolbar { display:flex; justify-content:space-between; align-items:center; gap:16px; margin:0 0 var(--related-gap); }
+.research-directory-toolbar > nav { display:flex; padding:2px; border-radius:999px; background:#f0f0f0; }
+body .workspace-product .research-directory-toolbar > nav > button { min-height:22px; padding:3px 12px; border:0; border-radius:999px; background:transparent; color:#242424; font-size:clamp(11px,1vw,13px); font-weight:400; line-height:1.2; }
+body .workspace-product .research-directory-toolbar > nav > button[aria-pressed=true] { color:var(--ui-accent,#d55b1c); background:#e6e6e6; font-weight:600; }
+.research-directory-actions { display:flex; gap:16px; margin-left:auto; }
+body .workspace-product .research-directory-actions > button,
+body .workspace-product .research-directory-recent > header > button { display:flex; align-items:center; justify-content:center; gap:10px; min-height:30px; padding:6px 14px; border:0; border-radius:999px; background:#f1f1f1; color:#242424; font-size:clamp(11px,1.07vw,14px); font-weight:400; line-height:1.2; }
+.research-directory-actions .workspace-icon { width:17px; height:17px; flex-shrink:0; }
+.research-directory-actions > button:first-child > svg:first-child { color:#167b70; }
+.research-directory-actions > button:nth-child(2) > svg:first-child { color:#78539e; }
+.research-directory-actions > button > svg:last-child { width:12px; margin-left:20px; color:#737373; }
+.research-directory-actions > button > svg:last-child path:first-child,
+.research-directory-date svg path:first-child,
+.research-directory-recent > button > svg path:first-child,
+.research-directory-recent > header > button > svg:last-child path:first-child { display:none; }
+.research-directory-table { width:100%; min-width:0; min-height:clamp(205px,25.6vw,334px); }
+.research-directory-columns,
+body .workspace-product .research-directory-view .research-directory-row { display:grid; grid-template-columns:25.4% 36.9% 12% 15% minmax(0,1fr); gap:0; align-items:center; width:100%; box-sizing:border-box; }
+.research-directory-columns { min-height:40px; padding:10px 0; color:#737373; font-size:clamp(11px,1.15vw,15px); }
+.research-directory-columns > span:nth-child(n+3) { text-align:center; }
+.research-directory-columns > span:last-child { text-align:left; }
+body .workspace-product .research-directory-view .research-directory-row { min-height:clamp(66px,7.73vw,101px); padding:14px 0; border:0; border-top:1px solid #e8e8e8; border-radius:0; background:#fff; box-shadow:none; color:#242424; text-align:left; font-size:clamp(12px,1.225vw,16px); font-weight:400; white-space:normal; }
+.research-directory-row > span { min-width:0; }
+.research-index-information { display:contents; }
+.research-index-information > span { min-width:0; }
+.research-company-identity { display:flex; align-items:center; gap:clamp(12px,1.5vw,20px); min-width:0; padding-right:12px; }
+.research-company-identity > img,.research-company-monogram { display:grid; place-items:center; flex-shrink:0; width:clamp(30px,3.55vw,46px); height:clamp(30px,3.55vw,46px); object-fit:contain; font-size:16px; color:#737373; border-radius:8px; }
+.research-company-monogram { background:#f4f4f4; }
+.research-company-identity > span:last-child { min-width:0; }
+body .workspace-product .research-directory-view .research-directory-row strong,
+body .workspace-product .research-directory-recent .research-company-identity strong { display:block; color:#242424; font-size:clamp(12px,1.38vw,18px); line-height:1.4; font-weight:600; overflow-wrap:anywhere; }
+body .workspace-product .research-directory-view .research-directory-row small,
+.research-company-identity small { display:block; margin-top:5px; color:#737373; font-size:clamp(10px,1.07vw,14px); line-height:1.4; font-weight:400; }
+.research-topic { padding-right:18px; }
+.research-directory-view .research-evidence { display:flex; align-items:center; justify-content:center; gap:8px; }
+.research-evidence .workspace-icon { width:16px; height:16px; color:#78539e; }
+.research-directory-row .research-status-cell { display:flex; justify-content:center; }
+.research-directory-state { display:inline-block; width:clamp(64px,8vw,104px); max-width:100%; padding:6px 8px; box-sizing:border-box; border-radius:999px; background:#f1f1f1; text-align:center; font-size:clamp(11px,1.07vw,14px); }
+body .workspace-product .research-directory-view .research-directory-row .research-directory-date { display:flex; align-items:center; justify-content:space-between; gap:8px; color:#737373; font-size:clamp(11px,1.15vw,15px); white-space:nowrap; }
+.research-directory-date .workspace-icon { width:12px; height:12px; flex-shrink:0; }
+body .workspace-product .research-directory-view .research-directory-row .research-evidence::before { content:none; }
+.research-directory-empty { color:#737373; font-size:12px; padding:22px 0; }
+body .workspace-product .research-directory-recent { padding:0; margin:clamp(28px,4.36vw,57px) 0 0; border:0; border-radius:0; background:transparent; box-shadow:none; }
+.research-directory-recent > header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 14px; }
+.research-directory-recent h2 { display:flex; align-items:center; gap:12px; margin:0; font-size:clamp(16px,1.69vw,22px); color:#242424; }
+.research-directory-recent h2 .workspace-icon { width:20px; height:20px; color:#78539e; }
+.research-directory-recent > header > button .workspace-icon:first-child { width:16px; height:16px; color:#167b70; }
+.research-directory-recent > header > button .workspace-icon:last-child { width:12px; height:12px; margin-left:24px; color:#737373; }
+body .workspace-product .research-directory-recent > button { display:grid; grid-template-columns:25.4% minmax(0,1fr) 16px; align-items:center; gap:0; min-height:clamp(64px,6.9vw,90px); width:100%; padding:14px 0; border:0; border-bottom:1px solid #e8e8e8; border-radius:0; background:#fff; color:#242424; text-align:left; font-weight:400; white-space:normal; box-shadow:none; }
+.research-directory-recent > button > span:nth-child(2) { display:flex; flex-direction:column; gap:10px; min-width:0; font-size:clamp(12px,1.225vw,16px); }
+.research-directory-recent > button > span:nth-child(2) > small { color:#737373; font-size:clamp(11px,1.07vw,14px); font-weight:400; }
+.research-directory-recent > button > svg { width:12px; height:12px; color:#737373; }
+@media(max-width:600px) {
+ .research-directory-toolbar { gap:8px; flex-wrap:wrap; }
+ .research-directory-actions { gap:8px; }
+ body .workspace-product .research-directory-actions > button { gap:6px; padding:6px 10px; }
+ .research-directory-actions > button > svg:last-child { margin-left:0; }
+ .research-directory-columns { display:none; }
+ body .workspace-product .research-directory-view .research-directory-row strong,
+ body .workspace-product .research-directory-recent .research-company-identity strong { font-size:14px; }
+ body .workspace-product .research-directory-view .research-directory-row small,
+ .research-company-identity small { font-size:12px; }
+ body .workspace-product .research-directory-view .research-directory-row { font-size:13px; }
+ .research-directory-state,.research-directory-date { font-size:12px; }
+ .research-directory-recent > button > span:nth-child(2) { font-size:13px; }
+ .research-directory-recent > button > span:nth-child(2) > small { font-size:12px; }
+ .research-directory-table { min-height:0; }
+ /* A company and its research stay side by side; metadata belongs to the right column. */
+ body .workspace-product .research-directory-view .research-index-row {grid-template-columns:minmax(116px,.95fr) minmax(0,1.3fr);align-items:start;gap:16px;padding:16px 0;}
+ .research-index-row > .research-company-identity {grid-column:1;grid-row:1;padding-right:0;gap:10px;}
+ .research-index-row > .research-index-information {grid-column:2;grid-row:1;display:grid;grid-template-columns:max-content minmax(48px,1fr) max-content;gap:6px 8px;min-width:0;}
+ .research-index-information > .research-topic {grid-column:1/-1;padding:0;}
+ .research-index-information > .research-topic > small {min-height:0;}
+ .research-index-information > .research-evidence {grid-column:1;justify-content:flex-start;align-self:center;gap:4px;font-size:11px;}
+ .research-index-information > .research-status-cell {grid-column:2;align-self:center;}
+ .research-index-information .research-directory-state {width:auto;padding:4px 8px;font-size:11px;}
+ body .workspace-product .research-directory-view .research-index-information > .research-directory-date {grid-column:3;align-self:center;gap:4px;font-size:11px;}
+ .research-directory-recent > header { flex-wrap:wrap; }
+ .research-directory-recent > header > button .workspace-icon:last-child { margin-left:0; }
+ body .workspace-product .research-directory-recent > button { grid-template-columns:minmax(0,1fr) 12px; gap:8px 12px; padding:16px 0; }
+ .research-directory-recent > button > .research-company-identity { grid-column:1; grid-row:1; padding-right:0; }
+ .research-directory-recent > button > span:nth-child(2) { grid-column:1; grid-row:2; padding-left:42px; gap:6px; overflow-wrap:anywhere; }
+ .research-directory-recent > button > svg { grid-column:2; grid-row:1 / span 2; }
+}
+
+
+body .workspace-product .research-directory-actions>.research-ai-records{white-space:nowrap;}

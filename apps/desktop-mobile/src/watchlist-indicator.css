@@ -1,0 +1,21 @@
+body .workspace-product .watchlist-indicator-view {min-width:0;margin-top:var(--watchlist-table-gap);}
+.watchlist-indicator-status {margin:3px 0 0;color:#737373;font-size:12px;line-height:1.7;}
+.watchlist-indicator-columns,body .workspace-product .watchlist-indicator-row {display:grid;grid-template-columns:minmax(0,38%) repeat(var(--indicator-count),minmax(0,1fr));gap:8px;align-items:center;min-width:0;}
+.watchlist-indicator-columns {height:44px;min-height:44px;box-sizing:border-box;padding:0 0 12px;border-bottom:1px solid #e8e8e8;color:#737373;font-size:var(--watchlist-column-size);line-height:1.5;}
+.watchlist-indicator-columns > span:not(:first-child) {text-align:center;overflow-wrap:anywhere;}
+.watchlist-indicator-entry {min-width:0;border-bottom:1px solid #ededed;}
+body .workspace-product .watchlist-indicator-row {position:relative;width:100%;min-height:var(--watchlist-row-height);padding:3px 0;border:0;border-radius:0;background:transparent;color:#242424;text-align:left;font-size:13px;font-weight:400;white-space:normal;box-shadow:none;}
+.watchlist-indicator-row .research-company-identity {min-width:0;}
+.watchlist-indicator-cell {min-width:0;text-align:center;color:#737373;overflow-wrap:anywhere;}
+.watchlist-indicator-cell > small {display:none;}
+body .workspace-product .watchlist-indicator-more {margin:0 0 3px;padding:0;border:0;border-radius:10px;background:transparent;box-shadow:none;}
+body .workspace-product .watchlist-indicator-more > summary {min-height:36px;padding:8px 10px;box-sizing:border-box;border-radius:10px;background:#f4f4f4;color:#737373;font-size:12px;line-height:20px;cursor:pointer;overflow-wrap:anywhere;}
+body .workspace-product .watchlist-indicator-more > summary:focus-visible,body .workspace-product .watchlist-indicator-row:focus-visible {outline:none;box-shadow:inset 0 0 0 2px #c4c4c4;}
+@media(max-width:600px){
+ .watchlist-indicator-columns {display:none;}
+ body .workspace-product .watchlist-indicator-row {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:4px 0;}
+ .watchlist-indicator-row > .research-company-identity {grid-column:1/-1;}
+ .watchlist-indicator-cell {display:grid;gap:2px;text-align:left;font-size:14px;line-height:1.6;}
+ .watchlist-indicator-cell > small {display:block;color:#737373;font-size:12px;}
+ body .workspace-product .watchlist-indicator-more > summary {min-height:44px;padding-block:12px;}
+}

@@ -1,0 +1,113 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'vite';
+import {createRequire} from 'node:module';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+const require=createRequire(import.meta.url);
+const {chromium}=require('C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const root=resolve('apps/desktop-mobile').replaceAll('\\','/');
+const output=resolve('.runtime/ui-implementation-20261014/assets');
+await mkdir(output,{recursive:true});
+// Only the transport boundary is synthetic. The workspace, Ledger, summary,
+// account selection, positions and analysis are the production consumers.
+const entry=`import '/src/styles.css';import '/src/compact-navigation.css';import React from 'react';import {createRoot} from 'react-dom/client';import {InvestmentWorkspace} from '/src/InvestmentWorkspace';import {Ledger} from '/src/Ledger';
+const at=Date.UTC(2026,9,13),accounts=[{id:'synthetic-usd',label:'隔离合成美元账户',currency:'USD',opening:'123.45',opening_ms:1,evidence:'SYNTHETIC'},{id:'synthetic-hkd',label:'隔离合成港币账户',currency:'HKD',opening:'987.65',opening_ms:1,evidence:'SYNTHETIC'}];
+const securities=[{instrument:'synthetic-stock',listing:'synthetic-listing',catalog:'synthetic-catalog',symbol:'SYNTEST',name:'隔离合成证券',currency:'USD',venue:'SYNTHETIC',kind:'stock',editable:false,timezone:'UTC',from_ms:1,revision:1}];
+const base={unlocked:true,readonly:false,location:'isolated-synthetic-vault',accounts,securities,files:[],receipt:null,snapshot:null};
+const report={query:{currency:'USD',at_ms:at,known_ms:at,valuation_policy:'trade_date_v2',market_offset:0,market_max_age:300000,fx_max_age:300000},fingerprint:'b'.repeat(64),status:'partial',total:null,rows:accounts.map(a=>({account:a.id,label:a.label,currency:a.currency,cash:a.opening,holdings:null,issues:['missing_quote'],converted_cash:null,converted_holdings:null}))};
+const frozen=Array.from({length:16},(_,n)=>({id:'synthetic-history-'+n,created_ms:at-n*86400000,report:{...report,query:{...report.query,at_ms:at-n*86400000},fingerprint:n.toString(16).padStart(64,'0')}}));
+window.fixture={calls:[],synthetic:true};
+async function transport(op){window.fixture.calls.push(op);if(op.action==='read'){const a=accounts.find(a=>a.id===op.account);return {...base,snapshot:{account:a,as_of_ms:at,securities,view:{cash:a.opening,cash_fact_balance:a.opening,positions:a.currency==='USD'?[{instrument:'synthetic-stock',settled_quantity:'2',unsettled_quantity:'1',book_cost:'12345678901234567890.123456789',average_cost:null,realized_pnl:'-7.123456789'}]:[]},cash_events:[],trades:[],trade_sources:{},reversible_cash_ids:[],reversible_trade_ids:[]}};}
+if(op.action==='fund_view')return {...base,fund_view:{platforms:[],accounts:[],files:[]}};
+if(op.action==='fund_orders_view')return {...base,fund_orders_view:{at_ms:at,rows:[],facts:[],holdings:['southern','ccb'].map((platform,i)=>({owner:'synthetic',account:'fund-'+i,account_label:'隔离测试账户',platform,catalog:'test-catalog',fund:'test-fund-'+i,fund_code:'TEST'+i,fund_name:'隔离测试基金'+i,currency:'CNY',orders:[],pending_orders:1,projection:{state:'ready',projection:{confirmed_shares:'100.1234',book_cost:'99.9876',realized_pnl:'2.3456',confirmed_nav:'1.2345',nav_date_ms:at,input_fingerprint:'synthetic',version:'fixture'}}}))}};
+const fundGroup={id:'synthetic-fund-group',account:'fund-0',catalog:'test-catalog',fund:'test-fund-0',label:'隔离测试基金0',fund_code:'TEST0',anchor:'synthetic-anchor',explicit_account:true};
+const fundScope={id:'synthetic-fund-scope',owner:'synthetic-mobile-assets',label:'隔离合成基金范围',cash_accounts:[],groups:[fundGroup],reason:'SYNTHETIC',confirmed_ms:at};
+if(op.action==='summary_scope_view')return {...base,summary_scope_inventory:{cash:accounts,groups:[],scopes:window.fixture.useFundScope?[fundScope]:[]}};
+if(op.action==='summary_read')return {...base,summary:{...report,query:op.query,...(window.fixture.useFundScope&&op.query.fund_scope?{fund_portfolio:{scope:fundScope,excluded_cash:accounts.map(a=>a.id),excluded_groups:['synthetic-other-fund'],nav_max_age_ms:604800000,rows:[{group:fundGroup,sources:['synthetic-source'],currency:'CNY',confirmed_shares:'100',value:'123.4567',nav:{state:'official',nav:'1.234567',nav_date_ms:at},converted:{amount:'123.4567',rate:'1',issue:null},issues:[]}]}}:{})}};
+if(op.action==='summary_history')return {...base,summary_history:frozen.map(f=>({...f,report:{...f.report,query:{...f.report.query,...window.fixture.calls.findLast(c=>c.action==='summary_read').query,at_ms:f.report.query.at_ms}}}))};
+if(op.action==='portfolio_return_history_page')return {...base,portfolio_return_history:[]};return base;}
+createRoot(document.getElementById('root')).render(<InvestmentWorkspace profile={{username:'SYNTHETIC QA',email:'fixture@local.invalid',device_id:'synthetic'}} busy={false} devices={[]} sample='' sampleEnabled={false} onCheck={()=>{}} onDevices={()=>{}} onLogout={()=>{}} onRevoke={()=>{}} onSampleChange={()=>{}} onSaveSample={()=>{}} ledger={(view,navigate,onDraftStateChange,renderHome)=><Ledger identity='隔离合成身份' identityOwner='synthetic-mobile-assets' page={view} transport={transport} onNavigate={navigate} onDraftStateChange={onDraftStateChange} renderHome={renderHome}/>}/>);`;
+const server=await createServer({root,logLevel:'error',server:{host:'127.0.0.1',port:0},plugins:[{name:'synthetic-mobile-assets',configureServer(s){s.middlewares.use(async(req,res,next)=>{if(req.url==='/'){res.setHeader('Content-Type','text/html');res.end(await s.transformIndexHtml('/',`<html><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body,#root{margin:0;height:100%;}</style><div id="root"></div><script type="module" src="/qa-assets.tsx"></script></html>`));return;}next();});},resolveId(id){if(id==='/qa-assets.tsx')return root+'/__qa_assets.tsx';},load(id){if(id===root+'/__qa_assets.tsx')return entry;}}]});
+let browser;const errors=[],checks=[];
+try{
+ await server.listen();browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
+ const page=await browser.newPage({viewport:{width:412,height:915}});page.setDefaultTimeout(7000);page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(server.resolvedUrls.local[0]);
+ const nav=page.getByRole('navigation',{name:'常用功能导航'});
+ await nav.getByRole('button',{name:'资产',exact:true}).click();
+ const overview=page.getByRole('region',{name:'券商资产与操作'}),accountArea=page.getByRole('region',{name:'券商持仓与业务'});
+ await page.getByRole('combobox',{name:'盈透展示账户',exact:true}).selectOption('synthetic-usd');
+ await page.locator('.broker-holdings-table').waitFor();
+ await page.getByRole('navigation',{name:'资产来源'}).getByRole('button',{name:'东方财富',exact:true}).click();
+ await page.getByRole('combobox',{name:'东方财富展示账户',exact:true}).selectOption('synthetic-hkd');
+ await page.waitForFunction(()=>document.querySelector('.broker-asset-summary')?.textContent.includes('987.65'));
+ assert.match(await overview.innerText(),/987\.65/);
+ await page.getByRole('navigation',{name:'资产来源'}).getByRole('button',{name:'盈透',exact:true}).click();
+ await page.locator('.broker-holdings-table').waitFor();
+ for(const width of [412,842]){
+  await page.setViewportSize({width,height:915});
+  assert.match(await overview.innerText(),/所选统计范围总资产/);assert.match(await overview.innerText(),/123\.45/);assert.match(await overview.innerText(),/缺少有效行情/);assert.doesNotMatch(await overview.innerText(),/987\.65/);
+  const position=page.locator('.broker-holdings-table');await position.scrollIntoViewIfNeeded();
+  assert.match(await position.innerText(),/12345678901234567890\.123456789/);assert.match(await position.innerText(),/-7\.123456789/);assert.match(await position.innerText(),/均价 —/);
+  const geometry=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth,cardOverflow:[...document.querySelectorAll('.broker-holdings-table td')].some(e=>e.scrollWidth>e.clientWidth+1),columns:getComputedStyle(document.querySelector('.broker-holdings-table tbody tr')).gridTemplateColumns,tableCount:document.querySelectorAll('.broker-holdings-table').length}));
+  assert.equal(geometry.overflow,false);assert.equal(geometry.cardOverflow,false);assert.equal(geometry.tableCount,1);
+  await page.screenshot({path:resolve(output,'positions-'+width+'.png')});
+  await page.locator('.asset-more-actions > summary').click();await page.getByRole('navigation',{name:'资产更多',exact:true}).getByRole('button',{name:'配置分析',exact:true}).click();const dialog=page.getByRole('dialog',{name:'资产可视化'});await dialog.waitFor();
+  assert.equal(await page.locator('.asset-overview-content').evaluate(e=>e.inert),true);
+  await dialog.getByRole('button',{name:'资产情况',exact:true}).click();await dialog.getByRole('button',{name:'全部',exact:true}).click();
+  await dialog.locator('[data-reading-source]').first().waitFor();
+  assert.equal(await dialog.locator('canvas,svg').count(),0);assert.equal(await dialog.locator('[aria-pressed="true"]').allTextContents().then(v=>v.join(',')),'资产情况,全部');
+  const sources=dialog.locator('summary');await sources.click();assert.match(await dialog.innerText(),/不代表完整历史/);await sources.click();
+  await page.screenshot({path:resolve(output,'analysis-'+width+'.png')});
+  const last=dialog.locator('[data-reading-source]').last();await last.scrollIntoViewIfNeeded();
+  const returnVisible=await dialog.getByRole('button',{name:'返回资产'}).evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;});assert.equal(returnVisible,true);
+  await dialog.getByRole('button',{name:'返回资产'}).click();
+  assert.equal(await page.locator('.asset-more-actions > summary').evaluate(e=>document.activeElement===e),true);
+  await page.locator('.asset-more-actions > summary').click();await page.getByRole('navigation',{name:'资产更多',exact:true}).getByRole('button',{name:'配置分析',exact:true}).click();assert.equal(await dialog.locator('[aria-pressed="true"]').allTextContents().then(v=>v.join(',')),'资产情况,全部');await page.keyboard.press('Escape');
+  checks.push({width,geometry,returnVisible,selectionPreserved:true});
+ }
+ await page.evaluate(()=>{window.fixture.useFundScope=true});
+ await page.getByRole('navigation',{name:'资产来源'}).getByRole('button',{name:'基金',exact:true}).click();
+ const funds=page.locator('.fund-asset-workspace');await funds.getByRole('table',{name:'精确账户基金持仓'}).waitFor();
+ assert.equal(await page.locator('.investment-main').evaluate(e=>e.scrollTop),0,'first visit must not inherit the previous asset page scroll');
+ assert.equal(await funds.locator('tbody tr').count(),2);
+ await funds.locator('.fund-market-values').getByText('123.4567',{exact:true}).first().waitFor();
+ assert.equal(await funds.locator('.fund-return-values > div').count(),3);
+ await funds.locator('.asset-more-actions > summary').click();
+ await funds.getByRole('navigation',{name:'基金更多'}).getByRole('button',{name:'来源与口径',exact:true}).click();
+ await funds.getByLabel('基金统计范围',{exact:true}).waitFor();
+ assert.equal(await funds.getByLabel('基金统计范围',{exact:true}).inputValue(),'synthetic-fund-scope');
+ await funds.getByRole('button',{name:'返回基金汇总',exact:true}).click();
+ await funds.getByRole('navigation',{name:'基金业务'}).getByRole('button',{name:'持仓',exact:true}).click();
+ await funds.getByLabel('基金持仓平台筛选',{exact:true}).selectOption('southern');assert.equal(await funds.locator('tbody tr').count(),1);
+ assert.match(await funds.locator('tbody').innerText(),/100\.1234/);assert.match(await funds.locator('tbody').innerText(),/99\.9876/);
+ await funds.getByLabel('基金持仓平台筛选',{exact:true}).selectOption('');
+ for(const width of [412,842]){
+  await page.setViewportSize({width,height:915});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  const actions=await funds.locator('.asset-primary-actions > button,.asset-primary-actions > details').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return {x:r.x+r.width/2,width:r.width}}));
+  assert.ok(Math.abs((actions[1].x-actions[0].x)-(actions[2].x-actions[1].x))<1,'action centres must be equally spaced');
+  await page.screenshot({path:resolve(output,'funds-'+width+'.png')});
+ }
+ await funds.getByRole('button',{name:'资产变动',exact:true}).click();
+ assert.equal(await funds.locator('details[aria-label="基金结算与现金衔接"]').evaluate(e=>e.open),true);
+ await funds.getByRole('button',{name:'记录交易',exact:true}).click();
+ await funds.getByRole('button',{name:'读取基金候选与投影',exact:true}).click();
+ await funds.getByLabel('基金申请理由',{exact:true}).fill('隔离界面草稿，不提交');
+ await funds.getByRole('navigation',{name:'基金业务'}).getByRole('button',{name:'持仓',exact:true}).click();
+ await funds.getByRole('navigation',{name:'基金业务'}).getByRole('button',{name:'交易确认',exact:true}).click();
+ assert.equal(await funds.getByLabel('基金申请理由',{exact:true}).inputValue(),'隔离界面草稿，不提交');
+ await funds.getByRole('button',{name:'导入记录',exact:true}).click();
+ await funds.getByRole('button',{name:'读取基金平台与资料历史',exact:true}).waitFor();
+ await funds.getByRole('navigation',{name:'基金业务'}).getByRole('button',{name:'底层暴露',exact:true}).click();
+ await page.getByRole('navigation',{name:'资产来源'}).getByRole('button',{name:'东方财富',exact:true}).click();
+ await accountArea.getByRole('button',{name:'查看隔离合成港币账户账户与来源',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('.workspace-product')?.getAttribute('data-page')==='holdings');
+ assert.equal(await page.locator('[aria-label="账户与录入管理"] select').first().inputValue().catch(()=>page.locator('.workspace-ledger select').first().inputValue()),'synthetic-hkd');
+ const calls=await page.evaluate(()=>window.fixture.calls);
+ const unexpected=calls.filter(c=>c.action==='unlock'||(c.action.startsWith('ai_')&&c.action!=='ai_view')||/(?:^|_)(confirm|save|preview)(?:$|_)/.test(c.action)).map(c=>c.action);
+ assert.deepEqual(unexpected,[],'asset navigation must not request finance writes or AI');
+ assert.deepEqual(errors,[]);
+ await writeFile(resolve(output,'receipt.json'),JSON.stringify({ok:true,scope:'production workspace and Ledger with isolated synthetic transport; no real assets or native authentication verification',checks,accountSourceDrilldown:'synthetic-hkd',noFinanceWrites:true,errors},null,2));
+ console.log(JSON.stringify({ok:true,viewports:[412,842],accountSourceDrilldown:true,selectionPreserved:true,noFinanceWrites:true,errors,receipt:resolve(output,'receipt.json')}));
+}finally{await browser?.close();await server.close();}

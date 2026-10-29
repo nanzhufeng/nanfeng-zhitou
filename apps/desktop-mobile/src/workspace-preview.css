@@ -1,0 +1,7 @@
+body .workspace-product .workspace-preview-panel.workspace-form-layout {margin:20px 0;padding:0;border:0;border-radius:0;background:#fff;box-shadow:none;min-width:0;}
+body .workspace-product .workspace-preview-panel > header h3 {margin:0 0 20px;font-size:18px;color:#242424;}
+.workspace-preview-panel > footer {margin-top:24px;display:grid;gap:16px;}
+body .workspace-product .workspace-preview-panel > footer .workspace-form-actions {margin:0;}
+body .workspace-product .workspace-preview-panel button {border:0;border-radius:10px;min-height:var(--form-control-height);background:#ededed;color:#242424;overflow:hidden;}
+body .workspace-product .workspace-preview-panel button:disabled {background:#f5f5f5;color:#929292;}
+body .workspace-product .workspace-preview-panel .workspace-preview-sources {margin:20px 0;padding:0;border:0;border-radius:0;background:transparent;}

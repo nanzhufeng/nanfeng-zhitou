@@ -1,0 +1,21 @@
+source_id: replace-me
+name: replace-me
+provider: replace-me
+data_types: [quote]
+markets: []
+update_frequency: null
+official_delay: null
+timezone: null
+reliability_level: unknown
+cost: null
+rate_limits: null
+license:
+  personal_use: UNKNOWN
+  commercial_display: UNKNOWN
+  cache_allowed: UNKNOWN
+  redistribution_allowed: UNKNOWN
+health:
+  status: candidate
+  last_contract_test: null
+fallback_sources: []
+notes: ''

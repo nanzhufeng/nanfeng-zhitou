@@ -1,0 +1,9 @@
+import {WorkspaceContentHeading} from './WorkspaceContentHeading';
+import {WorkspaceRecordFields} from './WorkspaceRecordFields';
+import {WorkspaceFormActions} from './WorkspaceFormActions';
+import './privacy-settings-view.css';
+export function PrivacySettingsView({guest,hidden=false,ready=false,acknowledged=false,busy=false,saving=false,saveDisabled=true,error='',notice='',onAcknowledged,onToggle}:{guest:boolean;hidden?:boolean;ready?:boolean;acknowledged?:boolean;busy?:boolean;saving?:boolean;saveDisabled?:boolean;error?:string;notice?:string;onAcknowledged?:(value:boolean)=>void;onToggle?:()=>void}){
+ return <div className="privacy-settings-view workspace-form-layout"><section className="privacy-settings-surface preference-settings-card"><WorkspaceContentHeading icon="shield" title="资料保护" description="普通资料独立保存在本机；私人资产与金融资料由加密库和系统验证保护。"/><WorkspaceRecordFields rows={[["普通资料",'首页、市场、自选与公共研究无需账号与资产解锁'],["私人资料",'资产及私人金融资料需系统验证与资料库授权']]}/></section>
+  <section className="privacy-settings-surface preference-settings-card"><WorkspaceContentHeading icon={guest?'eye-off':'sliders'} title={guest?'授权范围':'财务内容显示'}/>{guest?<><p>访客页面不读取私人资产。普通研究、自选与本地偏好可直接使用。</p><p>导入文件不会自动授权外部连接。</p></>:<><p>{!ready?'尚未读取当前身份设置，不能保存隐私选择。':hidden?'已隐藏当前身份的财务内容。':'当前身份的财务内容可见。'}</p><p>隐藏时不渲染账本、报表、列表及导出入口；身份信息与设置仍可见。此设置保存在当前身份的加密资料库。</p><p>隐藏仅作用于本软件界面，不影响系统截屏或已确认记录。</p>{!hidden&&<label className="workspace-privacy-confirm"><input type="checkbox" aria-label="确认隐藏会丢弃未保存草稿" checked={acknowledged} disabled={busy||saving} onChange={event=>onAcknowledged?.(event.target.checked)}/>隐藏会丢弃未保存草稿与未确认预览；已确认的金融记录仍保留在加密库。我已核对并同意丢弃。</label>}<WorkspaceFormActions><button type="button" disabled={saveDisabled} onClick={onToggle}>{saving?'正在保存…':hidden?'显示财务内容':'隐藏财务内容'}</button></WorkspaceFormActions>{error&&<p role="alert">{error}；保存结果未确认，请先重读当前身份设置。</p>}{notice&&<p role="status">{notice}</p>}</>}</section>
+ </div>;
+}

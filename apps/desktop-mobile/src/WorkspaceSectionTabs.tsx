@@ -1,0 +1,4 @@
+import './workspace-section-tabs.css';
+import './workspace-control-shapes.css';
+/** Shared section navigation; page owners retain routing and selected state. */
+export function WorkspaceSectionTabs({label,items,value,onChange,className='',secondary=false,disabled=false,currentPage=false}:{label:string;items:readonly string[];value:string;onChange:(value:string)=>void;className?:string;secondary?:boolean;disabled?:boolean;currentPage?:boolean}){return <nav className={`workspace-section-tabs ${secondary?'is-secondary':''} ${className}`} aria-label={label}>{items.map(item=><button type="button" key={item} data-label={item} disabled={disabled} aria-pressed={currentPage?undefined:value===item} aria-current={currentPage&&value===item?'page':undefined} onClick={()=>onChange(item)}><span>{item}</span></button>)}</nav>;}

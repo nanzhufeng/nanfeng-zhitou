@@ -1,0 +1,64 @@
+#[test]
+fn g11_normal_research_publication_versions_reopen_and_downstream_reference() {
+    use nanfeng_core::research::*;
+    let (_temp, mut r, p) = runtime();
+    r.mode = "offline".into();
+    let send = |r: &mut Runtime<Keys>, operation| r.act(Request::Finance {
+        key: p.key(), access_id: r.access_id.clone(), operation: Box::new(operation),
+    });
+    send(&mut r, crate::ledger::Request::Open { create: true }).unwrap();
+    let (selection, _) = seed_published_thesis(&mut r, &p);
+    send(&mut r, crate::ledger::Request::ResearchView { selection: selection.clone() }).unwrap();
+    let before = r.finance_result.as_ref().unwrap().research_view.as_ref().unwrap().clone();
+    let old = before.report.publications[0].clone();
+    let old_bytes = serde_json::to_vec(&old).unwrap();
+    let mut candidate = old.frozen_candidate.clone();
+    candidate.id = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee".into();
+    candidate.base_publication = Some(old.id.clone());
+    candidate.created_ms = clock();
+    candidate.title = "G11 revised human research".into();
+    candidate.body = "Revenue needs a cost countercheck; retain the prior frozen version.".into();
+    send(&mut r, crate::ledger::Request::ResearchSave { fact: Box::new(ResearchFact::Candidate(candidate.clone())), authorized: true }).unwrap();
+    send(&mut r, crate::ledger::Request::ResearchView { selection: selection.clone() }).unwrap();
+    let ready = r.finance_result.as_ref().unwrap().research_view.as_ref().unwrap().clone();
+    let prepare = || crate::ledger::Request::ResearchPrepare { candidate_id: candidate.id.clone(), reason: "Human reviewed revised evidence".into() };
+    send(&mut r, prepare()).unwrap();
+    let cancelled = r.finance_result.as_ref().unwrap().research_preview.as_ref().unwrap().clone();
+    send(&mut r, crate::ledger::Request::ResearchFinish { token: cancelled.token.clone(), publish: false, confirmed: false }).unwrap();
+    assert!(r.finance_result.as_ref().unwrap().research_publication.is_none());
+    send(&mut r, crate::ledger::Request::ResearchView { selection: selection.clone() }).unwrap();
+    assert_eq!(r.finance_result.as_ref().unwrap().research_view.as_ref().unwrap().report.publications.len(), 1);
+    send(&mut r, prepare()).unwrap();
+    let preview = r.finance_result.as_ref().unwrap().research_preview.as_ref().unwrap().clone();
+    assert_eq!(preview.publication.version, 2);
+    assert_eq!(preview.publication.frozen_candidate, candidate);
+    send(&mut r, crate::ledger::Request::ResearchFinish { token: preview.token.clone(), publish: true, confirmed: true }).unwrap();
+    let publication = r.finance_result.as_ref().unwrap().research_publication.as_ref().unwrap().clone();
+    assert_eq!(*publication, preview.publication);
+    assert!(send(&mut r, crate::ledger::Request::ResearchFinish { token: preview.token.clone(), publish: true, confirmed: true }).is_err());
+    send(&mut r, crate::ledger::Request::ResearchView { selection: selection.clone() }).unwrap();
+    let published = r.finance_result.as_ref().unwrap().research_view.as_ref().unwrap().clone();
+    assert_eq!(published.report.publications.len(), 2);
+    assert_eq!(serde_json::to_vec(&published.report.publications[0]).unwrap(), old_bytes);
+    assert_eq!(published.report.latest_publication.as_ref().unwrap(), publication.as_ref());
+    send(&mut r, crate::ledger::Request::ResearchDecision { publication_id: old.id.clone(), stage: DecisionStage::Plan, rationale: "Keep the original decision reference".into(), context: "Independent old-version reference".into(), confirmed: true }).unwrap();
+    send(&mut r, crate::ledger::Request::ResearchDecision { publication_id: publication.id.clone(), stage: DecisionStage::Decision, rationale: "Use revised research explicitly".into(), context: "Independent revised-version reference".into(), confirmed: true }).unwrap();
+    send(&mut r, crate::ledger::Request::ResearchView { selection: selection.clone() }).unwrap();
+    let with_decisions = r.finance_result.as_ref().unwrap().research_view.as_ref().unwrap().clone();
+    assert_eq!(with_decisions.report.decisions.len(), 2);
+    assert!(with_decisions.report.decisions.iter().any(|d|d.publication_id==old.id&&d.publication_fingerprint==fingerprint(&old)));
+    assert!(with_decisions.report.decisions.iter().any(|d|d.publication_id==publication.id&&d.publication_fingerprint==fingerprint(publication.as_ref())));
+    r.lock();
+    assert!(send(&mut r, crate::ledger::Request::ResearchView { selection: selection.clone() }).is_err());
+    r.act(Request::Offline { key: p.key() }).unwrap();
+    send(&mut r, crate::ledger::Request::Open { create: false }).unwrap();
+    send(&mut r, crate::ledger::Request::ResearchView { selection }).unwrap();
+    let reopened = r.finance_result.as_ref().unwrap().research_view.as_ref().unwrap();
+    assert!(reopened.facts == with_decisions.facts);
+    assert_eq!(reopened.report.publications, with_decisions.report.publications);
+    assert_eq!(reopened.report.decisions, with_decisions.report.decisions);
+    assert_eq!(reopened.evidence_fingerprints, with_decisions.evidence_fingerprints);
+    assert_eq!(reopened.publication_fingerprints, with_decisions.publication_fingerprints);
+    assert!(reopened.report.request.as_of_ms >= with_decisions.report.request.as_of_ms);
+    println!("G11_PUBLICATION_NATIVE={}", serde_json::json!({"before":before,"ready":ready,"preview":preview,"publication":publication,"published":published,"reopened":reopened,"oldBytesPreserved":true,"downstreamBothVersions":true}));
+}

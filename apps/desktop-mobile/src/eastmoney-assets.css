@@ -1,0 +1,14 @@
+.eastmoney-assets{display:grid;gap:16px;color:var(--text-primary,#252525)}
+.em-summary,.em-holdings,.em-import,.em-empty{background:#fff;border:1px solid #e5e7e7;border-radius:20px;padding:20px;margin-bottom:16px}
+.em-summary>header,.em-holdings>header,.em-holdings article>header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.em-summary h1,.em-holdings h2{font-size:17px;margin:0;font-weight:650}.em-total{display:block;font-size:34px;font-variant-numeric:tabular-nums;margin:12px 0 4px}.em-summary time{font-size:12px;color:#777}
+.em-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;background:#f7f7f7;padding:16px 8px;border-radius:14px;margin-top:18px}.em-metrics small,.em-row-values small{display:block;font-size:12px;margin-top:5px}.em-metrics small{color:#777;margin:0 0 6px}.em-metrics strong{font-size:17px}
+.em-column-heads,.em-row-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:right}.em-column-heads{margin:12px 0 6px}.em-column-heads button{padding:8px 0;min-width:0;text-align:right;font-size:12px;color:#777}.em-column-heads span{margin-left:3px}
+.em-holdings article{padding:14px 0;border-top:1px solid #ededed}.em-holdings article>header strong{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.em-holdings article>header span,.em-holdings>header span{font-size:12px;color:#777;white-space:nowrap}.em-row-values{margin-top:12px;font-variant-numeric:tabular-nums}.em-row-values strong{font-size:16px}.em-row-values small{color:inherit}.em-row-values>div:first-child small{color:#777}
+.em-positive{color:#c83e3a!important}.em-negative{color:#16805c!important}.em-more{display:block;margin:12px 0 0 auto}
+@media(max-width:600px){.em-summary,.em-holdings,.em-import,.em-empty{padding:16px;border-radius:16px}.em-metrics strong{font-size:15px}.em-row-values strong{font-size:14px}}
+
+body .investment-workspace.workspace-product .eastmoney-assets button{color:#343434;background:transparent;border:0;border-radius:10px;box-shadow:none;min-height:36px;padding:7px 10px;font-weight:500}
+body .investment-workspace.workspace-product .eastmoney-assets .em-column-heads button{color:#707070;padding:7px 0;text-align:right;font-size:12px}
+body .investment-workspace.workspace-product .eastmoney-assets .em-import>button{color:#b9500a;background:#f4ede7;border:1px solid #eddfd2}
+@media(pointer:coarse){body .investment-workspace.workspace-product .eastmoney-assets button{min-height:44px}}

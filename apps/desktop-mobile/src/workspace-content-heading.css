@@ -1,0 +1,10 @@
+body .workspace-product header.workspace-content-heading {display:flex;align-items:flex-start;gap:12px;margin:0 0 16px;padding:0;border:0;background:transparent;min-width:0;}
+body .workspace-product header.workspace-content-heading[hidden] {display:none;}
+.workspace-content-heading-content {flex:1;min-width:0;}
+.workspace-content-heading-actions {flex-shrink:0;max-width:50%;}
+body .workspace-product header.workspace-content-heading > svg {width:20px;height:20px;flex-shrink:0;margin-top:3px;color:#737373;}
+body .workspace-product header.workspace-content-heading :is(h2,h3),#settings-data .workspace-content-heading :is(h2,h3) {margin:0;color:#242424;font-size:18px;line-height:26px;font-weight:700;overflow-wrap:anywhere;}
+body .workspace-product header.workspace-content-heading .workspace-content-heading-description {margin:8px 0 0;color:#737373;font-size:12px;line-height:20px;overflow-wrap:anywhere;}
+@media(max-width:600px){body .workspace-product header.workspace-content-heading :is(h2,h3),#settings-data .workspace-content-heading :is(h2,h3) {font-size:16px;line-height:24px;}body .workspace-product header.workspace-content-heading > svg {width:18px;height:18px;}}
+
+body .workspace-product header.workspace-content-heading :is(h2,h3):focus {outline:0;}

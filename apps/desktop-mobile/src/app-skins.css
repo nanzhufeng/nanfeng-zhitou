@@ -1,0 +1,26 @@
+/* Recipes only change the header treatment. Financial content remains opaque white. */
+/* One artwork canvas: never restart/crop the illustration inside the sticky bar.
+   The solid top fade shares its color with Android chrome and the sticky toolbar. */
+body .investment-workspace.workspace-product[data-skin]:not([data-skin=classic]) .investment-main{background-color:#fff;background-image:linear-gradient(180deg,var(--skin-top) 56px,transparent 105px),linear-gradient(180deg,transparent 170px,#fff 330px),var(--skin-art);background-repeat:no-repeat;background-position:center top;background-size:100% 330px,100% 330px,100% 330px;}
+body .investment-workspace.workspace-product[data-skin]:not([data-skin=classic]) .investment-topbar{background-color:var(--skin-top);background-image:none;color:var(--skin-ink);border:0;box-shadow:none;}
+body .investment-workspace.workspace-product[data-skin]:not([data-skin=classic]) .investment-topbar :is(h1,h2,.mobile-brand>strong,.research-choice-trigger,.topbar-meta button,.mobile-search-toggle){color:var(--skin-ink);}
+body .investment-workspace.workspace-product[data-skin]:not([data-skin=classic]) .workspace-ledger:has(.asset-overview-content .confirmed-broker-page){background:transparent;}
+body .investment-workspace.workspace-product[data-skin]:not([data-skin=classic]) .portfolio-total-summary{color:var(--skin-ink);}
+body .investment-workspace.workspace-product[data-skin]:not([data-skin=classic]) .portfolio-total-summary :is(.research-choice-trigger,header>button){color:var(--skin-ink);}
+body .investment-workspace.workspace-product[data-skin]:not([data-skin=classic]) :is(.investment-topbar,.portfolio-total-summary) :is(.dropdown-chevron,.workspace-icon){color:inherit;}
+body .workspace-product .app-skin-entry{display:grid;grid-template-columns:1fr 88px 20px;align-items:center;gap:16px;width:100%;min-height:88px;padding:16px 20px;border:0;border-radius:16px;background:transparent;color:#242424;text-align:left;}
+.app-skin-entry .app-skin-thumbnail{display:block;width:88px;height:54px;border-radius:10px;background:var(--skin-top) var(--skin-art) right center/cover;box-shadow:inset 0 0 0 1px #0000000a;}
+.app-skin-entry>span:first-child small{color:#747474;}
+.app-skin-entry>span:first-child{display:grid;gap:5px;}.app-skin-entry small{font-size:12px;}.app-skin-entry strong{font-size:18px;font-weight:600;}.app-skin-entry>span:last-child{font-size:26px;}
+.app-skin-dialog{box-sizing:border-box;width:min(92vw,540px);max-height:calc(100dvh - 48px);margin:auto;padding:20px 16px 16px;border:0;border-radius:22px;background:#fff;color:#292929;box-shadow:0 10px 40px #0002;overflow:auto;font-family:inherit;}
+.app-skin-dialog::backdrop{background:#0005;backdrop-filter:blur(5px);}
+.app-skin-dialog h2{font-size:20px;line-height:1.4;margin:0 4px 6px;}.app-skin-dialog>p{font-size:13px;color:#737373;margin:0 4px 14px;}
+.app-skin-wheel{position:relative;height:276px;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;padding:92px 10px;scrollbar-width:none;perspective:700px;touch-action:pan-y;}
+.app-skin-wheel::-webkit-scrollbar{display:none;}
+.app-skin-wheel:focus-visible{outline:2px solid #b9c6c5;outline-offset:-2px;border-radius:16px;}
+.app-skin-option{height:92px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;padding:16px 20px;scroll-snap-align:center;scroll-snap-stop:always;border:2px solid transparent;border-radius:16px;background:var(--skin-top) var(--skin-art) center/cover;color:var(--skin-ink);transform:scale(.9);opacity:.64;transition:transform .16s,opacity .16s;cursor:pointer;}
+.app-skin-option[aria-selected=true]{transform:scale(1);opacity:1;border-color:#c28b52;}
+.app-skin-option>span:first-child{display:grid;gap:6px;}.app-skin-option strong{font-size:18px;font-weight:600;}.app-skin-option small{font-size:12px;}.app-skin-check{font-size:22px;}
+.app-skin-footer{display:flex;align-items:center;justify-content:space-between;margin:14px 4px 0;color:#666;font-size:13px;gap:12px;}
+.app-skin-footer button{min-height:44px;padding:10px 24px;background:#eee;color:#292929;border:0;border-radius:999px;font:inherit;}
+@media(prefers-reduced-motion:reduce){.app-skin-option{transition:none;}}

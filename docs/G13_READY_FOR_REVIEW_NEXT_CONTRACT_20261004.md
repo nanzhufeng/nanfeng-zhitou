@@ -1,0 +1,28 @@
+# G12 收口后的下一主要客户端能力
+
+2026-10-04，前继01a10655-b3e0-7de2-b525-7d6dd744a8ca、原主线01a08ba0-6c5c-7be1-939c-23b22d970eac。产品操作已在context58.93阶段结束；仅静态收口与派发。先完整读G12_SELL_TOTAL_RETURN_UI_CHECKPOINT_20261004.md；该轮UI7/7、tsc0、普通App809输入零差与6110响应/hiddenhelper/finally已通过。全部1254原WIP保留，新增正常卖后测试与G12检查点后1256WIP。不要用旧EXE76470638冒最后来源展示修复；当前EXE56D78044/resources173617C1。
+
+## 已确认旧能力与当前较大缺层
+
+完整读V07_DIRECT_EQUITY_MODELS_WINDOWS_VALIDATION.md：2026-09-12已有PE及股权FCF的完整隔离Debug/foundation-probe正常表单、候选、人工发布、重启与加密恢复只读；核心算法非缺代码。原ValuationCandidateForm.interaction.mjs也有正常PE表单、保存不确定状态精确重读、公共财务证据筛选。下一不重复两模型算法，也不声称首次实现。
+
+完整读G13_ORDINARY_RELEASE_DCF_REOPEN_RECEIPT_20261001.md及G13_ORDINARY_RELEASE_OPPORTUNITY_REOPEN_RECEIPT_20261001.md：旧普通DCF已正常发布与重登；旧普通机会链有精确零持仓来源→Unknown门禁→人工观察→watch决定→重登。旧普通收据明确ReadyForReview全部门禁尚未验，因此下一较大能力选择**当前原普通客户端的完整条件机会正常链**，不是刷新旧PE/FCF模型矩阵。
+
+Valuation拥有规则，financial_summary/Ledger拥有冻结组合来源，Research拥有公共证据，Journal拥有人工决定。先用真实源码及历史收据排除该正常主链已有完整绿的可能；若已具完整当前证据，则回原完整24选择更大本地主能力，不堆本能力字段排列。
+
+## 具体原入口与可复用证据
+
+- 原OpportunityObservationForm.tsx::createOpportunityObservation：本人正常选择精确正式估值、适用公共价格证据、Thesis健康/证据质量/财报/冷静期、含费税预算、最低现金保留、可执行流动性、仓位与集中度上限；页面提交的investable_cash/portfolio_value/position_value/concentration_value均null，必须由冻结来源推导，不能在UI伪造金额。
+- 原ValuationPanel.tsx的valuation_portfolio_source、valuation_concentration_inventory和valuation_observation_from_summary[_concentration]_prepare；ledger.rs对应ValuationPortfolioSource、ValuationConcentrationInventory、ValuationObservationFromSummaryPrepare/ConcentrationPrepare、ValuationObservationFinish。必须保原summary_id与显式完整类别映射，不绕开来源门禁。
+- 原crates/storage/tests/identity_workspace_contract.rs::identity_valuation_publication_observation_tokens_and_recovery（3864起，ReadyForReview断言4242/4257）已有完整存储全条件和恢复；crates/storage/tests/valuation_contract.rs及valuation_process_contract.rs也已有ready报告。窄读此真实原合同，复用公开source/observations构造，不重跑整个大型旧文件。
+- 原Native identity_client.rs::valuation_candidate（4797）和exercise_valuation_publication_tokens已有真实研究/候选/人工发布helper；valuation_publication_and_observation_tokens_readonly_lock（6387）当前观察是Unknown，仅令牌与门禁，不冒完整ReadyForReview。seeded_watch_runtime是调度夹具，不冒正常机会来源。原Native已有helper可复用，但任何保存后的实际输出都必须从唯一原成功log提取，不能手造UI DTO或无条件回不匹配预览。
+
+目标闭环：原Runtime正式估值/真实本地合成公共证据及冻结组合→独立金标核每条条件与ReadyForReview→原正常OpportunityObservationForm完整outgoing draft/source request核对→本人确认/精确报告→原TypedDecisionPanel人工决定引用该精确机会→锁/Offline/Open及完整冻结重开。合成资料明确合成，不说真实报价或投资建议准确率；不自动交易、不填造实际成交。只在出现真实红灯时修复唯一负责链；若没有缺陷，完成当前Native/UI/App证据即回完整24。
+
+## 保护与交接
+
+本轮g12-sell-ui-evidence-01.json 21项零差；prior原28仅featureReviewCatalog及三入口prepend预期差，原Native日志/actual03/卖后actual01保。startup三入口1022030/192776/184156及44组全部suffix保、原24行、25保护330正式零差。G12新来源类型/两shared renderer export没有改变算法或正式数据；Git总diff含更早WIP，不能全部归本轮。新contract文档是路由，不替代原G12检查点或重写历史。
+
+唯一旧g10-reinvestment-v2-adjacent.log SHA119cefea仍未恢复，historicalLogProtectionPassed=false/singleLogKnownExceptionAuthorized=true只限旧事故；不重采manifest不冒恢复。workflow hard_errors=[]。真实本人GUI、新Key、来源许可/准确率、可信锚、异机、安装签名发布只跳具体缺层；G03Windows新Key8P0禁旧A/B/清910/明文Sessionfallback；922/910及873未归属不冒满可删。房产私募保险首版不做，所有connectedAndroidTest永久禁。
+
+所有shell显式真实checkout或apps/desktop-mobile；禁父Git、subagent/并行coder/worktree/reset/clean/缓存复制。手工apply_patch改源码/测试/文档/临时脚本；CURRENT_HANDOFF混CRLF/LF只真首行字节prepend，全部suffix保。Rust固定D/cache/jobs1/8MiB/testthreads1/真实taskArgs/LASTEXITCODE/finally，Node2048单进程concurrency1，内存/timeout停排查。后继先等.runtime/g12-sell-ui-handoff-ready-01.json，再真实env CODEX_THREAD_ID与原主线双ID模型校验exit0/targetVerified；先三入口bytes/lines和byte0约5KB分call读，再完整24/串行图/MC00/06/12/13。context_gate先rg --files定位当日自身rollout位置参数，60只静态收口、70前同实际模型唯一后继；不因rawTokens派发。主线仅只读协调，任务消息不授权回信；继续完整G01–G24，不能以当前检查点、prompt或局部绿结束。

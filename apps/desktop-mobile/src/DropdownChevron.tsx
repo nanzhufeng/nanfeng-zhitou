@@ -1,0 +1,1 @@
+export function DropdownChevron(){return <svg className="dropdown-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 8 4 4 4-4"/></svg>}

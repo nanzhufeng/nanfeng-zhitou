@@ -1,0 +1,142 @@
+@import './confirmed-chrome.css';
+body .workspace-product .ordinary-watchlist.watchlist-workspace { display:block; margin:0; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; }
+body .workspace-product .watchlist-confirmed-page { --watchlist-table-gap:clamp(14px,1.61vw,21px); --watchlist-row-height:clamp(66px,7.12vw,93px); --watchlist-column-size:clamp(11px,1.15vw,15px); width:auto; min-width:0; margin:0; min-height:calc(100dvh - clamp(166px,19.3vw,252px)); padding:var(--surface-pad); background:#fff; border:0; border-radius:var(--surface-radius); box-shadow:none; box-sizing:border-box; }
+body .workspace-product .watchlist-confirmed-page > .workspace-module-heading { margin-bottom:clamp(14px,1.76vw,23px); }
+.watchlist-primary-toolbar { display:flex; align-items:center; gap:clamp(20px,4.13vw,54px); }
+.watchlist-primary-toolbar > nav { display:flex; flex-wrap:wrap; gap:2px; padding:3px; width:fit-content; background:#f0f0f0; border-radius:999px; }
+body .workspace-product .watchlist-primary-toolbar > nav > button { min-height:22px; padding:2.5px 10.5px; background:transparent; color:#242424; border:0; border-radius:999px; font-size:clamp(11px,1vw,13px); font-weight:400; line-height:1.3; }
+body .workspace-product .watchlist-primary-toolbar > nav > button[aria-pressed=true] { background:#e5e5e5; color:var(--ui-accent,#d55b1c); font-weight:600; }
+.watchlist-toolbar-actions { display:flex; gap:15px; margin-left:auto; padding-right:clamp(14px,1.84vw,24px); }
+body .workspace-product .watchlist-toolbar-actions > button { display:flex; align-items:center; gap:10px; min-width:83px; min-height:30px; padding:6px 14px; background:#f1f1f1; border:0; border-radius:999px; color:#242424; font-size:clamp(11px,1.07vw,14px); font-weight:400; line-height:1.3; }
+.watchlist-toolbar-actions svg { width:16px; height:16px; color:#167b70; }.watchlist-toolbar-actions button:nth-child(2) > svg { color:#78539e; }
+.watchlist-quotes-table { margin-top:var(--watchlist-table-gap); }
+.watchlist-quotes-columns,body .workspace-product .watchlist-confirmed-page .watchlist-quote-row { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(90px,1fr) minmax(76px,.65fr) minmax(84px,.7fr); align-items:center; gap:0; width:100%; box-sizing:border-box; }
+.watchlist-quotes-columns { height:44px; padding:0 0 12px; color:#737373; font-size:var(--watchlist-column-size); line-height:1.5; }
+.watchlist-quotes-columns > span:nth-child(3),.watchlist-quotes-columns > span:nth-child(4) { justify-self:end; }
+.watchlist-quotes-columns > span:nth-child(4) { padding-right:8px; }
+body .workspace-product .watchlist-quotes-columns button { display:flex; align-items:center; gap:10px; min-height:24px; padding:0; border:0; border-radius:8px; color:#737373; background:transparent; font-size:inherit; font-weight:400; }
+.watchlist-quotes-columns button > span { line-height:6px; font-size:13px; }
+body .workspace-product .watchlist-confirmed-page .watchlist-quote-entry { margin:0; padding:0; border:0; border-top:1px solid #e8e8e8; border-radius:0; background:transparent; box-shadow:none; }
+body .workspace-product .watchlist-confirmed-page .watchlist-quote-entry:last-child { border-bottom:1px solid #e8e8e8; }
+.watchlist-confirmed-page .research-company-identity > span:last-child { min-width:0; overflow-wrap:anywhere; }
+body .workspace-product .watchlist-confirmed-page .watchlist-quote-row { min-height:var(--watchlist-row-height); padding:14px 0; border:0; border-radius:0; background:#fff; color:#242424; box-shadow:none; text-align:left; font-weight:400; white-space:normal; }
+.watchlist-confirmed-page .research-company-identity { display:flex; align-items:center; gap:clamp(12px,1.379vw,18px); min-width:0; padding:0 12px 0 0; }
+.watchlist-confirmed-page .research-company-identity > img,.watchlist-confirmed-page .research-company-monogram { display:grid; place-items:center; width:clamp(30px,4.135vw,54px); height:clamp(30px,3.829vw,50px); flex-shrink:0; object-fit:contain; }
+.watchlist-confirmed-page .research-company-identity strong { display:block; color:#242424; font-size:clamp(14px,1.455vw,19px); font-weight:700; line-height:1.4; }
+.watchlist-confirmed-page .research-company-identity small { display:block; margin-top:7px; color:#737373; font-size:clamp(12px,1.07vw,14px); line-height:1.4; }
+.watchlist-row-trend { display:block; color:#737373; font-size:14px; }
+.watchlist-row-trend > span { display:block; width:clamp(120px,14.09vw,184px); max-width:100%; text-align:center; }
+.watchlist-sparkline { display:block; width:clamp(120px,14.09vw,184px); max-width:100%; height:clamp(40px,4.59vw,60px); margin-left:-4px; overflow:visible; }
+.watchlist-confirmed-page .is-up { color:#e5454d; }.watchlist-confirmed-page .is-down { color:#169a65; }.watchlist-confirmed-page .is-neutral { color:#737373; }
+.watchlist-row-price { text-align:right; font-size:clamp(16px,1.5314vw,20px); font-weight:700; }
+.watchlist-row-change { display:flex; justify-content:flex-end; padding-right:5px; color:#737373; font-size:18px; }
+.watchlist-quote-row.has-extended .watchlist-row-change { flex-direction:column; align-items:flex-end; gap:4px; }
+.watchlist-extended-change { display:flex; align-items:baseline; justify-content:flex-end; gap:5px; color:#969696; font-size:11px; line-height:1.25; white-space:nowrap; font-weight:400; }
+.watchlist-extended-change > span:last-child { font-size:10px; }
+.watchlist-quote-row.has-extended .watchlist-row-price { transform:translateY(-9px); }
+.watchlist-change-pill { display:block; width:clamp(84px,10.03vw,131px); padding:clamp(6px,.69vw,9px) 8px; border-radius:6px; text-align:center; font-size:clamp(12px,1.225vw,16px); line-height:1.2; box-sizing:border-box; }
+.watchlist-change-pill.is-up { background:#e5454d; color:#fff; }.watchlist-change-pill.is-down { background:#169a65; color:#fff; }.watchlist-change-pill.is-neutral { background:#f1f1f1; color:#737373; }
+.watchlist-quote-row > svg { width:12px; height:12px; justify-self:center; color:#737373; }.watchlist-quote-row > svg path:first-child { display:none; }
+body .workspace-product .watchlist-notes-entry { display:flex; align-items:center; gap:14px; width:158px; min-height:32px; margin-top:clamp(28px,3.68vw,48px); padding:0; border:0; border-radius:8px; background:transparent; color:#242424; font-size:clamp(14px,1.302vw,17px); font-weight:700; }
+.watchlist-notes-entry > svg:first-child { width:22px; height:22px; color:#78539e; }.watchlist-notes-entry > svg:last-child { margin-left:auto; width:12px; color:#737373; }.watchlist-notes-entry > svg:last-child path:first-child { display:none; }
+.watchlist-indicator-unavailable { margin-top:24px; color:#737373; }
+body .workspace-product .watchlist-indicator-unavailable > button { display:flex; align-items:center; justify-content:space-between; width:100%; padding:18px 0; border:0; border-bottom:1px solid #ededed; border-radius:0; background:transparent; color:#242424; text-align:left; }
+.watchlist-indicator-unavailable > button > svg { width:16px; }
+.watchlist-layout-preview-frame { padding:0 var(--canvas-gap); }
+@media(min-width:601px){
+ body .workspace-product .watchlist-confirmed-page .watchlist-quote-entry:first-child .watchlist-quote-row {min-height:calc(var(--watchlist-row-height) + 5px);padding-top:20px;}
+ .watchlist-quotes-columns > span:nth-child(3) {padding-right:4px;}
+ .watchlist-quotes-columns > span:nth-child(3) button {position:relative;}
+ .watchlist-quotes-columns > span:nth-child(3) button > svg {position:absolute;left:calc(100% + 7px);width:14px;}
+ .watchlist-quotes-columns > span:nth-child(4) {padding-right:13px;}
+}
+
+@media(max-width:600px) {
+ body .workspace-product :is(.watchlist-toolbar-actions > button,.watchlist-notes-entry) {min-height:44px;}
+ body .workspace-product .watchlist-primary-toolbar > nav > button {min-width:44px;}
+ .watchlist-primary-toolbar { flex-wrap:nowrap; gap:8px; }
+ .watchlist-toolbar-actions {padding-right:0;gap:6px;flex-shrink:0;}
+ body .investment-workspace.workspace-product .watchlist-primary-toolbar > nav {flex-wrap:nowrap;flex-shrink:0;}
+ body .investment-workspace.workspace-product .watchlist-primary-toolbar > nav > button {min-width:36px;padding-inline:8px;font-size:11px;}
+ body .investment-workspace.workspace-product .watchlist-toolbar-actions > button {min-width:60px;padding-inline:8px;gap:5px;font-size:11px;}
+ .watchlist-toolbar-actions svg {width:14px;height:14px;}
+ body .workspace-product .watchlist-confirmed-page .watchlist-quote-row,.watchlist-quotes-columns { grid-template-columns:minmax(0,1.5fr) minmax(56px,.75fr) 62px 68px;column-gap:6px; }
+ .watchlist-quotes-columns > span:nth-child(2),.watchlist-row-trend { display:block; }
+ .watchlist-quotes-columns { height:auto; min-height:56px; font-size:11px; }.watchlist-quotes-columns button { min-height:44px!important; gap:4px!important; }.watchlist-quotes-columns > span:nth-child(4) { padding-right:4px; }
+ .watchlist-confirmed-page .research-company-identity { gap:10px; padding-right:8px; }.watchlist-confirmed-page .research-company-identity > img,.watchlist-confirmed-page .research-company-monogram { width:30px; height:30px; }
+ .watchlist-confirmed-page .research-company-identity strong { font-size:14px; }.watchlist-confirmed-page .research-company-identity small { font-size:11px; }
+ .watchlist-change-pill { width:72px; padding:8px 4px; font-size:12px; }.watchlist-row-price { padding-right:8px; font-size:15px; }
+ .watchlist-quotes-columns > span:nth-child(3) { padding-right:8px; }
+ body .workspace-product .watchlist-confirmed-page .watchlist-quote-row { min-height:86px; }.watchlist-notes-entry { margin-top:28px!important; }
+}
+
+.watchlist-row-change > span:not(.watchlist-change-pill) { display:block;width:clamp(84px,10.03vw,131px);text-align:center; }
+.watchlist-quotes-columns button > svg { width:12px;height:14px;color:#737373; }
+@media(max-width:600px){.watchlist-row-change > span:not(.watchlist-change-pill) {width:72px;}}
+@media(max-width:360px){
+ body .investment-workspace.workspace-product .watchlist-primary-toolbar > nav > button {min-width:30px;padding-inline:4px;}
+ body .investment-workspace.workspace-product .watchlist-toolbar-actions > button {min-width:52px;padding-inline:6px;gap:4px;}
+ body .workspace-product .watchlist-confirmed-page .watchlist-quote-row,.watchlist-quotes-columns {grid-template-columns:minmax(0,1fr) 70px 70px;gap:6px;}
+ .watchlist-quotes-columns > span:first-child,.watchlist-quote-row > .research-company-identity {grid-column:1/-1;grid-row:1;}
+ .watchlist-quotes-columns > span:nth-child(2),.watchlist-quote-row > .watchlist-row-trend {grid-column:1;grid-row:2;}
+ .watchlist-quotes-columns > span:nth-child(3),.watchlist-quote-row > .watchlist-row-price {grid-column:2;grid-row:2;padding:0;}
+ .watchlist-quotes-columns > span:nth-child(4),.watchlist-quote-row > .watchlist-row-change {grid-column:3;grid-row:2;padding:0;}
+
+}
+
+body .workspace-product .watchlist-confirmed-page .ordinary-watchlist-add {margin:20px 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+body .workspace-product .watchlist-confirmed-page .ordinary-watchlist-add summary {color:#242424;}
+body .workspace-product .watchlist-confirmed-page .ordinary-watchlist-add form {display:block;margin:0;padding:0 0 16px;}
+body .workspace-product .watchlist-confirmed-page .ordinary-watchlist-add .workspace-form-actions > button {min-height:var(--form-control-height);padding:8px 14px;border:0;border-radius:var(--form-control-radius);background:#ededed;color:var(--ui-accent,#d55b1c);box-shadow:none;}
+.watchlist-confirmed-page .ordinary-watchlist-add form > small {display:block;margin-top:14px;color:#737373;font-size:12px;line-height:1.7;}
+.watchlist-confirmed-page .ordinary-watchlist-search {margin-top:16px;}
+
+body .workspace-product .watchlist-confirmed-page .ordinary-watchlist-management {display:block;margin:20px 0;padding:16px 0;border:0;border-block:1px solid #e8e8e8;border-radius:0;background:transparent;box-shadow:none;}
+body .workspace-product .watchlist-confirmed-page .ordinary-watchlist-management .workspace-content-heading-actions > button {min-height:36px;padding:8px 14px;border:0;border-radius:999px;background:#f1f1f1;color:#242424;font-size:13px;font-weight:400;white-space:nowrap;box-shadow:none;}
+body .workspace-product .watchlist-confirmed-page .ordinary-watchlist-management .ordinary-watchlist-search {display:flex;flex-direction:row;align-items:center;gap:10px;max-width:360px;margin:0;padding:0 14px;}
+body .workspace-product .watchlist-confirmed-page .ordinary-watchlist-management .ordinary-watchlist-search > input {flex:1;width:100%;min-width:0;padding:6px 0;background:transparent;border:0;border-radius:0;box-shadow:none;font-size:13px;line-height:20px;}
+body .workspace-product .watchlist-confirmed-page .ordinary-watchlist-remove {display:block;min-height:36px;margin:0 0 12px auto;padding:8px 14px;border:0;border-radius:999px;background:#f1f1f1;color:#b4473c;font-size:13px;line-height:20px;font-weight:400;overflow:hidden;-webkit-tap-highlight-color:transparent;}
+body .workspace-product .watchlist-confirmed-page :is(.ordinary-watchlist-remove,.ordinary-watchlist-management .workspace-content-heading-actions > button):is(:hover,:focus-visible) {outline:0;background:#e9e9e9;}
+body .workspace-product .watchlist-confirmed-page :is(.ordinary-watchlist-remove,.ordinary-watchlist-management .workspace-content-heading-actions > button):active {background:#dedede;}
+@media(max-width:600px){body .workspace-product .watchlist-confirmed-page .ordinary-watchlist-management .ordinary-watchlist-search {max-width:none;}body .workspace-product .watchlist-confirmed-page :is(.ordinary-watchlist-remove,.ordinary-watchlist-management .workspace-content-heading-actions > button) {min-height:44px;}}
+
+.watchlist-manage-label {display:grid;place-items:center;}
+.watchlist-manage-label > span,.watchlist-manage-label::after {grid-area:1/1;}
+.watchlist-manage-label::after {content:attr(data-width-label);visibility:hidden;pointer-events:none;}
+
+.watchlist-sort-status {margin:12px 0;color:#737373;font-size:12px;line-height:1.6;}
+.watchlist-quotes-columns [aria-sort]:not([aria-sort="none"]) button {color:var(--ui-accent,#c6540a);}
+
+.watchlist-notes-context {margin:16px 0 20px;}
+.watchlist-notes-context > p {margin:8px 0 0;color:#737373;font-size:12px;line-height:1.6;}
+
+.watchlist-row-price,.watchlist-row-change {min-width:0;max-width:100%;overflow-wrap:anywhere;}
+.watchlist-change-pill {max-width:100%;overflow-wrap:anywhere;}
+body .workspace-product .watchlist-notes-context {padding:12px 16px;border:0;border-radius:16px;background:#f6f6f6;box-shadow:none;}
+body .workspace-product .watchlist-notes-context > .workspace-section-heading {margin:0;}
+
+/* Brand stays to the left of the name; only overflowing names reduce their type size. */
+body .workspace-product .watchlist-confirmed-page .watchlist-company-identity {display:flex;align-items:center;gap:8px;padding:0 8px 0 0;min-width:0;}
+body .workspace-product .watchlist-confirmed-page .watchlist-company-identity > :is(img,.research-company-monogram) {width:30px;height:30px;min-width:30px;flex-shrink:0;object-fit:contain;font-size:12px;}
+.watchlist-company-copy {display:block;flex:1;min-width:0;}
+.watchlist-company-copy > strong {width:100%;overflow-wrap:anywhere;}
+.watchlist-company-copy > small {overflow-wrap:anywhere;}
+@media(max-width:600px){body .workspace-product .watchlist-confirmed-page .watchlist-company-identity {gap:5px;padding-right:5px;}body .workspace-product .watchlist-confirmed-page .watchlist-company-identity > :is(img,.research-company-monogram) {width:18px;height:18px;min-width:18px;}}
+.watchlist-row-trend {min-width:0;}
+.watchlist-row-trend > .watchlist-sparkline {width:100%;height:38px;margin:0;overflow:hidden;}
+.watchlist-row-trend > span {width:100%;font-size:11px;}
+.watchlist-quotes-columns > span:nth-child(2) {text-align:center;}
+@media(max-width:600px){
+ body .workspace-product .watchlist-confirmed-page .watchlist-quote-row {min-height:74px;padding-block:12px;}
+ .watchlist-confirmed-page .watchlist-company-identity strong {font-size:13px;line-height:1.4;}
+ .watchlist-confirmed-page .watchlist-company-identity small {font-size:10px;}
+ .watchlist-row-price {font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+ .watchlist-row-change {padding-right:0;}
+ .watchlist-change-pill {width:68px;padding:6px 3px;font-size:11px;}
+ .watchlist-row-trend > .watchlist-sparkline {height:30px;}
+}
+
+.watchlist-empty-state {display:flex;flex-direction:column;align-items:center;gap:12px;padding:60px 12px;color:#737373;}
+.watchlist-empty-state > svg {width:36px;height:36px;color:#b5b5b5;}
+body .workspace-product .watchlist-empty-state > button {display:flex;align-items:center;gap:8px;min-height:44px;background:transparent;border:0;color:var(--ui-accent,#d55b1c);}
+.watchlist-empty-state > button svg {width:20px;height:20px;}

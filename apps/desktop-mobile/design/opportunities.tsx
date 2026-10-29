@@ -1,0 +1,9 @@
+import {useState} from 'react';
+import {createRoot} from 'react-dom/client';
+import {PreviewShell} from './PreviewShell';
+import {ResearchPageHeading} from '../src/ResearchPageLayout';
+import {OpportunityPageView} from '../src/OpportunityPageView';
+import {OrdinaryResearch} from '../src/OrdinaryResearch';
+const specimen=[{id:'layout-1',name:'微软',symbol:'MSFT',state:'watching',stateLabel:'继续观察',conditions:'价格与买点 · 未通过；现金与预留 · 未知',version:'v2',time:'2026-10-14 09:30 UTC'},{id:'layout-2',name:'微软',symbol:'MSFT',state:'review',stateLabel:'需要复核',conditions:'版本复核 · 未通过；财报处理 · 未知',version:'v1',time:'2026-10-13 10:20 UTC'},{id:'layout-3',name:'微软',symbol:'MSFT',state:'unknown',stateLabel:'信息不足',conditions:'证据质量 · 未知；仓位上限 · 未知',version:'v1',time:'2026-10-12 08:00 UTC'}];
+function Preview(){const [entity,onEntity]=useState('MSFT'),[filter,onFilter]=useState('all'),[query,onQuery]=useState('');const previewOnly=()=>undefined;const rows=specimen.filter(r=>(filter==='all'||r.state===filter)&&(!query||[r.name,r.symbol,r.conditions].some(t=>t.includes(query)))).map(row=>({...row,onOpen:previewOnly}));return <PreviewShell page="research">{location.search.includes('empty=1')?<OrdinaryResearch embedded namespace="guest" entries={[]} onDraftChange={previewOnly} onWatchlist={previewOnly} mode="opportunities" onWorkspaceNavigate={previewOnly}/>:<OpportunityPageView heading={<ResearchPageHeading active="opportunities" onNavigate={previewOnly}/>} entity={entity} onEntity={onEntity} securities={[{id:'MSFT',name:'微软',symbol:'MSFT'}]} onRead={previewOnly} onNew={previewOnly} readDisabled={false} newDisabled={false} filter={filter} onFilter={onFilter} query={query} onQuery={onQuery} rows={rows}/>}</PreviewShell>}
+if(import.meta.env.DEV)createRoot(document.getElementById('root')!).render(<Preview/>);

@@ -1,0 +1,11 @@
+# 南枫智投唯一串行接续：G13正常估值发布与精确重登
+
+唯一后继01a0f43c-16c2-7b40-aaed-c93f7310e8da已显式model=gpt-6.1-sol/thinking=medium创建；创建后只读SQLite主线与后继均gpt-6.1-sol/medium。旧01a0f42b停止源码/测试/构建，仅文档交接，保留单一编码链。
+
+继续 C:/Users/Administrator/Documents/软件开发/nanfeng-zhitou，持续授权G01–G24，原主线01a08ba0-6c5c-7be1-939c-23b22d970eac。上一01a0f42b阶段完成，context60.61%WARN，已停止源码/测试/构建仅交接。按docs/CODEX_TASK_MODEL_POLICY.md先只读SQLite核主线与本聊天实际model/reasoning：创建前双方gpt-6.1-sol/medium，创建显式同model/thinking，创建后双方回读。不依桌面默认。只读真正第一段CURRENT_HANDOFF、G01_G24_MAIN_FUNCTION_REMAINDER_20260930、G01_G24_EVIDENCE_MATRIX_20260928，不全文下方历史。
+
+先核docs/G18_EARLY_WITHDRAWAL_NORMAL_REOPEN_RECEIPT_20261001.md：最终Debug SHA2CF9E8E8A2BE0D94D0B9B285F6E3A791DC65130491D993AF786E4F61996AD57C/full App TS Vite身份资源 exit0/Rust15.41秒；正常GUI1/1零skip18.233秒，缺利息/实际分配不符正常拒绝不改原合同/现金，正确本人确认1000本金/实际利息1/税0/扣费5/到账996/净利息-4，独立1000-1000+996，正常CloseMainWindow关窗重登完整DepositView/两现金事件/原合同及结清正文相等。修复成功后kind残留导致假草稿阻止关闭；原已保存raw在来源折叠只读呈现、缺raw不可用、功能审阅同步。核心3/3、卡3/3、相邻交互7/7。业务写/确认/刷新均正常控件，事实JSON为GUI后独立只读finance补证，不冒称回包钩子。首generic开户红原因未明，钩子观测红实际已开户，关闭红定位已修，分别保留日志。真实银行原件/合法利率/正式账户/G18整体未验，缺利率不自动推算。不重复已绿定存边角。
+
+下一主要能力优先G13正常本人DCF候选→公共财务事实与原Thesis来源→程序二维敏感性→本人正式发布→关窗重登精确来源/版本/计算。先核docs/bible-v2.7-full/docs/13_Valuation_Discipline_and_Opportunity_Engine.md、V07_MULTIPLE_MODELS_SCOPE、V07_DIRECT_EQUITY_MODELS_WINDOWS_VALIDATION、G11_G13_DOMAIN_REFERENCE_RECEIPTS及G04_VALUATION_OPPORTUNITY_DRAFT_LIFECYCLE：模型PE/FCFE/FCFF/DCF实际已有，严禁误称未实现；已存在完整绿链就转总控真正剩余主能力，不缩为回包扩测。DCF模型合法性/独立现金桥与二维矩阵需代码事实和原合同，不能发明财报、利率或估值。正常人工表单链与旧高级JSON不同，不用单测替代GUI。允许必要产品修复。G17卖后最新收据01a0f2e7已115.756秒完整重登，矩阵旧行过时，不能重复误跑。缺真实凭据/原件暂跳但不算完成，持续总控。
+
+同checkout单主代理，起始711项WIP全部保留，归档后总数再核，HEAD53fa319/codex/v00-foundation不变。保护普通Release129372/SHA4F78184B15267F1E927DE77D43CFF8F140C08029D692D7908DEE1B91AA1097EA，标题南枫智投响应；无Debug/helper遗留。源码仅apply_patch，无worktree/reset/clean/子代理。Cargo仅scripts/cargo.ps1，App仅scripts/app.ps1 -Mode build -FoundationProbe，复用D:/CodexBuildCache/nanfeng-zhitou-target/tmp，先核D空间及CARGO_TARGET_DIR，临时RUST_MIN_STACK8388608与每Node2048/env finally恢复，staging/GUI串行，exact --test-name-pattern有界一条主能力，不跑native-identity-ui默认巨大第二旅程。限读AGENTS、MC00/03/04/12/13与UI_CANONICAL。不打开浏览器/编辑器/黑窗、不用设备、禁全部connected*AndroidTest/真实凭据/正式数据变更/外部发布。阶段门禁与归档next流程沿用。旧next3968B原字节归档docs/archive/next-codex-prompt-20261001-01a0f42b-before-g18.md。先核短收据后直接推进，不只回复计划。

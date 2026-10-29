@@ -1,0 +1,16 @@
+body .workspace-product .fund-platform-workspace {min-width:0;}
+body .workspace-product .fund-platform-workspace > summary {min-height:44px;line-height:24px;font-size:15px;}
+body .workspace-product .fund-platform-workspace :is(p,small) {overflow-wrap:anywhere;font-size:13px;line-height:22px;color:#737373;}
+body .workspace-product .fund-platform-workspace .workspace-form-fields > :is(p,small) {grid-column:1/-1;}
+body .workspace-product .fund-platform-workspace .workspace-form-fields :is(input,select):not([type=checkbox]):not([type=file]) {height:var(--form-field-height,38px);}
+body .workspace-product .fund-platform-workspace .workspace-form-actions {margin-block:16px;}
+body .workspace-product .fund-platform-status {margin:24px 0;}
+body .workspace-product .fund-platform-status > details {margin-block:16px;}
+body .workspace-product .fund-platform-status section {margin:20px 0;padding:0;border:0;border-radius:0;background:transparent;}
+body .workspace-product .fund-platform-workspace :is(.fund-source-identifiers,.fund-statement-evidence) {min-width:0;}
+body .workspace-product .fund-platform-workspace .fund-source-identifiers {margin:20px 0;}
+body .workspace-product .fund-platform-workspace > section[aria-label="基金声明确认预览"] {margin:24px 0;padding:20px 0 0;border:0;border-top:1px solid #ededed;border-radius:0;background:transparent;}
+body .workspace-product .fund-platform-workspace > details[aria-label^="基金资料 "] {margin-block:20px;padding:20px 0 0;border:0;border-top:1px solid #ededed;border-radius:0;background:transparent;}
+
+body .workspace-product .fund-platform-workspace .workspace-form-fields > p {margin:0;}
+body .workspace-product .fund-platform-workspace :is(.fund-statement-evidence,.fund-statement-evidence > section[aria-label="来源账面成本核对"]) {margin:24px 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}

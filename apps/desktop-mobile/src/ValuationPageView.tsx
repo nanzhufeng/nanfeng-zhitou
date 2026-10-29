@@ -1,0 +1,33 @@
+import {useRef,useState,type ReactNode} from 'react';
+import {CompanyName} from './ResearchIndexView';
+import {WorkspaceIcon} from './WorkspaceIcon';
+import {WorkspaceSectionTabs} from './WorkspaceSectionTabs';
+import {useAnchoredDisclosure} from './useAnchoredDisclosure';
+import './valuation-confirmed.css';
+export type ValuationPageData={currency?:string;year?:string;price?:string;priceDate?:string;scenarios?:[string,string,string];scenarioNotes?:[string,string,string];fair?:[string,string];ideal?:string;idealCaption?:string;attractive?:string;eps?:string;safety?:string;upside?:string;drawdown?:string;basisNote?:string;basisLabel?:string;basisValue?:string;axis?:{min:number;max:number;ticks:number[]}};
+export type ValuationPageModel='PE'|'FCF'|'DCF';
+/** Values come from the existing calculation; numeric conversion is confined to ruler geometry. */
+export function ValuationPageView({heading,name,symbol,model,onModel,onSwitch,state,data,onAction,versionControls,onChooseSecurity,companyPicker,companyError,canEdit=true}:{heading:ReactNode;companyPicker?:ReactNode;companyError?:ReactNode;name?:string;symbol?:string;model:ValuationPageModel;onModel:(model:ValuationPageModel)=>void;onSwitch:()=>void;state:string;data?:ValuationPageData;onAction:(action:'edit'|'sensitivity'|'versions'|'confirm'|'sources')=>void;versionControls?:ReactNode;onChooseSecurity?:()=>void;canEdit?:boolean}){
+ const more=useRef<HTMLDetailsElement>(null),[moreOpen,setMoreOpen]=useState(false);
+ const closeMore=()=>{if(more.current)more.current.open=false;setMoreOpen(false)};
+ useAnchoredDisclosure(more,moreOpen,closeMore,true,':scope > .valuation-version-controls');
+ const act=(action:'edit'|'sensitivity'|'versions'|'confirm'|'sources')=>{if(more.current)more.current.open=false;onAction(action);};
+ const values=[data?.attractive,data?.ideal,...(data?.fair??[]),data?.price].filter((x):x is string=>typeof x==='string').map(Number).filter(x=>Number.isFinite(x)&&x>0);
+ const min=data?.axis?.min??(values.length?Math.min(...values)*.9:0),max=data?.axis?.max??(values.length?Math.max(...values)*1.07:1);
+ const geometryKnown=values.length>0&&Number.isFinite(min)&&Number.isFinite(max)&&max>min;
+ const position=(value?:string)=>{if(!geometryKnown||value===undefined)return null;const n=Number(value);return Number.isFinite(n)&&n>=min&&n<=max?100*(n-min)/(max-min):null;};
+ const low=position(data?.fair?.[0]),high=position(data?.fair?.[1]),current=position(data?.price),ideal=position(data?.ideal),attractive=position(data?.attractive);
+ const ticks=data?.axis?.ticks??(geometryKnown?Array.from({length:6},(_,i)=>min+(max-min)*i/5):[]);
+ return <div className="valuation-confirmed-page"><section className="valuation-confirmed-summary">
+  <div className="valuation-research-heading">{heading}</div>
+  <div className="valuation-security-heading"><div className="valuation-company-picker">{companyPicker??<button type="button" onClick={onSwitch}>{name&&symbol?<CompanyName name={name} symbol={symbol}/>:<span>未选择公司</span>}</button>}</div><div><small>当前价格</small><strong>{data?.price??'—'}</strong></div></div>{companyError}
+
+  <div className="valuation-model-toolbar"><WorkspaceSectionTabs className="financial-control-tabs" label="估值模型" items={['PE','FCF','DCF']} value={model} onChange={value=>onModel(value as ValuationPageModel)}/><span>{data?.year??'财年待读取'} · {data?.currency?`${data.currency}/股`:'币种与每股口径待核对'}</span><small>{state}</small></div>
+  <div className="valuation-scenarios">{['悲观','基准','乐观'].map((label,index)=><div key={label}><small>{label}</small><div><strong>{data?.scenarios?.[index]??'—'}</strong><span>{data?.scenarioNotes?.[index]??'假设待核对'}</span></div></div>)}</div>
+  <div className="valuation-main-actions">{([['edit','编辑假设','sliders'],['sensitivity','敏感性','trend'],['versions','版本对比','clock'],['confirm','确认版本','shield']] as const).map(([action,label,icon])=><button type="button" key={action} disabled={!canEdit&&action!=='versions'} onClick={()=>act(action)}><WorkspaceIcon name={icon}/><span>{label}</span></button>)}<details ref={more} onToggle={event=>setMoreOpen(event.currentTarget.open)} onKeyDown={event=>{if(event.defaultPrevented)return;if(event.key==='Escape'){event.preventDefault();event.stopPropagation();if(more.current){more.current.open=false;more.current.querySelector('summary')?.focus();}}}}><summary><WorkspaceIcon name="more"/><span>更多</span></summary><div className="valuation-version-controls">{versionControls}<button type="button" onClick={()=>act('sources')}>来源与口径</button></div></details></div>
+ </section><section className="valuation-confirmed-range"><header><h2>价值区间</h2><span>价格日期 {data?.priceDate??'—'}</span></header>
+  <div className="valuation-ruler" aria-label="价格与价值区间线性标尺"><div className="valuation-ruler-track"/>{low!==null&&high!==null&&high>=low&&<div className="valuation-fair-band" style={{left:`${low}%`,width:`${high-low}%`}}><span>合理区间 {data!.fair![0]}–{data!.fair![1]}</span></div>}{current!==null&&<div className="valuation-price-mark" style={{left:`${current}%`}}><span>当前 {data?.price}</span><i/></div>}{ticks.map(t=><div className="valuation-ruler-tick" key={t} style={{left:`${100*(t-min)/(max-min)}%`}}><i/><small>{Number(t.toPrecision(4))}</small></div>)}{attractive!==null&&<div className="valuation-threshold attractive" style={{left:`${attractive}%`}}><i/><strong>{data?.attractive}</strong><small>极具吸引力</small></div>}{ideal!==null&&<div className="valuation-threshold ideal" style={{left:`${ideal}%`}}><i/><strong>{data?.ideal}</strong><small>{data?.idealCaption??'理想建仓'}</small></div>}{high!==null&&<small className="valuation-expensive-zone" style={{left:`${high+(100-high)/2}%`}}>偏贵区间</small>}{!geometryKnown&&<p className="valuation-ruler-unknown">暂无可核对的价值区间</p>}</div>
+  <div className="valuation-return-metrics">{[['安全边际',data?.safety,'相对基准价值'],['潜在上涨',data?.upside,'至基准价值'],['潜在回撤',data?.drawdown,'至悲观价值']].map(([label,value,note],index)=><div key={label}><small>{label}</small><div><strong className={value&&index>0?(Number(value)>0?'up':Number(value)<0?'down':undefined):undefined}>{value?`${value}%`:'—'}</strong><span>{note}</span></div></div>)}</div>
+  <h3>估值依据</h3><div className="valuation-basis"><div><small>{data?.basisLabel??(model==='PE'?'调整后EPS':'模型输入')}</small><span>{data?.basisValue??(data?.eps?`${data.eps} ${data.currency??''}/股`:'—')}</span></div><div><small>目标财年</small><span>{data?.year??'—'}</span></div><div><small>价格与财务来源</small><button type="button" onClick={()=>act('sources')}>来源与口径<span aria-hidden="true">›</span></button></div></div>{data?.basisNote&&<p className="valuation-basis-note">{data.basisNote}</p>}
+ </section></div>;
+}

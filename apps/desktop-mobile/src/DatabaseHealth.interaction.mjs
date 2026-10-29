@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import { test, after } from 'node:test';
+import { readFileSync } from 'node:fs';
+import { Window } from 'happy-dom';
+import { createServer } from 'vite';
+const window = new Window({ settings: { enableJavaScriptEvaluation: false, disableJavaScriptFileLoading: true, disableCSSFileLoading: true } });
+for (const name of ['window', 'document', 'HTMLElement', 'Event', 'MouseEvent', 'Node']) globalThis[name] = name === 'window' ? window : window[name];
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+const { createElement: h, act } = await import('react');
+const { createRoot } = await import('react-dom/client');
+const server = await createServer({ server: { middlewareMode: true, watch: null }, appType: 'custom' });
+const { DatabaseHealthPanel } = await server.ssrLoadModule('/src/DatabaseHealthPanel.tsx');
+const actual = JSON.parse(readFileSync('../../.runtime/g16-database-actual-02.json', 'utf8'));
+after(async () => { await server.close(); await window.happyDOM.close(); });
+test('actual authenticated health receipt stays scoped, retries safely and discards late locked results', async () => {
+  const container = document.createElement('div'); document.body.append(container); const root = createRoot(container);
+  const calls = []; let behavior = 'actual'; let resolve;
+  const request = async operation => {
+    calls.push(operation); assert.deepEqual(operation, actual.input);
+    if (behavior === 'fail') throw Error('private-secret C:/private-db amount=123');
+    if (behavior === 'late') return new Promise(r => { resolve = r; });
+    if (behavior === 'invalid') return { database_health: { ...actual.response.database_health, database: 'unknown' } };
+    if (behavior === 'invalid-date') return { database_health: { ...actual.response.database_health, checked_ms: Number.MAX_SAFE_INTEGER } };
+    if (behavior === 'damaged') return { database_health: { ...actual.response.database_health, database: 'failed' } };
+    return { ...(behavior === 'readonly' ? actual.readonly : actual.response), raw: 'private-secret' };
+  };
+  const render = (scope = 'owner:current', unlocked = true) => root.render(h(DatabaseHealthPanel, { scope, unlocked, blocked: false, request }));
+  const button = () => container.querySelector('button');
+  try {
+    await act(async () => render());
+    assert.equal(container.querySelector('details').open, false);
+    assert.doesNotMatch(container.textContent, /校验通过/);
+    await act(async () => button().click());
+    assert.match(container.textContent, /加密页与结构校验通过/);
+    assert.match(container.textContent, new RegExp(new Date(actual.response.database_health.checked_ms).toISOString().replaceAll('.', '\\.')));
+    assert.doesNotMatch(container.textContent, /private-secret/);
+    behavior = 'fail'; await act(async () => button().click());
+    assert.match(container.textContent, /检查未完成/); assert.doesNotMatch(container.textContent, /校验通过|private-secret|private-db/);
+    behavior = 'invalid'; await act(async () => button().click());
+    assert.match(container.textContent, /检查未完成/);
+    behavior = 'invalid-date'; await act(async () => button().click());
+    assert.match(container.textContent, /检查未完成/);
+    behavior = 'damaged'; await act(async () => button().click());
+    assert.match(container.textContent, /完整性未通过/); assert.doesNotMatch(container.textContent, /校验通过/);
+    behavior = 'late'; await act(async () => button().click());
+    assert.equal(button().disabled, true);
+    await act(async () => render('owner:current', false));
+    assert.equal(button().disabled, true);
+    await act(async () => resolve(actual.response));
+    assert.doesNotMatch(container.textContent, /校验通过/);
+    behavior = 'readonly'; assert.equal(actual.readonly.readonly, true); await act(async () => render('owner:recovery', true));
+    await act(async () => button().click()); assert.match(container.textContent, /校验通过/);
+    await act(async () => render('other-owner:current', true));
+    assert.doesNotMatch(container.textContent, /校验通过/);
+    assert.equal(calls.length, 7);
+  } finally { await act(async () => root.unmount()); container.remove(); }
+});

@@ -1,0 +1,17 @@
+# G10 零权益兼容与重复费税事件检查点
+
+2026-10-04；唯一编码者01a104e3-41dd-7371-b019-db92289ee73b，原主线01a08ba0-6c5c-7be1-939c-23b22d970eac；前任ready与实时模型exit0/targetVerified通过，双方gpt-6.1-sol/medium。MC-00/04/05/12/13，完整G01–G24和原24行保留，尚非完整G10。60.06进入收口，净零消费安全缺口在收口中修正，不开新主能力。后继01a104f7-3201-7031-998c-da79a9a0bc94同原主线实时模型已核，先等本轮ready；任务消息不授权回复。
+
+真实Native空权益合同native_v4_empty_entitlements_json_factors_lock_reopen 1/1零ignored/.72s；EUR份额NAV90+FX120=210，v4 USD245总值1200、输入原件/events/consumptions空、distribution两端prefix0、pending0。lock拒及Offline重开Frozen/contribution/history与legacy bytes一致。DTO由唯一原log marker提取到.runtime/g10-empty-entitlements-native-actual-01.json；marker仍G10_INDEPENDENT_NATIVE但该log仅一份，不覆盖旧actual03。UI EmptyEntitlementsNative2/2零skip4591.70ms，真实DTO可读金额/零pending及普通home/manual/return sources v4、取消scope汇总v2且收益入口禁用；响应仅明确隔离IPC transport，未冒本人GUI。ui01按钮名假设失败、02无scope收益本应禁用假设失败，03修测试不改生产。
+
+重复成本事件合同见[新ADR](ADR_G10_DISTRIBUTION_COST_EVENTS_20261004.md)。Core新增CostEvent/cost_totals_at/validate_cost_events，完整追加历史、同类等额一次冲销和独立更正；Publication可省略cost_events。resolve核真实父经济链、从最早旧原件生成originalID:fee/tax种子；v3列表必须完整prefix、金额/各实际时点及累计头部严格匹配。evaluate按每项实际日期估值。Storage Wire/Preview支持v3+parent+events，prepare重解析原件、fingerprint完整绑定列表，confirm仍人工/原子/幂等/历史审计；v1/2 fingerprint tuple与None省略保持。
+
+有效red01 Release13s/业务.31s：先初始1228、fee1/1227及三旧Frozen通过，首重复fee的v3被原v1/2解析拒。Core2/2零ignored/.00s、Release1m11s含逐日gold和9非法；storage01 Release2m26s/1/1零ignored/.61s：毛28、fee1@230/fee2@238/tax2@240/reversefee2@246/correctfee1.5@248，225/235/239/241/247/249总值1228/1227/1225/1223/1225/1223.5；晚知识249回看各日保持、history6、同命令幂等、正常重开和三旧Frozenbytes保持。adjacent01先Core2/2+存储4/4零ignored12.60s，旧独立权益/旧成本链/v6factor保持，各轮不累计。
+
+主线只读发现消费后fee1+equal reversal1使净fee0/timeNone绕过；consumed-red01 Release12.91s/业务2.30s，公开confirm确实返回Receipt而expect_err失败，原日志保。修复storage validate_existing_consumption及core evaluate消费分支拒任何event.actual time>实际confirmation，即使净零；未虚构现金腿或改原份额。final01 Release2m25s/存储4passed0failed0ignored13.63s，含该公开拒绝、完整原旧pending+factor+chain和新重复cost合同；core消费分支没有独立direct mutation测试，不冒全面验证。该政策需真实独立现金/结算来源后才支持后消费费税。
+
+下一直接新v7完整逐事件归因→实际Native→原UI→新App。当前distribution_endpoint_factors Wire只v1/2且deny未知字段、storage scoped/mixed_factors仍累计fee/tax各一项、UI distributionFactorsRead只v1/2；新v3因子尚不支持，不能放宽旧v6为新解释器或冒已验。v7须精确事件ID/所属最早新增原件SHA/完整parent/knowledge/真实两端prefix，gross只一次、扣除负贡献/冲销实际日正回补、各实际日FX与PaPb守恒；先独立USD端点PNL→必要EUR金标→normal/readonly恢复及旧v6相邻→实际Native原件prepare/confirm/history/锁重开DTO→现有FundDistributionReview事件/日期/冲销/来源审阅及唯一receipt-owner-SHA-statement-rights核对→功能审阅/tsc/新源码普通App。已有消费后更改经济拒保，真实结算另需绑定不虚构。必要身份安全合同可补，但不延长细枚举或设置边角；旧已绿refs/Native31/fullworkspace不重跑。
+
+本轮Core/Storage生产已改，无v3实际Native/原UI/tsc或新App；普通EXE仍旧24C4C86F/resources6D2FC6B1，不能冒当前源码启动。双端转移、定存实际本金到账利息、证券fund_contribution_legs/allocate及additive/general mixed/原24行继续；房产私募保险Bible首版不做。G03新KeyWindows8 P0禁旧A-B/旧B/清910/明文Sessionfallback，922/910及873未归属不当容量满可删。真实资料许可准确率/独立可信锚/本人GUI/newKey/签名发布只暂跳具体层，继续授权工程，不冒总完成。
+
+起始1204 WIP保留；三入口before-prepend基线1006839/175307/171982，不冒产品启动快照；旧1006005/174301/171277及全部suffix保。新audit prior旧22零差、Native19两个测试意差、UI26原三意差、cost21五意差，older旧pending24五/v532六/G0420一/red6两/costs28八意差，其他零差；旧manifest/原日志不改不重采。25保护330正式零差，旧单g10-reinvestment-v2-adjacent.log原SHA119cefea…未恢复，historicalLogProtectionPassed=false/singleLogKnownExceptionAuthorized=true只限定此事故，不冒恢复。所有运行已终态，无ownedApp/helper。shell显式真实checkout/apps目录，projectless仅容器；手工apply_patch，禁父Git/subagent/并行coder/worktree/reset/clean/复制缓存；固定D缓存/cargo.ps1/jobs1/stack8388608/testthreads1/真实taskArgs/LASTEXITCODE/finally；Node2048单进程concurrency1、内存/timeout停；所有环境禁connectedAndroidTest。后继先ready和实时模型门禁及audit，再唯一串行继续。

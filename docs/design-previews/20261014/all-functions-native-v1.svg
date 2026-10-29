@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1306" height="1205" viewBox="0 0 1306 1205">
+<rect width="1306" height="1205" fill="#F7F7F7"/>
+<g transform="translate(53,39) scale(0.9166666666666666)" fill="none" stroke="#242424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m15 18-6-6 6-6" />
+</g>
+<text x="94.00" y="58.25" fill="#242424" font-family="Microsoft YaHei" font-size="24" font-weight="700">全部功能</text>
+<rect x="34" y="105" width="1238" height="308" rx="18" fill="white"/>
+<text x="55.00" y="136.25" fill="#737373" font-family="Microsoft YaHei" font-size="17" font-weight="700">常用工作台</text>
+<g transform="translate(61,171) scale(0.9166666666666666)" fill="none" stroke="#A77520" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+  <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+</g>
+<text x="101.00" y="188.50" fill="#242424" font-family="Microsoft YaHei" font-size="19" font-weight="400">首页</text>
+<g transform="translate(1227,175) scale(0.5833333333333334)" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m9 18 6-6-6-6" />
+</g>
+<polyline points="100,215 1243,215" fill="none" stroke="#E9E9E9" stroke-width="1" stroke-linejoin="round"/>
+<g transform="translate(61,237) scale(0.9166666666666666)" fill="none" stroke="#167B70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 16v5" />
+  <path d="M16 14.639V21" />
+  <path d="M20 10.656V21" />
+  <path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15" />
+  <path d="M4 18.463V21" />
+  <path d="M8 14.656V21" />
+</g>
+<text x="101.00" y="254.62" fill="#242424" font-family="Microsoft YaHei" font-size="19" font-weight="400">投资终端</text>
+<g transform="translate(1227,241) scale(0.5833333333333334)" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m9 18 6-6-6-6" />
+</g>
+<polyline points="100,281 1243,281" fill="none" stroke="#E9E9E9" stroke-width="1" stroke-linejoin="round"/>
+<g transform="translate(61,303) scale(0.9166666666666666)" fill="none" stroke="#78539E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M13.744 17.736a6 6 0 1 1-7.48-7.48" />
+  <path d="M15 6h1v4" />
+  <path d="m6.134 14.768.866-.5 2 3.464" />
+  <circle cx="16" cy="8" r="6" />
+</g>
+<text x="101.00" y="320.75" fill="#242424" font-family="Microsoft YaHei" font-size="19" font-weight="400">基金中心</text>
+<g transform="translate(1227,307) scale(0.5833333333333334)" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m9 18 6-6-6-6" />
+</g>
+<polyline points="100,347 1243,347" fill="none" stroke="#E9E9E9" stroke-width="1" stroke-linejoin="round"/>
+<g transform="translate(61,369) scale(0.9166666666666666)" fill="none" stroke="#A77520" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z" />
+  <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
+</g>
+<text x="101.00" y="386.62" fill="#242424" font-family="Microsoft YaHei" font-size="19" font-weight="400">组合</text>
+<g transform="translate(1227,373) scale(0.5833333333333334)" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m9 18 6-6-6-6" />
+</g>
+<rect x="34" y="437" width="1238" height="308" rx="18" fill="white"/>
+<text x="55.00" y="468.25" fill="#737373" font-family="Microsoft YaHei" font-size="17" font-weight="700">市场与研究</text>
+<g transform="translate(61,503) scale(0.9166666666666666)" fill="none" stroke="#167B70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M13 17V9" />
+  <path d="M18 17V5" />
+  <path d="M3 3v16a2 2 0 0 0 2 2h16" />
+  <path d="M8 17v-3" />
+</g>
+<text x="101.00" y="520.75" fill="#242424" font-family="Microsoft YaHei" font-size="19" font-weight="400">市场观察台</text>
+<g transform="translate(1227,507) scale(0.5833333333333334)" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m9 18 6-6-6-6" />
+</g>
+<polyline points="100,547 1243,547" fill="none" stroke="#E9E9E9" stroke-width="1" stroke-linejoin="round"/>
+<g transform="translate(61,569) scale(0.9166666666666666)" fill="none" stroke="#78539E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 10h.01" />
+  <path d="M12 14h.01" />
+  <path d="M12 6h.01" />
+  <path d="M16 10h.01" />
+  <path d="M16 14h.01" />
+  <path d="M16 6h.01" />
+  <path d="M8 10h.01" />
+  <path d="M8 14h.01" />
+  <path d="M8 6h.01" />
+  <path d="M9 22v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" />
+  <rect x="4" y="2" width="16" height="20" rx="2" />
+</g>
+<text x="101.00" y="586.62" fill="#242424" font-family="Microsoft YaHei" font-size="19" font-weight="400">公司研究</text>
+<g transform="translate(1227,573) scale(0.5833333333333334)" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m9 18 6-6-6-6" />
+</g>
+<polyline points="100,613 1243,613" fill="none" stroke="#E9E9E9" stroke-width="1" stroke-linejoin="round"/>
+<g transform="translate(61,635) scale(0.9166666666666666)" fill="none" stroke="#A77520" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <rect width="16" height="20" x="4" y="2" rx="2" />
+  <line x1="8" x2="16" y1="6" y2="6" />
+  <line x1="16" x2="16" y1="14" y2="18" />
+  <path d="M16 10h.01" />
+  <path d="M12 10h.01" />
+  <path d="M8 10h.01" />
+  <path d="M12 14h.01" />
+  <path d="M8 14h.01" />
+  <path d="M12 18h.01" />
+  <path d="M8 18h.01" />
+</g>
+<text x="101.00" y="652.75" fill="#242424" font-family="Microsoft YaHei" font-size="19" font-weight="400">估值</text>
+<g transform="translate(1227,639) scale(0.5833333333333334)" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m9 18 6-6-6-6" />
+</g>
+<polyline points="100,679 1243,679" fill="none" stroke="#E9E9E9" stroke-width="1" stroke-linejoin="round"/>
+<g transform="translate(61,701) scale(0.9166666666666666)" fill="none" stroke="#167B70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m21 21-4.34-4.34" />
+  <circle cx="11" cy="11" r="8" />
+</g>
+<text x="101.00" y="718.50" fill="#242424" font-family="Microsoft YaHei" font-size="19" font-weight="400">机会观察</text>
+<g transform="translate(1227,705) scale(0.5833333333333334)" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m9 18 6-6-6-6" />
+</g>
+<rect x="34" y="769" width="1238" height="242" rx="18" fill="white"/>
+<text x="55.00" y="800.25" fill="#737373" font-family="Microsoft YaHei" font-size="17" font-weight="700">记录与管理</text>
+<g transform="translate(61,835) scale(0.9166666666666666)" fill="none" stroke="#78539E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" />
+  <path d="M2 6h4" />
+  <path d="M2 10h4" />
+  <path d="M2 14h4" />
+  <path d="M2 18h4" />
+  <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" />
+</g>
+<text x="101.00" y="852.62" fill="#242424" font-family="Microsoft YaHei" font-size="19" font-weight="400">投资日志与会议</text>
+<g transform="translate(1227,839) scale(0.5833333333333334)" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m9 18 6-6-6-6" />
+</g>
+<polyline points="100,879 1243,879" fill="none" stroke="#E9E9E9" stroke-width="1" stroke-linejoin="round"/>
+<g transform="translate(61,901) scale(0.9166666666666666)" fill="none" stroke="#A77520" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10.268 21a2 2 0 0 0 3.464 0" />
+  <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />
+</g>
+<text x="101.00" y="918.75" fill="#242424" font-family="Microsoft YaHei" font-size="19" font-weight="400">提醒中心</text>
+<g transform="translate(1227,905) scale(0.5833333333333334)" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m9 18 6-6-6-6" />
+</g>
+<polyline points="100,945 1243,945" fill="none" stroke="#E9E9E9" stroke-width="1" stroke-linejoin="round"/>
+<g transform="translate(61,967) scale(0.9166666666666666)" fill="none" stroke="#167B70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />
+  <circle cx="12" cy="12" r="3" />
+</g>
+<text x="101.00" y="984.25" fill="#242424" font-family="Microsoft YaHei" font-size="19" font-weight="400">设置</text>
+<g transform="translate(1227,971) scale(0.5833333333333334)" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m9 18 6-6-6-6" />
+</g>
+</svg>

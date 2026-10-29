@@ -1,0 +1,187 @@
+[package]
+name = "nanfeng-storage"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+chrono = { version = "=0.4.45", default-features = false, features = ["std"] }
+nanfeng-core = { path = "../core" }
+rusqlite = { version = "0.40.2", default-features = false, features = ["bundled-sqlcipher-vendored-openssl"] }
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+zeroize = "1.8"
+sha2 = "0.10"
+getrandom = "0.3"
+openssl = "0.10.81"
+tempfile = "3.27"
+url = "2.5"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+keyring-core = "1.0.0"
+windows-native-keyring-store = { version = "1.1.0", default-features = false }
+
+[features]
+platform-credential-tests = []
+
+[target.'cfg(target_os = "android")'.dependencies]
+libc = "0.2"
+
+[[bin]]
+name = "vault-process-probe"
+path = "test-support/vault_process_probe.rs"
+required-features = ["platform-credential-tests"]
+
+[[bin]]
+name = "events-process-probe"
+path = "test-support/events_process_probe.rs"
+required-features = ["platform-credential-tests"]
+
+[[bin]]
+name = "recovery-process-probe"
+path = "test-support/recovery_process_probe.rs"
+required-features = ["platform-credential-tests"]
+
+[[bin]]
+name = "cash-recovery-process-probe"
+path = "test-support/cash_recovery_process_probe.rs"
+required-features = ["platform-credential-tests"]
+
+[[bin]]
+name = "securities-process-probe"
+path = "test-support/securities_process_probe.rs"
+required-features = ["platform-credential-tests"]
+
+[[bin]]
+name = "cash-analysis-process-probe"
+path = "test-support/cash_analysis_process_probe.rs"
+required-features = ["platform-credential-tests"]
+
+[[bin]]
+name = "identity-access-process-probe"
+path = "test-support/identity_access_process_probe.rs"
+required-features = ["platform-credential-tests"]
+
+[[bin]]
+name = "cloud-privacy-process-probe"
+path = "test-support/cloud_privacy_process_probe.rs"
+
+[[bin]]
+name = "ai-routing-process-probe"
+path = "test-support/ai_routing_process_probe.rs"
+
+[[bin]]
+name = "fx-rates-process-probe"
+path = "test-support/fx_rates_process_probe.rs"
+
+[[bin]]
+name = "market-sessions-process-probe"
+path = "test-support/market_sessions_process_probe.rs"
+
+[[bin]]
+name = "corporate-actions-process-probe"
+path = "test-support/corporate_actions_process_probe.rs"
+
+[[bin]]
+name = "trade-executions-process-probe"
+path = "test-support/trade_executions_process_probe.rs"
+
+[[bin]]
+name = "liabilities-process-probe"
+path = "test-support/liabilities_process_probe.rs"
+
+[[bin]]
+name = "import-duplicate-reviews-process-probe"
+path = "test-support/import_duplicate_reviews_process_probe.rs"
+required-features = ["platform-credential-tests"]
+
+[[bin]]
+name = "import-reconciliation-process-probe"
+path = "test-support/import_reconciliation_process_probe.rs"
+
+[[bin]]
+name = "connector-capabilities-process-probe"
+path = "test-support/connector_capabilities_process_probe.rs"
+
+[[bin]]
+name = "corporate-action-reviews-process-probe"
+path = "test-support/corporate_action_reviews_process_probe.rs"
+
+[[bin]]
+name = "corporate-action-apply-authorizations-process-probe"
+path = "test-support/corporate_action_apply_authorizations_process_probe.rs"
+
+[[bin]]
+name = "fund-orders-process-probe"
+path = "test-support/fund_orders_process_probe.rs"
+[[bin]]
+name = "fund-position-projection-process-probe"
+path = "test-support/fund_position_projection_process_probe.rs"
+[[bin]]
+name = "fund-cash-effects-process-probe"
+path = "test-support/fund_cash_effects_process_probe.rs"
+
+[[bin]]
+name = "fund-nav-process-probe"
+path = "test-support/fund_nav_process_probe.rs"
+[[bin]]
+name = "fund-platform-profiles-process-probe"
+path = "test-support/fund_platform_profiles_process_probe.rs"
+
+[[bin]]
+name = "fund-reconciliation-process-probe"
+path = "test-support/fund_reconciliation_process_probe.rs"
+
+[[bin]]
+name = "fund-overlap-process-probe"
+path = "test-support/fund_overlap_process_probe.rs"
+
+[[bin]]
+name = "research-process-probe"
+path = "test-support/research_process_probe.rs"
+
+[[bin]]
+name = "valuation-process-probe"
+path = "test-support/valuation_process_probe.rs"
+
+[[bin]]
+name = "ai-workflow-process-probe"
+path = "test-support/ai_workflow_process_probe.rs"
+
+[[bin]]
+name = "watch-jobs-process-probe"
+path = "test-support/watch_jobs_process_probe.rs"
+
+[[bin]]
+name = "import-batches-process-probe"
+path = "test-support/import_batches_process_probe.rs"
+
+[[bin]]
+name = "market-intake-process-probe"
+path = "test-support/market_intake_process_probe.rs"
+
+[[bin]]
+name = "portfolio-projection-process-probe"
+path = "test-support/portfolio_projection_process_probe.rs"
+
+[[bin]]
+name = "strict-returns-process-probe"
+path = "test-support/strict_returns_process_probe.rs"
+
+[[bin]]
+name = "action-application-process-probe"
+path = "test-support/action_application_process_probe.rs"
+
+[[bin]]
+name = "fx-reporting-process-probe"
+path = "test-support/fx_reporting_process_probe.rs"
+
+[[bin]]
+name = "portfolio-aggregation-process-probe"
+path = "test-support/portfolio_aggregation_process_probe.rs"
+
+[[bin]]
+name = "portfolio-returns-process-probe"
+path = "test-support/portfolio_returns_process_probe.rs"

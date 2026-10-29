@@ -1,0 +1,9 @@
+body .workspace-product .preference-settings-card {margin:0;padding:var(--surface-pad);border:0;border-radius:var(--surface-radius);background:#fff;box-shadow:none;min-width:0;}
+.preference-settings-card > p {margin:0 0 16px;color:#737373;font-size:13px;line-height:22px;overflow-wrap:anywhere;}
+body .workspace-product .preference-settings-card .workspace-form-section {margin:20px 0;}
+body .workspace-product .preference-settings-card button {box-sizing:border-box;min-height:var(--form-control-height);max-width:100%;padding:8px 14px;border:0;border-radius:10px;background:#ededed;color:#242424;font-size:13px;line-height:20px;font-weight:400;overflow:hidden;-webkit-tap-highlight-color:transparent;}
+.preference-settings-card > [role=alert] {margin-top:16px;color:#994d20;}
+.preference-settings-card > [role=status] {margin-top:16px;}
+body .workspace-product .preference-settings-card .workspace-privacy-confirm {display:flex;align-items:flex-start;gap:10px;margin:16px 0;min-height:var(--form-control-height);font-size:13px;line-height:22px;color:#242424;}
+.workspace-privacy-confirm > input {flex:0 0 16px;width:16px;height:16px;margin:3px 0 0;}
+@media(max-width:600px){body .workspace-product .preference-settings-card > button {width:100%;}}

@@ -1,0 +1,91 @@
+/* Home research landing: existing chrome stays unchanged. */
+body .investment-workspace.workspace-product[data-page=overview],
+body .investment-workspace.workspace-product[data-page=overview] .investment-main {background:#fafbfc;}
+body .investment-workspace.workspace-product[data-page=overview] .home-confirmed-page {background:transparent;padding-top:12px;padding-bottom:16px;gap:28px;}
+body .workspace-product .home-research-stack {display:flex;flex-direction:column;gap:24px;min-width:0;}
+body .workspace-product .home-market-values {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px;}
+body .workspace-product .home-market-values>div {padding:16px 18px;border:1px solid #edf0f4;border-radius:18px;background:#fff;box-shadow:0 4px 14px #233c5810;min-width:0;}
+body .workspace-product .home-market-values .index-quote {display:grid;grid-template-columns:minmax(0,1fr) 40%;grid-template-rows:auto auto auto;text-align:left;align-items:center;column-gap:8px;}
+body .workspace-product .home-market-values .index-quote-name {grid-column:1/-1;color:#697d91;font-size:13px;}
+body .workspace-product .home-market-values .index-quote-price {grid-column:1;margin-top:3px;font-size:clamp(20px,2.3vw,26px);}
+body .workspace-product .home-market-values .index-quote-change {grid-column:1;justify-content:flex-start;font-size:11px;gap:8px;margin-top:4px;}
+body .workspace-product .home-market-values :is(.index-quote-trend,.index-quote-empty) {grid-column:2;grid-row:2/4;width:100%;height:44px;margin:0;}
+body .workspace-product .research-tools {min-width:0;}
+body .workspace-product .research-tools-heading {display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:16px;}
+body .workspace-product .research-tools-heading h2 {color:#243449;font-size:22px;gap:12px;}
+body .workspace-product .research-tools-heading h2>svg {color:#78539e;width:24px;height:24px;}
+body .workspace-product .research-tool-filters {display:flex;align-items:center;gap:3px;max-width:100%;min-width:0;padding:4px;border:1px solid #e9edf1;background:#fff;border-radius:999px;box-shadow:0 3px 10px #24344905;}
+body .workspace-product .research-tool-filters button {display:flex;align-items:center;justify-content:center;gap:4px;min-height:38px;min-width:0;padding:6px 12px;border:0;border-radius:999px;background:transparent;box-shadow:none;color:#748194;font-size:12px;font-weight:600;white-space:nowrap;}
+body .workspace-product .research-tool-filters button[aria-pressed=true] {color:#fff;background:#294253;box-shadow:0 3px 7px #29425322;}
+body .workspace-product .research-tool-filters button>span {font-size:inherit;}
+body .workspace-product .research-tool-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+body .workspace-product .research-tool-card {--tool-accent:#7078c9;--tool-tint:#f8f7ff;--tool-line:#e9e6ff;display:flex;flex-direction:column;gap:16px;min-width:0;width:100%;padding:18px;border:1px solid #e8edf2;border-radius:22px;background:#fff;box-shadow:0 8px 25px #233c5808;text-align:left;color:#243449;font-weight:400;line-height:1.4;overflow:hidden;cursor:pointer;}
+body .workspace-product .research-tool-card[data-tool-kind=fundamentals] {--tool-accent:#138d80;--tool-tint:#f3fbf8;--tool-line:#e1f1ea;}
+body .workspace-product .research-tool-card[data-tool-kind=earnings] {--tool-accent:#bd7b24;--tool-tint:#f8f7f4;--tool-line:#eeece5;}
+body .workspace-product .research-tool-card[data-tool-kind=dca] {--tool-accent:#438fbb;--tool-tint:#f3f9ff;--tool-line:#e0ecff;}
+body .workspace-product .research-tool-card[data-tool-kind=valuation] {--tool-accent:#cc7373;--tool-tint:#fff8f8;--tool-line:#f8e7e7;}
+body .workspace-product .research-tool-card[data-tool-kind=holdings] {--tool-accent:#8965ba;--tool-tint:#f9f7fe;--tool-line:#eee5fc;}
+body .workspace-product .research-tool-identity {display:flex;align-items:flex-start;gap:12px;min-width:0;width:100%;}
+body .workspace-product .research-tool-identity>.workspace-icon {color:var(--tool-accent);width:25px;height:25px;flex:0 0 25px;margin-top:3px;}
+body .workspace-product .research-tool-identity>span:not(.research-tool-number) {min-width:0;flex:1;}
+body .workspace-product .research-tool-identity strong {display:block;color:#243449;font-size:17px;line-height:1.45;font-weight:700;overflow-wrap:anywhere;}
+body .workspace-product .research-tool-purpose {display:block;font-size:12px;line-height:1.5;color:#8391a2;margin-top:4px;white-space:nowrap;}
+body .workspace-product .research-tool-number {color:#aebbc9;font-size:11px;font-weight:600;padding-top:3px;}
+body .workspace-product .research-tool-preview {display:block;border:1px solid var(--tool-line);border-radius:16px;background:var(--tool-tint);padding:10px 12px;color:var(--tool-accent);}
+body .workspace-product .research-tool-preview-title {display:block;color:#6a7d91;font-size:11px;font-weight:600;margin-bottom:6px;}
+body .workspace-product .research-tool-preview>svg {display:block;width:100%;height:112px;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;}
+body .workspace-product .research-tool-footer {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;width:100%;margin-top:auto;padding-top:6px;}
+body .workspace-product .research-tool-tags {display:flex;flex-wrap:wrap;gap:5px;}
+body .workspace-product .research-tool-tags>span {padding:2px 6px;border:1px solid #e8edf2;border-radius:6px;background:#fbfcfe;color:#7b8b9e;font-size:10px;line-height:1.5;}
+body .workspace-product .research-tool-action {display:flex;align-items:center;gap:4px;color:var(--tool-accent);font-size:12px;font-weight:600;margin-left:auto;white-space:nowrap;}
+body .workspace-product .research-tool-action>svg {width:13px;height:13px;}
+body .workspace-product .research-tool-card:focus-visible,body .workspace-product .research-tool-filters button:focus-visible {outline:2px solid #497a90;outline-offset:3px;}
+@media(hover:hover){body .workspace-product .research-tool-card:hover {border-color:var(--tool-accent);box-shadow:0 8px 24px #233c5810;}}
+body .workspace-product .research-tool-card:active {background:#fafbfd;}
+body .workspace-product .home-research-stack>.home-todo-reminders {display:flex;align-items:center;flex-wrap:wrap;gap:14px 24px;padding:16px 18px;border:1px solid #e8edf2;border-radius:18px;background:#fff;box-shadow:0 4px 16px #233c5805;}
+body .workspace-product .home-research-stack>.home-todo-reminders>header {min-width:110px;}
+body .workspace-product .home-research-stack>.home-todo-reminders h2 {font-size:16px;}
+body .workspace-product .home-research-stack>.home-todo-reminders :is(.home-reminder-records,.home-reminder-row) {flex:1;min-width:0;}
+body .workspace-product .home-research-stack>.home-todo-reminders p {margin:0;font-size:13px;}
+@media(min-width:1001px){body .investment-workspace.workspace-product[data-page=overview] .home-confirmed-page {padding-inline:32px;}body .workspace-product .research-tool-card {min-height:282px;}}
+@media(min-width:621px) and (max-width:799px){body .workspace-product .research-tool-grid {grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(min-width:800px) and (max-width:1000px){body .workspace-product .research-tool-card {padding:12px;gap:12px;}body .workspace-product .research-tool-identity {gap:8px;}body .workspace-product .research-tool-identity strong {font-size:15px;}body .workspace-product .research-tool-purpose {font-size:11px;}body .workspace-product .research-tool-preview {padding:9px;}body .workspace-product .research-tool-preview>svg {height:104px;}}
+@media(max-width:620px){
+ body .investment-workspace.workspace-product[data-page=overview] .home-confirmed-page {padding-inline:12px;gap:24px;}
+ body .workspace-product .home-market-values {display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding-bottom:5px;}
+ body .workspace-product .home-market-values>div {flex:0 0 65%;scroll-snap-align:start;padding:14px 12px;box-sizing:border-box;}
+ body .workspace-product .home-market-values .index-quote {grid-template-columns:minmax(0,1fr) 30%;column-gap:4px;}
+ body .workspace-product .home-market-values .index-quote-price {font-size:22px;}
+ body .workspace-product .home-market-values .index-quote-change {font-size:11px;gap:6px;}
+ body .workspace-product .research-tools-heading {gap:12px;margin-bottom:14px;}
+ body .workspace-product .research-tools-heading h2 {font-size:21px;}
+ body .workspace-product .research-tool-filters {width:100%;box-sizing:border-box;display:grid;grid-template-columns:.75fr 1.15fr 1.15fr 1fr;gap:0;}
+ body .workspace-product .research-tool-filters button {padding:6px 3px;min-height:38px;font-size:12px;}
+ body .workspace-product .research-tool-grid {grid-template-columns:minmax(0,1fr);gap:10px;}
+ body .workspace-product .research-tool-card {padding:16px;gap:12px;border-radius:20px;}
+ body .workspace-product .research-tool-identity strong {font-size:18px;}
+ body .workspace-product .research-tool-preview>svg {height:106px;}
+ body .workspace-product .research-tool-footer {padding-top:2px;}
+ body .workspace-product .home-research-stack>.home-todo-reminders {align-items:flex-start;padding:16px;gap:10px;}
+ body .workspace-product .home-research-stack>.home-todo-reminders>.home-reminder-records {flex-basis:100%;}
+}
+@media(prefers-reduced-motion:no-preference){body .workspace-product .research-tool-card {transition:border-color .15s,box-shadow .15s;}}
+
+body .investment-workspace.workspace-product[data-page=overview] .investment-topbar {background:#fff;}
+
+body .investment-workspace.workspace-product .home-confirmed-page .home-market-retry {min-width:36px;width:36px;min-height:36px;padding:8px;background:transparent;border:0;box-shadow:none;}
+body .investment-workspace.workspace-product .home-confirmed-page .home-market-retry>svg {width:19px;height:19px;margin:0;color:#758795;}
+body .investment-workspace.workspace-product .research-tools .research-tool-card:focus {outline:0;box-shadow:0 8px 25px #233c5808;}
+body .investment-workspace.workspace-product .research-tools .research-tool-card:focus-visible .research-tool-action {text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;}
+body .investment-workspace.workspace-product .research-tools .research-tool-filters button:focus-visible {outline:0;text-decoration:underline;text-underline-offset:4px;}
+body .workspace-product .home-market-values .index-quote-empty {display:none;}
+@media(max-width:620px){
+ body .workspace-product .home-market-values {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;gap:8px;padding-bottom:0;}
+ body .workspace-product .home-market-values>div {padding:12px 6px;}
+ body .workspace-product .home-market-values .index-quote {display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;}
+ body .workspace-product .home-market-values .index-quote-name {font-size:12px;}
+ body .workspace-product .home-market-values .index-quote-price {font-size:18px;}
+ body .workspace-product .home-market-values .index-quote-change {justify-content:center;font-size:12px;}
+ body .workspace-product .home-market-values .index-quote-change>span:first-child {display:none;}
+ body .workspace-product .home-market-values .index-quote-trend {height:28px;margin-top:7px;}
+}

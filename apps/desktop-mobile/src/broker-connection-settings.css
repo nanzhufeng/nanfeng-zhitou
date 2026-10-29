@@ -1,0 +1,29 @@
+/* Connection and report forms share one compact hierarchy across phone and desktop. */
+body .workspace-product .broker-token-settings,body .workspace-product .broker-month-settings {min-width:0;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+body .workspace-product :is(.broker-token-settings,.broker-month-settings,.broker-report-settings) :is(p,small) {font-size:13px;line-height:22px;color:#727272;overflow-wrap:anywhere;}
+body .workspace-product :is(.broker-token-settings,.broker-month-settings) h3 {margin:0;font-size:16px;line-height:24px;color:#242424;}
+body .workspace-product .broker-connection-overview {display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:20px;margin:0 0 20px;border:0;border-radius:16px;background:#f5f5f5;box-shadow:none;}
+.broker-status-icon {display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border-radius:12px;background:white;color:#ba4b37;font-size:17px;font-weight:700;}
+.broker-status-copy {flex:1;min-width:160px;}
+body .workspace-product .broker-status-copy h2 {margin:0;font-size:18px;line-height:26px;}
+body .workspace-product .broker-status-copy p {margin:4px 0 0;}
+body .workspace-product .broker-connection-overview > button {min-height:38px;padding:8px 14px;margin:0;border:0;border-radius:10px;background:#fff;color:#333;font:inherit;font-size:13px;line-height:22px;white-space:normal;box-shadow:none;}
+body .workspace-product .broker-connection-overview > button:disabled {color:#858585;}
+body .workspace-product .broker-settings-card {min-width:0;margin:0 0 20px;padding:22px;border:0;border-radius:16px;background:#f7f7f7;box-shadow:none;}
+body .workspace-product .broker-settings-card > header {display:block;margin:0 0 18px;padding:0;border:0;background:transparent;}
+body .workspace-product .broker-settings-card > header p {margin:6px 0 0;}
+body .workspace-product .broker-settings-card .workspace-form-section {margin:20px 0;}
+body .workspace-product .broker-settings-card .workspace-form-section > h4 {font-size:13px;color:#727272;font-weight:500;margin-bottom:12px;}
+body .workspace-product .broker-settings-card .workspace-form-fields :is(input,select):not([type=checkbox]) {background:#fff;}
+body .workspace-product .broker-settings-card fieldset {min-width:0;margin:0;padding:0;border:0;background:transparent;box-shadow:none;}
+body .workspace-product .broker-settings-card .workspace-form-fields > label {font-size:14px;line-height:22px;}
+body .workspace-product .broker-settings-card .workspace-form-actions {margin-top:20px;}
+body .workspace-product .broker-settings-card .broker-consent {margin:18px 0 14px;font-size:13px;color:#555;}
+body .workspace-product .broker-token-settings .broker-inline-note {margin:12px 2px;}
+body .workspace-product .broker-token-settings .broker-feedback {margin:16px 0;padding:12px 16px;border-radius:10px;background:#fff3e9;color:#954610;}
+body .workspace-product .broker-month-settings > summary {margin:6px 0 14px;font-size:15px;font-weight:600;color:#333;}
+body .workspace-product .broker-month-settings > section:not(.broker-settings-card) {margin:20px 0;padding:20px;border:0;border-radius:14px;background:#f7f7f7;box-shadow:none;}
+body .workspace-product .broker-report-settings > p {margin:10px 0 20px;}
+@media(max-width:600px){body .workspace-product .broker-settings-card {padding:18px 16px;border-radius:14px;}body .workspace-product .broker-connection-overview {padding:18px 16px;gap:12px;}body .workspace-product .broker-connection-overview > button {width:100%;min-height:44px;}body .workspace-product .broker-settings-card .workspace-form-actions {grid-template-columns:1fr;}body .workspace-product .broker-settings-card fieldset > button {width:100%;}}
+
+body .workspace-product .broker-settings-card .workspace-form-section > h4 {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}

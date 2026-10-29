@@ -1,0 +1,17 @@
+.cash-growth-summary {margin:24px 0;min-width:0;}
+.cash-growth-groups {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;}
+body .workspace-product .security-original-sources .cash-growth-summary section {margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;min-width:0;}
+.cash-growth-group > header h4 {margin:0;font-size:16px;line-height:24px;}
+.cash-growth-group > header small {display:block;margin-top:6px;min-height:20px;color:#737373;font-size:12px;line-height:20px;}
+.cash-growth-state,.cash-growth-note {min-height:40px;margin:8px 0;color:#737373;font-size:12px;line-height:20px;overflow-wrap:anywhere;}
+body .workspace-product .cash-growth-group .workspace-record-fields.is-metrics {grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0;}
+body .workspace-product .cash-growth-group .workspace-record-fields dt {min-height:40px;}
+body .workspace-product .cash-growth-group .workspace-record-fields > div {padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+body .workspace-product .cash-growth-group .workspace-record-fields dd {min-height:48px;margin-top:6px;font-size:16px;line-height:24px;font-weight:600;}
+body .workspace-product .security-original-sources .cash-growth-data {margin:12px 0 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+.cash-growth-data > summary {width:fit-content;max-width:100%;padding:7px 12px;border-radius:16px;background:#f1f1f1;cursor:pointer;font-size:13px;outline-offset:2px;}
+.cash-growth-data > summary:focus-visible {outline:2px solid #999;}
+.cash-growth-data p {font-size:13px;line-height:22px;color:#737373;overflow-wrap:anywhere;}
+.cash-growth-data h5 {margin:16px 0;font-size:14px;line-height:22px;overflow-wrap:anywhere;}
+.cash-growth-originals {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;}
+@media(max-width:600px){.cash-growth-groups,.cash-growth-originals {grid-template-columns:minmax(0,1fr);}.cash-growth-data > summary {min-height:44px;display:flex;align-items:center;gap:8px;}.cash-growth-data > summary::before {content:'▸';}.cash-growth-data[open] > summary::before {content:'▾';}}

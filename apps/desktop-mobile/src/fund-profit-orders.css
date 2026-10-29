@@ -1,0 +1,30 @@
+body .workspace-product .fund-profit-orders-page {position:fixed;inset:0;width:100dvw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0 var(--canvas-gap,20px) 28px;box-sizing:border-box;border:0;background:#f6f6f6;color:#242424;overflow:auto;scrollbar-gutter:stable;overflow-anchor:none;}
+.fund-profit-orders-page::backdrop {background:#f6f6f6;}
+body .workspace-product .fund-profit-orders-page > .workspace-page-heading {position:sticky;top:0;z-index:1;background:#f6f6f6;}
+body .workspace-product .fund-profit-orders-page > section {padding:var(--surface-pad,20px);margin:0 0 20px;border:0;border-radius:16px;background:#fff;min-width:0;}
+body .workspace-product .fund-profit-orders-page :is(h2,h3) {margin:0;font-size:16px;line-height:1.6;color:#242424;}
+.fund-profit-orders-page p,.fund-profit-orders-page small {font-size:13px;line-height:1.8;color:#737373;overflow-wrap:anywhere;}
+.fund-profit-order-records > article {padding:18px 0;border-bottom:1px solid #ededed;min-width:0;}
+.fund-profit-order-records > article > header {display:flex;justify-content:space-between;align-items:center;gap:12px;}
+.fund-profit-order-records > article > header span {font-size:12px;color:#737373;}
+body .workspace-product .fund-profit-orders-page dl {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;margin:16px 0;}
+.fund-profit-orders-page dt {font-size:12px;color:#737373;}
+.fund-profit-orders-page dd {margin:5px 0 0;color:#242424;font-size:14px;overflow-wrap:anywhere;}
+.fund-profit-order-confirmation {margin:16px 0;padding:16px;background:#f7f7f7;border-radius:12px;}
+body .workspace-product .fund-profit-orders-page details {border:0;background:transparent;padding:0;margin:12px 0;box-shadow:none;}
+body .workspace-product .fund-profit-orders-page .workspace-form-actions > button {min-height:var(--form-control-height);padding:8px 14px;border:0;border-radius:10px;background:#ededed;color:#242424;font-size:13px;font-weight:400;}
+.fund-profit-orders-page .workspace-form-actions > span {font-size:12px;color:#737373;}
+@media(max-width:600px){body .workspace-product .fund-profit-orders-page {padding-inline:16px;}body .workspace-product .fund-profit-orders-page dl {grid-template-columns:minmax(0,1fr);}}
+
+body .workspace-product .fund-profit-orders-page .fund-profit-order-confirmation {border:0;box-shadow:none;min-width:0;}
+body .workspace-product .fund-profit-orders-page .fund-profit-order-disclosure {margin:0;}
+body .workspace-product .fund-profit-orders-page .fund-profit-order-disclosure > summary {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;border-radius:10px;background:#f3f3f3;list-style:none;}
+.fund-profit-order-disclosure > summary::-webkit-details-marker {display:none;}
+.fund-profit-order-disclosure > summary strong {display:block;font-size:14px;line-height:1.6;color:#242424;}
+.fund-profit-order-disclosure > summary small {display:block;font-size:12px;color:#737373;}
+.fund-profit-order-disclosure > summary > span:last-child {font-size:12px;color:#737373;}
+body .workspace-product .fund-profit-order-pagination {position:sticky;bottom:0;z-index:1;margin-top:16px;padding:12px 0;background:#fff;}
+.fund-profit-order-disclosure > summary > span:last-child {display:flex;align-items:center;gap:8px;}
+.fund-profit-order-disclosure > summary svg {width:16px;height:16px;transition:transform .16s ease;}
+.fund-profit-order-disclosure[open] > summary svg {transform:rotate(90deg);}
+@media(prefers-reduced-motion:reduce){.fund-profit-order-disclosure > summary svg {transition:none;}}

@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "import_date": "2026-09-02",
+  "project_root": "C:\\Users\\Administrator\\Documents\\软件开发\\nanfeng-zhitou",
+  "sources": [
+    {
+      "path": "D:\\下载\\Telegram Desktop\\Nanfeng-Zhitou-Project-Bible-v2.7-Final-Codex.zip",
+      "bytes": 3593,
+      "sha256": "98bd3734d3dd37c9afd5e1c7a3c42a496aef7a09f7bf51c74f70cb90fcb90b9a"
+    },
+    {
+      "path": "D:\\下载\\Telegram Desktop\\南枫智投_AI投研工作流设计_v1.0_20260810.md",
+      "bytes": 26596,
+      "sha256": "fa714529d6164c43962f2c93ff4ed8103a34adba00145a00081363c79c54242d"
+    }
+  ],
+  "verification": "ZIP CRC passed; all 13 imported files compared byte-for-byte with original inputs.",
+  "files": [
+    {
+      "path": "docs/06_Provenance_Evidence.md",
+      "origin": "archive",
+      "archive_member": "06_Provenance_Evidence.md",
+      "bytes": 153,
+      "lines": 12,
+      "sha256": "490065e27a06df5b9438957d303b0c344a88e3017a7723977d35a8a154c0d155"
+    },
+    {
+      "path": "docs/04_Cost_Return_Engine.md",
+      "origin": "archive",
+      "archive_member": "04_Cost_Return_Engine.md",
+      "bytes": 156,
+      "lines": 17,
+      "sha256": "a6cc7faaecbfaa7697e56caadbc0019126bc0bd6e580b7626dcbcf6b74e36e3b"
+    },
+    {
+      "path": "docs/START_PROJECT.md",
+      "origin": "archive",
+      "archive_member": "START_PROJECT.md",
+      "bytes": 157,
+      "lines": 7,
+      "sha256": "46d41de967e83f5521f193d4b2488c773c38dabafda9b5048edf02265d4424f0"
+    },
+    {
+      "path": "docs/README.md",
+      "origin": "archive",
+      "archive_member": "README.md",
+      "bytes": 170,
+      "lines": 5,
+      "sha256": "9e1509df252c5c8bfe1e4e6b4cfe32eb371f1864c9a8c28ad6e28fd3976500ba"
+    },
+    {
+      "path": "docs/01_AI_Provider_Framework.md",
+      "origin": "archive",
+      "archive_member": "01_AI_Provider_Framework.md",
+      "bytes": 257,
+      "lines": 14,
+      "sha256": "100a30465ded781179fdef538a6bdfa941444c9288625e2aeab505969ca5aa3e"
+    },
+    {
+      "path": "docs/10_Codex_Workflow.md",
+      "origin": "archive",
+      "archive_member": "10_Codex_Workflow.md",
+      "bytes": 172,
+      "lines": 13,
+      "sha256": "6e64a71d364a57830f4e46a7e196f5b3971377744e33cc193e04726c86732a47"
+    },
+    {
+      "path": "docs/03_Financial_Data_Model.md",
+      "origin": "archive",
+      "archive_member": "03_Financial_Data_Model.md",
+      "bytes": 206,
+      "lines": 17,
+      "sha256": "d37c40cdc16d839a3325af7b03bcc5948d74817936395348075d81690cc4098d"
+    },
+    {
+      "path": "docs/08_AI_Gateway_Engineering.md",
+      "origin": "archive",
+      "archive_member": "08_AI_Gateway_Engineering.md",
+      "bytes": 220,
+      "lines": 22,
+      "sha256": "c80a487a5c99fd644144ffa85c5090e7c52998412ca59a4f1ab9dda3ffa3f7a7"
+    },
+    {
+      "path": "docs/05_Data_Gateway_Reconciliation.md",
+      "origin": "archive",
+      "archive_member": "05_Data_Gateway_Reconciliation.md",
+      "bytes": 223,
+      "lines": 10,
+      "sha256": "d6c6272ee415ccd6773518b8df6b9b26a60f87311d41f928ecb34048018104e3"
+    },
+    {
+      "path": "docs/07_Core_Architecture.md",
+      "origin": "archive",
+      "archive_member": "07_Core_Architecture.md",
+      "bytes": 142,
+      "lines": 11,
+      "sha256": "ba05f3a8d57e634e759c1843fb95bd53865efebf3f9ed4e39b478e27373acee6"
+    },
+    {
+      "path": "docs/02_AI_Hub_Boundary.md",
+      "origin": "archive",
+      "archive_member": "02_AI_Hub_Boundary.md",
+      "bytes": 217,
+      "lines": 15,
+      "sha256": "5bbb09d1f0412c60fa008508e829df35d4d3c0be6451e64b29e3a2ac0ca2dd77"
+    },
+    {
+      "path": "docs/09_Database_Design.md",
+      "origin": "archive",
+      "archive_member": "09_Database_Design.md",
+      "bytes": 261,
+      "lines": 16,
+      "sha256": "ec03e0248b6ee41f0b1ef912cacdeedf429ee6cfee7c5b824557e8a92fb1fdf3"
+    },
+    {
+      "path": "docs/南枫智投_AI投研工作流设计_v1.0_20260810.md",
+      "origin": "standalone_attachment",
+      "bytes": 26596,
+      "lines": 2063,
+      "sha256": "fa714529d6164c43962f2c93ff4ed8103a34adba00145a00081363c79c54242d"
+    }
+  ]
+}

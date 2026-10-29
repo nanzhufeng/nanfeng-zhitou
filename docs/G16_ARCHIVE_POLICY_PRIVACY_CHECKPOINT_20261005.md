@@ -1,0 +1,35 @@
+# G16成交表归档字段隐私与正常公开路径
+
+2026-10-05；唯一串行执行者01a107fd-1f55-77a1-9b2c-8b6a47cfd291，原主线01a08ba0-6c5c-7be1-939c-23b22d970eac。calendar ready=true后接管，前任32新证据零差；启动及构建阶段真实env双ID模型核均gpt-6.1-sol/medium、exit0/targetVerified。MC-00/05/06/09/10/12/13，Storage拥有历史字段反馈，Ledger共享原归档规则，Identity保留身份与只读门禁，原FileFlow消费实际拒读。完整G01–G24未完成。
+
+## 正常公开链与两个不同红灯
+
+startup在源码改前核前任1320WIP、三入口1024058/194804/186184全bytes保持、32files与535prior路由。所有源码/测试/临时脚本/文档手工apply_patch，真实checkout显式workdir、唯一串行，无subagent/worktree/reset/clean/缓存复制。完整读calendar/journal/24索引、原24第7节及相关MC条款；三个大入口仅byte0约5KB分call，未修改。
+
+新的identity_archive_readback_privacy_tests.rs复用原Runtime/Keys/setup，公开ResearchSave保存合成成交文字原文→ArchiveTradeTablePreview原13字段→ArchiveMappingTemplateSave本人列模板→ArchiveTradeTableConfirm逐字段确认→ArchiveTradeTableReceipt原回执→同身份关库重开→公开FileSource及FileReceipt正常实际Response。这里setup沿原Ledger初始化与scope，不冒本人GUI、真实机构原件或成交已记账；无金融交易写入。
+
+red01及red02不是隐私红灯：正常ArchiveTradeTablePreview在公开分发前栈溢出。red02阶段标记为setup/original成功而preview未返回；原既有archive_trade_table_native_authenticated_exact_receipt_reopen_and_serialized_snapshot同8MiB栈也实际溢出（adjacent-red01），排除仅新坏历史夹具导致。先抽取ledger::execute_archive_table共享五类原规则，但red03仍溢出；原因是Runtime::act尚未把五类请求路由act_narrow_finance。将五类加入原窄路由，仍经过原身份、grant和只读门禁，再调用共享函数；不扩大栈，不改变逐字段确认、normalize、原件、模板、审计、hash或金融算法。原广分发也调用同一函数，无重复真相源。
+
+red04才是实际公开隐私红灯：正常链完整后，仅INSERT全新financial_source_files坏派生来源（新id/owner、原raw/hash、合法normalized/hash）。三案例分别把policy.archive_trade_table.template.lines、archive_mapping_template.columns、archive_table_confirmation.confirmed_ms改成synthetic-private-archive-C:/private/token-account。原immutable trigger/schema不改、无UPDATE、无旧历史替换。公开FileSource实际拒读并回显三私密值，0/3失败1.38s。隐私assert前分别SQL核原research fact、独立saved rule、原raw/normalized及各hash、全新坏raw/normalized及hash全bytes保持。
+
+## 最小反馈修复与分层验收
+
+parser_feedback新增readback_value，固定“历史记录字段格式无效；请核对资料库完整性，原记录未修改。”。from_value已失去原JSON行列，不显示虚假0行0列。financial_files仅六个Confirmation/Rule/Audit typed from_value传播点复用它；不修改Value、canonical、hash、版本、金融规则或旧日志。三个replay分支有实际公开红绿，其余同类型下游传播点未独立触发，不冒全部分支穷尽。receipt查找原ok比较保持，没静态乱改其他模块。
+
+native01实际3/3零ignored1.36s。为原UI补采正常FileReceipt实际Response，native02再次3/3零ignored1.36s；NF_G16_ARCHIVE_WIRE=1仅显式合成工程。actual01/binding从native02原log提三错误、原完整正常Response及精确请求，不手造DTO。原单行/多行确认回执重开Native相邻2/2零ignored0.87s，原模板重用/独立实例绑定1/1零ignored0.44s（含异owner、过期lease、逐字段审阅拒绝），不用red01/03冒隐私证据。
+
+ArchiveHistoryReadbackPrivacy.interaction.mjs原FileFlow按精确公开请求读正常来源及正常空交易回执；随后本人明确坏id导航两次，逐请求deepEqual、实际固定alert、原正常来源保留、坏id未采纳、无自动写/重试或可用整文件确认。专属3项+原模板/成交表相邻10项共13/13零skip16279.8652ms，非视觉或本人金融GUI。tsc01 exit0。功能审阅archive_history_feedback_privacy列去留、原入口与小字理由，无新常驻按钮。
+
+全新before-g16-archive-01为848inputs，目标EXE零运行，C38610259968/D414010281984bytes余量，实际CARGO_TARGET_DIR空且app.ps1/cargo.ps1复用既有D:/CodexBuildCache/nanfeng-zhitou-target。app.ps1 -Mode release成功、Rust1m09s/exit0，保留原OpenSSL链接warning。binding848逐项零差；EXE200E29857D7EC3F180A895E5F0F92A909CABC1BA0DAA440B6E912945EABD0537、resourcesA720CE4201DF452FDF668E114A534952ED1F3A3754785916A2DBC6E6C2A4CED3。6130/PID100176/window63443626真实“南枫智投 · 普通候选”Responding=true，helper160928/window0/finallyStopped=true/listeners0。只普通隔离启动，非本人金融GUI/newKey/异机/安装/签名生产。
+
+## 保护与唯一后继
+
+Rust jobs1/stack8388608/testthreads1/数组args/LASTEXITCODE/finally，Node2048/concurrency1单组，未发生内存限制或timeout。workflow01 hard_errors=[]。保护脚本核三入口原全bytes、25保护、330正式metadata、前任1320WIP路径全保；567prior只沿前任明示差异和本轮明示来源变更。旧唯一g10-reinvestment-v2-adjacent.log事故仍historicalLogProtectionPassed=false/singleLogKnownExceptionAuthorized=true，禁改旧manifest/log或冒恢复。不以Git旧基线覆盖前任WIP。
+
+普通App后为阶段变化停止全部产品操作，随后仅静态收口与唯一接续，不因累计rawTokens触发。后继先等.runtime/g16-archive-handoff-ready-01.json ready=true，真实env双ID模型核exit0/targetVerified，然后python -X utf8 .runtime/g16-archive-audit.py verify；源码/测试变更须全新before，不复用848。三大入口全bytes冻结优先于常规prepend交接；本检查点和24索引承担当前路由。
+
+下一主要仍G16完整系统隐私。不要重复本轮三归档policy坏字段或已绿月会/卖后/link、决定/复盘、researchkind、现金、券商、基金、旧历史/数据库健康微枚举。fund_links、financial_summary/dividend_cash_receipts/workspace_preferences/fund_account_cash/sync_notes/review/holding/identity_workspace等未全审；archive_mapping_templates自身Stored typed from_slice仍候选，不能把本轮派生来源中的Rule对象验收冒为独立模板历史验收。ResearchReport/Request缓存不是本轮publicGUI，勿静态乱改。
+
+worker/panic/既有日志未闭合：research_orientation正式失败固定、成功stdout是业务协议；pdf_process正式固定、详细err只cfg(test)。实际调用方pipe/error/panic仍需正常公开证据。identity_research_image::run在recognize异常后是否清理research_image_job以及线程panic默认日志可作为下一较大失败恢复候选，仅静态判断，未复现、未修。不能删旧日志/业务协议/本人明确DOM原件，source-inventory误分只作路由。
+
+G16覆盖后回最新24索引选较大未闭合正常客户端能力，继续全部G01–G24，不能以局部green/本检查点结束。G03Windows新Key错误8仍P0；禁旧A/B四探针循环/清910/明文fallback，922/910与873归属未证。真实来源/Endpoint/许可/准确率/本人GUI/独立锚/newKey异机/生产签名只阻具体层；G23V10独立后置，房产私募保险首版不做，永久禁connected*AndroidTest。原主线只读协调，任务消息不授权回信。

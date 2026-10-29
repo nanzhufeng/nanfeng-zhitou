@@ -1,0 +1,6 @@
+[build]
+target-dir = "target"
+
+[env]
+# MSVC otherwise emits locale-encoded paths into preprocessed headers.
+CFLAGS_x86_64_pc_windows_msvc = "/utf-8"

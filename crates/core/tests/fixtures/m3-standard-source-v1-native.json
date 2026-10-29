@@ -1,0 +1,165 @@
+{
+  "origin": ".runtime/android-identity-qa/service/m3-standard-native-01a11f52.json",
+  "parsed_sha256": "b8ab55ed74db1a2345e6b286f122498d9201b85ef955d6755978530bca362897",
+  "source": {
+    "account": "U_SYN_M3",
+    "broker": "ibkr",
+    "cash_flows": [
+      {
+        "account": "U_SYN_M3",
+        "conid": null,
+        "date_time_text": "20260902;120000",
+        "description": "synthetic non-USD deposit",
+        "external_id": "DEP1",
+        "identity_basis": "transaction_id",
+        "money": {
+          "amount": "100.123456789",
+          "currency": "EUR"
+        },
+        "occurrence": 1,
+        "source_type": "Deposits/Withdrawals",
+        "stable_id": "371eefca51e9418cccbb1d2256ffded2cbbf85efe84909760d6314d32b585d22",
+        "symbol": null
+      }
+    ],
+    "complete_numeric_schema_verified": false,
+    "corporate_actions": [
+      {
+        "account": "U_SYN_M3",
+        "amount": null,
+        "asset_category": "STK",
+        "conid": "101",
+        "currency": "USD",
+        "date_time_text": "20260929;120000",
+        "description": "synthetic split",
+        "external_id": "CA1",
+        "identity_basis": "transaction_id",
+        "occurrence": 1,
+        "proceeds": null,
+        "quantity": "0.5",
+        "report_date": "20260930",
+        "source_type": "FS",
+        "stable_id": "b2a29e77e4286043022abfff727536240b27fde7754d1c8344221ead5b0595d7",
+        "symbol": "SYNM3",
+        "value": null
+      }
+    ],
+    "dividends": [
+      {
+        "account": "U_SYN_M3",
+        "conid": "101",
+        "date_time_text": "20260902;120000",
+        "description": "synthetic dividend correction",
+        "external_id": "DIV1",
+        "identity_basis": "transaction_id",
+        "money": {
+          "amount": "-1.25",
+          "currency": "USD"
+        },
+        "occurrence": 1,
+        "source_type": "Dividends",
+        "stable_id": "ff53fbcdc869f317b749f95d709f6b3ac2a1e53e29a766108582f9ef0d445d4c",
+        "symbol": "SYNM3"
+      }
+    ],
+    "fees": [
+      {
+        "account": "U_SYN_M3",
+        "conid": null,
+        "date_time_text": "20260902;120000",
+        "description": "synthetic fee refund",
+        "external_id": "FEE1",
+        "identity_basis": "transaction_id",
+        "money": {
+          "amount": "0.25",
+          "currency": "USD"
+        },
+        "occurrence": 1,
+        "source_type": "Other Fees",
+        "stable_id": "1df7e037f6c950ff2533153fdbab1e457b843fd2549fae76147811ed4bad2245",
+        "symbol": null
+      }
+    ],
+    "interest": [
+      {
+        "account": "U_SYN_M3",
+        "conid": null,
+        "date_time_text": "20260902;120000",
+        "description": "synthetic interest",
+        "external_id": "INT1",
+        "identity_basis": "transaction_id",
+        "money": {
+          "amount": "-0.5",
+          "currency": "USD"
+        },
+        "occurrence": 1,
+        "source_type": "Broker Interest Paid",
+        "stable_id": "faeb2a329a9fdd05c25a60424bd343ce7a7f256193da0dc204249b67d51d560d",
+        "symbol": null
+      }
+    ],
+    "nav_snapshots": [
+      {
+        "account": "U_SYN_M3",
+        "base_currency": "USD",
+        "components": {},
+        "ending": {
+          "amount": "1099.876543219",
+          "currency": "USD"
+        },
+        "from_date": "20260901",
+        "stable_id": "e272c1f886cdb1a00dc2924b389ef89420d2021ad585c8bb7f55d3cb7b179fb9",
+        "starting": {
+          "amount": "1000",
+          "currency": "USD"
+        },
+        "to_date": "20260930"
+      }
+    ],
+    "parser_version": "ibkr-flex-standard-source-v1",
+    "period": "2026-09",
+    "positions": [
+      {
+        "account": "U_SYN_M3",
+        "asset_category": "STK",
+        "conid": "101",
+        "cost_basis_money": "201.246913578",
+        "currency": "USD",
+        "level_of_detail": "SUMMARY",
+        "mark_price": "123.456789",
+        "multiplier": "1",
+        "position_value": "246.913578",
+        "quantity": "2",
+        "report_date": "20260930",
+        "side": "Long",
+        "stable_id": "c7875d45d8b21a1995ba0339c50e1d63fd5dd3d56cca0335ba3ec55cc9f7eabf",
+        "symbol": "SYNM3",
+        "unrealized_pnl": "45.666664422"
+      }
+    ],
+    "raw_sha256": "d56ea049eae7c0029b2f77260ee1b005cd3af3ea22435e1ee44c258a8ddd701d",
+    "time_zone_confirmation_required": true,
+    "trades": [
+      {
+        "account": "U_SYN_M3",
+        "asset_category": "STK",
+        "commission": {
+          "amount": "-1",
+          "currency": "USD"
+        },
+        "conid": "101",
+        "currency": "USD",
+        "date_time_text": "20260915;143000",
+        "exchange": "NASDAQ",
+        "price": "100.123456789",
+        "quantity": "2",
+        "settlement_date_text": "20260917",
+        "side": "BUY",
+        "stable_id": "71b0bd40466f8bbe89e0feaffa80edd5e8d81ec2ca06abb6a08da5697061ccec",
+        "symbol": "SYNM3",
+        "taxes": "0",
+        "trade_id": "NATIVE_M3_T1"
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+CREATE TABLE identity_fund_profiles(profile_id TEXT PRIMARY KEY REFERENCES fund_platform_profiles(id),owner TEXT NOT NULL,platform TEXT NOT NULL);
+CREATE TABLE identity_fund_files(id TEXT PRIMARY KEY,owner TEXT NOT NULL,profile_id TEXT NOT NULL REFERENCES identity_fund_profiles(profile_id),raw_sha256 TEXT NOT NULL,body BLOB NOT NULL,sha256 TEXT NOT NULL,UNIQUE(owner,profile_id,raw_sha256));
+CREATE TABLE identity_fund_receipts(file_id TEXT PRIMARY KEY REFERENCES identity_fund_files(id),snapshot_id TEXT UNIQUE NOT NULL REFERENCES fund_statement_snapshots(id),confirmed_by TEXT NOT NULL,confirmed_ms INTEGER NOT NULL,body BLOB NOT NULL,sha256 TEXT NOT NULL);
+CREATE TRIGGER identity_fund_profiles_no_update BEFORE UPDATE ON identity_fund_profiles BEGIN SELECT RAISE(ABORT,'immutable identity fund fact'); END;
+CREATE TRIGGER identity_fund_profiles_no_delete BEFORE DELETE ON identity_fund_profiles BEGIN SELECT RAISE(ABORT,'immutable identity fund fact'); END;
+CREATE TRIGGER identity_fund_files_no_update BEFORE UPDATE ON identity_fund_files BEGIN SELECT RAISE(ABORT,'immutable identity fund fact'); END;
+CREATE TRIGGER identity_fund_files_no_delete BEFORE DELETE ON identity_fund_files BEGIN SELECT RAISE(ABORT,'immutable identity fund fact'); END;
+CREATE TRIGGER identity_fund_receipts_no_update BEFORE UPDATE ON identity_fund_receipts BEGIN SELECT RAISE(ABORT,'immutable identity fund fact'); END;
+CREATE TRIGGER identity_fund_receipts_no_delete BEFORE DELETE ON identity_fund_receipts BEGIN SELECT RAISE(ABORT,'immutable identity fund fact'); END;
+CREATE TRIGGER identity_fund_profiles_no_replace BEFORE INSERT ON identity_fund_profiles WHEN EXISTS(SELECT 1 FROM identity_fund_profiles WHERE profile_id=NEW.profile_id) BEGIN SELECT RAISE(ABORT,'duplicate identity fund fact'); END;
+CREATE TRIGGER identity_fund_files_no_replace BEFORE INSERT ON identity_fund_files WHEN EXISTS(SELECT 1 FROM identity_fund_files WHERE id=NEW.id) BEGIN SELECT RAISE(ABORT,'duplicate identity fund fact'); END;
+CREATE TRIGGER identity_fund_receipts_no_replace BEFORE INSERT ON identity_fund_receipts WHEN EXISTS(SELECT 1 FROM identity_fund_receipts WHERE file_id=NEW.file_id) BEGIN SELECT RAISE(ABORT,'duplicate identity fund fact'); END;

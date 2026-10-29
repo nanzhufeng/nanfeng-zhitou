@@ -1,0 +1,6 @@
+// User selected files survive the Android picker lifecycle, but never account changes.
+export const eastmoneyFileReady='nanfeng-eastmoney-file-ready';
+let owner='',input:HTMLInputElement|null=null,pending:{owner:string;file:File;expires:number}|null=null,generation=0;
+export function bindEastmoneyFileOwner(next:string){if(next===owner)return;owner=next;generation++;pending=null;input?.remove();input=null;}
+export function takeEastmoneyFile(account:string){if(!pending||pending.owner!==account||account!==owner||pending.expires<Date.now())return null;const f=pending.file;pending=null;return f}
+export function chooseEastmoneyFile(account:string){if(!account||account!==owner)throw Error('请返回当前账号后重试');const ticket=++generation;pending=null;input?.remove();const node=document.createElement('input');input=node;node.hidden=true;node.type='file';node.accept='.json';node.dataset.eastmoneyFilePicker='true';document.body.append(node);const remove=()=>{node.remove();if(input===node)input=null};node.addEventListener('cancel',remove,{once:true});node.addEventListener('change',()=>{const file=node.files?.[0];remove();if(!file||ticket!==generation||account!==owner)return;pending={owner:account,file,expires:Date.now()+600000};window.dispatchEvent(new Event(eastmoneyFileReady))},{once:true});node.click();}

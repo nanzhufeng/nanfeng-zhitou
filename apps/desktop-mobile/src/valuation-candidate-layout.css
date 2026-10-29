@@ -1,0 +1,20 @@
+/* Candidate editing owns form geometry; model calculations remain in the domain. */
+body .workspace-product .valuation-candidate-form.workspace-form-layout {display:block;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;min-width:0;color:#242424;}
+body .workspace-product .valuation-candidate-form :is(p,small) {font-size:13px;line-height:22px;color:#737373;overflow-wrap:anywhere;}
+body .workspace-product .valuation-candidate-form .valuation-candidate-intro {margin:0 0 24px;}
+body .workspace-product .valuation-candidate-form .valuation-candidate-wide-field {grid-column:1/-1;}
+body .workspace-product .valuation-candidate-form .valuation-scenario-group {grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;min-width:0;}
+body .workspace-product .valuation-candidate-form.workspace-form-layout fieldset.valuation-scenario-fields {display:grid;grid-template-columns:minmax(0,1fr);grid-column:auto;gap:16px;margin:0;padding:16px;border:0;border-radius:12px;background:#f7f7f7;min-width:0;}
+body .workspace-product .valuation-candidate-form .valuation-scenario-fields legend {margin:0;padding:0 0 12px;color:#242424;font-size:14px;line-height:22px;font-weight:600;}
+body .workspace-product .valuation-candidate-form .valuation-scenario-fields label {display:grid;align-content:start;gap:8px;margin:0;min-width:0;}
+body .workspace-product .valuation-candidate-form :is(.valuation-input-reference,.valuation-evidence-choice details) {margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;min-width:0;}
+body .workspace-product .valuation-candidate-form details > summary {min-height:36px;padding:8px 0;font-size:13px;line-height:20px;box-sizing:border-box;}
+body .workspace-product .valuation-candidate-form .valuation-evidence-choice {min-width:0;padding:0 0 16px;border-bottom:1px solid #ededed;}
+body .workspace-product .valuation-candidate-form .valuation-evidence-choice > label {margin:0;font-size:14px;line-height:22px;color:#242424;}
+body .workspace-product .valuation-candidate-form .workspace-record-fields > div {min-width:0;padding:0;border:0;border-radius:0;background:transparent;}
+body .workspace-product .valuation-candidate-form .workspace-form-actions {margin:0;}
+body .workspace-product .valuation-candidate-form .workspace-form-actions > button {min-height:var(--form-control-height,36px);padding:8px 14px;border:0;border-radius:10px;background:#ededed;color:#242424;font:inherit;font-size:13px;line-height:20px;font-weight:400;overflow:hidden;}
+@media(max-width:600px){
+ body .workspace-product .valuation-candidate-form .valuation-scenario-group {grid-template-columns:minmax(0,1fr);gap:18px;}
+ body .workspace-product .valuation-candidate-form details > summary {min-height:44px;padding:12px 0;}
+}

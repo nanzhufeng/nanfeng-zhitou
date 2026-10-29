@@ -1,0 +1,5 @@
+/* Shared research subpage surface; owners retain drafts and business handlers. */
+body .workspace-product .workspace-research-detail {display:block;box-sizing:border-box;margin:0 var(--canvas-gap);padding:var(--surface-pad);border:0;border-radius:var(--surface-radius);background:#fff;box-shadow:none;min-width:0;}
+body .workspace-product .workspace-research-detail [hidden] {display:none!important;}
+body .workspace-product .workspace-research-detail > .workspace-research-content {margin:0;padding:0;border:0;background:transparent;box-shadow:none;min-width:0;}
+body .workspace-product .workspace-research-detail[hidden] {display:none!important;}

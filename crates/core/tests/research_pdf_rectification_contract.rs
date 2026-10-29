@@ -1,0 +1,31 @@
+use nanfeng_core::research::*;
+#[path="support/research_fixture.rs"] mod fixture;
+// Synthetic immutable envelopes only: these do not prove PNG decoding or OCR.
+fn frozen(pdf_q:u32,q:u32,enhancement:ImageEnhancement)->(Vec<u8>,ArchiveExtraction){
+ let raw=b"%PDF-1.7 synthetic perspective history".to_vec();
+ let mut png=b"\x89PNG\r\n\x1a\n".to_vec();png.extend(13u32.to_be_bytes());png.extend(b"IHDR");png.extend(121u32.to_be_bytes());png.extend(81u32.to_be_bytes());png.extend([8,2,0,0,0]);png.extend([0;4]);png.extend([0;4]);png.extend(b"IEND");png.extend([0;4]);
+ // Independent H: x=(110u+30v+10)/(1+u+v), y=(10u+100v+10)/(1+u+v).
+ // All four processed rotations / d2 enclose [27,20,49,45] in the full render.
+ let processed=[[10,7,35,22],[8,10,23,35],[15,8,40,23],[7,15,22,40]][q as usize];
+ let pdf=[[23500,48000,34500,60500],[20000,43500,32500,54500],[46000,40000,57000,52500],[28000,66000,40500,77000]][pdf_q as usize];
+ let cropbox=if pdf_q%2==0{[10000,30000,70500,70500]}else{[10000,30000,50500,90500]};
+ let spec=ImageRectification{corners:[[10,10],[60,10],[50,40],[20,55]],width:100,height:60,enhancement};
+ let (pw,ph)=if q%2==0{(50,30)}else{(30,50)};
+ let e=serde_json::json!({"format":"png","parser_version":PNG_RECTIFICATION_VERSION,"text":"合成","text_sha256":bytes_hash("合成".as_bytes()),"paragraphs":[{"number":1,"byte_start":0,"byte_end":6}],"image_ocr":{"candidate_id":"a".repeat(32),"width":121,"height":81,"language":"zh-Hans-CN","reviewed":false,"words":[{"line":1,"text":"合成","bounds":[27,20,49,45]}],"processing":{"rotation_quarters":q,"scale_divisor":2,"rectification":spec,"processed_width":pw,"processed_height":ph,"processed_bounds":[processed]}}});
+ let x=serde_json::from_value(serde_json::json!({"format":"pdf","parser_version":PDF_SCAN_RECTIFICATION_VERSION,"text":"合成","text_sha256":bytes_hash("合成".as_bytes()),"paragraphs":[],"pages":[{"number":1,"byte_start":0,"byte_end":6}],"pdf_scan":{"candidate_id":"a".repeat(32),"original_sha256":bytes_hash(&raw),"plan_version":"pdfjs-6.3.289-scan-plan-v1","worker_version":"windows-pdf-scan-rectification-worker-v4","language":"zh-Hans-CN","processing":{"rotation_quarters":0,"scale_divisor":1},"reviewed":true,"pages":[{"number":1,"crop_box_millipoints":cropbox,"rotation_quarters":pdf_q,"kind":"ocr_text","text":"合成","render_png":png,"render_sha256":bytes_hash(&png),"render_width":121,"render_height":81,"processed_width":pw,"processed_height":ph,"rectification_processing":{"number":1,"rectification":spec,"rotation_quarters":q,"scale_divisor":2},"extraction":e,"pdf_bounds":[pdf]}]}})).unwrap();(raw,x)
+}
+#[test]
+fn public_append_checks_independent_perspective_pdf_and_person_rotations_and_tamper(){
+ for pdf_q in 0..4{for q in 0..4{for mode in [ImageEnhancement::Original,ImageEnhancement::Grayscale,ImageEnhancement::Binary128]{
+  let(raw,x)=frozen(pdf_q,q,mode);let mut original=fixture::original();original.document=raw.clone();original.document_sha256=bytes_hash(&raw);original.archive_extraction=Some(x.clone());assert!(validate_append(&[],&ResearchFact::Original(original.clone()),&fixture::book()).is_ok(),"PDF{pdf_q} person{q}");
+  for m in 0..12{let mut bad=original.clone();let e=bad.archive_extraction.as_mut().unwrap();let s=e.pdf_scan.as_mut().unwrap();let p=&mut s.pages[0];match m{0=>p.rectification_processing=None,1=>p.rectification_processing.as_mut().unwrap().number=2,2=>p.rectification_processing.as_mut().unwrap().rectification.corners[0][0]=122,3=>p.pdf_bounds[0][0]+=1,4=>p.processed_height-=1,5=>e.parser_version=PDF_SCAN_CROP_VERSION.into(),6=>p.extraction.as_mut().unwrap().parser_version=PNG_TRANSFORM_VERSION.into(),7=>s.processing.scale_divisor=2,8=>p.crop_processing=Some(PdfPageCrop{number:1,crop_bounds:[0,0,121,81],rotation_quarters:q,scale_divisor:2}),9=>p.extraction.as_mut().unwrap().image_ocr.as_mut().unwrap().processing.as_mut().unwrap().rectification.as_mut().unwrap().enhancement=if mode==ImageEnhancement::Original{ImageEnhancement::Grayscale}else{ImageEnhancement::Original},10=>p.rectification_processing.as_mut().unwrap().rectification.corners.swap(1,3),_=>s.worker_version="windows-pdf-scan-crop-worker-v3".into()};assert!(validate_append(&[],&ResearchFact::Original(bad),&fixture::book()).is_err(),"mutation {m}");}
+ }}}
+}
+#[test]
+fn empty_perspective_keeps_parameters_and_legacy_versions_reject_new_page_snapshots(){
+ let(raw,mut x)=frozen(1,3,ImageEnhancement::Binary128);x.text.clear();x.text_sha256=bytes_hash(b"");x.pages[0].byte_end=0;let p=&mut x.pdf_scan.as_mut().unwrap().pages[0];p.kind="ocr_complete_empty".into();p.text.clear();p.extraction=None;p.pdf_bounds.clear();assert!(valid_pdf_scan(&raw,&x,true));
+ for version in [PDF_SCAN_VERSION,PDF_SCAN_AUTO_VERSION,PDF_SCAN_CROP_VERSION,PDF_SCAN_PREVIEW_VERSION]{let mut old=x.clone();old.parser_version=version.into();assert!(!valid_pdf_scan(&raw,&old,false));}
+ let mut bad=x.clone();bad.pdf_scan.as_mut().unwrap().pages[0].rectification_processing.as_mut().unwrap().rectification.width=0;assert!(!valid_pdf_scan(&raw,&bad,true));
+ // Text layer / truly blank pages remain unprocessed and retain UTF-8 page positions.
+ let mut json=serde_json::to_value(&x).unwrap();let template=serde_json::json!({"number":2,"crop_box_millipoints":[10000,30000,70500,70500],"rotation_quarters":0,"kind":"text_layer","text":"原文","render_png":[],"render_sha256":"","render_width":0,"render_height":0,"processed_width":0,"processed_height":0,"extraction":null,"pdf_bounds":[]});json["pdf_scan"]["pages"].as_array_mut().unwrap().push(template.clone());let mut blank=template;blank["number"]=3.into();blank["kind"]="blank".into();blank["text"]="".into();json["pdf_scan"]["pages"].as_array_mut().unwrap().push(blank);json["text"]="\n原文\n".into();json["text_sha256"]=bytes_hash("\n原文\n".as_bytes()).into();json["pages"]=serde_json::json!([{"number":1,"byte_start":0,"byte_end":0},{"number":2,"byte_start":1,"byte_end":7},{"number":3,"byte_start":8,"byte_end":8}]);let mut mixed:ArchiveExtraction=serde_json::from_value(json).unwrap();assert!(valid_pdf_scan(&raw,&mixed,true));mixed.pdf_scan.as_mut().unwrap().pages[1].rectification_processing=x.pdf_scan.as_ref().unwrap().pages[0].rectification_processing.clone();assert!(!valid_pdf_scan(&raw,&mixed,true));
+}

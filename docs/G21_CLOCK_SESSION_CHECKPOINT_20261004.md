@@ -1,0 +1,37 @@
+# G21 会话时钟回拨与迟到执行间隔
+
+2026-10-04；唯一串行编码者01a10600-9067-77f2-bc29-27ae7acb98aa，原主线01a08ba0-6c5c-7be1-939c-23b22d970eac。前任ready后接管，启动/App阶段真实env双ID门禁exit0/targetVerified，实时gpt-6.1-sol/medium。MC-00/12/13与V09；Watch领域拥有持久任务、日历和运行，会话执行器仅管理当前授权及节流。1244起始WIP全保，无父Git、子代理、并行coder、worktree/reset/clean或缓存复制。完整G01–G24未完成。
+
+## 独立行为与修复
+
+原core已拒未知日历、日历冲突及IANA偏移不匹配，不能说夏令时静默执行错误。新实际Runtime合同使用原seeded_watch_runtime及Finance授权/状态/WatchView请求和真实Ledger；只注入公开执行时钟，不修改系统时钟，不令系统休眠。
+
+native-red01/red02在第一次跳时运行后、相同now再次tick的完整历史相等断言失败，回拨断言未到达。旧completion按原scheduled_ms推进next_due，Runtime缺独立间隔限制。首次补checked_ms间隔后native-red03到达回拨断言，enabled仍true；两种红灯分开。checked_ms用于公平调度，若也作为执行节流锚会被每轮轮询推迟，因此最终新增会话last_run_ms，只在一次真实成功本地tick后更新。原持久due及冻结历史算法不改，迟到仍保原scheduled_ms，不冒所有旧时点已删除或全量日历自动刷新。
+
+当前单任务两次自动执行至少相隔job.interval_ms，平时checked_ms继续公平轮询；跳时不会连续补跑旧时点。回拨先撤销全部开启任务及会话通知，再退出，保留原Watch事实；停止通知按既有精确撤回，清理失败仍保留原因。时钟追平不自动恢复，原任务需本人重新授权。锁定和重登仍清空会话授权。无网络、AI、正式金融写入、算法/schema或净资产冻结修改。
+
+首次green01已通过时钟行为，最终重开断言OptionNone是测试漏掉原WatchView请求，不能称产品回拨仍失败；补原公开读入口后green02两个Native合同2/2零ignored1.17s（Rust29.87s）。分钟间隔、多次常规poll、十分钟迟到后下一分钟仍执行证明不无限推迟。UnknownCalendar、已知零费用、网络/AI/金融写权限false、原Run与通知保持、显式恢复、Offline重开完整WatchView一致均断言。原日志保留，red01巨大assert_eq历史输出没有重写；后续布尔完整相等和过滤短行避免复发。
+
+## 原UI与必要相邻
+
+green02唯一G21_CLOCK_NATIVE原日志提取actual01/binding01，不手造停止或恢复DTO。WatchSchedulerControl原DOM消费stopped/resumed：显示系统回拨原因、停止按钮禁用、未勾选不能恢复、显式勾选后原请求confirmedtrue且读取实际恢复回执，取消勾选。原两个合同加实际DTO共3/3零skip1187.954ms，真实DTO合同8.1727ms。原说明和功能审阅local_watch_scheduler行同步，无新常驻键。
+
+原真实5秒定时器停止/恢复/锁定/重登合同1/1零ignored21.58s（Rust33.51s）；core原watch_jobs_contract10/10零ignored0.02s（Rust25.46s），含未知/假日/冲突、预算隐私取消、延迟恢复、未知结果显式重试和通知去重。tsc01exit0。未验证真实OS休眠/改钟、真实系统点击、已提交OS通知在回拨时实际撤回；不得拿默认关闭通知的Native合同冒这些真实层。
+
+## 当前普通App与保护
+
+scripts/app.ps1 -Mode release固定D:/CodexBuildCache/nanfeng-zhitou-target，jobs1/stack8388608/finally，exit0/Rust33.68s。802inputs零差；EXE7EC35D44DA90CFFBD17BF19FE063C2DC02943477CEFC42BB40A5251F17FEBE2C，resources3495DA7CFFDD72CD7D686953D8617D2FA5FB4E49F7AD0ED30DF862BB11C8664B。6106 PID160604/title南枫智投·普通候选/window86319032/Respondingtrue，直属helper166680/window0；finally清两PID/listeners0。只当前源码普通隔离启动，不是本人金融GUI、新Key、安装升级或签名发布。
+
+新audit.runtime/g21-clock-audit.py，startup三入口1019235/190033/181712，前任1018547/189284/181132及所有更早suffix原bytes持续保；40组suffix/原24，25保护330正式实核零差。前任27允许featureReviewCatalog及三入口后续prepend意差，其他文件与原actual/log不改不重采。旧唯一g10-reinvestment-v2-adjacent.log原SHA119cefea未恢复，historicalLogProtectionPassed=false/singleLogKnownExceptionAuthorized=true只限事故，不冒恢复，不阻工程。
+
+下一回完整原24与串行接续图，选择正常客户端主能力，不再追加时钟微枚举或复修旧activation/G15HTTP/净资产freeze。机构许可/真实准确率、可信锚、异机、本人GUI/newKey/安装签名发布只跳具体缺层。G03新KeyWindows8P0仍禁旧A/B、清910及明文Sessionfallback；922/910与873未归属不作满或可删；房产私募保险首版不做，所有connectedAndroidTest永久禁。
+
+## 下一主要用户能力：G11 正常研究发布及下游版本可见
+
+本轮完整清单复核后的静态定位：ResearchPanel.tsx约129/172行已有缺回执后重读与勿重复发布文案，不能称完全没有安全反馈；confirm仍用research_publication truthiness与refresh().research_view truthiness判断发布成功，perform先采用返回view并清preview。ResearchPreview原publication与command可用于验证，Core::prepare_publication已拥有候选/证据/审阅指纹、版本、confirmed_by及冻结原件，不能重建另一套正式版本算法。
+
+这是静态疑点，未运行G11红灯，未改ResearchPanel或G11产品。下一应从原ResearchPanel公开正常证券→候选→prepare→显式publish→原版本/下游引用走起，先证明异owner/异scope或非本次preview的有效形状回执是否被误认，再决定最小读取/反馈/待核对恢复修复。错误回执仅意味着前端未确认，不证明Native未提交；缺失、失联及错误重读应核原持久历史、不自动再发布。保留合法cancel与旧正常发布；原Native冻结事实/当前原DTO→原DOM/版本可见→当前App纵向闭合，不能只追加字段微枚举。需要时再验证scope切换/草稿/下游版本，未获证据不冒生产故障。
+
+阶段切换context55.81后停止产品，仅静态交接，源于进入新的G11用户能力和证据面，不因累计rawTokens派发。后继等g21-clock-handoff-ready-01.json与真实env双ID模型门禁；本聊天不回复只读协调主线。全部WIP/历史入口原bytes/旧单日志限定例外保留。所有shell显式真实checkout，Node2048单进程concurrency1内存/timeout即停，Rust固定D缓存/cargo.ps1/jobs1/stack8388608/testthreads1/taskArgs/LASTEXITCODE/finally；不运行真实格式、provider、个人金融GUI、设备或正式发布。
+
+静态派发唯一后继01a10616-f44f-72d0-ac4a-7efe2a08d426，实时主线gpt-6.1-sol/medium双参数显式传递，创建后真实双IDexit0/targetVerified；wait_threads确认active/inProgress并等待ready。context60.38仅静态收口。Native原logSHA B5BF89283B822E2E3E1417AAD6DB967F1DBC0E897CD7E965FE7DBF6A2F267CBB，actual原提取2158bytes。最终1245WIP，原有修改保持；后继接管G11正常发布与原下游版本，继续完整24，不以本检查点结束总目标。

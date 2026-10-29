@@ -1,0 +1,1378 @@
+{
+  "updated": "2026-10-24",
+  "assets": [
+    {
+      "id": "apple",
+      "name": "苹果",
+      "symbols": [
+        "AAPL"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/AAPL.png",
+      "sha256": "41483c742e810831c12663ef2040d306f81440e15126f34b623dd08a09bbb63e",
+      "path": "/company-logos/apple.png",
+      "kind": "stock"
+    },
+    {
+      "id": "amazon",
+      "name": "亚马逊",
+      "symbols": [
+        "AMZN"
+      ],
+      "source": "https://www.amazon.com/favicon.ico",
+      "sha256": "5866636f18764cd66366ae6eb682e972b4eae1771512cd76b304b6dd3c0f1d2d",
+      "path": "/company-logos/amazon.ico",
+      "kind": "stock"
+    },
+    {
+      "id": "meta",
+      "name": "Meta",
+      "symbols": [
+        "META"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/META.png",
+      "sha256": "c48757bf1cc853fcf07dd247df5cc8edc2699853d09874e9cf6cfec6702c15c5",
+      "path": "/company-logos/meta.png",
+      "kind": "stock"
+    },
+    {
+      "id": "tesla",
+      "name": "特斯拉",
+      "symbols": [
+        "TSLA"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/TSLA.png",
+      "sha256": "4f1bd145f2ad8de3c83d973ab4c2a36e352fdd838bf3ba10e8b186f53509f8c0",
+      "path": "/company-logos/tesla.png",
+      "kind": "stock"
+    },
+    {
+      "id": "broadcom",
+      "name": "博通",
+      "symbols": [
+        "AVGO"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/AVGO.png",
+      "sha256": "0afd68b45dbefb8ad9e75bc9cda3898a3d75ab026dde215cfe9def48d4fb4a41",
+      "path": "/company-logos/broadcom.png",
+      "kind": "stock"
+    },
+    {
+      "id": "amd",
+      "name": "超威半导体",
+      "symbols": [
+        "AMD"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/AMD.png",
+      "sha256": "2c94246f0c6dd24e4136d603400d486def9be17696db53d7841533011b3a99c9",
+      "path": "/company-logos/amd.png",
+      "kind": "stock"
+    },
+    {
+      "id": "intel",
+      "name": "英特尔",
+      "symbols": [
+        "INTC"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/INTC.png",
+      "sha256": "fed34e20fa27940daa8aabdf3da83d87b4ec1bc73956f5fd773d9acb72d12d7d",
+      "path": "/company-logos/intel.png",
+      "kind": "stock"
+    },
+    {
+      "id": "netflix",
+      "name": "奈飞",
+      "symbols": [
+        "NFLX"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/NFLX.png",
+      "sha256": "351d461bc92473fd2b16ceb4032ba82e5b159c91404c48070d29aa4325898355",
+      "path": "/company-logos/netflix.png",
+      "kind": "stock"
+    },
+    {
+      "id": "oracle",
+      "name": "甲骨文",
+      "symbols": [
+        "ORCL"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/ORCL.png",
+      "sha256": "79bb1cdf0dc02acc962bff80867e4d4ce6d6a035cff1180270a71472fece99f0",
+      "path": "/company-logos/oracle.png",
+      "kind": "stock"
+    },
+    {
+      "id": "salesforce",
+      "name": "赛富时",
+      "symbols": [
+        "CRM"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/CRM.png",
+      "sha256": "abd0c3efe9b4cd4541fbc642b1cf7575898361ca1d89d03b857d7bc0fd2fede5",
+      "path": "/company-logos/salesforce.png",
+      "kind": "stock"
+    },
+    {
+      "id": "adobe",
+      "name": "奥多比",
+      "symbols": [
+        "ADBE"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/ADBE.png",
+      "sha256": "e48f89d4e1ebee9f4679a05dec4386adc62549f10bb89aa8886ff3a2629309a3",
+      "path": "/company-logos/adobe.png",
+      "kind": "stock"
+    },
+    {
+      "id": "qualcomm",
+      "name": "高通",
+      "symbols": [
+        "QCOM"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/QCOM.png",
+      "sha256": "3b097b1488401cb2848e4cda192043098f14e37504a5e5f661516bb2e789d2a2",
+      "path": "/company-logos/qualcomm.png",
+      "kind": "stock"
+    },
+    {
+      "id": "texas-instruments",
+      "name": "德州仪器",
+      "symbols": [
+        "TXN"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/TXN.png",
+      "sha256": "78d856c2f203fc930393c0ba17702e1fab70067c129666fe29bb85a6df0d1664",
+      "path": "/company-logos/texas-instruments.png",
+      "kind": "stock"
+    },
+    {
+      "id": "micron",
+      "name": "美光",
+      "symbols": [
+        "MU"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/MU.png",
+      "sha256": "c4c6752eef5eeef3392c61484b4e971eb95c4a3876fe5ce416a68d7ab9d43985",
+      "path": "/company-logos/micron.png",
+      "kind": "stock"
+    },
+    {
+      "id": "applied-materials",
+      "name": "应用材料",
+      "symbols": [
+        "AMAT"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/AMAT.png",
+      "sha256": "7627d2610c4d9e8442c2c06969ebdf1b15169199fc3f836a95cc36021efab0ab",
+      "path": "/company-logos/applied-materials.png",
+      "kind": "stock"
+    },
+    {
+      "id": "lam-research",
+      "name": "泛林",
+      "symbols": [
+        "LRCX"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/LRCX.png",
+      "sha256": "08d7dfb395a5bba7f75ac10f6aa58808e43f6c3ff04530576d2f76436020ba75",
+      "path": "/company-logos/lam-research.png",
+      "kind": "stock"
+    },
+    {
+      "id": "kla",
+      "name": "科磊",
+      "symbols": [
+        "KLAC"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/KLAC.png",
+      "sha256": "3a7e834aad08546a969d17854d2045ff8a8e40d52002d527933ff6b2370bed0b",
+      "path": "/company-logos/kla.png",
+      "kind": "stock"
+    },
+    {
+      "id": "asml",
+      "name": "阿斯麦",
+      "symbols": [
+        "ASML"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/ASML.png",
+      "sha256": "71881684c6043abd8121aee1e8e4a8032b50b36c69026da066f16e6cdc8d4d3e",
+      "path": "/company-logos/asml.png",
+      "kind": "stock"
+    },
+    {
+      "id": "arm",
+      "name": "安谋",
+      "symbols": [
+        "ARM"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/ARM.png",
+      "sha256": "76eadc1bbd3f9d6a50a9e7fa81cb99c2e5f33e547e6a6b6460706062a496ed46",
+      "path": "/company-logos/arm.png",
+      "kind": "stock"
+    },
+    {
+      "id": "berkshire",
+      "name": "伯克希尔",
+      "symbols": [
+        "BRK-A",
+        "BRK-B"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/BRK-B.png",
+      "sha256": "74e4092f93a90a16f6882bb2b5f13aaf1122e8fee0e731e1ca1580db3d20cea4",
+      "path": "/company-logos/berkshire.png",
+      "kind": "stock"
+    },
+    {
+      "id": "jpmorgan",
+      "name": "摩根大通",
+      "symbols": [
+        "JPM"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/JPM.png",
+      "sha256": "79b7f8e3a577e3abefac1c78c74aa8fc76c518549c2d39fbd1149e34f434f84c",
+      "path": "/company-logos/jpmorgan.png",
+      "kind": "stock"
+    },
+    {
+      "id": "bank-america",
+      "name": "美国银行",
+      "symbols": [
+        "BAC"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/BAC.png",
+      "sha256": "b3b40cd5048cab28bd39df62fb7f4da0c13547cff272cbfc6951dc1c1f591643",
+      "path": "/company-logos/bank-america.png",
+      "kind": "stock"
+    },
+    {
+      "id": "wells-fargo",
+      "name": "富国银行",
+      "symbols": [
+        "WFC"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/WFC.png",
+      "sha256": "70ccd6de2af9f050d8eced14a890411f7515c23e85d5c39f8c487694f776f447",
+      "path": "/company-logos/wells-fargo.png",
+      "kind": "stock"
+    },
+    {
+      "id": "goldman-sachs",
+      "name": "高盛",
+      "symbols": [
+        "GS"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/GS.png",
+      "sha256": "c341eea7238985befe454c53bce84675651d0e967d296c64273d6277088a0e33",
+      "path": "/company-logos/goldman-sachs.png",
+      "kind": "stock"
+    },
+    {
+      "id": "morgan-stanley",
+      "name": "摩根士丹利",
+      "symbols": [
+        "MS"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/MS.png",
+      "sha256": "06d79421d80b52dd29b8708260915755b8e9f86323eb8fc3b2ac16e9e505c0ff",
+      "path": "/company-logos/morgan-stanley.png",
+      "kind": "stock"
+    },
+    {
+      "id": "visa",
+      "name": "维萨",
+      "symbols": [
+        "V"
+      ],
+      "source": "https://cdn.simpleicons.org/visa",
+      "sha256": "e18ab17c449a0756e5a834f1f7da51197622e88b3aa1593f562462e3a49cbf2c",
+      "path": "/company-logos/visa.svg",
+      "kind": "stock"
+    },
+    {
+      "id": "mastercard",
+      "name": "万事达",
+      "symbols": [
+        "MA"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/MA.png",
+      "sha256": "576c5f65faa602df0f1eed590072aa1e4a08d488cd7d07a5d1a027ba47b1fc9b",
+      "path": "/company-logos/mastercard.png",
+      "kind": "stock"
+    },
+    {
+      "id": "american-express",
+      "name": "美国运通",
+      "symbols": [
+        "AXP"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/AXP.png",
+      "sha256": "7c00ed137b208b3a8ba8607a212a2ff9961874c8c93a0488a5123875d99cd201",
+      "path": "/company-logos/american-express.png",
+      "kind": "stock"
+    },
+    {
+      "id": "unitedhealth",
+      "name": "联合健康",
+      "symbols": [
+        "UNH"
+      ],
+      "source": "https://companiesmarketcap.com/img/company-logos/256/UNH.png",
+      "sha256": "ca32855b5e42cecb132fe47a821b609851f057cddb714a441db96564867609d4",
+      "path": "/company-logos/unitedhealth.png",
+      "kind": "stock"
+    },
+    {
+      "id": "johnson-johnson",
+      "name": "强生",
+      "symbols": [
+        "JNJ"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/JNJ.png",
+      "sha256": "fcec0737190e8ba4f725075149ab35a7f16ab74ac13586fd7b164228beb6f1af",
+      "path": "/company-logos/johnson-johnson.png",
+      "kind": "stock"
+    },
+    {
+      "id": "eli-lilly",
+      "name": "礼来",
+      "symbols": [
+        "LLY"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/LLY.png",
+      "sha256": "e51670387d685b1e5a01ebf54fc43b6dbabf04206787bfa9e54bd4048760590f",
+      "path": "/company-logos/eli-lilly.png",
+      "kind": "stock"
+    },
+    {
+      "id": "abbvie",
+      "name": "艾伯维",
+      "symbols": [
+        "ABBV"
+      ],
+      "source": "https://cdn.simpleicons.org/abbvie",
+      "sha256": "5521dd1c3128e51d6a6b0bcb57a02e16c4f4a9e182beead8754df47718c53879",
+      "path": "/company-logos/abbvie.svg",
+      "kind": "stock"
+    },
+    {
+      "id": "merck",
+      "name": "默沙东",
+      "symbols": [
+        "MRK"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/MRK.png",
+      "sha256": "64f37fe23c4de57f810b54664c25db9928113cef76451e86e180eebae3102c10",
+      "path": "/company-logos/merck.png",
+      "kind": "stock"
+    },
+    {
+      "id": "pfizer",
+      "name": "辉瑞",
+      "symbols": [
+        "PFE"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/PFE.png",
+      "sha256": "9cddfdf72e5d9eb617674bd5dd0c958b651a9bc03ba2c9208b45c2dc4be55ccd",
+      "path": "/company-logos/pfizer.png",
+      "kind": "stock"
+    },
+    {
+      "id": "exxon",
+      "name": "埃克森美孚",
+      "symbols": [
+        "XOM"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/XOM.png",
+      "sha256": "0b1d5fb71de7b018cc54dc117fa26d2e7c679e41d13976d23be5ad1ef18c5ad2",
+      "path": "/company-logos/exxon.png",
+      "kind": "stock"
+    },
+    {
+      "id": "chevron",
+      "name": "雪佛龙",
+      "symbols": [
+        "CVX"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/CVX.png",
+      "sha256": "1ec4fa69f5cbaa598602b1722a32092cc5686b476353d1985ea84d9cf61a92fd",
+      "path": "/company-logos/chevron.png",
+      "kind": "stock"
+    },
+    {
+      "id": "costco",
+      "name": "好市多",
+      "symbols": [
+        "COST"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/COST.png",
+      "sha256": "64f1f9025601494ea8848780219672c8b83d1aa8993a2dd285183c89caf516a1",
+      "path": "/company-logos/costco.png",
+      "kind": "stock"
+    },
+    {
+      "id": "walmart",
+      "name": "沃尔玛",
+      "symbols": [
+        "WMT"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/WMT.png",
+      "sha256": "e32229b23d924425247e8ec6f9e5baec93bcbf46bb935b2542fb01af1799f332",
+      "path": "/company-logos/walmart.png",
+      "kind": "stock"
+    },
+    {
+      "id": "procter-gamble",
+      "name": "宝洁",
+      "symbols": [
+        "PG"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/PG.png",
+      "sha256": "0f791f99071560d447ebe8dbcdbad2062913bb321ee0f6f86d4798ee240ba939",
+      "path": "/company-logos/procter-gamble.png",
+      "kind": "stock"
+    },
+    {
+      "id": "coca-cola",
+      "name": "可口可乐",
+      "symbols": [
+        "KO"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/KO.png",
+      "sha256": "0b16138b7e293a63a7aa3417a6993f7f3deea5c33dfe43c380b9ebe12876dcd9",
+      "path": "/company-logos/coca-cola.png",
+      "kind": "stock"
+    },
+    {
+      "id": "pepsi",
+      "name": "百事",
+      "symbols": [
+        "PEP"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/PEP.png",
+      "sha256": "ffe69a77f0ea958be96b464505f287dd4bcf56c6ff17f601035ec9287def0ddd",
+      "path": "/company-logos/pepsi.png",
+      "kind": "stock"
+    },
+    {
+      "id": "mcdonalds",
+      "name": "麦当劳",
+      "symbols": [
+        "MCD"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/MCD.png",
+      "sha256": "c7f24a76bf035ac59bc09366bbe8eb37f3fe79fcc53239e93169e2e9ee227d37",
+      "path": "/company-logos/mcdonalds.png",
+      "kind": "stock"
+    },
+    {
+      "id": "starbucks",
+      "name": "星巴克",
+      "symbols": [
+        "SBUX"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/SBUX.png",
+      "sha256": "33aaa49b362e5f7b9826a8b0a6d20a420e51acb470b41053ee33c291128a44f4",
+      "path": "/company-logos/starbucks.png",
+      "kind": "stock"
+    },
+    {
+      "id": "nike",
+      "name": "耐克",
+      "symbols": [
+        "NKE"
+      ],
+      "source": "https://www.nike.com/android-icon-192x192.png",
+      "sha256": "ab6c3de903d783d409fb8724429753c7dc238d5a023c387e25e00102cef32251",
+      "path": "/company-logos/nike.png",
+      "kind": "stock"
+    },
+    {
+      "id": "disney",
+      "name": "迪士尼",
+      "symbols": [
+        "DIS"
+      ],
+      "source": "https://thewaltdisneycompany.com/app/uploads/2026/01/icon-512x512-1.png",
+      "sha256": "35b2316ecde11357ee2c8a01dd80fd62bef59e1f5d5aa1d0e78831e32219df99",
+      "path": "/company-logos/disney.png",
+      "kind": "stock"
+    },
+    {
+      "id": "uber",
+      "name": "优步",
+      "symbols": [
+        "UBER"
+      ],
+      "source": "https://www.uber.com/favicon.ico",
+      "sha256": "7cb6d23120c81b92824829b8a760b982664b646f915d8ac4d2635e8c34becf96",
+      "path": "/company-logos/uber.ico",
+      "kind": "stock"
+    },
+    {
+      "id": "palantir",
+      "name": "Palantir",
+      "symbols": [
+        "PLTR"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/PLTR.png",
+      "sha256": "b33a15c8379a89328ea6a77282bbef4c65a3c419d69695278d82071fb398e236",
+      "path": "/company-logos/palantir.png",
+      "kind": "stock"
+    },
+    {
+      "id": "palo-alto",
+      "name": "Palo Alto Networks",
+      "symbols": [
+        "PANW"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/PANW.png",
+      "sha256": "cef4b0f5b4260c13862ada016f5298570e20346e9d58f1778669709feb049f7f",
+      "path": "/company-logos/palo-alto.png",
+      "kind": "stock"
+    },
+    {
+      "id": "crowdstrike",
+      "name": "CrowdStrike",
+      "symbols": [
+        "CRWD"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/CRWD.png",
+      "sha256": "dc8d79793af5573e8c89256d46de5fb467ef4bd1b52158f06ae99d251e1b7adf",
+      "path": "/company-logos/crowdstrike.png",
+      "kind": "stock"
+    },
+    {
+      "id": "servicenow",
+      "name": "ServiceNow",
+      "symbols": [
+        "NOW"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/NOW.png",
+      "sha256": "37685add2efcbb11e9e9102e781ba89e562a920a664cc45a4c48c65385c1e2b4",
+      "path": "/company-logos/servicenow.png",
+      "kind": "stock"
+    },
+    {
+      "id": "snowflake",
+      "name": "Snowflake",
+      "symbols": [
+        "SNOW"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/SNOW.png",
+      "sha256": "bd46063b61d215127e12d7b9ed1777c965f0cb0e4ec9bbf387acf7c54ec43b7c",
+      "path": "/company-logos/snowflake.png",
+      "kind": "stock"
+    },
+    {
+      "id": "shopify",
+      "name": "Shopify",
+      "symbols": [
+        "SHOP"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/SHOP.png",
+      "sha256": "9d23c906679a8e9489a3ee6d9dbbff7efc1e14ef4511d53e749e122a9cb60cd8",
+      "path": "/company-logos/shopify.png",
+      "kind": "stock"
+    },
+    {
+      "id": "spotify",
+      "name": "Spotify",
+      "symbols": [
+        "SPOT"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/SPOT.png",
+      "sha256": "c5dde25edcc35233150b06078c5f3b7b9c1a407d686560544bba81b9b3f6ba34",
+      "path": "/company-logos/spotify.png",
+      "kind": "stock"
+    },
+    {
+      "id": "paypal",
+      "name": "PayPal",
+      "symbols": [
+        "PYPL"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/PYPL.png",
+      "sha256": "539c93fd1afdddb654bb8ee45a7e1ad813370acf00c06fac66561d25c5e9d860",
+      "path": "/company-logos/paypal.png",
+      "kind": "stock"
+    },
+    {
+      "id": "ibm",
+      "name": "IBM",
+      "symbols": [
+        "IBM"
+      ],
+      "source": "https://companiesmarketcap.com/img/company-logos/256/IBM.png",
+      "sha256": "17cf75259dc83706beeb1fe8629700e13fe3eb3c3229dc4b732ea91b2d4b24ab",
+      "path": "/company-logos/ibm.png",
+      "kind": "stock"
+    },
+    {
+      "id": "cisco",
+      "name": "思科",
+      "symbols": [
+        "CSCO"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/CSCO.png",
+      "sha256": "b07274fdd0c9d14d8f0d4ad952888ff2ea47b5315fe95e1b0b35317e9697989c",
+      "path": "/company-logos/cisco.png",
+      "kind": "stock"
+    },
+    {
+      "id": "alibaba",
+      "name": "阿里巴巴",
+      "symbols": [
+        "BABA",
+        "9988.HK"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/BABA.png",
+      "sha256": "9fc084fb10f7462a34a2c627f76fcd3d5700ac9f64b53fe1865d89f4d4054d7f",
+      "path": "/company-logos/alibaba.png",
+      "kind": "stock"
+    },
+    {
+      "id": "pdd",
+      "name": "拼多多",
+      "symbols": [
+        "PDD"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/PDD.png",
+      "sha256": "6fac156fe2b3aed23f91b6e99f5761745895b209c1463182420e78345f4048d5",
+      "path": "/company-logos/pdd.png",
+      "kind": "stock"
+    },
+    {
+      "id": "jd",
+      "name": "京东",
+      "symbols": [
+        "JD",
+        "9618.HK"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/JD.png",
+      "sha256": "610d92c06757124499414d19b3238a1d53ede13a3d5b2a776c99edf65fa0f199",
+      "path": "/company-logos/jd.png",
+      "kind": "stock"
+    },
+    {
+      "id": "baidu",
+      "name": "百度",
+      "symbols": [
+        "BIDU",
+        "9888.HK"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/BIDU.png",
+      "sha256": "bfed3b30590d215e068d04a6738cdb19eb75c983d2f40dc2374c31c438b30246",
+      "path": "/company-logos/baidu.png",
+      "kind": "stock"
+    },
+    {
+      "id": "netease",
+      "name": "网易",
+      "symbols": [
+        "NTES",
+        "9999.HK"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/NTES.png",
+      "sha256": "10ea2879256a5d1d6ac7487883eab24d91ad9bd16078d9213f7b925a683905ca",
+      "path": "/company-logos/netease.png",
+      "kind": "stock"
+    },
+    {
+      "id": "trip",
+      "name": "携程",
+      "symbols": [
+        "TCOM",
+        "9961.HK"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/TCOM.png",
+      "sha256": "05424a32f2f27192fd5cecaa8ae8a24cab78f15111d4f703463904195539cb0a",
+      "path": "/company-logos/trip.png",
+      "kind": "stock"
+    },
+    {
+      "id": "bilibili",
+      "name": "哔哩哔哩",
+      "symbols": [
+        "BILI",
+        "9626.HK"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/BILI.png",
+      "sha256": "4bbb4f3d8f39f698100db7e82a8b453c7203c8e3933f1b0f4b39e78c081af453",
+      "path": "/company-logos/bilibili.png",
+      "kind": "stock"
+    },
+    {
+      "id": "nio",
+      "name": "蔚来",
+      "symbols": [
+        "NIO",
+        "9866.HK"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/9866.HK.png",
+      "sha256": "1d9e6a8b77777d21e88499af421c680088e9d2092f864dc2f271e00c75abc1ce",
+      "path": "/company-logos/nio.png",
+      "kind": "stock"
+    },
+    {
+      "id": "li-auto",
+      "name": "理想汽车",
+      "symbols": [
+        "LI",
+        "2015.HK"
+      ],
+      "source": "https://s.ampmake.com/fed/m01/lixiang3/favicon.ico",
+      "sha256": "14bc1beab5d33591b157f0f34b63d1000ac5b38d1a19a32f6949d304a56617f5",
+      "path": "/company-logos/li-auto.ico",
+      "kind": "stock"
+    },
+    {
+      "id": "xpeng",
+      "name": "小鹏汽车",
+      "symbols": [
+        "XPEV",
+        "9868.HK"
+      ],
+      "source": "https://www.xiaopeng.com/favicon.ico?favicon.dba88f4b.ico",
+      "sha256": "ac4d882f3479018d2182369ba881c9d6338996a7bebb96fdc0abbec62335d6e3",
+      "path": "/company-logos/xpeng.ico",
+      "kind": "stock"
+    },
+    {
+      "id": "tencent-music",
+      "name": "腾讯音乐",
+      "symbols": [
+        "TME",
+        "1698.HK"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/TME.png",
+      "sha256": "048d3c1b9a94257efac526edf0a783b02b7bb952326e7a3362878772154813a4",
+      "path": "/company-logos/tencent-music.png",
+      "kind": "stock"
+    },
+    {
+      "id": "ke",
+      "name": "贝壳",
+      "symbols": [
+        "BEKE",
+        "2423.HK"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/BEKE.png",
+      "sha256": "4376bbaa19abcf4402549ccf13fc824338bbac9a3ed99ac2d47c45771abb9acc",
+      "path": "/company-logos/ke.png",
+      "kind": "stock"
+    },
+    {
+      "id": "yum-china",
+      "name": "百胜中国",
+      "symbols": [
+        "YUMC",
+        "9987.HK"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/YUMC.png",
+      "sha256": "61fe5cc81bbfd3b7c87a0fb14b1ee97e58594c74187b6f1b213d9bc810ecd3f8",
+      "path": "/company-logos/yum-china.png",
+      "kind": "stock"
+    },
+    {
+      "id": "xiaomi",
+      "name": "小米",
+      "symbols": [
+        "1810.HK"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/1810.HK.png",
+      "sha256": "ffc7b360db10cab5d2430fe7afd8b0fcaa6016fa410fcd792fa470cd01393386",
+      "path": "/company-logos/xiaomi.png",
+      "kind": "stock"
+    },
+    {
+      "id": "meituan",
+      "name": "美团",
+      "symbols": [
+        "3690.HK"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/3690.HK.png",
+      "sha256": "eb3028f7bd034203e8e37c7e62c8c3459113bdaed9a284e3c3250883597194c5",
+      "path": "/company-logos/meituan.png",
+      "kind": "stock"
+    },
+    {
+      "id": "kuaishou",
+      "name": "快手",
+      "symbols": [
+        "1024.HK"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/1024.HK.png",
+      "sha256": "68d4075cb643fd552bf99456d4ae9b582fd52fc2dd88b8a0882c31ba456b7369",
+      "path": "/company-logos/kuaishou.png",
+      "kind": "stock"
+    },
+    {
+      "id": "byd",
+      "name": "比亚迪",
+      "symbols": [
+        "1211.HK",
+        "002594.SZ"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/1211.HK.png",
+      "sha256": "5c367c076117c5e0ebac25b9daafaedc7eb75b2619c9def09ec34f4cb71b2153",
+      "path": "/company-logos/byd.png",
+      "kind": "stock"
+    },
+    {
+      "id": "smic",
+      "name": "中芯国际",
+      "symbols": [
+        "0981.HK",
+        "688981.SS"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/0981.HK.png",
+      "sha256": "0df185c78ea8e7fa6da946f494f6725da74204cf07d586b6e65f6941a1f3d840",
+      "path": "/company-logos/smic.png",
+      "kind": "stock"
+    },
+    {
+      "id": "pop-mart",
+      "name": "泡泡玛特",
+      "symbols": [
+        "9992.HK"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/9992.HK.png",
+      "sha256": "bad5a54632b94eb66dcfed5887b6ac068df9a0b1123dadf28c4cc80b0e7e64b0",
+      "path": "/company-logos/pop-mart.png",
+      "kind": "stock"
+    },
+    {
+      "id": "aia",
+      "name": "友邦保险",
+      "symbols": [
+        "1299.HK"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/1299.HK.png",
+      "sha256": "a3e8169e2026136d4a7d10f42c320c447948f6aa36d220576d0e56d8fcd57dd4",
+      "path": "/company-logos/aia.png",
+      "kind": "stock"
+    },
+    {
+      "id": "ping-an",
+      "name": "中国平安",
+      "symbols": [
+        "2318.HK",
+        "601318.SS"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/2318.HK.png",
+      "sha256": "83580c15573563deb803089a36ee634e17f0c9ae6af5e97366eb00c61e22593c",
+      "path": "/company-logos/ping-an.png",
+      "kind": "stock"
+    },
+    {
+      "id": "cmb",
+      "name": "招商银行",
+      "symbols": [
+        "3968.HK",
+        "600036.SS"
+      ],
+      "source": "https://www.cmbchina.com/cmb.ico",
+      "sha256": "8d60fe71baaa288eaab43c76caf2354c475040b38d3858f99a0cb3a17ea6207b",
+      "path": "/company-logos/cmb.ico",
+      "kind": "stock"
+    },
+    {
+      "id": "icbc",
+      "name": "工商银行",
+      "symbols": [
+        "1398.HK",
+        "601398.SS"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/1398.HK.png",
+      "sha256": "8237428a54e1b7746bd70b42d535eb9f3427a0e47cf3acc5e59fd0ca0faae97c",
+      "path": "/company-logos/icbc.png",
+      "kind": "stock"
+    },
+    {
+      "id": "ccb",
+      "name": "建设银行",
+      "symbols": [
+        "0939.HK",
+        "601939.SS"
+      ],
+      "source": "https://companiesmarketcap.com/img/company-logos/256/601939.SS.png",
+      "sha256": "ab859b7649c1cec18be437be48f69aa94ab03149e8d0aabbab0a5cb7da5f74b7",
+      "path": "/company-logos/ccb.png",
+      "kind": "stock"
+    },
+    {
+      "id": "boc",
+      "name": "中国银行",
+      "symbols": [
+        "3988.HK",
+        "601988.SS"
+      ],
+      "source": "https://companiesmarketcap.com/img/company-logos/256/601988.SS.png",
+      "sha256": "eff889226c82b807cb16d44a4bb58449079ee142dabff5ed78d5abafb875d8ed",
+      "path": "/company-logos/boc.png",
+      "kind": "stock"
+    },
+    {
+      "id": "agbank",
+      "name": "农业银行",
+      "symbols": [
+        "1288.HK",
+        "601288.SS"
+      ],
+      "source": "https://www.abchina.com/cn/images/logo_ue2.png",
+      "sha256": "b0dc140a8bb52abcc1c13a523b010afad76a94af3e270d1fef1b47e15cba57cf",
+      "path": "/company-logos/agbank.png",
+      "kind": "stock"
+    },
+    {
+      "id": "china-mobile",
+      "name": "中国移动",
+      "symbols": [
+        "0941.HK",
+        "600941.SS"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/600941.SS.png",
+      "sha256": "e6e1ace23ad4d4df920e555af6ed884891931a932c50e99fc0cdfdcaa2cad468",
+      "path": "/company-logos/china-mobile.png",
+      "kind": "stock"
+    },
+    {
+      "id": "cnooc",
+      "name": "中国海洋石油",
+      "symbols": [
+        "0883.HK",
+        "600938.SS"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/0883.HK.png",
+      "sha256": "d2a63cd9d164f10c91c574b5d9cbf50d669e374147e01a40a6b8447986d00ea8",
+      "path": "/company-logos/cnooc.png",
+      "kind": "stock"
+    },
+    {
+      "id": "petrochina",
+      "name": "中国石油",
+      "symbols": [
+        "0857.HK",
+        "601857.SS"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/0857.HK.png",
+      "sha256": "faa5c0a076b34d406c1db684e91f36a528cff2d7a821398faf79c7cbb423a97b",
+      "path": "/company-logos/petrochina.png",
+      "kind": "stock"
+    },
+    {
+      "id": "sinopec",
+      "name": "中国石化",
+      "symbols": [
+        "0386.HK",
+        "600028.SS"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/0386.HK.png",
+      "sha256": "e722efe33bd83a1b145cd62def9fdeab34ddd8665edede77b62509bbe5b3bb58",
+      "path": "/company-logos/sinopec.png",
+      "kind": "stock"
+    },
+    {
+      "id": "hsbc",
+      "name": "汇丰",
+      "symbols": [
+        "HSBC",
+        "0005.HK"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/HSBC.png",
+      "sha256": "bdef128076befc9972f5cb018542f789d83598b8c4559e67af80de5cca615b5c",
+      "path": "/company-logos/hsbc.png",
+      "kind": "stock"
+    },
+    {
+      "id": "hkex",
+      "name": "香港交易所",
+      "symbols": [
+        "0388.HK"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/0388.HK.png",
+      "sha256": "c7809f7cc109e0ba80be7e149873e620747a6adb634ab4870e9ed0bd0789b74a",
+      "path": "/company-logos/hkex.png",
+      "kind": "stock"
+    },
+    {
+      "id": "wuxi-biologics",
+      "name": "药明生物",
+      "symbols": [
+        "2269.HK"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/2269.HK.png",
+      "sha256": "6c613f4c34960f291976c6ead8b6ef2124c3e64e5d0f0d8b46c898305e49fff4",
+      "path": "/company-logos/wuxi-biologics.png",
+      "kind": "stock"
+    },
+    {
+      "id": "maotai",
+      "name": "贵州茅台",
+      "symbols": [
+        "600519.SS"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/600519.SS.png",
+      "sha256": "ffde3f615b4cd661c223276e93c19a9aafbfb732dc9e588647988a7dc6fd686b",
+      "path": "/company-logos/maotai.png",
+      "kind": "stock"
+    },
+    {
+      "id": "yangtze-power",
+      "name": "长江电力",
+      "symbols": [
+        "600900.SS"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/600900.SS.png",
+      "sha256": "829135624e4c46e59044c7fe04fdd0de688130e049c939cf18589e523bb10a22",
+      "path": "/company-logos/yangtze-power.png",
+      "kind": "stock"
+    },
+    {
+      "id": "citic-securities",
+      "name": "中信证券",
+      "symbols": [
+        "600030.SS",
+        "6030.HK"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/600030.SS.png",
+      "sha256": "8395f8f2d32a9374a65ebf2cde5a6ada4d4f773d30497a9f5bfc40defedef795",
+      "path": "/company-logos/citic-securities.png",
+      "kind": "stock"
+    },
+    {
+      "id": "longi",
+      "name": "隆基绿能",
+      "symbols": [
+        "601012.SS"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/601012.SS.png",
+      "sha256": "094bf5fb063aa7b1ab1849047cce3ec10a64a144bf27294efc32aaa9fcaa360d",
+      "path": "/company-logos/longi.png",
+      "kind": "stock"
+    },
+    {
+      "id": "midea",
+      "name": "美的集团",
+      "symbols": [
+        "000333.SZ",
+        "0300.HK"
+      ],
+      "source": "https://cn-res.midea.com/etc.clientlibs/mideacn-aem/clientlibs/clientlib-site/resources/img/common/favicon.ico",
+      "sha256": "d693cc0040951f01a02e8fae97cdd94a184974ee65ee279bf0bb281e246865a8",
+      "path": "/company-logos/midea.ico",
+      "kind": "stock"
+    },
+    {
+      "id": "wuliangye",
+      "name": "五粮液",
+      "symbols": [
+        "000858.SZ"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/000858.SZ.png",
+      "sha256": "af72f65e6a02703c442103a7459bba314a8aa1c69f8dbf8081c72585d3abdd87",
+      "path": "/company-logos/wuliangye.png",
+      "kind": "stock"
+    },
+    {
+      "id": "gree",
+      "name": "格力电器",
+      "symbols": [
+        "000651.SZ"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/000651.SZ.png",
+      "sha256": "dc9c38c915546c7bc6d89661480c0453644228016770b12d16a8af0f212048cb",
+      "path": "/company-logos/gree.png",
+      "kind": "stock"
+    },
+    {
+      "id": "luxshare",
+      "name": "立讯精密",
+      "symbols": [
+        "002475.SZ"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/002475.SZ.png",
+      "sha256": "0e97739666af4eb39eadee63d34b915c58768b376a8dc2f986f81af7a3e5a815",
+      "path": "/company-logos/luxshare.png",
+      "kind": "stock"
+    },
+    {
+      "id": "hikvision",
+      "name": "海康威视",
+      "symbols": [
+        "002415.SZ"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/002415.SZ.png",
+      "sha256": "0cdd71f009b7e64ccfdf1204af39adba161aab7b1d96a77e28de7a28c8ce20e1",
+      "path": "/company-logos/hikvision.png",
+      "kind": "stock"
+    },
+    {
+      "id": "muyuan",
+      "name": "牧原股份",
+      "symbols": [
+        "002714.SZ"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/002714.SZ.png",
+      "sha256": "9fbf5b769cacd161d4f81d831d6e664770c883a41305e07b603a087ebdb7902b",
+      "path": "/company-logos/muyuan.png",
+      "kind": "stock"
+    },
+    {
+      "id": "hygon",
+      "name": "海光信息",
+      "symbols": [
+        "688041.SS"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/688041.SS.png",
+      "sha256": "30d1d0e5d46b6c3af88dde91ece27ba5294e0162d0e1f7190ca343e81a57a82e",
+      "path": "/company-logos/hygon.png",
+      "kind": "stock"
+    },
+    {
+      "id": "cambricon",
+      "name": "寒武纪",
+      "symbols": [
+        "688256.SS"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/688256.SS.png",
+      "sha256": "4ea641d8526ea962f700865635e798ec31b43772d033b38a9076e6773f023f4a",
+      "path": "/company-logos/cambricon.png",
+      "kind": "stock"
+    },
+    {
+      "id": "eastmoney",
+      "name": "东方财富",
+      "symbols": [
+        "300059.SZ"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/300059.SZ.png",
+      "sha256": "c15fc6e37583ce0530db7dd90137d8e7361249edb3109d895612e7509fbbead1",
+      "path": "/company-logos/eastmoney.png",
+      "kind": "stock"
+    },
+    {
+      "id": "mindray",
+      "name": "迈瑞医疗",
+      "symbols": [
+        "300760.SZ"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/300760.SZ.png",
+      "sha256": "2e36fc90eb211db692d17ab3b7abc09835a47ed1870f043e8de0322513ca8a6e",
+      "path": "/company-logos/mindray.png",
+      "kind": "stock"
+    },
+    {
+      "id": "seres",
+      "name": "赛力斯",
+      "symbols": [
+        "601127.SS"
+      ],
+      "source": "https://www.seres.cn/assets/img/favicon.ico?20240816",
+      "sha256": "c20df9b48eb77658ef197f7ba84492d52224a8c310bbbb9ed0715832c20f4df4",
+      "path": "/company-logos/seres.ico",
+      "kind": "stock"
+    },
+    {
+      "id": "wanhua",
+      "name": "万华化学",
+      "symbols": [
+        "600309.SS"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/600309.SS.png",
+      "sha256": "06d2b9aad522feea66997fb55fdda0b41a8eee7bd24120d42f55418d3f95fa71",
+      "path": "/company-logos/wanhua.png",
+      "kind": "stock"
+    },
+    {
+      "id": "foxconn-industrial",
+      "name": "工业富联",
+      "symbols": [
+        "601138.SS"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/601138.SS.png",
+      "sha256": "e7a31a4ef6ac96453c23f761e9a8c8b330626c756469c13f42a46b3650281e0d",
+      "path": "/company-logos/foxconn-industrial.png",
+      "kind": "stock"
+    },
+    {
+      "id": "hengrui",
+      "name": "恒瑞医药",
+      "symbols": [
+        "600276.SS"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/600276.SS.png",
+      "sha256": "951911ebf4c23f4d62e7348b36aa4975ff0bb9abb0683861e48a02eb93ec4727",
+      "path": "/company-logos/hengrui.png",
+      "kind": "stock"
+    },
+    {
+      "id": "shenhua",
+      "name": "中国神华",
+      "symbols": [
+        "601088.SS",
+        "1088.HK"
+      ],
+      "source": "https://images.financialmodelingprep.com/symbol/601088.SS.png",
+      "sha256": "5ea0a68c27dd3092a1310ab0f0aa457683fe57a7ca4bbe5e9b8ed203fd720919",
+      "path": "/company-logos/shenhua.png",
+      "kind": "stock"
+    },
+    {
+      "id": "yili",
+      "name": "伊利股份",
+      "symbols": [
+        "600887.SS"
+      ],
+      "source": "https://companiesmarketcap.com/img/company-logos/256/600887.SS.png",
+      "sha256": "12f129c2d26a0106b7bf02dfaf8c35cca16647198943123e2b3ce332e12645f0",
+      "path": "/company-logos/yili.png",
+      "kind": "stock"
+    },
+    {
+      "id": "microsoft",
+      "name": "微软",
+      "symbols": [
+        "MSFT"
+      ],
+      "path": "/design/microsoft.png",
+      "kind": "stock",
+      "source": "existing confirmed local design asset; preserved",
+      "sha256": "eb4ed260100307c4337354aa44aae7511fab32975beceb1d44a8ae2b9b118aa5"
+    },
+    {
+      "id": "nvidia",
+      "name": "英伟达",
+      "symbols": [
+        "NVDA"
+      ],
+      "path": "/design/nvidia.png",
+      "kind": "stock",
+      "source": "existing confirmed local design asset; preserved",
+      "sha256": "8eaf6a6ac76a99058ebc534207a8c636a51d33a7502840e52f9fdab5333e6db3"
+    },
+    {
+      "id": "tsmc",
+      "name": "台积电",
+      "symbols": [
+        "TSM"
+      ],
+      "path": "/design/tsm.png",
+      "kind": "stock",
+      "source": "existing confirmed local design asset; preserved",
+      "sha256": "c48ad50e3ab1b65e29416261efc272fc29e644a5022b52d558eec66ecf202899"
+    },
+    {
+      "id": "alphabet",
+      "name": "谷歌",
+      "symbols": [
+        "GOOG",
+        "GOOGL"
+      ],
+      "path": "/design/googl.png",
+      "kind": "stock",
+      "source": "existing confirmed local design asset; preserved",
+      "sha256": "152f4485454d83b4c3d0b4bc4b773aa58614fe3ded00ab2d5794234183c0c6f2"
+    },
+    {
+      "id": "charter",
+      "name": "特许通讯",
+      "symbols": [
+        "CHTR"
+      ],
+      "path": "/design/chtr.png",
+      "kind": "stock",
+      "source": "existing confirmed local design asset; preserved",
+      "sha256": "b22a689e3233df7cdeae3d5187ea275ef49cdd67f8309bddaa0240484fb4872f"
+    },
+    {
+      "id": "tencent",
+      "name": "腾讯控股",
+      "symbols": [
+        "0700.HK"
+      ],
+      "path": "/design/tencent.png",
+      "kind": "stock",
+      "source": "existing confirmed local design asset; preserved",
+      "sha256": "160c096ba066bb4d4f11d4d91d9042fdc8669f4ba9a50ea26cb76c1aca3e2034"
+    },
+    {
+      "id": "catl",
+      "name": "宁德时代",
+      "symbols": [
+        "300750.SZ",
+        "3750.HK"
+      ],
+      "path": "/design/catl.png",
+      "kind": "stock",
+      "source": "existing confirmed local design asset; preserved",
+      "sha256": "804677d2a23332a4ecb9f1fbaebf88b110da699b942019cc1c6314988d59e720"
+    },
+    {
+      "id": "spdr",
+      "name": "SPDR",
+      "symbols": [
+        "SPY"
+      ],
+      "path": "/design/spdr.png",
+      "kind": "etf",
+      "source": "existing confirmed local design asset; preserved",
+      "sha256": "e92c3f2aae3a9e607f4287251a942a0b06169720d1da0543ea6e88c0d767ee84"
+    },
+    {
+      "id": "vanguard",
+      "name": "Vanguard",
+      "symbols": [
+        "VOO"
+      ],
+      "path": "/design/vanguard.png",
+      "kind": "etf",
+      "source": "existing confirmed local design asset; preserved",
+      "sha256": "14dc52beadce9ab274c98d4c39b8c296af1b7ce71da30a8a0273d18b8417cd7e"
+    },
+    {
+      "id": "invesco",
+      "name": "Invesco",
+      "symbols": [
+        "QQQM"
+      ],
+      "path": "/design/qqqm.png",
+      "kind": "etf",
+      "source": "existing confirmed local design asset; preserved",
+      "sha256": "f4cf924b61cceca4fb5212c3792d162190706b9164ef7ce31f53957f1d1d4393"
+    },
+    {
+      "id": "fund",
+      "name": "基金",
+      "symbols": [
+        "基金 · QDII"
+      ],
+      "path": "/design/fund.png",
+      "kind": "fund",
+      "source": "existing confirmed local design asset; preserved",
+      "sha256": "120256f01a7dd9fb48c1faca41d13b398e2dbd10b056ab0a00c0488639bb2848"
+    },
+    {
+      "id": "comcast",
+      "name": "康卡斯特",
+      "symbols": [
+        "CMCSA"
+      ],
+      "source": "https://corporate.comcast.com/resources/corporate/assets/img/favicon.png",
+      "sha256": "0ada292307efa9c9dfa0b2d360c558b6b436a7bbe29e00534f490993d3bfbb28",
+      "path": "/company-logos/comcast.png",
+      "kind": "stock"
+    },
+    {
+      "id": "canadian-solar",
+      "name": "阿特斯",
+      "symbols": [
+        "CSIQ"
+      ],
+      "source": "https://www.canadiansolar.com/wp-content/uploads/2024/06/CS-LOGO-RED-RGB-NEW-2024-W-TAG-2.png",
+      "sha256": "0fa95e17a4269ca78f55f0e1e481e558e8ea54388d7c8bd425326723d58cbd42",
+      "path": "/company-logos/canadian-solar.png",
+      "kind": "stock"
+    }
+  ]
+}

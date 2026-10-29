@@ -1,0 +1,71 @@
+use nanfeng_storage::{identity_workspace::IdentityCache,ledger_workflow::{Ledger,Input},identity_fund_orders::{Draft,Preview},financial_summary::{Query,FundScopeQuery,ValuationPolicy}};
+use nanfeng_core::{fund_platforms::FundPlatform,fund_orders::FundOrderKind};
+use std::sync::Arc;
+#[path="../test-support/identity_fixture.rs"]mod identity;
+use identity::{TestKeys,profile,session};
+
+#[test]
+fn fund_profit_is_bound_to_the_verified_summary_prefix_and_does_not_post_or_revalue_history(){
+ let root=tempfile::tempdir().unwrap();let keys=Arc::new(TestKeys::default());
+ let mut cache=IdentityCache::open(&root.path().join("cache"),keys.clone()).unwrap();
+ let owner=profile("11111111111111111111111111111111");
+ let grant=cache.save_verified(&owner,"fixture",&session(&owner)).unwrap();
+ let parent=root.path().join("finance");std::fs::create_dir(&parent).unwrap();
+ let mut ledger=Ledger::open_identity(&parent,keys.clone(),&grant).unwrap();
+ let cash=ledger.preview(Input::Account{label:"untouched cash".into(),opening:"1000.25".parse().unwrap(),opening_ms:1,evidence:"isolated cash".into()},10).unwrap();
+ let cash_id=ledger.confirm(&cash.token,11).unwrap().result.account.id;
+ let platform=ledger.configure_fund_account(FundPlatform::Southern,None,"isolated fund".into(),true,"isolated source".into(),true,100).unwrap();
+ let statement=serde_json::to_vec(&serde_json::json!({"version":4,"source_method":"manual_transcription","fund_code":"PROFIT001","currency":"CNY","scope":"single_fund_position","shares":"10","nav":"2","book_cost":"18","cost_basis":"remaining_book_cost","as_of_ms":150,"nav_date_ms":140,"disclosure_date_ms":160,"status":"confirmed","source":"isolated statement"})).unwrap();
+ let file=ledger.archive_fund(&platform.id,"source.json".into(),statement,true,170).unwrap();
+ let statement_id=file.id.clone();
+ assert!(file.issues.is_empty());ledger.confirm_fund(&file.id,&file.raw_sha256,true,180).unwrap();
+ let opening=ledger.prepare_fund_order(Draft{statement_id:file.id.clone(),kind:FundOrderKind::OpeningPosition,currency:"CNY".into(),amount:Some("18".parse().unwrap()),shares:Some("10".parse().unwrap()),order_ms:150,estimate:None,estimate_ms:None,reason:"independent opening cost".into(),distribution_ref:None,corrects:None},190).unwrap();
+ let order=match &opening{Preview::Candidate(p)=>p.order.id.clone(),_=>panic!("candidate required")};
+ ledger.finish_fund_order_preview(&opening,true,191).unwrap();
+ let confirmation=serde_json::to_vec(&serde_json::json!({"order_id":order,"shares":"10","value":"18","nav":"2","confirmation_ms":150,"nav_ms":140,"disclosure_ms":160,"status":"confirmed"})).unwrap();
+ let file=ledger.archive_fund_confirmation(&order,"confirmation.json".into(),confirmation,true,192).unwrap();assert!(file.issues.is_empty());
+ let confirmation=ledger.prepare_fund_confirmation(&file.id,193).unwrap();ledger.finish_fund_order_preview(&confirmation,true,194).unwrap();
+ let groups=ledger.fund_portfolio_inventory().unwrap().groups;assert_eq!(groups.len(),1);
+ let preview=ledger.prepare_fund_portfolio_scope(nanfeng_storage::fund_portfolio::Draft{label:"isolated fund scope".into(),cash_accounts:vec![],groups:vec![groups[0].group.id.clone()],reason:"explicit exact fund".into()},210).unwrap();
+ let scope=ledger.finish_fund_portfolio_scope(&preview,true,211).unwrap().unwrap();
+ let query=Query{currency:"CNY".into(),at_ms:300,known_ms:400,market_offset:480,market_max_age:300000,fx_max_age:300000,valuation_policy:ValuationPolicy::FundEntitlementsV4,fund_scope:Some(FundScopeQuery{id:scope.id,nav_max_age_ms:604800000})};
+ let summary=ledger.reporting_summary(&query).unwrap();assert_eq!(summary.total.unwrap().to_string(),"20");
+ let original=serde_json::to_vec(&summary).unwrap();let orders=serde_json::to_vec(&ledger.fund_order_view(400).unwrap()).unwrap();
+ let performance=ledger.fund_performance(&summary).unwrap();
+ let sources=ledger.fund_profit_order_sources(&summary,&groups[0].group.id,0).unwrap();
+ assert_eq!(sources.total,1);assert_eq!(sources.rows.len(),1);assert_eq!(sources.next_offset,None);
+ assert_eq!(sources.summary_fingerprint,summary.fingerprint);assert_eq!(sources.rows[0].order.id,order);assert_eq!(sources.rows[0].lifecycle,"confirmed");assert_eq!(sources.rows[0].confirmations.len(),1);
+ assert_eq!(sources.rows[0].confirmations[0].confirmed_value.unwrap().to_string(),"18");
+ assert!(ledger.fund_profit_order_sources(&summary,&"f".repeat(32),0).is_err());assert!(ledger.fund_profit_order_sources(&summary,&groups[0].group.id,2).is_err());
+ assert_eq!(performance.held.unwrap().to_string(),"2");assert_eq!(performance.cumulative.unwrap().to_string(),"2");assert!(performance.latest.is_none());
+ assert_eq!(performance.summary_fingerprint,summary.fingerprint);assert_eq!(performance.rows.len(),1);assert!(performance.rows[0].projection_fingerprint.is_some());
+ let basis=performance.rows[0].basis.as_ref().unwrap();assert_eq!(basis.market_value.to_string(),"20");assert_eq!(basis.book_cost.to_string(),"18");assert_eq!(basis.realized.to_string(),"0");assert_eq!(basis.cash_dividends.to_string(),"0");assert_eq!(basis.pending_distribution.to_string(),"0");assert_eq!(basis.reinvestment_income.unwrap().to_string(),"0");
+ let mut no_source=query.clone();no_source.at_ms=140;
+ let no_source=ledger.reporting_summary(&no_source).unwrap();let unavailable=ledger.fund_performance(&no_source).unwrap();
+ assert!(unavailable.rows[0].basis.is_none());assert!(unavailable.held.is_none());assert!(unavailable.cumulative.is_none());assert!(!unavailable.rows[0].issues.is_empty());
+ let mut no_fx=query.clone();no_fx.currency="USD".into();
+ let no_fx=ledger.reporting_summary(&no_fx).unwrap();let untranslated=ledger.fund_performance(&no_fx).unwrap();
+ assert!(untranslated.held.is_none());assert!(untranslated.cumulative.is_none());assert_eq!(untranslated.rows[0].held.unwrap().to_string(),"2");assert!(untranslated.rows[0].issues.iter().any(|v|v=="profit_fx_unavailable"));
+ assert_eq!(serde_json::to_vec(&summary).unwrap(),original);assert_eq!(serde_json::to_vec(&ledger.reporting_summary(&query).unwrap()).unwrap(),original);
+ assert_eq!(serde_json::to_vec(&ledger.fund_order_view(400).unwrap()).unwrap(),orders);assert_eq!(ledger.read(&cash_id,400).unwrap().view.cash.to_string(),"1000.25");
+ let later=serde_json::to_vec(&serde_json::json!({"version":4,"source_method":"manual_transcription","fund_code":"PROFIT001","currency":"CNY","scope":"single_fund_position","shares":"10","nav":"3","book_cost":"18","cost_basis":"remaining_book_cost","as_of_ms":350,"nav_date_ms":340,"disclosure_date_ms":360,"status":"confirmed","source":"later isolated statement"})).unwrap();
+ let later=ledger.archive_fund(&platform.id,"later.json".into(),later,true,500).unwrap();assert!(later.issues.is_empty());ledger.confirm_fund(&later.id,&later.raw_sha256,true,501).unwrap();
+ let mut fresh=query.clone();fresh.at_ms=600;fresh.known_ms=700;
+ let fresh=ledger.reporting_summary(&fresh).unwrap();assert_eq!(fresh.total.unwrap().to_string(),"30");
+ let fresh_profit=ledger.fund_performance(&fresh).unwrap();assert_eq!(fresh_profit.rows[0].basis.as_ref().unwrap().market_value.to_string(),"30");assert_eq!(fresh_profit.held.unwrap().to_string(),"12");
+ let old_profit=ledger.fund_performance(&summary).unwrap();assert_eq!(old_profit.rows[0].basis.as_ref().unwrap().market_value.to_string(),"20");assert_eq!(old_profit.held.unwrap().to_string(),"2");assert_eq!(serde_json::to_vec(&summary).unwrap(),original);
+ let mut tampered=summary.clone();tampered.fund_portfolio.as_mut().unwrap().rows[0].value=Some("99".parse().unwrap());assert!(ledger.fund_performance(&tampered).is_err());
+ assert!(ledger.fund_profit_order_sources(&tampered,&groups[0].group.id,0).is_err());
+ for n in 0..20{
+  let pending=ledger.prepare_fund_order(Draft{statement_id:statement_id.clone(),kind:FundOrderKind::Subscribe,currency:"CNY".into(),amount:Some((n+1).to_string().parse().unwrap()),shares:None,order_ms:360+n,estimate:None,estimate_ms:None,reason:format!("isolated pending request {n}"),distribution_ref:None,corrects:None},800+n*5).unwrap();
+  ledger.finish_fund_order_preview(&pending,true,801+n*5).unwrap();
+ }
+ let mut pending_query=query.clone();pending_query.at_ms=600;pending_query.known_ms=1500;
+ let pending_summary=ledger.reporting_summary(&pending_query).unwrap();
+ let first=ledger.fund_profit_order_sources(&pending_summary,&groups[0].group.id,0).unwrap();assert_eq!(first.total,21);assert_eq!(first.rows.len(),20);assert_eq!(first.next_offset,Some(20));
+ let last=ledger.fund_profit_order_sources(&pending_summary,&groups[0].group.id,20).unwrap();assert_eq!(last.rows.len(),1);assert_eq!(last.next_offset,None);assert_eq!(last.rows[0].lifecycle,"pending");assert!(last.rows[0].confirmations.is_empty());
+ assert_eq!(ledger.fund_profit_order_sources(&summary,&groups[0].group.id,0).unwrap().total,1);
+ let other=profile("22222222222222222222222222222222");let grant=cache.save_verified(&other,"fixture",&session(&other)).unwrap();
+ let mut other=Ledger::open_identity(&parent,keys,&grant).unwrap();assert!(other.fund_performance(&summary).is_err());
+ assert!(other.fund_profit_order_sources(&summary,&groups[0].group.id,0).is_err());
+}

@@ -1,0 +1,22 @@
+/* Shared application chrome: route bodies must not change shell geometry. */
+body .investment-workspace.workspace-product { font-family:var(--app-font-family); }
+body .workspace-product .investment-topbar { display:flex; position:sticky; height:clamp(64px,7.58vw,99px); min-height:clamp(64px,7.58vw,99px); padding:18px clamp(22px,3.215vw,42px) 12px; gap:clamp(8px,1vw,13px); }
+body .workspace-product .mobile-avatar,
+body .workspace-product .mobile-avatar img { min-width:clamp(30px,3.52vw,46px); width:clamp(30px,3.52vw,46px); min-height:clamp(30px,3.52vw,46px); height:clamp(30px,3.52vw,46px); }
+body .workspace-product .mobile-brand { flex:1; }
+body .workspace-product .mobile-brand strong { font-size:clamp(16px,1.84vw,24px); }
+body .workspace-product .workspace-search { position:absolute; left:48.55%; top:calc(50% + 1.5px); transform:translate(-50%,-50%); width:36.1vw; height:clamp(34px,3.216vw,42px); }
+body .workspace-product .workspace-search input { font-size:clamp(12px,1.225vw,16px); }
+body .workspace-product .workspace-search > svg { width:20px; height:20px; }
+body .workspace-product .topbar-meta { margin-left:auto; }
+body .workspace-product .topbar-meta button > svg { width:24px; height:24px; }
+body .workspace-product .mobile-bottom-nav { width:clamp(310px,45.02vw,588px); height:var(--bottom-nav-height); padding:clamp(5px,.536vw,7px) clamp(5px,1.302vw,17px) clamp(4px,.46vw,6px) clamp(5px,.843vw,11px); bottom:var(--bottom-nav-bottom); }
+body .workspace-product .mobile-bottom-nav button { min-height:0; height:100%; margin-inline:clamp(2px,.23vw,3px); font-size:clamp(11px,1.07vw,14px); }
+body .workspace-product .mobile-bottom-nav button .workspace-icon { width:clamp(21px,1.69vw,22px); height:clamp(21px,1.69vw,22px); }
+
+@media(max-width:600px){
+body .investment-workspace.workspace-product {--bottom-nav-height:60px;--bottom-nav-bottom:max(16px,env(safe-area-inset-bottom));}
+body .workspace-product .investment-topbar {height:64px;min-height:64px;padding-inline:16px;}
+body .workspace-product .mobile-bottom-nav {width:calc(100% - 32px);height:var(--bottom-nav-height);bottom:var(--bottom-nav-bottom);}
+body .workspace-product .workspace-search.mobile-search-open {left:16px;top:64px;transform:none;width:calc(100% - 32px);height:40px;}
+}

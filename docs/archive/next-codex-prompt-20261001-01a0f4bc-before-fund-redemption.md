@@ -1,0 +1,11 @@
+# 南枫智投唯一串行接续：G10正常基金赎回结算分项贡献
+
+继续G01–G24持续授权，实际checkout C:/Users/Administrator/Documents/软件开发/nanfeng-zhitou。原主线01a08ba0-6c5c-7be1-939c-23b22d970eac；前继01a0f4a4-c36a-7aa1-aa04-0d8dfb81766c已停止源码/测试/构建，仅交接。先只读docs/CODEX_TASK_MODEL_POLICY.md，再SQLite只读回核原主线和本聊天实际model/reasoning；当前双方gpt-6.1-sol/medium，后继须显式model/thinking并回核。所有命令显式actual checkout workdir，项目local-4eb913e1a1e71514a717e46faea3197d/local，不拷源码/生成第二缓存；只读CURRENT_HANDOFF/余项/矩阵真正首段，下方历史。
+
+先核docs/G10_FUND_SETTLEMENT_COMPONENT_CONTRIBUTION_REOPEN_RECEIPT_20261001.md及ADR_G10_FUND_SETTLEMENT_COMPONENT_FLOWS_20261001.md。已从冻结settlements/known_ms与FX前缀分配规范回执反向腿，核source原字节/owner/币种/时点/order/amount/converted/scope，完整merge加总、部分/缺分配及缺receipt/FX错属拒绝。正常独立期初10份NAV2/成本18；申购新增10份确认20CNY、实际现金扣22费用2：完整现金+基金1020→1018、外部0、现金腿-22贡献0/基金腿+22贡献-2；fund-only20→40、外部22、只有基金分项-2。正常CloseMainWindow关窗同身份重登两完整Frozen/贡献、fund_orders_view.facts、fund_settlement_view原文回执及可见正文精确相同。final GUI1/1零skip111.7805666s/总119.0014856s，含两次45s停顿，生产120POST/60秒不改、不清表/写重试/扩timeout。storage最终1/1 .28s含合成merge11+11及部分/缺分配拒绝、旧freeze/audit/reopen；前台9/9/展示合同；完整App build exit0/Rust30.17s，DebugSHA60C051FE74D2744C5C6343CF41ADAA62FBE9F88695B885C7018DA0C1DC894CA9；之后仅测试驱动/测试模块/文档改动，无生产源码改动。
+
+下一真正主能力：先核已有正常赎回证据，推进独立正常规范赎回确认及NAV/份额来源→正常实际到账及费税结算唯一owner→现金+基金完整范围和fund-only分项流/贡献可见来源对账→冻结正常关窗重登。不能只翻符号/去guard/留Unknown替代主需求；独立常量证明赎回本金不成收益、实际费用不丢失。若已有完整绿链再转正常合并结算主链。晚到NAV/receipt与现金修订对旧冻结、复杂FX/全部细归因仍未验；缺真实凭据原件暂跳不计完成，不补行情/利率/FX。不要重跑本申购两范围或旧24/20USD、G14/G07/G13/G18/G17、小XIRR。G06新Release/安装升级仍缺，受保护运行版本不自动发布。
+
+同checkout单主代理，全WIP保留，HEAD53fa319/codex/v00-foundation；当前all约800（口径须重核），Release129372/4F78184B15267F1E927DE77D43CFF8F140C08029D692D7908DEE1B91AA1097EA标题南枫智投响应，无Debug。源码仅apply_patch，无worktree/reset/clean/子代理。Cargo仅scripts/cargo.ps1，App仅scripts/app.ps1 -Mode build -FoundationProbe，固定D:/CodexBuildCache/nanfeng-zhitou-target/tmp=nanfeng-zhitou-tmp，先核空间/CARGO_TARGET_DIR；临时Rust8388608、每Node2048、finally恢复；构建明确结束后才GUI，staging/GUI串行；exact --test-name-pattern一主能力，不跑native-identity-ui默认巨大旅程。必要AGENTS/MC00/03/04/12/13/UI_CANONICAL限定读；Python JSON ASCII，所有读先规模/收窄，别把巨型交接历史读入。不开浏览器/编辑器/黑窗，不用设备，禁所有connected*AndroidTest/真实凭据/正式库变更/外部发布。
+
+本轮红灯已归因：期初标题“非申购”误选+未等保存结束，后精确申购选择；旧夹具申请在期初前导致unconfirmed_order_at_cutoff属正确门禁，改为期初后1ms，不改产品。前台view首红是cwd不对；见收据。阶段context69.62%WARN并阶段变化，本聊天停止源码。旧next原字节归档docs/archive/next-codex-prompt-20261001-01a0f4a4-before-fund-component.md。

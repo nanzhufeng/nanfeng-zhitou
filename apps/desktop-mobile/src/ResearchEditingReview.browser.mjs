@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import {createServer} from 'vite';
+const require=createRequire('C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/package.json'),{chromium}=require('playwright');
+const journal=JSON.parse(readFileSync('../../.runtime/android-identity-qa/decision-native-actual.json','utf8'));
+const actual=JSON.parse(readFileSync('../../.runtime/android-identity-qa/research-ordinary-native.json','utf8'));
+const entry=`import React from 'react';import {createRoot} from 'react-dom/client';import {InvestmentWorkspace} from '/src/InvestmentWorkspace.tsx';import '/src/styles.css';import '/src/compact-navigation.css';
+const journal=${JSON.stringify(journal)},actual=${JSON.stringify(actual)},security=actual.boot.securities[0],declaration={id:security.venue+':'+security.symbol+':'+security.currency+':'+security.kind,symbol:security.symbol,name:security.name,venue:security.venue,currency:security.currency,kind:security.kind,changed_ms:1};globalThis.isTauri=true;window.calls=[];window.__TAURI_INTERNALS__={transformCallback:()=>1,unregisterCallback(){},invoke:async(command,args)=>{window.calls.push({command,request:structuredClone(args?.request??null)});if(command==='ordinary_backup_action')return {namespace:'guest',readonly:false,active:null,pending:false,workspaces:[],source_blocked:false};if(command==='build_capabilities')return {platform:'android',assetAccess:true};if(command==='asset_access_action')return {supported:true,deviceSecure:true,unlocked:false,generation:'1',scopeGeneration:'1',authenticating:false,method:'strong_biometric_or_device_credential',reason:'locked'};if(command.startsWith('plugin:event|'))return 1;if(command==='ordinary_research_action'){const op=args.request.operation;if(op.action==='accounts')return args.request.security?structuredClone(actual.boot):{ordinary_securities:[declaration]};if(op.action==='watch_view')return {watch_view:{reports:[],facts:[],handling:[]}};if(op.action==='research_view')return structuredClone(actual.ready);if(op.action==='research_prepare'){if(op.candidate_id!==actual.ready.research_view.report.candidates_pending[0].id)throw Error('Wrong candidate');return structuredClone(actual.preview);}if(op.action==='research_finish'){if(op.publish||op.confirmed||op.token!==actual.preview.research_preview.token)throw Error('Unexpected publish');return structuredClone(actual.ready);}if(op.action==='research_compare')return {research_comparison:{as_of_ms:Date.now(),left:{version:1,frozen_candidate:{branch:op.selection.left.branch,title:'基准研究版本'}},right:{version:2,frozen_candidate:{branch:op.selection.right.branch,title:'增长研究版本'}},differences:{title_changed:true,body_changed:true,horizon_changed:false,evidence_set_changed:true,left_only_assumptions:['成本压力'],right_only_assumptions:['增长兑现'],left_only_evidence:[],right_only_evidence:[]}}};if(op.action==='typed_decision_view')return structuredClone(journal.reopened);if(op.action==='ordinary_review_view')return {ordinary_review_view:{history:[]}};}throw Error('Unexpected mutation or command '+command);}};
+window.original=JSON.stringify({version:1,revision:1,entries:[declaration]});localStorage.setItem('nanfeng.ordinary-watchlist.v1:guest',window.original);
+const props={windowLifecycle:{onCloseRequested:async()=>()=>{},destroy:async()=>{}},profile:{username:'guest',email:'',device_id:'isolated'},guest:true,busy:false,devices:[],sample:'',sampleEnabled:false,onCheck(){},onDevices(){},onLogout(){},onRevoke(){},onSampleChange(){},onSaveSample(){}};createRoot(document.getElementById('root')).render(React.createElement(InvestmentWorkspace,props));`;
+const plugin={name:'research-editing-review',configureServer(s){s.middlewares.use(async(req,res,next)=>{if(!req.url?.startsWith('/research-editing-review-check'))return next();res.setHeader('Content-Type','text/html; charset=utf-8');res.end(await s.transformIndexHtml(req.url,'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><div id="root"></div><script type="module" src="/@research-editing-review.js"></script>'));});},resolveId(id){if(id==='/@research-editing-review.js')return '\0research-editing-review';},load(id){if(id==='\0research-editing-review')return entry;}};
+const server=await createServer({plugins:[plugin],server:{host:'127.0.0.1',port:0,watch:null,hmr:false}});let browser;const results=[];
+try{await server.listen();browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+ for(const width of [842,412,320]){
+  const page=await browser.newPage({viewport:{width,height:732}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/research-editing-review-check`);
+  await page.locator('.mobile-bottom-nav button[aria-label="研究"]').click();await page.locator('.research-directory-row').first().click();await page.getByRole('button',{name:'读取此公司研究',exact:true}).click();
+  await page.locator('.research-scope-fields label:nth-child(2) .research-choice-trigger').click();await page.getByRole('option').nth(1).click();await page.getByRole('button',{name:'按需编辑',exact:true}).click();
+  const material=page.getByLabel('补充研究资料',{exact:true}).filter({visible:true});await material.locator(':scope > summary').click();
+  const order=await material.locator(':scope > details').evaluateAll(nodes=>nodes.slice(0,3).map(e=>e.getAttribute('aria-label')));
+  assert.deepEqual(order,['本人原报告录入','本人证据录入','本人研究候选录入']);
+  const candidate=material.getByLabel('本人研究候选录入',{exact:true});await candidate.locator(':scope > summary').click();
+  const draft=page.getByRole('textbox',{name:'候选研究标题',exact:true});await draft.fill('保留未提交的研究输入');
+  await material.locator(':scope > summary').click();
+  const compare=page.getByLabel('冻结研究分支对照',{exact:true}).filter({visible:true});await compare.locator(':scope > summary').click();
+  await page.getByRole('textbox',{name:'左研究分支',exact:true}).fill('base');await page.getByRole('textbox',{name:'右研究分支',exact:true}).fill('bull');
+  await page.getByRole('button',{name:'比较两个冻结分支',exact:true}).click();await page.getByLabel('研究分支比较结果',{exact:true}).waitFor();
+  const columns=await compare.locator('.research-comparison-fields').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length);assert.equal(columns,width<=600?1:2);
+  const technical=compare.locator('.research-editing-technical');assert.equal(await technical.evaluate(e=>e.open),false);
+  await compare.locator(':scope > summary').click();
+  await page.getByRole('textbox',{name:'研究理由',exact:true}).fill(actual.preview.research_preview.publication.reason);
+  await page.getByRole('button',{name:'预览人工发布',exact:true}).click();const preview=page.getByRole('region',{name:'研究发布预览',exact:true});await preview.waitFor();
+  assert.ok((await preview.innerText()).includes('尚未发布'));assert.ok((await preview.innerText()).includes(actual.preview.research_preview.publication.frozen_candidate.body));
+  assert.equal(await preview.locator(':scope > pre').count(),0);assert.equal(await preview.locator('.research-editing-technical').evaluate(e=>e.open),false);
+  assert.equal(await preview.getByRole('button',{name:'确认发布研究版本',exact:true}).isDisabled(),true);
+  await preview.getByRole('checkbox',{name:'确认人工研究发布',exact:true}).check();assert.equal(await preview.getByRole('button',{name:'确认发布研究版本',exact:true}).isEnabled(),true);
+  await preview.locator(':scope > h3').scrollIntoViewIfNeeded();await page.screenshot({path:`../../.runtime/ui-implementation-20261014/research-editing-preview-${width}.png`});
+  await preview.getByRole('button',{name:'取消研究发布',exact:true}).click();await preview.waitFor({state:'detached'});
+  await material.locator(':scope > summary').click();assert.equal(await draft.inputValue(),'保留未提交的研究输入');
+  await material.locator(':scope > summary').click();await page.getByRole('button',{name:'返回阅读',exact:true}).click();await page.getByRole('button',{name:'按需编辑',exact:true}).click();
+  await material.locator(':scope > summary').click();assert.equal(await draft.inputValue(),'保留未提交的研究输入');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);assert.deepEqual(errors,[]);assert.deepEqual(await page.evaluate(()=>window.calls.filter(c=>c.command==='ordinary_research_action'&&!['accounts','watch_view','research_view','typed_decision_view','ordinary_review_view','research_prepare','research_compare','research_finish'].includes(c.request.operation.action))),[]);
+  results.push({width,materialOrder:true,draftPreserved:true,comparisonAndPublicationReview:true,cancelOriginalFlow:true,noWrites:true});await page.close();
+ }
+ writeFileSync('../../.runtime/ui-implementation-20261014/research-editing-review-browser.json',JSON.stringify(results,null,2));console.log(JSON.stringify({passed:results.length,errors:0}));
+}finally{await browser?.close();await server.close();}

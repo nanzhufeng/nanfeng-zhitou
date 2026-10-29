@@ -1,0 +1,21 @@
+/* Navigation belongs to the five landing pages; detail pages reclaim its space. */
+body .investment-workspace.workspace-product[data-bottom-navigation] {
+ --bottom-nav-bottom:calc(env(safe-area-inset-bottom, 0px) + 4px);
+}
+/* Android's native viewport already ends above the system navigation area. */
+body .investment-workspace.workspace-product[data-bottom-navigation][data-viewport-insets="native"] {
+ --bottom-nav-bottom:4px;
+}
+body .workspace-product[data-bottom-navigation] .mobile-bottom-nav {
+ bottom:var(--bottom-nav-bottom);
+}
+body .workspace-product[data-bottom-navigation="visible"] .investment-main {
+ padding-bottom:calc(var(--bottom-nav-height) + var(--bottom-nav-bottom) + 8px);
+ scroll-padding-bottom:calc(var(--bottom-nav-height) + var(--bottom-nav-bottom) + 8px);
+}
+body .workspace-product[data-bottom-navigation="hidden"] .mobile-bottom-nav {
+ display:none;
+}
+body .workspace-product[data-bottom-navigation="hidden"] .investment-main {
+ padding-bottom:env(safe-area-inset-bottom, 0px);
+}

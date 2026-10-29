@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {parseChart,parseQuotes,tencentSymbol} from './publicMarket.ts';
+const fields=Array(84).fill('');Object.assign(fields,{1:'微软',2:'MSFT.OQ',3:'531.87',4:'533.52',5:'533.91',30:'2026-10-20 16:00:01',32:'-0.31',33:'534.21',34:'525.84'});
+const fetched=Date.parse('2026-10-21T08:00:00Z');
+const minute={code:0,data:{usMSFT:{qt:{usMSFT:fields},data:{date:'20261020',data:['0930 533.28 100','0931 533.51 200','1600 531.87 300']}}}};
+const c=parseChart(JSON.stringify(minute),'MSFT',fetched,'1d');assert.equal(c.series.length,3);assert.equal(c.series[0].time,Date.parse('2026-10-20T13:30:00Z')/1000);assert.equal(c.time,Date.parse('2026-10-20T20:00:01Z')/1000);assert.equal(c.change,'-0.31%');assert.equal(c.changeAmount,'-1.65');assert.equal(c.currency,'USD');
+const future=structuredClone(minute);future.data.usMSFT.data.data.push('1700 999 999');const trimmed=parseChart(JSON.stringify(future),'MSFT',Date.parse('2026-10-20T20:01:00Z'),'1d');assert.equal(trimmed.series.length,3);assert.equal(trimmed.price,'531.87','future minute bucket must not hide current quote');
+assert.equal(parseQuotes(`v_usMSFT="${fields.join('~')}";`,['usMSFT']).usMSFT.chartKey,'usMSFT.OQ');
+const history={code:0,data:{'usMSFT.OQ':{qt:{usMSFT:fields},qfqday:[['2026-09-01','500','510'],['2026-10-19','533','533.52'],['2026-10-20','533.91','531.87']]}}};
+assert.equal(parseChart(JSON.stringify(history),'MSFT',fetched,'1mo').series.length,2);
+assert.throws(()=>parseChart(JSON.stringify(history),'AAPL',fetched,'1mo'));history.data['usMSFT.OQ'].qfqday.reverse();assert.throws(()=>parseChart(JSON.stringify(history),'MSFT',fetched,'1mo'));
+assert.equal(tencentSymbol('0700.HK'),'hk00700');assert.equal(tencentSymbol('600519.SS'),'sh600519');assert.equal(tencentSymbol('^GSPC'),'usINX');assert.equal(tencentSymbol('^VIX'),'');
+minute.data.usMSFT.data.data=['0931 533.51 1','0930 533.28 2'];assert.throws(()=>parseChart(JSON.stringify(minute),'MSFT',fetched,'1d'));
+fields[30]='2026-11-02 16:00:01';minute.data.usMSFT.data={date:'20261102',data:['0930 533.28 1']};const winter=parseChart(JSON.stringify(minute),'MSFT',Date.parse('2026-11-03T01:00:00Z'),'1d');assert.equal(winter.series[0].time,Date.parse('2026-11-02T14:30:00Z')/1000);
+console.log('PASS Tencent market identity, quote code qualification, range filtering, daily change, DST timestamps, invalid/reordered/wrong-symbol rejection');

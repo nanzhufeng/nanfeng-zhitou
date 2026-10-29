@@ -1,0 +1,35 @@
+# G18 同一正常到期链：仅定存收益及严格读取检查点
+
+2026-10-04；唯一串行编码者01a106ee-54a4-7772-9980-312f8fd5f1c6，原主线01a08ba0-6c5c-7be1-939c-23b22d970eac。前任g18-matured ready=true后接管，真实env门禁gpt-6.1-sol/medium、targetVerified=true；阶段及派发重核。MC-00/06/09/12/13；Return Engine拥有收益，Ledger/TermDeposit拥有现金和定存。完整G18与G01–G24尚未完成。
+
+## 同一公开Runtime实际链
+
+扩展原identity_term_matured_tests.rs，不另建第二账户或基金夹具。原本人开户100/到账102/利息3税1及两端行8/10→9/11更正本金120、日期Jan2/Jan5、到账122、六cash原样；更正前完整SummaryRead→实际query/fingerprint本人Freeze→SummaryHistory保留。更正后冻结与前冻结全对象并存。四份原ActivityCashImportReceipt整个对象分别在锁Offline、同device/Keys Recovery只读及再次锁Offline/List/Open保持，原FileSource完整对象同，实际Deposit/cash_events/cash view/history完整bytes同。
+
+本人公开SummaryScopePrepare/Finish只选唯一USD现金账户、无基金。PortfolioReturnSources当前known→Prepare→未确认Finish拒→重新Prepare实际token/完整期间声明→本人Finish→Contribution。独立期初现金880＋未收回本金120＝1000，期末现金1002，唯一期间到账122有原定存settlement proof；money_pnl2＝利息3−税1，费用0。完整冻结收益及整个贡献对象在三次恢复阶段bytes同，贡献两个term_sources的closing完整DepositView等于原corrected（含来源更正历史），未改FrozenDTO/删raw。
+
+新增窄路由相邻门禁：归档、ActivityCashImport preview/confirm/cancel、TermDeposit open/settle、ImportedSettlementCorrection preview/confirm/cancel九写在readonly全拒；加FileSource、ActivityCashImportReceipt、TermDepositRead共12路由，对wrong-owner/stale-lease精确IDENTITY_MISMATCH、锁拒、cache撤销精确现有中文拒。该撤销路径先经过cache离线门禁，不伪称DEVICE_REVOKED英文码。无真实Key/银行/本人GUI/异机/newKey/外发/生产服务。
+
+## 红灯与最小产品修复
+
+native01测试引用错误Response字段fund_portfolio_scope，改真实summary_scope。native02沿用更正前summary_query的known，正确看到旧cash900/principal100；只改Sources请求known0取本次实际时间，保旧冻结。native03实际general factors issue=mixed_scope_incomplete：旧基金组件强制非空groups，合法仅定存无法归因。按ADR_G18_TERM_ONLY_FACTORS_20261004.md新增frozen-general-mixed-factors-v5-term-only，只新冻结无基金、无证券、有非零本金端点及完整期间声明启用，旧v1–v4规则保留。
+
+native04后续真实issue=mixed_scope_empty来自旧core。没有放宽旧核心；新版本专用frozen-term-only-empty-fund-component-v1仅在完整原scope/prefix/coverage审计后、empty items且独立fund contribution0才得到全0分量。缺覆盖/缺原件/非空基金不补零。前端generalFactorsRead只接该新版本，保原完整来源/指纹/金额验证，另核groups0/items0/trades0/基金总0。native05完整主链1/1零ignored1.01s。native06门禁测试试图serialize只Deserialize的Request编译红；改手写合法JSON通过实际反序列化，不改产品协议。native07误引用被备份raw变量遮蔽的移动值编译红，明确backup_raw隔离合成CSV。native08全恢复已绿但末尾撤销期待英文码失败，仅改断言现有中文拒。原01–08log全部保。
+
+最终native09 release lib29.56s左右（以原log为准），2/2零ignored1.30s exit0。54份直接serde_json::to_string实际Response原wire，g18-complete-actual-01.json共3663318bytes，binding01绑原native09/actual完整SHA。仅输出合成安全Response；无密钥/恢复材料。尚未逐次捕获精确原Request，下一正常UI须绑定实际输入及token，不把手造请求当原命令录制。
+
+## 读取与相邻证据，未验层
+
+新TermMaturedContributionNative.contract.mjs直接消费native09原wire，原readFrozenContribution精确id请求、normal/reopened/readonly/readonly_reopened整个贡献deepEqual，利息税费与完整term来源通过。reader01新读取通过，但原contributionRead.contract.mjs在Node原生加载因distributionFactorsRead无扩展报ERR_MODULE_NOT_FOUND；该原合同本轮尚未通过，不能用换另一合同掩盖。下一用现有Vite SSR加载方式保原断言修复运行。reader02新读取＋原FrozenContribution静态合同2/2零skip3598.9659ms，不是本轮实际DTO DOM。tsc01退出0。旧native_general_五个原mixed/capital/periodfile/fee/independent合同5/5零ignored6.98s，旧冻结版本和四资产逻辑未改。
+
+尚未正常TermDepositPanel本人开户/settle/两端来源更正完整request、默认未勾/各次独立确认/原token及来源历史贯通；尚未实际ContributionResult/FrozenContribution正常DOM；未同步本次featureReview；未新App构建/窗口。当前普通App仍G17的819inputs、EXED510F9DB/resources8038ABE9，不含本轮Runtime与v5，不冒App已更新。
+
+下一继续同一个完整较大G18：先核原TermDepositPanel完整相关代码，DepositReconciliationCard既有历史及四来源预览，勿冒缺实现；实际funded_read/before_settle_read等新原Response可驱动原表单。补精确实际Request录制时Request只有Deserialize，采用原JSON输入→实际反序列化同一send，不去给巨大产品Request加Serialize；不能输出Recovery raw/code。来源历史若缺完整可读字段才补产品；无无条件fixture/旧DTO剪裁。收益实际来源DOM、readonly重挂全对象无写、原相邻合同/功能审阅/tsc、固定D普通App/同sourceinputs绑定/真实响应窗口hiddenhelper/finally0后回完整24，不Native绿结束。
+
+## 保护及唯一接续
+
+本轮前任1277全WIP保。三入口1024058/194804/186184混CRLF/LF原bytes不改；protections本轮25/330零差。前任13新证据仅本轮identity_term_matured_tests.rs意图差异，92prior仍原identity_client意图1及featureReviewCatalog历史2，其余零差；原manifest/log不重采。历史48suffix和原24前任已核，本轮三入口全原bytes保。旧唯一g10-reinvestment-v2-adjacent.log原119cefea未恢复、当前890DD3A3，historicalLogProtectionPassed=false/singleLogKnownExceptionAuthorized=true仅原事故、不阻工程。workflow01 hard_errors=[]。
+
+真实context59.70在上述相邻Native结束后停止产品操作；之后仅静态审计/证据/文档/唯一接续，不因rawTokens派发。后继先等.runtime/g18-complete-handoff-ready-01.json ready=true，再真实env模型exit0/targetVerified、完整本doc/前任G18/G17/G20/G12检查点、三入口byte0约5KB分call/原24/串行图/MC00/06/09/12/13，verify新evidence。context_gate当日真实自己rollout位置参数；60仅静态收口、70前同actual模型唯一后继。
+
+所有shell显式真实checkout C:/Users/Administrator/Documents/软件开发/nanfeng-zhitou或apps/desktop-mobile。手工apply_patch，禁subagent/并行coder/worktree/reset/clean/缓存复制。Rust固定D:/CodexBuildCache/nanfeng-zhitou-target/jobs1/stack8388608/testthreads1/真实taskArgs/LASTEXITCODE/finally；Node2048单进程concurrency1，内存/timeout停查。G03新KeyWindows8P0禁旧A/B/清910/明文fallback，922/910与873未归属不冒可删；G23V10独立后置，房产私募保险首版不做；所有connectedAndroidTest永久禁。原主线只读协调、任务消息不授权回信。

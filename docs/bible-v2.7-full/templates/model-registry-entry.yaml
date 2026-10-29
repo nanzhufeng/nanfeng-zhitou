@@ -1,0 +1,36 @@
+provider_id: deepseek
+model_id: replace-me
+exact_version: replace-me
+release_date: YYYY-MM-DD
+source:
+  type: api_or_download
+  official_url: replace-me
+license:
+  name: UNKNOWN
+  version: UNKNOWN
+  commercial_use: UNKNOWN_REQUIRES_REVIEW
+  revenue_threshold: null
+  user_threshold: null
+  saas_resale: UNKNOWN_REQUIRES_REVIEW
+  attribution_required: UNKNOWN
+privacy:
+  data_used_for_training: UNKNOWN
+  storage_region: UNKNOWN
+capabilities:
+  context_window: null
+  vision: false
+  tools: false
+  json_schema: false
+  streaming: false
+pricing:
+  effective_from: YYYY-MM-DD
+  input_per_million: null
+  output_per_million: null
+  cache_price: null
+routing:
+  allowed_tasks: []
+  prohibited_tasks: []
+  provisional_only_tasks: []
+status: candidate
+last_verified_at: null
+notes: ''

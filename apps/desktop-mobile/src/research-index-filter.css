@@ -1,0 +1,18 @@
+.research-index-filter-popup {position:fixed;box-sizing:border-box;margin:0;padding:20px;border:0;border-radius:18px;background:#fff;color:#242424;box-shadow:0 2px 24px rgb(0 0 0 / 14%);overflow:auto;font:14px/1.5 var(--app-font-family);}
+.research-index-filter-popup::backdrop {background:rgb(0 0 0 / 12%);}
+.research-index-filter-popup form {display:grid;gap:20px;margin:0;}
+.research-index-filter-popup h2 {display:flex;align-items:center;gap:10px;margin:0;font-size:16px;line-height:1.5;font-weight:600;}
+.research-index-filter-popup h2 svg {width:20px;height:20px;color:#78539e;}
+.research-index-filter-popup .workspace-list-query {display:flex;align-items:center;gap:10px;min-width:0;min-height:48px;padding:0 14px;border:0;border-radius:999px;background:#f1f1f1;}
+.research-index-filter-popup .workspace-list-query svg {width:17px;height:17px;flex-shrink:0;color:#737373;}
+.research-index-filter-popup input {box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:8px 0;border:0;background:transparent;color:#242424;font:inherit;outline:none;}
+.research-index-filter-popup .workspace-list-query:focus-within {box-shadow:inset 0 0 0 2px #c4c4c4;}
+.research-filter-actions {display:flex;gap:10px;}
+.research-filter-actions button {flex:1;min-width:0;min-height:48px;padding:10px 14px;border:0;border-radius:999px;background:#f1f1f1;color:#242424;font:inherit;overflow:hidden;-webkit-tap-highlight-color:transparent;}
+.research-filter-actions button:is(:hover,:focus-visible) {outline:none;background:#e9e9e9;}
+.research-filter-actions button:active {background:#dedede;}
+.research-filter-actions button:disabled {color:#737373;}
+.research-directory-actions > button[data-active] > span {position:relative;}
+.research-filter-indicator {position:absolute;right:-8px;top:3px;width:5px;height:5px;border-radius:50%;background:currentColor;}
+body .workspace-product .research-directory-actions > button[data-active=true] {color:var(--ui-accent,#d55b1c);background:#e6e6e6;}
+@media(forced-colors:active){.research-index-filter-popup .workspace-list-query:focus-within,.research-filter-actions button:focus-visible {outline:2px solid Highlight;outline-offset:-2px;}}

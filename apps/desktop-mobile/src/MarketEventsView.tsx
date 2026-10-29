@@ -1,0 +1,49 @@
+import {marketEventSourceUrl} from './marketEventSourceUrl';
+import {WorkspaceDateTimeField} from './WorkspaceDateTimeField';
+import type {OriginalLink} from './MarketInsightPanel';
+import {useState,type ReactNode} from 'react';
+import {isTauri} from '@tauri-apps/api/core';
+import {openUrl} from '@tauri-apps/plugin-opener';
+import type {MarketInsight,MarketInsightReview} from './MarketInsightPanel';
+import {marketInsightStatusNames} from './marketInsightStatusNames';
+import {WorkspaceIcon} from './WorkspaceIcon';
+import {useWorkspaceSourceReading} from './useWorkspaceSourceReading';
+import {WorkspaceSectionHeading} from './WorkspaceSectionHeading';
+import {WorkspaceRecordFields} from './WorkspaceRecordFields';
+import {WorkspaceListToolbar,WorkspaceListQuery,WorkspaceListFilters} from './WorkspaceListLayout';
+import {ResearchSelect} from './ResearchSelect';
+import './market-events.css';
+export type MarketCalendarEvent={id:string;title:string;kind:'macro'|'earnings'|'industry';occurs_ms:number;source_url:string;source_name?:string;subject:string;published_ms?:number|null};
+const kinds={macro:'宏观',earnings:'财报',industry:'行业'} as const;
+const utcDate=(ms:number)=>Number.isFinite(ms)&&!Number.isNaN(new Date(ms).getTime())?new Date(ms).toISOString().slice(0,10):'';
+const time=(ms:number|null|undefined)=>ms===null||ms===undefined||!utcDate(ms)?'未提供':new Intl.DateTimeFormat('zh-CN',{timeZone:'UTC',dateStyle:'medium',timeStyle:'short'}).format(ms)+' UTC';
+export {marketEventSourceUrl};
+function SourceLink({url}:{url:string}){
+ const [error,setError]=useState('');const safe=marketEventSourceUrl(url);
+ if(!safe)return <p className="market-events-error">来源地址无法核对。</p>;
+ return <><a className="market-event-source-link" href={safe} target="_blank" rel="noopener noreferrer" onClick={event=>{if(!isTauri())return;event.preventDefault();setError('');void openUrl(safe).catch(()=>setError('无法打开来源，请检查系统浏览器后重试。'));}}><WorkspaceIcon name="external"/>打开原始来源</a>{error&&<p className="market-events-error" role="alert">{error}</p>}</>;
+}
+function DateField({label,value,onChange}:{label:string;value:string;onChange:(value:string)=>void}){
+ return <label>{label}<WorkspaceDateTimeField type="date" emptyLabel="不限日期" aria-label={`${label}（UTC）`} value={value} onChange={event=>onChange(event.target.value)}/></label>;
+}
+export function MarketEventsView({displayScope="current",active=true,calendar,insights,onSources,onResearch,onResearchHandoff,handoffDisabled=false,onCreate,onRefresh,busy=false,createDisabled=false,renderReview,feedback,reviews=[],originalLinks=[]}:{displayScope?:string;active?:boolean;calendar?:readonly MarketCalendarEvent[];insights?:readonly MarketInsight[];onSources:()=>void;onResearch?:()=>void;onResearchHandoff?:(insight:MarketInsight)=>void;handoffDisabled?:boolean;onCreate?:(trigger:HTMLButtonElement)=>void;onRefresh?:()=>void;busy?:boolean;createDisabled?:boolean;renderReview?:(item:MarketInsight)=>ReactNode;feedback?:ReactNode;reviews?:readonly MarketInsightReview[];originalLinks?:readonly OriginalLink[]}){
+ const [mode,setMode]=useState<'calendar'|'insights'>('calendar'),[query,setQuery]=useState(''),[kind,setKind]=useState('all'),[status,setStatus]=useState('all'),[from,setFrom]=useState(''),[until,setUntil]=useState('');
+ const reading=useWorkspaceSourceReading<{kind:'calendar'|'insights';id:string},HTMLDivElement>({active,scope:displayScope,retainWhenInactive:true}),selected=reading.reading;
+ const invalidRange=Boolean(from&&until&&from>until),needle=query.trim().toLocaleLowerCase();
+ const events=calendar?.filter(item=>!invalidRange&&(kind==='all'||item.kind===kind)&&(!from||utcDate(item.occurs_ms)>=from)&&(!until||utcDate(item.occurs_ms)<=until)&&`${item.title} ${item.subject} ${item.source_name??''}`.toLocaleLowerCase().includes(needle)).sort((a,b)=>a.occurs_ms-b.occurs_ms);
+ const observations=insights?.filter(item=>(status==='all'||item.status===status)&&`${item.draft.title} ${item.draft.theme??''} ${item.draft.viewpoint}`.toLocaleLowerCase().includes(needle));
+ const event=selected?.kind==='calendar'?calendar?.find(item=>item.id===selected.id):undefined;
+ const insight=selected?.kind==='insights'?insights?.find(item=>item.draft.id===selected.id):undefined;
+ return <div ref={reading.root} className="market-events-reader">{selected&&<section ref={reading.reader} className="market-event-detail" hidden={!selected} aria-label="事件与观察详情"><WorkspaceSectionHeading title={event?.title??insight?.draft.title??'记录当前不可读取'} onBack={reading.close} backLabel="返回事件"/>{event?<><WorkspaceRecordFields rows={[["事件类型",kinds[event.kind]],["发生时间",time(event.occurs_ms)],["关联公司／主题",event.subject||"未提供"],["来源",event.source_name||"原始来源"],["来源发布时间",time(event.published_ms)]]}/><SourceLink key={event.id} url={event.source_url}/></>:insight?<><WorkspaceRecordFields rows={[["记录状态",marketInsightStatusNames[insight.status]],["产业主题",insight.draft.theme??"未提供"],["来源发布时间",time(insight.draft.published_ms)],["本人观察时间",time(insight.draft.observed_ms)],["信心度",insight.draft.confidence_pct===null?"未记录":String(insight.draft.confidence_pct)+"%"],["记录时间",time(insight.recorded_ms)]]}/><div className="market-observation-notes">{[['观察观点',insight.draft.viewpoint],['支持材料',insight.draft.supporting],['反对材料',insight.draft.opposing],['可能影响',insight.draft.potential_impact]].map(([title,body])=><section key={title}><h3>{title}</h3><p>{body||'尚未记录'}</p></section>)}</div><SourceLink key={insight.draft.id} url={insight.draft.source_url}/>{renderReview&&<div className="market-observation-review">{renderReview(insight)}</div>}{reviews.some(r=>r.draft.insight_id===insight.draft.id)&&<section className="market-observation-history" aria-label="人工修订历史"><h3>人工修订历史</h3>{reviews.filter(r=>r.draft.insight_id===insight.draft.id).map(r=><p key={r.draft.id}><b>{marketInsightStatusNames[r.draft.expected_status]} → {marketInsightStatusNames[r.draft.status]}</b><small>{time(r.recorded_ms)}</small><span>{r.draft.reason}</span></p>)}</section>}{originalLinks.some(link=>link.draft.insight_id===insight.draft.id)&&<section className="market-observation-history" aria-label="已关联观察原文"><h3>已关联原文</h3>{originalLinks.filter(link=>link.draft.insight_id===insight.draft.id).map(link=><p key={link.draft.id}><b>{link.security?`${link.security.name} · ${link.security.symbol}`:'已归档原文'}</b><small>{time(link.linked_ms)}</small><span>已保存来源关联，可带入公司研究查看原文。</span></p>)}</section>}{onResearchHandoff&&<button className="market-source-action" type="button" disabled={busy||handoffDisabled} onClick={()=>onResearchHandoff(insight)}>带入公司研究</button>}<p className="market-event-causality">线索与同日事件不代表已证实的因果关系。</p></>:<p role="status">返回目录后重新核对当前资料。</p>}</section>}
+ <div className="market-events-view" hidden={selected!==null}>
+  <WorkspaceListToolbar className="market-events-toolbar"><WorkspaceListFilters label="事件视图" items={[["calendar","财经日历"],["insights","产业观察"]] as const} value={mode} onChange={setMode}/><WorkspaceListQuery className="market-events-query" label="搜索事件与观察" placeholder="搜索事件、公司或主题" value={query} onChange={setQuery}/></WorkspaceListToolbar>
+   {feedback}
+  {mode==='calendar'?<>
+   <div className="market-calendar-filter"><WorkspaceListFilters label="日历类型" items={[["all","全部"],...Object.entries(kinds)] as [string,string][]} value={kind} onChange={setKind}/><div className="market-calendar-dates"><DateField label="开始日期" value={from} onChange={setFrom}/><span>至</span><DateField label="结束日期" value={until} onChange={setUntil}/><span>UTC</span></div></div>
+   {invalidRange&&<p role="alert" className="market-events-error">开始日期不能晚于结束日期。</p>}
+   <div className="market-event-list-head"><span>事件 / 公司</span><span>发生时间</span><span>来源</span></div>
+   {events?.length?events.map(item=><button className="market-event-row" type="button" key={item.id} onClick={event=>reading.open({kind:'calendar',id:item.id},event.currentTarget)}><span><strong>{item.title}</strong><small>{kinds[item.kind]} · {item.subject||'未提供关联'}</small></span><span>{time(item.occurs_ms)}</span><span>{item.source_name||'原始来源'}</span><WorkspaceIcon name="arrow"/></button>):<p className="market-events-empty" role="status">{invalidRange?'请调整日期范围。':calendar===undefined?'财经日历尚无可核对来源。':'当前筛选没有日历记录。'}</p>}
+  </>:<><div className="market-observation-filter"><label>记录状态<ResearchSelect label="观察记录状态" value={status} onValueChange={setStatus}><option value="all">全部状态</option>{Object.entries(marketInsightStatusNames).map(([id,label])=><option key={id} value={id}>{label}</option>)}</ResearchSelect></label><small>按本人观察时间排列</small></div><div className="market-event-list-head"><span>线索 / 产业主题</span><span>观察时间</span><span>状态</span></div>{observations?.length?[...observations].sort((a,b)=>b.draft.observed_ms-a.draft.observed_ms).map(item=><button className="market-event-row" type="button" key={item.draft.id} onClick={event=>reading.open({kind:'insights',id:item.draft.id},event.currentTarget)}><span><strong>{item.draft.title}</strong><small>{item.draft.theme??'未提供产业主题'}</small></span><span>{time(item.draft.observed_ms)}</span><span className="market-event-status">{marketInsightStatusNames[item.status]}</span><WorkspaceIcon name="arrow"/></button>):<p className="market-events-empty" role="status">{insights===undefined?'产业观察记录尚未读取。':'当前筛选没有观察记录。'}</p>}</>}
+  <div className="market-overview-actions">{mode==='insights'&&onCreate&&<button className="market-source-action" type="button" disabled={busy||createDisabled} onClick={event=>onCreate(event.currentTarget)}><WorkspaceIcon name="plus"/>新建观察</button>}{mode==='insights'&&onRefresh&&<button className="market-source-action" type="button" disabled={busy} onClick={onRefresh}>重新读取</button>}<button className="market-source-action" type="button" onClick={onSources}><WorkspaceIcon name="file"/>查看信息源<WorkspaceIcon name="arrow"/></button></div>
+ </div></div>;
+}

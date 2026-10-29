@@ -1,0 +1,44 @@
+use super::*;
+use nanfeng_core::research::*;
+use nanfeng_storage::ordinary_cash_quality::{CaptureDraft,capture_draft_id};
+#[test]
+fn cash_history_multiple_periods_use_original_store_and_same_read_frame(){
+ let temp=tempfile::tempdir().unwrap();let parent=temp.path();let root=parent.join("ordinary-research");let now=1_743_451_240_000i64;
+ let security=Security{id:"US:HISTORYQA:USD:stock".into(),symbol:"HISTORYQA".into(),name:"历史财报隔离验证".into(),venue:"US".into(),currency:"USD".into(),kind:"stock".into()};
+ let mut store=Store::open(&root,"guest",&security).unwrap();let scope=store.scope.clone();
+ let document=b"isolated manual annual reports for history contract".to_vec();let sha=bytes_hash(&document);
+ store.save(&ResearchFact::Original(OriginalReport{id:"7".repeat(32),scope:scope.clone(),canonical_source:SourceReference::Archive("isolated-cash-history.txt".into()),published_ms:now-40000,collected_ms:now-30000,document,document_sha256:sha.clone(),archive_extraction:None}),true,now-30000).unwrap();drop(store);
+ let series=json!({"scope":scope,"currency":"USD","accounting_basis":"US GAAP consolidated","share_basis":"diluted weighted average v1","fiscal_definition":"December year end","provider":"annual report","income_comparable":true});
+ let mut runtime=Runtime::default();
+ for (year,cfo) in [(2020,Some("2200")),(2022,Some("100")),(2023,None),(2024,Some("1200"))]{
+  let mut draft:CaptureDraft=serde_json::from_value(json!({"id":"0".repeat(32),"series":series,"period":{"start":format!("{year}-01-01"),"end":format!("{year}-12-31"),"fiscal_year":format!("FY{year}"),"kind":"annual"},"amount_scale":"units","share_scale":"units","operating":cfo,"cash_capex":"200","diluted_shares":"100","share_compensation":"100","net_income":"500","revenue":"2000","source_record":"7".repeat(32),"document_sha256":sha,"observed_ms":now-10000,"published_ms":now-40000,"quality":"available"})).unwrap();draft.id=capture_draft_id(&draft).unwrap();
+  runtime.capture_cash(&root,CashCaptureRequest{namespace:"guest".into(),security:security.clone(),draft,confirmed:true},now).unwrap();
+ }
+ let query=serde_json::from_value(json!({"series":series,"window":"annual","period_end":"2024-12-31","as_of_ms":now+1000,"known_ms":now+1000,"near_zero":"0.000001","applicability":"applicable"})).unwrap();
+ let request=OverviewRequest{financial_query:None,namespace:"guest".into(),security:security.clone(),cash_query:Some(query),estimate_query:None};
+ let response=runtime.overview(&root,request,now+1000).unwrap();let h=&response["cash_history"]["history"];
+ assert_eq!(h["points"].as_array().unwrap().len(),4);assert_eq!(h["points"][1]["gap_before"],true);assert_eq!(h["points"][1]["outcome"]["values"]["per_share"]["value"],"-1");assert_eq!(h["points"][2]["outcome"]["values"]["per_share"]["state"],"missing");assert_eq!(response["cash_quality"]["outcome"],h["points"][3]["outcome"]);
+ if let Some(output)=std::env::var_os("NANFENG_CASH_HISTORY_OUTPUT"){std::fs::write(output,serde_json::to_vec(&json!({"namespace":"guest","security":security,"response":response})).unwrap()).unwrap();}
+}
+#[test]
+fn cash_source_capture_overview_pit_and_readonly_recovery_keep_original_owner(){
+ let temp=tempfile::tempdir().unwrap();let parent=temp.path();let root=parent.join("ordinary-research");let root=root.as_path();let now=1_743_451_240_000i64;
+ let security=Security{id:"US:CASHQA:USD:stock".into(),symbol:"CASHQA".into(),name:"隔离现金财报".into(),venue:"US".into(),currency:"USD".into(),kind:"stock".into()};
+ let mut store=Store::open(root,"guest",&security).unwrap();let scope=store.scope.clone();let document=b"isolated annual report: CFO 1200, cash capex 200, diluted weighted shares 100".to_vec();let sha=bytes_hash(&document);
+ store.save(&ResearchFact::Original(OriginalReport{id:"7".repeat(32),scope:scope.clone(),canonical_source:SourceReference::Archive("isolated-cash.txt".into()),published_ms:now-40000,collected_ms:now-30000,document,document_sha256:sha.clone(),archive_extraction:None}),true,now-30000).unwrap();drop(store);
+ let mut draft:CaptureDraft=serde_json::from_value(json!({"id":"0".repeat(32),"series":{"scope":scope,"currency":"USD","accounting_basis":"US GAAP consolidated","share_basis":"diluted weighted average v1","fiscal_definition":"December year end","provider":"annual report","income_comparable":true},"period":{"start":"2024-01-01","end":"2024-12-31","fiscal_year":"FY2024","kind":"annual"},"amount_scale":"units","share_scale":"units","operating":"1200","cash_capex":"200","diluted_shares":"100","share_compensation":"100","net_income":"500","revenue":"2000","source_record":"7".repeat(32),"document_sha256":sha,"observed_ms":now-10000,"published_ms":now-40000,"quality":"available"})).unwrap();draft.id=capture_draft_id(&draft).unwrap();
+ let file=std::fs::read_dir(root).unwrap().next().unwrap().unwrap().path();let original=std::fs::read(&file).unwrap();let mut runtime=Runtime::default();
+ let request=|confirmed,security:Security|CashCaptureRequest{namespace:"guest".into(),security,draft:draft.clone(),confirmed};
+ assert!(runtime.capture_cash(root,request(false,security.clone()),now).is_err());assert_eq!(std::fs::read(&file).unwrap(),original);
+ let mut foreign=security.clone();foreign.name="同代码不同完整声明".into();assert!(runtime.capture_cash(root,request(true,foreign),now).is_err());assert_eq!(std::fs::read(&file).unwrap(),original);
+ let before_overview=runtime.overview(root,OverviewRequest{financial_query:None,namespace:"guest".into(),security:security.clone(),estimate_query:None,cash_query:None},now).unwrap();assert_eq!(std::fs::read(&file).unwrap(),original);
+ let saved=runtime.capture_cash(root,request(true,security.clone()),now).unwrap();assert_eq!(saved["cash_capture"]["inserted"],true);let bytes=std::fs::read(&file).unwrap();
+ let retry=runtime.capture_cash(root,request(true,security.clone()),now+1000).unwrap();assert_eq!(retry["cash_capture"]["inserted"],false);assert_eq!(retry["cash_capture"]["snapshot"],saved["cash_capture"]["snapshot"]);assert_eq!(std::fs::read(&file).unwrap(),bytes);
+ let mut query: nanfeng_core::cash_quality::CashQuery=serde_json::from_value(json!({"series":draft.series,"window":"annual","period_end":"2024-12-31","as_of_ms":now,"known_ms":now,"near_zero":"0.000001","applicability":"applicable"})).unwrap();
+ let overview=runtime.overview(root,OverviewRequest{financial_query:None,namespace:"guest".into(),security:security.clone(),estimate_query:None,cash_query:Some(query.clone())},now+1000).unwrap();assert_eq!(overview["cash_capture_allowed"],true);assert_eq!(overview["cash_view"]["snapshots"].as_array().unwrap().len(),1);assert_eq!(overview["cash_quality"]["outcome"]["values"]["per_share"]["value"],"10");assert_eq!(std::fs::read(&file).unwrap(),bytes);
+ query.known_ms=now+1002;assert!(runtime.overview(root,OverviewRequest{financial_query:None,namespace:"guest".into(),security:security.clone(),estimate_query:None,cash_query:Some(query.clone())},now+1001).is_err());query.known_ms=now;query.series.scope.owner="f".repeat(32);assert!(runtime.overview(root,OverviewRequest{financial_query:None,namespace:"guest".into(),security:security.clone(),estimate_query:None,cash_query:Some(query)},now+1001).is_err());
+ let mut forged=json!({"namespace":"guest","security":security,"draft":draft,"confirmed":true});forged["draft"]["recorded_ms"]=json!(now-50000);assert!(serde_json::from_value::<CashCaptureRequest>(forged).is_err());
+ let watchlist=nanfeng_storage::ordinary_backup::Watchlist{version:1,revision:0,entries:vec![]};let exported=runtime.backup(parent,crate::ordinary_backup::Request::Export{namespace:"guest".into(),id:"6".repeat(32),watchlist},now+2000).unwrap();let preview=runtime.backup(parent,crate::ordinary_backup::Request::Prepare{namespace:"guest".into(),raw:std::fs::read(exported["export"]["package_path"].as_str().unwrap()).unwrap()},now+3000).unwrap();let token=preview["preview"]["token"].as_str().unwrap().into();runtime.backup(parent,crate::ordinary_backup::Request::Confirm{namespace:"guest".into(),token,confirmed:true},now+4000).unwrap();
+ let restored=runtime.overview(root,OverviewRequest{financial_query:None,namespace:"guest".into(),security:security.clone(),estimate_query:None,cash_query:None},now+5000).unwrap();assert_eq!(restored["cash_capture_allowed"],false);assert_eq!(restored["cash_view"]["snapshots"],overview["cash_view"]["snapshots"]);assert!(runtime.capture_cash(root,request(true,security.clone()),now+5000).is_err());assert_eq!(std::fs::read(&file).unwrap(),bytes);
+ if let Some(output)=std::env::var_os("NANFENG_CASH_QUALITY_OUTPUT"){std::fs::write(output,serde_json::to_vec(&json!({"request":{"namespace":"guest","security":security,"draft":draft,"confirmed":true},"response":saved,"before_overview":before_overview,"overview":overview,"restored_overview":restored,"now_ms":now+1000})).unwrap()).unwrap();}
+}

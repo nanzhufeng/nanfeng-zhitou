@@ -1,0 +1,10 @@
+{
+  "confirmed_date": "2026-10-14",
+  "confirmation": "用户明确：这两张也存好，并加入后续代码开发的设计文档。并且把之前的过去版本删除，不要影响后续开发",
+  "files": {
+    "assets-fund-integrated-native-v6.png": "ADDDA7A68519162807226C47881A595BA201ADDAEF37578F5A156644170E4F28",
+    "assets-fund-integrated-native-v6.svg": "9E6B5DA196DCEE199085B155C4CCF5F8BC35CF67395F4BFF717FB8E1CAD18EFD",
+    "assets-ibkr-native-v4.png": "C300442AB35E5719E131B3467272B3A8370D9EFC29A4782D7F94A836286649EB",
+    "assets-ibkr-native-v4.svg": "23F25ECF2C42CF6F9FBDC2770849DCC58B42E9328CE5A54828676D68866AF202"
+  }
+}

@@ -1,0 +1,11 @@
+@import './financial-source-sections.css';
+.financial-capture-panel > section {padding-top:16px;}
+.financial-capture-panel .workspace-form-section {margin:0 0 22px;}
+.earnings-capture-review {margin:20px 0;min-width:0;}
+.earnings-capture-confirm {display:flex;align-items:flex-start;gap:10px;margin:16px 0;line-height:22px;}
+.earnings-capture-feedback {min-height:44px;overflow-wrap:anywhere;}
+body .workspace-product .security-original-sources .financial-capture-panel section {margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+body .workspace-product .security-original-sources .financial-capture-panel > section {padding-top:16px;}
+body .workspace-product .security-original-sources .financial-capture-panel .workspace-form-section {margin:0 0 22px;}
+body .workspace-product .security-original-sources .financial-capture-panel .workspace-form-section > h4 {margin:0 0 16px;}
+body .workspace-product .security-original-sources .financial-capture-panel .earnings-capture-review {padding-top:20px;border-top:1px solid #e8e8e8;}

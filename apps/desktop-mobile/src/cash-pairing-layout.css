@@ -1,0 +1,26 @@
+body .workspace-product details.cash-pairing-workspace {margin:24px 0;padding:var(--surface-pad,21px);border:0;border-radius:var(--surface-radius,18px);background:#fff;box-shadow:none;min-width:0;}
+body .workspace-product .cash-pairing-workspace > summary {font-size:16px;font-weight:400;color:#242424;}
+body .workspace-product .cash-pairing-workspace .cash-pairing-basis {margin:12px 0;padding:0;border:0;border-radius:0;background:transparent;}
+body .workspace-product .cash-pairing-workspace :is(p,small) {font-size:13px;line-height:22px;color:#737373;overflow-wrap:anywhere;}
+body .workspace-product .cash-pairing-workspace h4 {margin:0 0 16px;font-size:14px;line-height:22px;color:#242424;overflow-wrap:anywhere;}
+body .workspace-product .cash-pairing-workspace h3 {margin:0 0 20px;font-size:16px;line-height:24px;color:#242424;}
+body .workspace-product .cash-pairing-workspace .workspace-form-actions {margin:16px 0;}
+body .workspace-product .cash-pairing-workspace .workspace-form-actions > button {min-height:var(--form-control-height);padding:8px 14px;border:0;border-radius:10px;background:#f1f1f1;color:#242424;font-size:13px;line-height:20px;font-weight:400;box-shadow:none;}
+body .workspace-product .cash-pairing-workspace fieldset {display:block;margin:24px 0 0;padding:0;border:0;min-width:0;background:transparent;}
+body .workspace-product .cash-pairing-workspace .workspace-form-section {margin:24px 0 0;padding:0;border:0;border-radius:0;background:transparent;}
+body .workspace-product .cash-pairing-workspace .workspace-form-fields > .wide {grid-column:1/-1;}
+body .workspace-product .cash-pairing-workspace .workspace-record-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0;}
+body .workspace-product .cash-pairing-workspace .workspace-record-fields.is-metrics {grid-template-columns:repeat(3,minmax(0,1fr));margin:20px 0;}
+body .workspace-product .cash-pairing-workspace .workspace-record-fields > div {padding:0;border:0;min-width:0;}
+body .workspace-product .cash-pairing-workspace .workspace-record-fields :is(dt,dd) {float:none;width:auto;margin:0;text-align:left;overflow-wrap:anywhere;}
+body .workspace-product .cash-pairing-workspace .workspace-record-fields dt {font-size:12px;line-height:20px;color:#737373;}
+body .workspace-product .cash-pairing-workspace .workspace-record-fields dd {font-size:14px;line-height:22px;color:#242424;}
+body .workspace-product .cash-pairing-records {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
+body .workspace-product .cash-pairing-record {min-width:0;margin:0;padding:16px;border:0;border-radius:12px;background:#f7f7f7;}
+body .workspace-product .cash-pairing-record details {margin:12px 0 0;padding:0;border:0;border-radius:0;background:transparent;}
+body .workspace-product .cash-pairing-workspace details summary {font-size:13px;font-weight:400;color:#737373;}
+body .workspace-product .cash-pairing-workspace section.cash-pairing-preview {margin:24px 0 0;padding:20px;border:0;border-radius:12px;background:#f7f7f7;box-shadow:none;min-width:0;}
+body .workspace-product .cash-pairing-comparison {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;}
+body .workspace-product .cash-pairing-feedback {min-height:44px;overflow-wrap:anywhere;}
+body .workspace-product .cash-pairing-workspace p[role=alert] {color:#853e3e;}
+@media(max-width:600px){body .workspace-product .cash-pairing-workspace :is(.cash-pairing-records,.cash-pairing-comparison) {grid-template-columns:minmax(0,1fr);}body .workspace-product .cash-pairing-workspace .workspace-record-fields:not(.is-metrics) {grid-template-columns:minmax(0,1fr);}}

@@ -1,0 +1,44 @@
+body .workspace-product .company-financials {margin:24px 0 0;padding:0;min-width:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#242424;}
+body .workspace-product .company-financials .research-reading-collection,
+body .workspace-product .company-financials .research-reading-record-detail {padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+body .workspace-product .company-financials .workspace-record-fields dt {color:#737373;}
+body .workspace-product .company-financials .workspace-record-fields dd {color:#242424;}
+body .workspace-product .company-financials > p {color:#737373;font-size:13px;line-height:1.8;}
+body .workspace-product .company-financials .research-reading-records > p {color:#737373;font-size:13px;line-height:1.8;}
+body .workspace-product .company-financials > .workspace-section-tabs > button {min-height:32px;padding:6px 12px;font-size:13px;line-height:20px;}
+body .workspace-product .company-financials > .workspace-form-actions > button {min-height:var(--form-control-height);padding:8px 14px;border:0;border-radius:999px;background:#f1f1f1;color:#242424;font-size:13px;font-weight:400;box-shadow:none;overflow:hidden;}
+.company-financials > .workspace-section-tabs {margin-bottom:16px;}
+.company-financials .company-financial-note {margin:12px 0;color:#737373;font-size:12px;line-height:1.8;}
+.company-financials > .workspace-form-actions {margin:20px 0;}
+.company-financials details {margin:18px 0;}
+.company-financials .company-financial-original .research-original-text {font:inherit;font-size:13px;line-height:1.8;color:#242424;}
+.company-financials .company-financial-metrics {margin-top:var(--section-gap);}
+.company-financials .company-financial-metrics dd {font-size:16px;font-weight:600;line-height:1.8;}
+body .workspace-product .company-financials .financial-supplement-editor {margin:24px 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+body .workspace-product .company-financials .financial-supplement-editor .workspace-form-actions > button {min-height:var(--form-control-height);padding:8px 14px;border:0;border-radius:10px;background:#f1f1f1;color:#242424;font-size:13px;line-height:20px;box-shadow:none;overflow:hidden;}
+.company-financials .financial-supplement-editor > p {font-size:13px;line-height:1.8;color:#737373;}
+.company-financials .financial-supplement-editor > .workspace-form-actions {margin:20px 0;}
+body .workspace-product .company-financials .research-reading-record {font-weight:400;}
+body .workspace-product .security-original-sources:is([aria-label="财报来源与记录"],[aria-label="财务指标口径与来源"]) {min-height:calc(100dvh - 96px);}
+@media(max-width:600px){body .workspace-product .company-financials {margin-top:20px;}body .workspace-product .company-financials > .workspace-section-tabs > button {min-height:44px;}}
+
+body .workspace-product .financial-supplement-editor .workspace-section-tabs > button {min-height:36px;padding:6px 12px;font-size:13px;line-height:20px;}
+@media(max-width:600px){body .workspace-product .financial-supplement-editor .workspace-section-tabs > button {min-height:44px;}}
+
+body .workspace-product .company-financials .company-financial-supplement {margin:24px 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+
+body .workspace-product .company-financials .financial-supplement-history {margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+body .workspace-product .company-financials :is(.company-financial-supplement,.financial-supplement-history) .workspace-form-actions > button {min-height:var(--form-control-height);padding:8px 14px;border:0;border-radius:10px;background:#f1f1f1;color:#242424;font-size:13px;line-height:20px;box-shadow:none;overflow:hidden;}
+
+body .workspace-product .company-financials .reported-financials {margin:24px 0 0;padding:24px 0 0;min-width:0;border:0;border-top:1px solid #ededed;border-radius:0;background:transparent;box-shadow:none;}
+.company-financials .reported-financials > h3 {margin:0 0 16px;font-size:16px;line-height:24px;color:#242424;}
+.company-financials .reported-financials p {font-size:13px;line-height:1.8;color:#737373;}
+body .workspace-product .reported-financials .workspace-section-tabs > button {min-height:var(--form-control-height);padding:6px 12px;font-size:13px;line-height:20px;}
+body .workspace-product .company-financials .reported-financials .workspace-form-actions > button {min-height:var(--form-control-height);padding:8px 14px;border:0;border-radius:10px;background:#f1f1f1;color:#242424;font-size:13px;line-height:20px;box-shadow:none;overflow:hidden;}
+
+body .workspace-product .company-financials > .reported-financials:first-child {margin-top:0;padding-top:0;border-top:0;}
+.company-financials .company-cash-metrics-heading {margin:32px 0 16px;font-size:16px;line-height:24px;color:#242424;}
+
+.company-financials .reported-financial-result > h4 {margin:0 0 20px;font-size:16px;line-height:24px;color:#242424;}
+.company-financials .reported-financial-result > h4:focus {outline:0;}
+.company-financials .reported-financial-selection {margin:12px 0;}

@@ -1,0 +1,151 @@
+/* One shared header, one line per holding. Public identity stays pinned while facts scroll. */
+body .workspace-product .broker-holdings-viewport{container-type:inline-size;min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;--broker-name:132px;--broker-cell:112px;margin-top:12px;border-radius:12px;outline-offset:3px;}
+body .workspace-product .broker-holdings-grid{display:table;width:calc(var(--broker-name) + 8 * var(--broker-cell));min-width:0;max-width:none;table-layout:fixed;border-collapse:separate;border-spacing:0;margin:0;font-variant-numeric:tabular-nums;}
+body .workspace-product .broker-holdings-grid col:first-child{width:var(--broker-name)}
+body .workspace-product .broker-holdings-grid col:not(:first-child){width:var(--broker-cell)}
+body .workspace-product .broker-holdings-grid :is(th,td){box-sizing:border-box;height:54px;padding:10px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;vertical-align:middle;border:0;border-bottom:1px solid #eeeeee;font-size:13px;line-height:20px;background:#fff;color:#292929;}
+body .workspace-product .broker-holdings-grid thead th{height:40px;padding:0;background:#fff;color:#727272;font-weight:400;}
+body .workspace-product .broker-holdings-grid tr>:first-child{position:sticky;left:0;z-index:2;text-align:left;box-shadow:none;}
+body .workspace-product .broker-holdings-grid thead th:first-child{z-index:3;}
+body .workspace-product .broker-holdings-grid th>button{display:block;min-width:0;width:100%;min-height:40px;padding:8px 6px;color:inherit;background:transparent;border:0;border-radius:8px;font-size:12px;font-weight:400;white-space:nowrap;text-align:inherit;}
+body .workspace-product .broker-holdings-grid th>button>span{margin-left:3px;}
+body .workspace-product .broker-holdings-grid tbody th>button{padding:0;font-weight:600;}
+body .workspace-product .broker-security-identity{display:flex;align-items:center;gap:6px;min-width:0;}
+body .workspace-product .broker-security-identity strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:20px;font-weight:600;}
+body .workspace-product .broker-logo-frame{width:28px;height:28px;min-width:28px;display:grid;place-items:center;border-radius:7px;background:#f7f7f7;overflow:hidden;}
+body .workspace-product .broker-logo-frame :is(img,.research-company-monogram){display:block;width:22px;height:22px;min-width:22px;max-width:22px;object-fit:contain;box-sizing:border-box;border-radius:3px;}
+body .workspace-product .broker-logo-frame .research-company-monogram{display:grid;place-items:center;font-size:12px;color:#757575;background:#ededed;}
+body .workspace-product .broker-holdings-grid .is-gain{color:#cf3f3d;font-weight:600;}
+body .workspace-product .broker-holdings-grid .is-loss{color:#16826a;font-weight:600;}
+body .workspace-product .confirmed-broker-page .confirmed-asset-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+body .workspace-product .confirmed-broker-page .confirmed-asset-actions>button{width:100%;min-width:0;background:#f6f6f6;border-radius:12px;}
+body .workspace-product .confirmed-broker-page .confirmed-asset-actions [data-action=report] svg{color:#79569b;}
+body .workspace-product .confirmed-broker-page .confirmed-asset-actions [data-action=refresh] svg{color:#168579;}
+body .workspace-product .confirmed-broker-page .confirmed-asset-actions [data-action=more] svg{color:#aa7b28;}
+@media(max-width:600px){
+ body .workspace-product .confirmed-broker-page .confirmed-asset-holdings{padding:14px 12px;min-height:0;}
+ body .workspace-product .broker-holdings-viewport{--broker-name:140px;--broker-cell:calc((100cqw - var(--broker-name))/3);}
+ body .workspace-product .broker-holdings-grid :is(th,td){font-size:11px;padding:9px 3px;height:48px;}
+ body .workspace-product .broker-holdings-grid th>button{font-size:11px;padding:6px 3px;}
+ body .workspace-product .broker-security-identity{gap:4px;}
+ body .workspace-product .broker-security-identity strong{font-size:12px;}
+ body .workspace-product .broker-logo-frame{width:24px;height:24px;min-width:24px;}
+ body .workspace-product .broker-logo-frame :is(img,.research-company-monogram){width:20px;height:20px;min-width:20px;max-width:20px;}
+}
+
+body .investment-workspace.workspace-product .confirmed-broker-page .confirmed-asset-actions>button::before{background:#f6f6f6;}
+body .investment-workspace.workspace-product .confirmed-broker-page .confirmed-asset-actions>button:not(:disabled):active::before{background:#e8e8e8;}
+body .workspace-product [aria-label="盈透管理"]>button{display:flex;align-items:center;gap:10px;}
+body .workspace-product [aria-label="盈透管理"]>button>.workspace-icon{width:22px;height:22px;color:#168579;}
+body .workspace-product [aria-label="盈透管理"]>button:nth-child(2)>.workspace-icon{color:#79569b;}
+
+/* Broker surfaces share one compact, edge-to-edge holdings section. */
+body .workspace-product .confirmed-broker-page{gap:8px;}
+body .workspace-product .confirmed-broker-page .confirmed-asset-holdings{margin:0;padding:14px 12px;border:0;border-radius:0;box-shadow:none;min-height:0;}
+body .workspace-product .broker-holdings-viewport{border-radius:0;--broker-name:160px;--broker-cell:calc((100cqw - var(--broker-name))/3);}
+body .workspace-product .broker-paired-grid{width:calc(var(--broker-name) + 5 * var(--broker-cell));}
+body .workspace-product .broker-paired-grid td>strong,body .workspace-product .broker-paired-grid td>small{display:block;line-height:21px;font-variant-numeric:tabular-nums;}
+body .workspace-product .broker-paired-grid td>strong{font-weight:500;}
+body .workspace-product .broker-paired-grid td>small{font-size:12px;color:#858585;}
+body .workspace-product .broker-paired-grid td:is(.is-gain,.is-loss)>small{color:inherit;}
+body .workspace-product .broker-security-text{min-width:0;display:block;}
+body .workspace-product .broker-security-text strong{display:block;}
+body .workspace-product .broker-security-text small{display:block;font-size:10px;line-height:16px;color:#858585;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+body .workspace-product .broker-summary-flat{padding:18px 20px 10px;}
+.broker-summary-top{display:flex;justify-content:space-between;gap:16px;align-items:start;}
+body .workspace-product .broker-summary-flat .asset-total-heading{gap:8px;}
+body .workspace-product .broker-summary-flat .asset-total-heading>.research-choice-trigger{width:auto;min-width:0;padding:0;min-height:36px;background:transparent;border:0;box-shadow:none;color:#242424;font-size:15px;font-weight:600;}
+body .workspace-product .broker-summary-flat .asset-total-heading>.research-choice-trigger::before{background:transparent;}
+body .workspace-product .broker-summary-flat .asset-total-heading>button:not(.research-choice-trigger){width:36px;min-width:36px;min-height:36px;padding:8px;background:transparent;}
+.broker-summary-day{display:grid;text-align:right;padding-top:8px;gap:3px;white-space:nowrap;}
+.broker-summary-day small{font-size:12px;color:#858585;}
+.broker-summary-day strong{font-size:19px;line-height:25px;font-weight:600;}
+.broker-summary-day span{font-size:13px;}
+.broker-summary-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 10px;}
+.broker-summary-metrics small{display:block;font-size:12px;color:#858585;margin-bottom:5px;}
+.broker-summary-metrics strong{display:block;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;}
+.broker-summary-metrics>div:nth-child(2){text-align:center;}
+.broker-summary-metrics>div:last-child{text-align:right;}
+.broker-summary-flat .is-gain{color:#cf3f3d;}.broker-summary-flat .is-loss{color:#16826a;}
+body .workspace-product .broker-summary-flat .confirmed-asset-actions{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none;gap:4px;margin-top:12px;}
+body .workspace-product .broker-summary-flat .confirmed-asset-actions>button,body .investment-workspace.workspace-product .broker-summary-flat .confirmed-asset-actions>button::before{background:transparent;}
+body .workspace-product .broker-summary-flat .confirmed-asset-actions>button{font-size:11px;padding:6px 1px;min-height:58px;}
+.asset-currency-option{display:grid;gap:5px;text-align:left;}.asset-currency-option small{font-size:12px;color:#777;}.asset-currency-option time{display:block;font-size:11px;margin-top:3px;}
+.broker-fx-status{font-size:11px;color:#888;display:block;margin-top:4px;}
+@media(max-width:600px){
+ body .workspace-product .broker-holdings-viewport{--broker-name:140px;--broker-cell:calc((100cqw - var(--broker-name))/3);}
+ body .workspace-product .broker-summary-flat{padding:14px 12px 8px;}
+ body .workspace-product .broker-summary-flat .asset-total-value{font-size:26px;}
+ .broker-summary-day strong{font-size:17px;}.broker-summary-metrics strong{font-size:15px;}
+ body .workspace-product .broker-paired-grid td>small{font-size:10px;}
+ body .workspace-product .broker-paired-grid th>button{font-size:10px;}
+ body .workspace-product .broker-paired-grid{min-width:320px;}
+}
+
+.asset-currency-title{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px;white-space:normal;}
+.asset-currency-title>span{display:inline-flex;align-items:center;white-space:nowrap;}
+.broker-summary-top>div:first-child{min-width:0;flex:1;}
+body .workspace-product .broker-summary-flat .asset-total-heading>.research-choice-trigger{flex:1;overflow:visible;max-width:100%;padding:2px 3px;line-height:1.5;}
+body .workspace-product .broker-security-text small{font-weight:400;}
+body .workspace-product .broker-summary-flat .confirmed-asset-actions [data-action=analysis] svg{color:#79569b;}
+body .workspace-product .broker-summary-flat .confirmed-asset-actions [data-action=changes] svg{color:#a77a28;}
+body .workspace-product .broker-summary-flat .confirmed-asset-actions [data-action=trade] svg{color:#438780;}
+
+.broker-allocation-row{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:14px 0;border-bottom:1px solid #eee;font-size:14px;}
+.broker-allocation-row>strong{white-space:nowrap;}
+.broker-trade-accounts{display:grid;gap:8px;}
+body .workspace-product .broker-detail-panel{padding:16px;background:#fff;border:0;border-radius:14px;}
+
+@media(max-width:600px){body .workspace-product .broker-paired-grid :is(th,td){font-size:12px;}body .workspace-product .broker-paired-grid td>small{font-size:11px;}body .workspace-product .broker-paired-grid th>button{font-size:11px;}}
+
+/* The real ledger adds a canvas gutter; bleed only there, never beyond a bare preview. */
+body .workspace-product .asset-overview-content .confirmed-broker-page .confirmed-asset-holdings{margin-inline:calc(-1 * var(--canvas-gap));padding-inline:var(--page-inline-gutter,12px);}
+
+/* Keep the holdings surface continuous to the viewport bottom, including short lists. */
+body .workspace-product[data-page="portfolio"] .investment-main:has(.asset-overview-content .confirmed-broker-page){display:flex;flex-direction:column;padding-bottom:0;background:#fff;}
+body .workspace-product[data-page="portfolio"] .investment-main:has(.asset-overview-content .confirmed-broker-page)>*{flex-shrink:0;}
+body .workspace-product[data-page="portfolio"] :is(.workspace-domain-panel:not([hidden]),.workspace-ledger-container>div,.workspace-ledger,.asset-overview-content,.asset-overview-content>div):has(.asset-overview-content .confirmed-broker-page),
+body .workspace-product[data-page="portfolio"] :is(.asset-overview-content,.asset-overview-content>div):has(>.confirmed-broker-page),
+body .workspace-product[data-page="portfolio"] .asset-overview-content:has(.confirmed-broker-page){display:flex;flex-direction:column;flex:1;min-width:0;}
+body .workspace-product[data-page="portfolio"] .workspace-ledger:has(.asset-overview-content .confirmed-broker-page){padding-bottom:0;background:#f7f7f7;}
+body .workspace-product[data-page="portfolio"] .asset-overview-content .confirmed-broker-page{display:flex;flex-direction:column;flex:1;}
+body .workspace-product[data-page="portfolio"] .asset-overview-content .confirmed-broker-page>.confirmed-asset-summary{flex-shrink:0;}
+body .workspace-product[data-page="portfolio"] .asset-overview-content .confirmed-broker-page>.confirmed-asset-holdings{flex:1;padding-bottom:calc(96px + env(safe-area-inset-bottom));}
+
+/* Snowball-style compact market badge preceding the ticker. */
+body .workspace-product .broker-security-text .broker-market-code{display:flex;align-items:center;gap:4px;}
+body .workspace-product .broker-market-badge{display:inline-flex;align-items:center;justify-content:center;background:#398fc9;color:#fff;padding:0 2px;border-radius:2px;font-family:Arial,sans-serif;font-size:9px;font-weight:500;letter-spacing:0;line-height:13px;min-width:16px;height:13px;box-sizing:border-box;flex:none;}
+body .workspace-product .broker-market-badge.market-HK{background:#df655e;}
+body .workspace-product .broker-market-badge.market-CN{background:#507bca;}
+body .workspace-product .broker-security-text strong{white-space:normal;overflow-wrap:anywhere;line-height:1.4;font-size:15px;font-weight:500;}
+body .workspace-product .broker-paired-grid td>strong{font-size:16px;font-weight:500;line-height:1.45;}
+body .workspace-product .broker-paired-grid :is(th,td){height:64px;}
+
+/* Balance readable text with the reference's spacious rows and quiet headers. */
+body .workspace-product .broker-paired-grid :is(th,td){padding:12px 5px;height:68px;}
+body .workspace-product .broker-paired-grid thead th{height:44px;padding:0;}
+body .workspace-product .broker-paired-grid th>button{font-size:11px;font-weight:400;padding:9px 3px;letter-spacing:0;}
+body .workspace-product .broker-paired-grid td>small{font-size:11px;line-height:18px;margin-top:3px;}
+body .workspace-product .broker-security-text .broker-market-code{margin-top:3px;font-size:10px;line-height:14px;}
+body .workspace-product .broker-holdings-viewport{--broker-name:clamp(122px,32cqw,180px);--broker-cell:calc((100cqw - var(--broker-name))/3);}
+body .workspace-product .broker-summary-flat{padding:18px 16px 12px;}
+body .workspace-product .broker-summary-flat .asset-total-value{font-size:32px;font-weight:600;line-height:1.25;}
+body .workspace-product .broker-summary-flat .confirmed-asset-actions>button{font-size:12px;min-height:64px;}
+
+.broker-account-metrics{row-gap:20px;column-gap:12px;}
+.broker-account-metrics>div:nth-child(3n+1){text-align:left;}
+.broker-account-metrics>div:nth-child(3n+2){text-align:center;}
+.broker-account-metrics>div:nth-child(3n){text-align:right;}
+.broker-account-metrics strong{overflow-wrap:anywhere;line-height:1.3;font-weight:500;}
+.broker-account-principal{display:flex;gap:12px;align-items:baseline;margin:16px 0 6px;}
+.broker-account-principal small,.broker-observation-heading small{color:#858585;font-size:12px;}
+.broker-account-principal strong{font-size:18px;font-weight:500;}
+.broker-account-balances{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
+.broker-account-balances .broker-account-principal{flex-direction:column;align-items:flex-start;gap:5px;min-width:0;}
+.broker-summary-day time{display:block;font-size:12px;line-height:1.4;color:#858585;font-weight:400;}
+.broker-observation-heading{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px 16px;padding:0 0 12px;}
+.broker-observation-heading strong{font-size:18px;}
+.broker-observation-heading small{margin-left:auto;}
+
+body .investment-workspace .broker-account-metrics strong{font-size:18px;line-height:1.3;font-weight:500;}
+@media(min-width:700px){body .investment-workspace .broker-account-metrics strong{font-size:20px;}}

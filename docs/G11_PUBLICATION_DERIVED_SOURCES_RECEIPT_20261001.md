@@ -1,0 +1,21 @@
+# G11 派生证据到正式研究版本的精确来源闭环
+
+MC-03/04/12/13，Research负责候选、冻结锚点及发布语义。当前唯一编码链01a0f3ee-a6d8-7d91-a800-d2e55ba3ae64；只读SQLite确认本链、上一链及原主线01a08ba0-6c5c-7be1-939c-23b22d970eac实际均gpt-6.1-sol/medium，701项起始WIP保留，HEAD53fa319/codex/v00-foundation不变。
+
+原研究级来源筛选按同Thesis/branch所有候选和正式版本的历史引用并集工作，不能替代某个正式版本的精确来源。现在每个已有正式版本折叠区中按其frozen_candidate.evidence读取证据，核对领域指纹回执及冻结scope，再以原件ID、scope和派生引用原件SHA定位原报告。范围/指纹无法核对时保留旧锚点并显示不可定位，不选择最新纠错证据代替。展示冻结立场、原件摘要、提取版本、实际页/段及派生正文选区，正文继续经原件重提取核验。未改写研究级筛选、数据库、原证据/候选/正式版本或旧指纹；无新常驻按钮，功能审阅同步。
+
+首轮实际原生红灯在v1人工发布后读取精确原件：多个已展开ArchiveBody保存刷新后同时重提取，触发native单任务门禁。`.runtime/g11-publication-native-source-red.log`及`g11-publication-native-diagnostic.log`保留；定向诊断为“PDF提取正在进行，请等待当前文件完成后重试。”，不是选区焦点或隐藏正文问题。前台提取入口只合并同原件的在途任务并有界串行至多4个不同原件，逐caller继续独立核对归档事实，返回结果深拷贝，成功/失败释放，不长期缓存、不自动重试。native单任务Job、256MiB/8秒/5秒CPU边界不改。独立合同验证同原件合并、异原件单并发、完成后重提取、可变结果隔离及失败不污染下一文件。第一次缺显式foundation-probe环境只跳过，单独留g11-publication-native-build-gate.log，不计通过。
+
+前台`g11-publication-sources-final.log`通过：v1/v2各自集合、原页位、scope/指纹/原件摘要不匹配拒绝；`g11-publication-legacy-final.log`原研究级来源合同通过。`g11-publication-pdf-dispatch.log`2/2、0skip（含原中文文件/证据合同）；TS包含完整App构建内检查通过。完整Debug `g11-publication-debug-final-build.log`exit0，15.97秒，App SHA256 `341C806F291D4A8630F0531A7FAEAB350B1EBCE9D0B1B649EAE042D7C9A3A196`；先前A853仅对应协调修复前。
+
+权威PDF原生`g11-publication-native-coordinated.log`1/1，0skip，21.3158491秒（总25.1395816秒）：正常已有文件/证据输入作为旅程准备→本人填写完整候选并选择支持→授权保存→预览确认前禁止发布→明确人工发布v1→展开该版精确证据及原件→本人保存第二页新纠错证据→本人新候选选择反证、衔接v1→人工发布v2→按来源筛选→正常CloseMainWindow关窗→同身份重登、仅选择证券及真实已有研究→展开两版来源。未伪造JSON或直接调用内部保存方法，未直接写库。两个完整publication、两条完整evidence、非空来源可见正文/高亮/原件正文均deepEqual或逐字相等；纠错后与v2后v1仍精确保持。原件全文和摘要来自正常重提取路径。
+
+v1 `178c7fd6b3941b5518f1e7f125c61097`，v2 `75f4bb209d3d35975c280b134432d31e`；旧证据`fe112c21b7c144afa0c538abdf919621`，新纠错`712a69e3d5714e19828739ebf2eed457`。旧来源PDF页1[0,58)/选区[19,58)，新来源页2[59,105)/选区[75,105)。原件SHA d54d048fcb5dd3292681005160c1a1eb3934e08b70219ec226bd7091fdbd3803，正文105B，提取版本pdfjs-6.3.289-text-layer-v1。仅独立ReportLab合成中文文字层，File仍通过正常change/DataTransfer输入，不证明OS文件对话框、真实授权报告、扫描OCR或排版阅读顺序。
+
+DOCX权威原生`g11-publication-docx-native.log`1/1、0skip、18.727231秒（总22.3380491秒）：通过现有合成DOCX文件输入归档、首段本人证据→完整候选/支持→人工v1→第二段纠错证据→新候选/反证/衔接v1→人工v2→来源筛选→正常关窗同身份重登/选择真实已有研究，两版完整publication、两条完整evidence及非空来源正文/高亮/原件正文保持相等。v1 `4ffa7664e94286f6966e6f4001faa6c0`、v2 `d0893f34691bb2aee175fbdeca959707`，旧证据`be13923fca2f43c9a5472bb502f2e8fa`、新纠错`e3413945379143dc829763705e27004a`；第一段[0,16)、第二段[17,56)。821B原件SHA `698b1525618339759c904af60df24f4a6b99b9c72f126def3c84bd4c9f66acd0`，56B正文SHA `1dc660f9ce9ec072593d8d51b16999e2bb824d8b94a3e38b31981e409f9877d4`，docx-main-paragraphs-v1；不提供Word页号。此轮只改验收helper以支持格式/预期段位，未改App，因此同341C完整Debug执行。不是仅由证据锚点或可见摘录推定整条证据相等。
+
+正式论点直接阅读增量：现有版本折叠区内展示冻结标题/正文、期限、发布理由和六组研究要点，来源导航及原JSON仍保留；无新常驻按钮，设置功能审阅同步。`g11-publication-body-frontend.log`通过安全文本及六组冻结内容，`g11-publication-body-draft.log`原公共研究草稿1/1、0skip；`g11-publication-body-ts.log`exit0。最终完整Debug `g11-publication-body-debug-build.log`exit0/16.33秒，SHA256 `7C95C6EB4B376C5F8327F0EAA9B06C1D59D95746BD128843EF0100AFD92262CE`；此前341C仅对应精确来源阶段。针对新增可读正文的正常DOCX旅程`g11-publication-body-native.log`1/1、0skip、19.3864457秒（总22.8984052秒），断言v1/v2可见完整冻结正文、期限、发布理由、六组数组分别精确匹配对应frozen_candidate，纠错及正常关窗同身份重登后完整body状态相等，不从JSON可读性推定产品正文。最新v1 `09bb0c8239c6add23daf772486d3ca05`、v2 `16f3c1cc92d139801932de8a180ada48`；证据`9923fbea9c674e4593125436ed986166`与`dbf5ee44676649e88a309a7db5f4aad9`。PDF完整来源旅程仍以之前coordinated日志及341C App为证，不把DOCX最终正文验收泛称最终PDF复跑。
+
+阶段末受保护普通Release129372/SHA4F78184B保持标题南枫智投且响应，无Debug/helper遗留；固定D缓存/tmp、Node2048、临时env finally恢复。701项起始WIP保持，阶段核计705项；HEAD53fa319/codex/v00-foundation不变。G11/G01–G24未整体放行。PDF/DOCX上述正常版本旅程已验，扫描OCR、复杂Office、真实授权资料仍未验。下一G14主要闭环：含派生原件/证据/两版正式研究的加密备份→本人恢复码验证/人工确认→新隔离只读工作区精确读回→正常关窗重登/重新打开恢复库→返回原库不改，优先核是否覆盖Research与新派生引用；缺真实凭据原件暂跳，不扩重复格式/版本GUI或资源小测。本聊天此后停止源码，只写紧凑交接、只读模型核验及创建唯一串行后继。
+
+阶段变化交接context_gate63.04%WARN，本聊天停止源码后创建唯一串行后继`01a0f40b-5ef6-7911-95dc-cc6842f4b5fb`，显式model gpt-6.1-sol/thinking medium；创建后只读SQLite回核原主线/本链/后继均实际匹配。wait_threads即时快照已确认后继inProgress并开始G14只读核验，未派子代理或第二编码链。最终创建前WIP706项、diff --check定向exit0；当前Release129372再次响应。next旧入口原字节+SHA `2E8DB91AB5AA0915821996A129CB255A2B4AF56752473C00E99D71993133F70F`保留在`docs/archive/next-codex-prompt-20261001-01a0f3ee-before-publication.md`。

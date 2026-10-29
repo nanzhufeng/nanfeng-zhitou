@@ -1,0 +1,158 @@
+{
+  "date": "2026-10-22",
+  "sourceComponents": true,
+  "layoutExamplesOnly": true,
+  "nativeInstall": false,
+  "physicalFullScreen": false,
+  "targets": {
+    "inner": [
+      2248,
+      2480
+    ],
+    "outer": [
+      1140,
+      2616
+    ],
+    "density": 442,
+    "fontScale": 1.0
+  },
+  "images": [
+    {
+      "file": "inner-assets-ibkr.png",
+      "width": 2249,
+      "height": 2318,
+      "sha256": "01f498092e2010a8b2fd111b4ca4478444bc2110de543510400344ee3f7974d5"
+    },
+    {
+      "file": "inner-home.png",
+      "width": 2249,
+      "height": 2318,
+      "sha256": "f42c3cdee7409bec57fa67762790e518a46a265e4779574ed990e0f61ddd651f"
+    },
+    {
+      "file": "inner-market.png",
+      "width": 2249,
+      "height": 2318,
+      "sha256": "5a2a567a887384f8a8128646ffe4073006f841a5ac5975930a0652b3b3a58b5c"
+    },
+    {
+      "file": "inner-research.png",
+      "width": 2249,
+      "height": 2318,
+      "sha256": "3a8282ae95e5f5cd13f399973a305d5bbec797984dfb8a21465af807d285a359"
+    },
+    {
+      "file": "inner-watchlist.png",
+      "width": 2249,
+      "height": 2318,
+      "sha256": "6fabcfca7b2be307947f7cdef3e38323a99cda4edaf7db3e3874410cfa5b2ae9"
+    },
+    {
+      "file": "outer-assets-ibkr.png",
+      "width": 1141,
+      "height": 2475,
+      "sha256": "ab0633acf44fcef0daeeaed0158672095e62acc530d1d2416f51ffd3071faa4e"
+    },
+    {
+      "file": "outer-home.png",
+      "width": 1141,
+      "height": 2475,
+      "sha256": "7ba05732c968ea890113a267e40bcf462c993edac6529cc34def6ada0b60ac3f"
+    },
+    {
+      "file": "outer-market.png",
+      "width": 1141,
+      "height": 2475,
+      "sha256": "a6e7b5571469ac635d05cf5f9a595d59c1c862e737c7d698b5b101372ad13de8"
+    },
+    {
+      "file": "outer-research.png",
+      "width": 1141,
+      "height": 2475,
+      "sha256": "a6fb922a2c85817e9fab3261ff6a81b350f5cd19a1671de0eb9777392378f013"
+    },
+    {
+      "file": "outer-watchlist.png",
+      "width": 1141,
+      "height": 2475,
+      "sha256": "93c53298e0817dd0b3d2bf4124dcb7e1bd53de69b0150d3ee0a5a611a9ba9984"
+    }
+  ],
+  "mainPageChecks": 12,
+  "automaticPollingBrowserProfiles": 2,
+  "formalPhonePackageUnchanged": true,
+  "revision": "market-three-indices-single-row-no-main-source-hints",
+  "assetPreviewState": "post-unlock-layout-sample; actual locked asset body is absent",
+  "latestSourceQaPackage": "cc026631d96ecaf9fd330bde259e45ec7dde62ff40cb0d962bf13f00ed4965db",
+  "latestSourceQaPackageInstalled": false,
+  "latestFeedbackBrowserProfiles": 2,
+  "files": [
+    {
+      "file": "inner-assets-ibkr.png",
+      "width": 2249,
+      "height": 2318,
+      "sha256": "01f498092e2010a8b2fd111b4ca4478444bc2110de543510400344ee3f7974d5"
+    },
+    {
+      "file": "inner-home.png",
+      "width": 2249,
+      "height": 2318,
+      "sha256": "755af5753b878988dd2608ef5763694291fe3bc5bf3664e11a0a6e688e4fe89e"
+    },
+    {
+      "file": "inner-market.png",
+      "width": 2249,
+      "height": 2318,
+      "sha256": "0e6bcd7f7e81d6888f67e7ad27c8dc677ea51a460f33f89ef6b5755af834e359"
+    },
+    {
+      "file": "inner-research.png",
+      "width": 2249,
+      "height": 2318,
+      "sha256": "45865f0f5d6241ed1232332bfec4a903c6a23d9bdec76f3f5faead5c28ed6206"
+    },
+    {
+      "file": "inner-watchlist.png",
+      "width": 2249,
+      "height": 2318,
+      "sha256": "2f0dde816ace4326a2020ea383504bd277ad2c99417d483d2f4607d6a9ac2625"
+    },
+    {
+      "file": "outer-assets-ibkr.png",
+      "width": 1141,
+      "height": 2475,
+      "sha256": "0c3af79dce1a4dc5831106f86f7a2a5f7286fef6babb9822f3e5733be34c7550"
+    },
+    {
+      "file": "outer-home.png",
+      "width": 1141,
+      "height": 2475,
+      "sha256": "c0ea815be432a563ab1c21284a3be9e3f6ff742f0e13954ae225faa434a28bbd"
+    },
+    {
+      "file": "outer-market.png",
+      "width": 1141,
+      "height": 2475,
+      "sha256": "d0537421827ebc141ff90e88966608a94fd033901c0b28edbcc82b859810cea2"
+    },
+    {
+      "file": "outer-research.png",
+      "width": 1141,
+      "height": 2475,
+      "sha256": "a6fb922a2c85817e9fab3261ff6a81b350f5cd19a1671de0eb9777392378f013"
+    },
+    {
+      "file": "outer-watchlist.png",
+      "width": 1141,
+      "height": 2475,
+      "sha256": "dc436555a6a15b023dea2a4a512d10603e34a0088284d8804b2c9e68b72b199f"
+    }
+  ],
+  "platformPosition": "beside avatar; only text centered inside selector",
+  "nonAssetMainPageGutters": "single 10-12 CSS px",
+  "watchlistTrend": "both profiles; production row fetches public intraday feed lazily; preview uses examples",
+  "watchlistTrailingRowArrows": false,
+  "researchCompanyFundToggle": false,
+  "latestQaApk": "827b8476ac288de238f6755bbfff9f7ed1ce45c46c65fc120758cde07d6aefb8",
+  "separateNativeEvidence": "../../../../.runtime/ui-implementation-20261014/ranking-watchlist-native-preview.html"
+}

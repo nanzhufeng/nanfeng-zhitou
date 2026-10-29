@@ -1,0 +1,15 @@
+/* The compact selector owns the same route as the desktop rail; never show both. */
+@media (max-width: 620px) {
+  body .investment-workspace.workspace-product {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .investment-workspace.workspace-product .investment-sidebar {
+    display: none;
+  }
+
+  .investment-topbar .topbar-meta button {
+    display: grid;
+  }
+}

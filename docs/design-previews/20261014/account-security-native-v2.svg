@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1306" height="1205" viewBox="0 0 1306 1205">
+<rect width="1306" height="1205" fill="#F7F7F7"/>
+<g transform="translate(53,39) scale(0.9166666666666666)" fill="none" stroke="#242424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m15 18-6-6 6-6" />
+</g>
+<text x="94.00" y="58.38" fill="#242424" font-family="Microsoft YaHei" font-size="24" font-weight="700">账号与安全</text>
+<rect x="34" y="105" width="1238" height="176" rx="18" fill="white"/>
+<text x="55.00" y="136.25" fill="#737373" font-family="Microsoft YaHei" font-size="17" font-weight="700">账号管理</text>
+<g transform="translate(61,171) scale(0.9166666666666666)" fill="none" stroke="#167B70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
+  <path d="M12 18h.01" />
+</g>
+<text x="101.00" y="188.62" fill="#242424" font-family="Microsoft YaHei" font-size="19" font-weight="400">登录设备</text>
+<text x="1114.00" y="187.75" fill="#737373" font-family="Microsoft YaHei" font-size="16" font-weight="400">登录后管理</text>
+<g transform="translate(1227,175) scale(0.5833333333333334)" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m9 18 6-6-6-6" />
+</g>
+<polyline points="100,215 1243,215" fill="none" stroke="#E9E9E9" stroke-width="1" stroke-linejoin="round"/>
+<g transform="translate(61,237) scale(0.9166666666666666)" fill="none" stroke="#78539E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" />
+  <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />
+</g>
+<text x="101.00" y="254.62" fill="#242424" font-family="Microsoft YaHei" font-size="19" font-weight="400">账号恢复</text>
+<text x="1114.00" y="253.75" fill="#737373" font-family="Microsoft YaHei" font-size="16" font-weight="400">登录后管理</text>
+<g transform="translate(1227,241) scale(0.5833333333333334)" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m9 18 6-6-6-6" />
+</g>
+<rect x="34" y="305" width="1238" height="316" rx="18" fill="white"/>
+<text x="55.00" y="342.75" fill="#242424" font-family="Microsoft YaHei" font-size="20" font-weight="700">私人资产保护</text>
+<text x="55.00" y="375.50" fill="#737373" font-family="Microsoft YaHei" font-size="16" font-weight="400">查看私人资产时验证身份</text>
+<g transform="translate(61,426) scale(0.9166666666666666)" fill="none" stroke="#167B70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+  <path d="m9 12 2 2 4-4" />
+</g>
+<text x="101.00" y="443.62" fill="#242424" font-family="Microsoft YaHei" font-size="19" font-weight="400">资产解锁</text>
+<text x="1066.00" y="442.62" fill="#737373" font-family="Microsoft YaHei" font-size="16" font-weight="400">使用系统安全验证</text>
+<g transform="translate(1227,430) scale(0.5833333333333334)" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m9 18 6-6-6-6" />
+</g>
+<polyline points="100,470 1243,470" fill="none" stroke="#E9E9E9" stroke-width="1" stroke-linejoin="round"/>
+<g transform="translate(61,492) scale(0.9166666666666666)" fill="none" stroke="#A77520" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="12" cy="12" r="10" />
+  <path d="M12 6v6h4" />
+</g>
+<text x="101.00" y="509.62" fill="#242424" font-family="Microsoft YaHei" font-size="19" font-weight="400">自动重新锁定</text>
+<text x="1018.00" y="508.50" fill="#737373" font-family="Microsoft YaHei" font-size="16" font-weight="400">退后台、锁屏或切换账号</text>
+<polyline points="100,536 1243,536" fill="none" stroke="#E9E9E9" stroke-width="1" stroke-linejoin="round"/>
+<g transform="translate(61,558) scale(0.9166666666666666)" fill="none" stroke="#78539E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" />
+  <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
+  <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" />
+  <path d="m2 2 20 20" />
+</g>
+<text x="101.00" y="575.75" fill="#242424" font-family="Microsoft YaHei" font-size="19" font-weight="400">后台隐私遮挡</text>
+<text x="1066.00" y="574.62" fill="#737373" font-family="Microsoft YaHei" font-size="16" font-weight="400">自动遮挡敏感内容</text>
+<text x="55.00" y="659.50" fill="#737373" font-family="Microsoft YaHei" font-size="16" font-weight="400">首页、自选与公开研究无需解锁。</text>
+</svg>

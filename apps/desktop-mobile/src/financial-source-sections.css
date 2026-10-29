@@ -1,0 +1,15 @@
+/* One alignment for financial readers and archived snapshots inside the shared source page. */
+body .workspace-product .security-original-sources .financial-capture-panel,
+body .workspace-product .security-original-sources .financial-source-disclosure {display:block;margin:24px 0;padding:20px 0;border:0;border-top:1px solid #e8e8e8;border-bottom:1px solid #e8e8e8;border-radius:0;background:transparent;box-shadow:none;}
+.financial-source-disclosure > div {padding-top:16px;}
+/* The next group supplies the shared divider; avoid two rules between readers and capture. */
+body .workspace-product .security-original-sources .financial-source-disclosure {margin-bottom:0;padding-bottom:0;border-bottom:0;}
+body .workspace-product .security-original-sources .financial-source-block {
+ display:block; min-width:0; margin:24px 0; padding:0; border:0; border-radius:0;
+ background:transparent; box-shadow:none;
+}
+body .workspace-product .security-original-sources .financial-source-block .workspace-form-section {
+ margin:0 0 22px; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none;
+}
+body .workspace-product .security-original-sources .financial-source-block .workspace-form-section > h4 {margin:0 0 16px;}
+body .workspace-product .security-original-sources .financial-source-block > h3 {margin:0 0 16px;font-size:16px;line-height:1.5;}

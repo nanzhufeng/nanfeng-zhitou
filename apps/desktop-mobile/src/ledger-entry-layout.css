@@ -1,0 +1,28 @@
+body .workspace-product .ledger-shell.ledger-account-workspace {display:block;width:auto;min-width:0;margin:0 var(--canvas-gap);padding:0;background:transparent;}
+body .workspace-product .ledger-account-workspace .ledger-account-heading {margin:0 0 24px;padding:16px var(--surface-pad);border-radius:var(--surface-radius);background:#fff;}
+body .workspace-product .ledger-account-workspace .asset-maintenance[aria-label="账户与录入管理"] {margin:0 0 24px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+body .workspace-product .workspace-ledger .asset-maintenance[aria-label="定存与负债管理"] {margin:24px 0;padding:var(--surface-pad);border:0;border-radius:var(--surface-radius);background:#fff;box-shadow:none;min-width:0;}
+body .workspace-product .workspace-ledger .asset-maintenance[aria-label="定存与负债管理"] > summary {min-height:44px;padding:10px 0;font-size:16px;line-height:24px;color:#242424;box-sizing:border-box;}
+body .workspace-product .workspace-ledger .asset-maintenance[aria-label="定存与负债管理"] > .workspace-section-tabs {margin:16px 0 24px;}
+body .workspace-product .workspace-ledger .asset-maintenance[aria-label="定存与负债管理"] > .workspace-domain-panel > :is(section.term-deposit-workspace,details.liability-workspace,details.cash-pairing-workspace) {margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+body .workspace-product .ledger-account-workspace .ledger-toolbar {display:grid;grid-template-columns:minmax(180px,1fr) auto;align-items:end;gap:16px;margin:0;padding:var(--surface-pad);border:0;border-radius:var(--surface-radius);background:#fff;}
+body .workspace-product .ledger-account-workspace .ledger-toolbar > label {display:grid;gap:8px;min-width:0;font-size:13px;line-height:22px;color:#737373;}
+body .workspace-product .ledger-account-workspace .ledger-toolbar select {height:var(--form-field-height,38px);width:100%;min-width:0;padding:8px 12px;border:0;border-radius:10px;background:#f1f1f1;color:#242424;font-size:13px;box-sizing:border-box;}
+body .workspace-product .ledger-account-workspace :is(.ledger-entry-card,[aria-label="真实账户概览"]) {margin:24px 0;padding:var(--surface-pad);border:0;border-radius:var(--surface-radius);background:#fff;box-shadow:none;min-width:0;}
+body .workspace-product .ledger-account-workspace :is(.ledger-entry-card,[aria-label="真实账户概览"]) h2 {margin:0 0 20px;font-size:18px;line-height:26px;color:#242424;}
+body .workspace-product .ledger-entry-card :is(form,fieldset) {display:block;margin:0;padding:0;border:0;min-width:0;background:transparent;}
+body .workspace-product .ledger-entry-card .workspace-form-section {margin:0;padding:0;border:0;border-radius:0;background:transparent;}
+body .workspace-product .ledger-entry-card .workspace-form-fields > label.wide {grid-column:1/-1;}
+body .workspace-product .ledger-account-workspace :is(.ledger-entry-card,[aria-label="真实账户概览"]) .workspace-record-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
+body .workspace-product .ledger-entry-card :is(p,small) {font-size:13px;line-height:22px;color:#737373;overflow-wrap:anywhere;}
+body .workspace-product .ledger-account-workspace :is(.ledger-entry-card,.ledger-toolbar) .workspace-form-actions > button,
+body .workspace-product .ledger-account-workspace [aria-label="真实账户概览"] > button {min-height:var(--form-control-height,36px);max-width:100%;padding:8px 14px;border:0;border-radius:10px;background:#f1f1f1;color:#242424;font-size:13px;line-height:20px;font-weight:400;box-shadow:none;overflow-wrap:anywhere;}
+body .workspace-product .ledger-account-workspace :is(.ledger-entry-card,.ledger-toolbar) :is(button,input,select):focus-visible {outline:0;box-shadow:inset 0 0 0 2px #c4c4c4;}
+body .workspace-product .ledger-entry-card .ledger-table {overflow:auto;max-width:100%;}
+@media(max-width:600px){body .workspace-product .ledger-account-workspace .ledger-toolbar {grid-template-columns:minmax(0,1fr);}body .workspace-product .ledger-account-workspace :is(.ledger-entry-card,[aria-label="真实账户概览"]) .workspace-record-fields {grid-template-columns:minmax(0,1fr);}}
+
+body .workspace-product .ledger-entry-card form > fieldset > .workspace-form-section > h4 {position:absolute;width:1px;height:1px;padding:0;margin:0;overflow:hidden;clip-path:inset(50%);}
+body .workspace-product .ledger-account-workspace .ledger-account-basis {margin:16px 0;padding:0;border:0;background:transparent;}
+body .workspace-product .ledger-account-workspace .ledger-account-basis summary {min-height:36px;padding:8px 0;font-size:13px;line-height:20px;font-weight:400;color:#737373;box-sizing:border-box;}
+
+body .workspace-product .workspace-ledger .asset-maintenance[aria-label="定存与负债管理"] > .workspace-domain-panel > details > h2 {margin:0 0 16px;font-size:20px;line-height:28px;color:#242424;}

@@ -1,0 +1,164 @@
+.workspace-feedback {
+  min-height: 42px;
+  padding: 0 28px;
+}
+
+.workspace-session-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 24px 0;
+  padding: 9px 13px;
+  border: 1px solid #e7e2dc;
+  border-radius: 8px;
+  background: #fff;
+  color: #4c4c4c;
+  font-size:13px;
+}
+
+.workspace-session-status.is-offline {
+  border-color: #f0d4b9;
+  background: #fffaf5;
+  color: #8c4b20;
+}
+
+.workspace-session-status button {
+  flex-shrink: 0;
+  border: 1px solid #e97128;
+  background: #fff;
+  color: #a9470b;
+}
+
+.workspace-privacy-curtain {
+  margin: 18px 24px;
+  padding: 24px;
+  border: 1px solid #e5e2df;
+  border-radius: 12px;
+  background: #fff;
+  color: #333;
+}
+
+.workspace-privacy-curtain h2 { margin: 0 0 8px; }
+.workspace-privacy-curtain p { margin: 0 0 16px; }
+.workspace-privacy-settings > p { margin: 8px 0 12px; }
+.workspace-privacy-confirm { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0; line-height: 1.5; }
+.workspace-privacy-confirm input { width: auto; margin-top: 3px; }
+.workspace-privacy-settings > button,
+.workspace-privacy-curtain > button { background: #e97128; color: #fff; border-color: #e97128; }
+
+.workspace-feedback > p {
+  margin: 8px 0 0;
+  padding: 9px 12px;
+  border: 1px solid #eadfd4;
+  border-radius: 8px;
+  background: #fffaf5;
+  color: #5a3e2c;
+  font-size:13px;
+  overflow-wrap: anywhere;
+}
+
+.workspace-feedback > .workspace-feedback-error {
+  border-color: #edb6af;
+  background: #fff5f3;
+  color: #942e23;
+}
+
+
+.settings-sample {
+  margin-top: 18px;
+}
+
+.settings-sample > p {
+  margin: 8px 0 14px;
+  color: #718078;
+  font-size:12px;
+}
+
+.settings-sample textarea {
+  display: block;
+  width: 100%;
+  min-height: 112px;
+  resize: vertical;
+  border: 1px solid #cfd8d2;
+  border-radius: 9px;
+  padding: 11px;
+  color: #304039;
+  background: #fff;
+  font: inherit;
+  font-size:13px;
+  line-height: 1.6;
+  outline-color: #e97128;
+}
+
+.settings-sample .workspace-primary {
+  margin-top: 12px;
+}
+
+.settings-sample > small {
+  display: block;
+  margin-top: 9px;
+  color: #8a958f;
+  font-size:11px;
+}
+
+.workspace-engineering-access {
+  margin-top: 18px;
+  padding: 15px 18px;
+  border: 1px solid #dce3df;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.workspace-engineering-access summary {
+  color: #53645c;
+  font-size:13px;
+  cursor: pointer;
+}
+
+.workspace-engineering-access > div {
+  margin-top: 16px;
+}
+
+.identity-engineering .probe-access,
+.workspace-engineering-access .probe-access {
+  margin: 0 0 12px;
+}
+
+.identity-engineering .probe-access:last-child,
+.workspace-engineering-access .probe-access:last-child {
+  margin-bottom: 0;
+}
+
+.investment-sidebar footer i {
+  background: #b9c1bc;
+}
+
+.profile-dot {
+  background: #4d5551;
+}
+
+.vault-status-list { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 18px; margin: 14px 0; }
+.vault-status-list dt { color: #68766f; }.vault-status-list dd { min-width: 0; margin: 0; overflow-wrap: anywhere; color: #26352d; }
+.vault-location { font-size: .9em; min-width: 0; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; white-space: normal; }
+.configuration-backup-panel p, [aria-label="AI服务与逐职责配置"] p { overflow-wrap: anywhere; }
+.workspace-about { width: min(760px, calc(100% - 40px)); margin: 28px auto 56px; color: #26352d; }
+.workspace-about .diagnostic-text-field { display: block; min-width: 0; }
+.workspace-about .diagnostic-text-field textarea { display: block; box-sizing: border-box; width: 100%; max-width: 100%; margin: 8px 0; padding: 12px; border: 1px solid #dce3df; border-radius: 8px; background: #fff; color: #26352d; font: 13px/1.6 ui-monospace, monospace; resize: vertical; }
+.workspace-about h1 { margin: 18px 0 25px; text-align: center; font-size:30px; }
+.workspace-about-card { border: 1px solid #dce3df; border-radius: 18px; background: #fff; box-shadow: 0 4px 14px rgba(32, 41, 37, .04); }
+.workspace-about-card section { padding: 25px 30px; }
+.workspace-about-card section + section { border-top: 1px solid #e5e9e6; }
+.workspace-about-card h2 { margin: 0 0 14px; color: #a9470b; font-size:15px; }
+.workspace-about-card p { margin: 8px 0; line-height: 1.55; overflow-wrap: anywhere; }
+.workspace-about-card code { color: #26352d; font-size: .95em; }
+.workspace-about-back { border: 0; background: transparent; color: #a9470b; font: inherit; cursor: pointer; }
+.workspace-about-back:hover { text-decoration: underline; }
+@media (max-width: 620px) { .workspace-about { width: calc(100% - 24px); }.workspace-about-card section { padding: 21px 18px; } }
+
+/* Backup paths and receipts must remain readable on the folded screen. */
+.ordinary-backup-panel, section[aria-label="从已有备份恢复并审阅"] {min-width:0;overflow-wrap:anywhere;}
+.ordinary-backup-panel .actions, section[aria-label="从已有备份恢复并审阅"] .actions {flex-wrap:wrap;}
+.ordinary-backup-panel button, section[aria-label="从已有备份恢复并审阅"] button {max-width:100%;white-space:normal;overflow-wrap:anywhere;}
+.configuration-backup-panel pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.configuration-backup-panel textarea { width: 100%; box-sizing: border-box; }

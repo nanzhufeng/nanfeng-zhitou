@@ -1,0 +1,16 @@
+/* One geometry for all four peer pages in the Research workspace. */
+body .investment-workspace.workspace-product[data-workspace-family=research] {--page-inline-gutter:clamp(10px,1.5vw,18px);}
+body .investment-workspace.workspace-product[data-workspace-family=research] .investment-topbar {height:48px;min-height:48px;padding:2px var(--page-inline-gutter);}
+body .investment-workspace.workspace-product[data-workspace-family=research] .confirmed-research-page {margin:0;padding:4px var(--page-inline-gutter) 16px;}
+body .investment-workspace.workspace-product[data-workspace-family=research] .valuation-confirmed-page {margin:0;padding:0 var(--page-inline-gutter);}
+body .investment-workspace.workspace-product[data-workspace-family=research] .valuation-confirmed-summary {padding:4px 0 20px;}
+body .investment-workspace.workspace-product[data-workspace-family=research] .valuation-confirmed-range {padding:16px 0;}
+body .investment-workspace.workspace-product[data-workspace-family=research] .confirmed-research-heading {margin:0 0 16px;padding:0;}
+body .investment-workspace.workspace-product[data-workspace-family=research] .confirmed-research-heading .research-primary-tabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,440px);max-width:100%;height:44px;min-height:44px;padding:0;margin:0;gap:0;box-sizing:border-box;}
+body .investment-workspace.workspace-product[data-workspace-family=research] .research-primary-tabs>button {width:100%;min-height:44px;height:44px;padding:6px 4px;font-size:13px;line-height:20px;box-sizing:border-box;}
+body .workspace-product .valuation-company-picker {min-width:0;flex:1;}
+body .investment-workspace.workspace-product .valuation-company-picker .research-choice-trigger {display:flex;align-items:center;justify-content:flex-start;gap:8px;width:auto;max-width:100%;min-height:48px;padding:4px 0;border:0;border-radius:10px;box-shadow:none;font-size:18px;color:#242424;}
+body .workspace-product .valuation-company-picker .research-choice-trigger>.workspace-icon {width:17px;height:17px;color:#88929b;}
+body .workspace-product .valuation-company-error {display:flex;gap:12px;align-items:center;margin:0 0 14px;}
+
+body .workspace-product .valuation-company-picker .research-choice-trigger{text-decoration:none}

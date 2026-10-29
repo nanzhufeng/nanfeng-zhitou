@@ -1,0 +1,6 @@
+body .workspace-product .confirmed-settings-page > .privacy-settings-mount {margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+body .workspace-product .privacy-settings-mount[hidden] {display:none;}
+.privacy-settings-view {display:grid;gap:var(--canvas-gap,16px);min-width:0;}
+body .workspace-product .privacy-settings-surface {margin:0;padding:var(--surface-pad,16px);border:0;border-radius:var(--surface-radius,14px);background:#fff;box-shadow:none;min-width:0;}
+.privacy-settings-surface .workspace-record-fields {margin-bottom:0;}
+.privacy-settings-surface .workspace-form-actions {margin-top:16px;}

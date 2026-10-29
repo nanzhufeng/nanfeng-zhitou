@@ -1,0 +1,53 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "enables the default permissions",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "core:window:allow-destroy",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        {
+          "url": "https://multi-asset-comparison.pages.dev/"
+        },
+        {
+          "url": "https://tech-analysis.pages.dev/"
+        },
+        {
+          "url": "https://earnings-image.pages.dev/"
+        },
+        {
+          "url": "https://dca-lab1.pages.dev/web/"
+        },
+        {
+          "url": "https://us-valuation-monitor.pages.dev/apps/web/"
+        },
+        {
+          "url": "https://13f-632.pages.dev/"
+        },
+        {
+          "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20200315a.htm"
+        },
+        {
+          "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220316a.htm"
+        },
+        {
+          "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220615a.htm"
+        },
+        {
+          "url": "https://www.federalreserve.gov/publications/2023-April-SVB-Executive-Summary.htm"
+        },
+        {
+          "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/minu_2024/g240731.htm"
+        },
+        {
+          "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240918a.htm"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+* text=auto eol=lf
+docs/bible-v2.7-full/** -text
+docs/archive/** -text
+docs/南枫智投_AI投研工作流设计_v1.0_20260810.md -text
+*.png binary
+*.ico binary
+*.icns binary

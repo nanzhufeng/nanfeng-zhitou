@@ -1,0 +1,52 @@
+.watchlist-management-page{position:fixed;inset:0;z-index:80;background:#fff;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) 16px max(8px,env(safe-area-inset-bottom));color:#252525;box-sizing:border-box;}
+.watchlist-management-page>header{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;min-height:64px;flex-shrink:0;}
+.watchlist-management-page h2{margin:0;text-align:center;font-size:20px;font-weight:600;}
+body .workspace-product .watchlist-management-page button{min-height:48px;border:0;background:transparent;color:inherit;border-radius:10px;box-shadow:none;font-weight:400;padding:6px 8px;font-size:15px;}
+.watchlist-management-page>header>button:first-child{justify-self:start;}
+.watchlist-management-page>nav{display:flex;justify-content:space-around;border-bottom:1px solid #eee;flex-shrink:0;}
+.watchlist-management-page>nav>button{position:relative;width:45%;color:#888!important;}
+.watchlist-management-page>nav>button[aria-pressed=true]{color:#252525!important;font-weight:600!important;}
+.watchlist-management-page>nav>button[aria-pressed=true]:after{content:'';position:absolute;bottom:4px;left:calc(50% - 5px);width:10px;height:3px;border-radius:4px;background:currentColor;}
+.management-columns,.management-stock{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px;align-items:center;}
+.management-columns{min-height:44px;font-size:13px;color:#666;flex-shrink:0;}
+.management-columns>span:not(:first-child){text-align:center;}
+.management-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;}
+.management-stock{min-height:66px;border-radius:10px;}
+.management-stock.is-dragging{background:#f3f7fa;}
+.management-stock>label{display:flex;align-items:center;gap:14px;min-width:0;min-height:56px;cursor:pointer;}
+.watchlist-management-page input[type=checkbox]{appearance:none;width:23px;height:23px;min-width:23px;border:1.5px solid #ddd;border-radius:50%;background:white;margin:0;cursor:pointer;}
+.watchlist-management-page input[type=checkbox]:checked{background:#459bcb;border-color:#459bcb;box-shadow:inset 0 0 0 5px white;}
+.watchlist-management-page input:focus-visible,.watchlist-management-page button:focus-visible{outline:2px solid #519ac0!important;outline-offset:2px;}
+.management-stock-name{display:flex;min-width:0;flex-direction:column;gap:3px;}
+.management-stock-name strong{font-size:16px;font-weight:400;overflow-wrap:anywhere;line-height:1.35;}
+.management-stock-name small{font-size:11px;color:#999;line-height:1.4;}
+.management-stock-name b{font-size:10px;color:white;background:#63a7d4;font-weight:500;padding:1px 2px;border-radius:1px;}
+body .workspace-product .watchlist-management-page .management-pin{color:#63a7d4;}
+body .workspace-product .watchlist-management-page .management-pin[aria-pressed=true]{color:#258bc3;background:#eff7fc;}
+.management-stock>button{width:48px;justify-self:center;display:grid;place-items:center;}
+.management-drag{touch-action:none;cursor:grab;}
+.management-drag:active{cursor:grabbing;}
+.watchlist-management-page>footer{display:flex;align-items:center;gap:6px;padding-top:8px;border-top:1px solid #f2f2f2;flex-shrink:0;}
+.watchlist-management-page>footer>label{display:flex;align-items:center;gap:10px;min-height:48px;margin-right:auto;font-size:14px;}
+.watchlist-management-page>footer>button{display:flex;align-items:center;gap:4px;white-space:nowrap;}
+body .workspace-product .watchlist-management-page .management-delete{color:#d56f51;}
+.watchlist-management-page button:disabled,.watchlist-management-page input:disabled{opacity:.4;cursor:default;}
+.management-groups{padding-top:16px;}
+.management-new-group{display:flex;align-items:center;gap:8px;margin-bottom:16px;}
+.management-group{display:grid;grid-template-columns:minmax(0,1fr) 24px 48px 72px 48px;align-items:center;gap:4px;min-height:64px;border-bottom:1px solid #f2f2f2;}
+.management-group>strong{font-weight:500;font-size:16px;overflow-wrap:anywhere;}
+.management-group>span{font-size:12px;color:#888;}
+.management-group-input{display:flex;flex-direction:column;gap:12px;}
+.management-group-input input{width:100%;box-sizing:border-box;min-height:44px;padding:8px 12px;border:1px solid #ddd;border-radius:10px;}
+.management-group-choices{max-height:40vh;overflow:auto;display:flex;flex-direction:column;gap:8px;}
+.management-group-choices label{display:flex;align-items:center;gap:12px;min-height:44px;}
+.management-error{font-size:14px;color:#bc4c3d;}
+.management-empty{color:#999;text-align:center;padding:48px 0;}
+.watchlist-custom-groups{display:flex;gap:8px;overflow:auto;margin:8px 0 12px;padding-bottom:2px;}
+body .workspace-product .watchlist-custom-groups>button{white-space:nowrap;min-height:36px;border:0;background:#f5f5f5;border-radius:18px;padding:6px 14px;color:#666;font-size:13px;}
+body .workspace-product .watchlist-custom-groups>button[aria-pressed=true]{color:var(--ui-accent,#d55b1c);background:#eee;}
+@media(min-width:650px){.watchlist-management-page{padding-left:max(32px,calc((100vw - 900px)/2));padding-right:max(32px,calc((100vw - 900px)/2));}.management-stock{min-height:72px;}.management-stock-name strong{font-size:18px;}.management-columns,.management-stock{grid-template-columns:minmax(0,1fr) 100px 100px;}}
+
+.management-stock.is-drop-target{box-shadow:inset 0 2px #63a7d4;}
+body .workspace-product .securities-watchlist .watchlist-management-page{margin:0;border:0;border-radius:0;box-shadow:none;background:#fff;}
+body .workspace-product .watchlist-management-page input[type=checkbox]{min-height:23px;height:23px;max-height:23px;width:23px;flex:0 0 23px;padding:0;}

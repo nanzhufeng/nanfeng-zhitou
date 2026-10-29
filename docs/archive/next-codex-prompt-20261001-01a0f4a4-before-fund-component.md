@@ -1,0 +1,11 @@
+# 南枫智投唯一串行接续：G10基金结算份额变化与分项资金流
+
+继续G01–G24持续授权，实际checkout C:/Users/Administrator/Documents/软件开发/nanfeng-zhitou。原主线01a08ba0-6c5c-7be1-939c-23b22d970eac；上一01a0f48b停止源码/测试/构建，仅交接。先只读docs/CODEX_TASK_MODEL_POLICY.md，再SQLite只读回核原主线与本聊天实际model/reasoning；当前双方gpt-6.1-sol/medium，后继必须显式model/thinking并创建后回核，不依桌面默认。所有命令显式actual checkout workdir；项目local-4eb913e1a1e71514a717e46faea3197d/local，不另拷源码/生成第二缓存。只读CURRENT_HANDOFF及余项/矩阵真正首段，下方历史。
+
+先核docs/G10_MIXED_CONFIRMED_INCOME_NAV_CONTRIBUTION_REOPEN_RECEIPT_20261001.md：已修复贡献只取账本遗漏基金，冻结两端与范围group形成基金分项，缺端点/FX/总额不符拒绝认证；fund-settlement资金流归属未证明有实际guard，合成定向证伪总额相等也拒绝。正常定存本金100到账102/实际息3税1净息2、独立基金确认10份NAV2→3CNY、证券2股110→120、合成声明official外部未验证FX0.2→同范围1023→1047/外部0/收益24/账户贡献22+基金2/净息小计2不重复加→正常CloseMainWindow关窗同身份重登完整Frozen、贡献/净息、保存事实及可见正文精确相同。TWR认证8/341，XIRR仍no_root_in_range，上限100不改。final.log1/1零skip70.8271529s含45s停顿/总77.3612397s；生产120POST/60秒不改、不清表、不写重试或扩就绪timeout。storage1/1和新flowguard1/1、前台9/9展示合同/完整Debug0402734952F6C9A49392F38C31A1E49C95B62F907C8AFCAD368E761DEE4D0728构建0/Rust20.57秒。更细混合价格/利息/费税/FX归因仍未知，G10整体未完。
+
+下一真正主缺口：crates/storage/src/portfolio_returns/scoped.rs的基金component.external_flows当前vec![]，有基金结算即fund_contribution_flow_allocation_unproven。按Fund settlement唯一owner、冻结scope/receipts/prefix推进范围内现金↔基金份额变化的分项资金流，内部转移不能当收益；fund-only外部流不能挂在未选账本账户。先核当前代码/已有绿链，独立正常规范申购或赎回确认及份额/NAV来源→贡献对账/可见分项与流来源→冻结正常重登，不以一条总额对账代替分项边界证明，不用Unknown永久替代主需求。对未知来源拒绝而非补行情/利率/利息/FX；缺真实资料凭据暂跳不计完成。不要重跑本24USD或本金20USD/G14/G07/G13/G18/G17及简单XIRR边角。G06新Release及安装升级实际交付仍缺，受保护现行版本不自动发布。
+
+同checkout单主代理，792(all)/728(normal)起始WIP全部保留，HEAD53fa319/codex/v00-foundation；Release129372/SHA4F78184B15267F1E927DE77D43CFF8F140C08029D692D7908DEE1B91AA1097EA标题南枫智投响应，无Debug。源码仅apply_patch，无worktree/reset/clean/子代理。Cargo仅scripts/cargo.ps1，App仅scripts/app.ps1 -Mode build -FoundationProbe；固定D:/CodexBuildCache/nanfeng-zhitou-target/tmp=nanfeng-zhitou-tmp，先核D空间/CARGO_TARGET_DIR，临时Rust8388608/每Node2048/finally恢复；完整构建明确结束后才跑GUI，staging/GUI串行。exact --test-name-pattern一主能力，不跑native-identity-ui默认第二巨大旅程。必要AGENTS/MC00/03/04/12/13/UI_CANONICAL限定读，Python JSON ASCII/限输出。不开浏览器/编辑器/黑窗，不用设备，禁全部connected*AndroidTest/真实凭据/正式库变更/外部发布。
+
+阶段context_gate与唯一串行显式同模型接续沿用，旧聊天不再源码。旧next原字节归档docs/archive/next-codex-prompt-20261001-01a0f48b-before-mixed-income.md，SHA D53E56DF4772F972DA08BD01662CDBC96B699CFC4AD9B3B6E2B770C9F7ECFC5B。

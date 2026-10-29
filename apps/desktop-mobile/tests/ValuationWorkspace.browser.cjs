@@ -1,0 +1,37 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {pathToFileURL}=require('node:url'),{chromium}=require(process.argv[3]);
+const app=path.resolve(__dirname,'..'),repo=path.resolve(app,'../..'),out=path.resolve(process.argv[2]);fs.mkdirSync(out,{recursive:true});
+const fixture=JSON.parse(fs.readFileSync(path.join(repo,'.runtime/android-identity-qa/valuation-contract.json'),'utf8'));
+(async()=>{let server,browser;const cases=[];
+ try{
+  const {createServer}=await import(pathToFileURL(path.join(app,'node_modules/vite/dist/node/index.js')).href);server=await createServer({root:app,server:{host:'127.0.0.1',port:0,watch:null}});await server.listen();browser=await chromium.launch({headless:true,executablePath:process.argv[4]});
+  for(const [posture,width,height] of [['inner',842,641],['outer',412,732]]){
+   const page=await browser.newPage({viewport:{width,height}}),errors=[];page.setDefaultTimeout(6000);page.on('pageerror',e=>errors.push(e.message));await page.addInitScript(data=>{window.__valuationFixture=data},fixture);
+   await page.goto('http://127.0.0.1:'+server.httpServer.address().port+'/design/valuation-reading.html');
+   const switchButton=page.getByRole('button',{name:'切换公司',exact:false});await switchButton.waitFor();const heading=await page.locator('.confirmed-research-heading:visible').boundingBox();
+   await switchButton.click();const workbench=page.locator('.valuation-workbench-page:visible');await workbench.waitFor();const stepHeading=await workbench.locator('.confirmed-research-heading').boundingBox();assert.ok(Math.abs(heading.y-stepHeading.y)<1);assert.ok(Math.abs(heading.x-stepHeading.x)<1);assert.equal(await page.locator('h1:visible').count(),1);
+   assert.equal(await workbench.locator('.valuation-calculations').count(),0); // No read, no historical forms.
+   assert.ok((await workbench.getByRole('button',{name:'估值证券',exact:true}).boundingBox()).height>=(width<=600?44:38));await workbench.getByRole('button',{name:'估值证券',exact:true}).click();const picker=page.getByRole('dialog',{name:'估值证券选项'});await picker.waitFor();const security=fixture.boot.securities.find(s=>s.instrument===fixture.reopened.valuation_view.scope.entity);assert.ok(security);
+   await picker.getByRole('option',{name:security.name+' · '+security.symbol,exact:true}).click();assert.equal(await picker.count(),0);await page.screenshot({path:path.join(out,`valuation-company-${posture}.png`)});
+   await workbench.getByRole('button',{name:'读取估值与机会',exact:true}).click();await page.locator('.valuation-confirmed-page:visible').waitFor();assert.equal(await switchButton.evaluate(e=>e===document.activeElement),true);
+   const model=fixture.reopened.valuation_view.facts.find(f=>f.kind==='publication').value.frozen_candidate.model;await page.getByRole('button',{name:model==='price_earnings'?'PE':model==='fcff_dcf'?'DCF':'FCF',exact:true}).click();const more=page.locator('.valuation-main-actions > details');await more.locator(':scope > summary').click();await more.getByRole('button',{name:'显示的估值版本',exact:true}).click();const versions=page.getByRole('dialog',{name:'显示的估值版本选项'});await versions.waitFor();
+   const pub=fixture.reopened.valuation_view.facts.find(f=>f.kind==='publication').value;await versions.getByRole('option',{name:'已确认 v'+pub.version,exact:true}).click();assert.equal(await more.getAttribute('open'),'');assert.equal(await versions.count(),0);assert.equal(await more.getByRole('button',{name:'显示的估值版本',exact:true}).innerText(),'已确认 v'+pub.version);
+   assert.deepEqual(await page.locator('.valuation-scenarios strong').allTextContents(),pub.calculation.status.details.scenarios);assert.deepEqual(await page.locator('.valuation-scenarios > div > small').allTextContents(),['悲观','基准','乐观']);
+   await more.getByRole('button',{name:'显示的估值版本',exact:true}).click();await versions.waitFor();await page.keyboard.press('Escape');assert.equal(await versions.count(),0);assert.equal(await more.getAttribute('open'),'');await page.locator('.valuation-security-heading').click();assert.equal(await more.getAttribute('open'),null);
+   await page.screenshot({path:path.join(out,`valuation-version-${posture}.png`)});
+   const sources=page.locator('.valuation-basis').getByRole('button',{name:'来源与口径',exact:false});await sources.scrollIntoViewIfNeeded();await sources.evaluate(e=>{const main=e.closest('.investment-main'),nav=document.querySelector('.mobile-bottom-nav');main.scrollTop+=e.getBoundingClientRect().top-(64+nav.getBoundingClientRect().top)/2});const readingPosition=await page.locator('.investment-main').evaluate(e=>e.scrollTop);await sources.click();await workbench.waitFor();assert.equal(await workbench.locator('[data-valuation-publication]').getAttribute('data-valuation-publication'),pub.id);
+   await workbench.getByRole('button',{name:'返回估值概览',exact:true}).click();assert.ok(Math.abs(await page.locator('.investment-main').evaluate(e=>e.scrollTop)-readingPosition)<2);assert.equal(await sources.evaluate(e=>e===document.activeElement),true);
+   for(const [label,title] of [['编辑假设','编辑估值假设'],['敏感性','敏感性'],['版本对比','版本对比'],['确认版本','确认估值版本']]){
+    await page.getByRole('button',{name:label,exact:true}).click();await workbench.waitFor();assert.equal(await workbench.locator('.valuation-workbench-heading h2').innerText(),title);const taskHeading=await workbench.locator('.confirmed-research-heading').boundingBox();assert.ok(Math.abs(taskHeading.y-heading.y)<1);assert.ok(Math.abs(taskHeading.x-heading.x)<1);assert.equal(await workbench.locator('.valuation-workbench-scope:visible').count(),0);
+    if(label==='编辑假设'){
+     assert.equal(await workbench.locator('.valuation-results:visible').count(),0);await workbench.getByLabel('P/E 关键假设',{exact:true}).fill('保留未提交的估值假设');const columns=await workbench.locator('.valuation-candidate-form').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length);assert.equal(columns,width<=600?1:6);const scenarioColumns=await workbench.locator('.valuation-scenario-fields').evaluateAll(es=>es.map(e=>Math.round(e.getBoundingClientRect().top)));assert.equal(new Set(scenarioColumns).size,width<=600?3:1);await page.locator('.investment-main').evaluate(e=>e.scrollTop=0);await page.screenshot({path:path.join(out,`valuation-edit-${posture}.png`)});
+    }else{assert.equal(await workbench.locator('[aria-label="人工估值候选表单"]:visible').count(),0);await page.screenshot({path:path.join(out,`valuation-${label==='敏感性'?'sensitivity':label==='版本对比'?'compare':'confirm'}-${posture}.png`)});}
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await workbench.getByRole('button',{name:'返回估值概览',exact:true}).click();
+   }
+   await page.getByRole('button',{name:'编辑假设',exact:true}).click();assert.equal(await workbench.getByLabel('P/E 关键假设',{exact:true}).inputValue(),'保留未提交的估值假设');
+   assert.deepEqual(await page.evaluate(()=>window.__valuationCalls.map(o=>o.action)),['valuation_view']);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.deepEqual(errors,[]);
+   cases.push({posture,companyRead:true,versionPicker:true,sourceReturn:true,draftPreserved:true,nativeProof:false});await page.close();
+  }
+  fs.writeFileSync(path.join(out,'valuation-workspace-browser.json'),JSON.stringify({cases},null,2));console.log(JSON.stringify({passed:cases.length,nativeProof:false}));
+ }finally{await browser?.close();await server?.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

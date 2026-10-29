@@ -1,0 +1,212 @@
+//! Current local settings, independent of frozen AI tasks. No secret or transport data.
+use crate::{credentials::KeyRepository, identity_workspace::PrivateWorkspace};
+use nanfeng_core::{ai_routing::{DisplayModel, Mode, Stage}, ai_workflow::{BindingVerification, ProviderBinding, ProviderCredentialRef}};
+use rusqlite::params;
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+
+pub(crate) const CONNECTION_SCHEMA: &str = "CREATE TABLE ai_connection_receipts(attempt_id TEXT PRIMARY KEY,slot TEXT NOT NULL,started_ms INTEGER NOT NULL,value TEXT NOT NULL);";
+pub(crate) const PENDING_BINDINGS_SCHEMA:&str="CREATE TABLE ai_service_pending_bindings(id INTEGER PRIMARY KEY CHECK(id=1),value TEXT NOT NULL); INSERT INTO ai_service_pending_bindings VALUES(1,'{\"version\":1,\"services\":[]}');";
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all="snake_case")]
+pub enum ConnectionStatus { ResultUnknown, TimeoutUnknown, ResponseVerified, Authentication, Balance, RateLimited, ProviderFailure, RedirectRefused, InvalidOutput, ModelIdMissing, ModelMismatch, ResponseTooLarge, NotSent }
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ConnectionReceipt {
+    pub version: u8,
+    pub settings_revision: u64,
+    pub service: Service,
+    pub session_hash: String,
+    pub attempt_id: String,
+    pub started_ms: i64,
+    pub elapsed_ms: u64,
+    pub status: ConnectionStatus,
+    pub actual_model: Option<String>,
+    pub usage: nanfeng_core::ai_workflow::Usage,
+    pub cost: nanfeng_core::ai_workflow::CostStatus,
+}
+pub fn session_hash(lease: &str) -> String { format!("{:x}", Sha256::digest(lease.as_bytes())) }
+fn slot(service: &Service) -> Result<String,String> {
+    serde_json::to_string(&(service.role,service.display_model)).map_err(|_|"AI_CONNECTION_INVALID".into())
+}
+fn validate_receipt(owner: &str, receipt: &ConnectionReceipt) -> Result<(),String> {
+    validate(owner,std::slice::from_ref(&receipt.service))?;
+    if receipt.version!=1 || receipt.settings_revision>9_007_199_254_740_991
+        || receipt.session_hash.len()!=64 || !receipt.session_hash.bytes().all(|c|c.is_ascii_hexdigit())
+        || !nanfeng_core::identity::valid_id(&receipt.attempt_id) || receipt.started_ms<0
+        || receipt.cost!=nanfeng_core::ai_workflow::CostStatus::Unknown
+        || (receipt.status==ConnectionStatus::ResponseVerified && receipt.actual_model!=receipt.service.provider.model_id)
+        || (receipt.status!=ConnectionStatus::ResponseVerified && receipt.actual_model.is_some()) {
+        return Err("AI_CONNECTION_INVALID".into())
+    }
+    Ok(())
+}
+
+pub(crate) const SCHEMA: &str = "CREATE TABLE ai_service_settings(id INTEGER PRIMARY KEY CHECK(id=1),revision INTEGER NOT NULL CHECK(revision>=0),value TEXT NOT NULL); INSERT INTO ai_service_settings VALUES(1,0,'{\"version\":1,\"services\":[]}');";
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Service {
+    pub role: nanfeng_core::ai_routing::Role,
+    pub display_model: DisplayModel,
+    pub provider: ProviderBinding,
+    pub credential: ProviderCredentialRef,
+}
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Settings { pub revision: u64, pub services: Vec<Service> }
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Stored { version: u8, services: Vec<Service> }
+/// Portable definitions deliberately cannot contain a credential or old authorization.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PortableService {
+    pub role: nanfeng_core::ai_routing::Role,
+    pub display_model: DisplayModel,
+    pub provider: String,
+    pub endpoint: String,
+    pub model_id: String,
+}
+#[derive(Serialize,Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PendingBindings{version:u8,services:Vec<PortableService>}
+pub(crate) fn decode_pending(value:&str)->Result<Vec<PortableService>,String>{
+    if value.len()>64*1024{return Err("AI_SETTINGS_INVALID".into())}
+    let stored:PendingBindings=serde_json::from_str(value).map_err(|_|"AI_SETTINGS_INVALID")?;
+    if stored.version!=1{return Err("AI_SETTINGS_VERSION_UNSUPPORTED".into())}
+    validate_portable(&stored.services)?;Ok(stored.services)
+}
+pub(crate) fn encode_pending(services:Vec<PortableService>)->Result<String,String>{
+    validate_portable(&services)?;
+    serde_json::to_string(&PendingBindings{version:1,services}).map_err(|_|"AI_SETTINGS_INVALID".into())
+}
+impl PortableService {
+    pub fn from_bound(service:&Service)->Self {
+        Self {role:service.role,display_model:service.display_model,provider:service.provider.provider.clone(),
+            endpoint:service.provider.endpoint.clone().unwrap_or_default(),model_id:service.provider.model_id.clone().unwrap_or_default()}
+    }
+}
+fn supported(role:nanfeng_core::ai_routing::Role,display_model:DisplayModel) -> bool {
+    let matches = |stage: Stage| stage.role == role && stage.display_model == display_model;
+    matches(nanfeng_core::ai_routing::preparation_stage()) || [Mode::ManualQuick, Mode::ManualStandard,
+        Mode::ManualDeep, Mode::ManualExtreme, Mode::RealtimeSentiment].into_iter()
+        .any(|mode| nanfeng_core::ai_routing::route(mode, &[]).is_ok_and(|stages| stages.into_iter().any(matches)))
+}
+fn text(value: &str, max: usize) -> bool {
+    !value.is_empty() && value.len() <= max && value.trim() == value && !value.chars().any(char::is_control)
+}
+fn valid_definition(service:&PortableService)->bool {
+    let endpoint=&service.endpoint;
+    supported(service.role,service.display_model) && text(&service.provider,256)
+        && endpoint.strip_prefix("https://").is_some_and(|value|!value.split('/').next().unwrap_or_default().is_empty())
+        && text(&service.model_id,256) && !service.model_id.chars().any(char::is_whitespace)
+        && text(endpoint,2048) && !endpoint.contains(['@','?','#','\\']) && !endpoint.chars().any(char::is_whitespace)
+        && url::Url::parse(endpoint).is_ok_and(|url|url.scheme()=="https" && url.host_str().is_some()
+            && url.username().is_empty() && url.password().is_none() && url.query().is_none()
+            && url.fragment().is_none() && url.path().ends_with("/chat/completions"))
+}
+pub fn validate_portable(services:&[PortableService])->Result<(),String>{
+    if services.len()>6 || services.iter().enumerate().any(|(i,s)|!valid_definition(s)
+        || services[..i].iter().any(|v|v.role==s.role && v.display_model==s.display_model)) {
+        return Err("AI_SETTINGS_INVALID".into())
+    }
+    Ok(())
+}
+pub(crate) fn decode(owner:&str,revision:i64,value:&str)->Result<Settings,String>{
+    let revision=u64::try_from(revision).ok().filter(|v|*v<=9_007_199_254_740_991).ok_or("AI_SETTINGS_INVALID")?;
+    let stored:Stored=serde_json::from_str(value).map_err(|_|"AI_SETTINGS_INVALID")?;
+    if stored.version!=1{return Err("AI_SETTINGS_VERSION_UNSUPPORTED".into())}
+    validate(owner,&stored.services)?;Ok(Settings{revision,services:stored.services})
+}
+pub fn validate(owner: &str, services: &[Service]) -> Result<(), String> {
+    if services.len() > 6 {return Err("AI_SETTINGS_INVALID".into())}
+    for (index, service) in services.iter().enumerate() {
+        let binding = &service.provider;
+        if !valid_definition(&PortableService::from_bound(service)) || services[..index].iter().any(|s| s.role == service.role && s.display_model == service.display_model)
+            || !crate::provider_credentials::valid_reference(&service.credential) || service.credential.owner != owner
+            || service.credential.provider != binding.provider || binding.verification != BindingVerification::Configured
+        {
+            return Err("AI_SETTINGS_INVALID".into())
+        }
+    }
+    Ok(())
+}
+impl<K: KeyRepository> PrivateWorkspace<K> {
+    pub fn read_ai_pending_bindings(&mut self)->Result<Vec<PortableService>,String>{
+        let raw:String=self.ai_settings_database().read(|cn|cn.query_row("SELECT CASE WHEN length(CAST(value AS BLOB))<=65536 THEN value ELSE NULL END FROM ai_service_pending_bindings WHERE id=1",[],|r|r.get(0))).map_err(|_|"AI_SETTINGS_UNAVAILABLE")?;
+        let pending=decode_pending(&raw)?;let settings=self.read_ai_service_settings()?;
+        let definitions=settings.services.iter().map(PortableService::from_bound).chain(pending.iter().cloned()).collect::<Vec<_>>();validate_portable(&definitions)?;Ok(pending)
+    }
+    pub fn latest_ai_connection(&mut self, service:&Service) -> Result<Option<ConnectionReceipt>,String> {
+        use rusqlite::OptionalExtension;
+        let service_slot=slot(service)?;
+        let value:Option<String>=self.ai_settings_database().read(|cn|cn.query_row("SELECT value FROM ai_connection_receipts WHERE slot=?1 ORDER BY started_ms DESC,rowid DESC LIMIT 1",[service_slot],|r|r.get(0)).optional()).map_err(|_|"AI_CONNECTION_UNAVAILABLE")?;
+        value.map(|value| {
+            let receipt=serde_json::from_str(&value).map_err(|_|"AI_CONNECTION_INVALID")?;
+            validate_receipt(&self.profile().user_id,&receipt)?;Ok(receipt)
+        }).transpose()
+    }
+    pub fn read_ai_connection_receipts(&mut self) -> Result<Vec<ConnectionReceipt>,String> {
+        let values: Vec<String> = self.ai_settings_database().read(|cn| {
+            let mut query=cn.prepare("SELECT value FROM ai_connection_receipts ORDER BY started_ms DESC,rowid DESC LIMIT 100")?;
+            let rows=query.query_map([],|r|r.get(0))?; rows.collect()
+        }).map_err(|_|"AI_CONNECTION_UNAVAILABLE")?;
+        values.into_iter().map(|value| {
+            let receipt=serde_json::from_str(&value).map_err(|_|"AI_CONNECTION_INVALID")?;
+            validate_receipt(&self.profile().user_id,&receipt)?; Ok(receipt)
+        }).collect()
+    }
+    pub fn begin_ai_connection(&mut self, receipt: &ConnectionReceipt) -> Result<(),String> {
+        validate_receipt(&self.profile().user_id,receipt)?;
+        self.read_ai_connection_receipts()?; // Never replace an unknown or corrupt format.
+        let settings=self.read_ai_service_settings()?;
+        if settings.revision!=receipt.settings_revision || !settings.services.contains(&receipt.service)
+            || receipt.status!=ConnectionStatus::ResultUnknown || receipt.actual_model.is_some() {
+            return Err("AI_CONNECTION_STALE".into())
+        }
+        let value=serde_json::to_string(receipt).map_err(|_|"AI_CONNECTION_INVALID")?;
+        let service_slot=slot(&receipt.service)?;
+        self.ai_settings_database().write(|tx|tx.execute("INSERT INTO ai_connection_receipts(attempt_id,slot,started_ms,value) VALUES(?1,?2,?3,?4)",params![receipt.attempt_id,service_slot,receipt.started_ms,value]))
+            .map_err(|_|"AI_CONNECTION_UNAVAILABLE")?;
+        Ok(())
+    }
+    pub fn finish_ai_connection(&mut self, expected: &ConnectionReceipt, receipt: &ConnectionReceipt) -> Result<(),String> {
+        validate_receipt(&self.profile().user_id,receipt)?;
+        let settings=self.read_ai_service_settings()?;
+        let current=self.read_ai_connection_receipts()?;
+        if settings.revision!=expected.settings_revision || !settings.services.contains(&expected.service)
+            || !current.contains(expected) || receipt.service!=expected.service
+            || receipt.settings_revision!=expected.settings_revision || receipt.session_hash!=expected.session_hash
+            || receipt.attempt_id!=expected.attempt_id || receipt.started_ms!=expected.started_ms {
+            return Err("AI_CONNECTION_STALE".into())
+        }
+        let old=serde_json::to_string(expected).map_err(|_|"AI_CONNECTION_INVALID")?;
+        let value=serde_json::to_string(receipt).map_err(|_|"AI_CONNECTION_INVALID")?;
+        let changed=self.ai_settings_database().write(|tx|tx.execute("UPDATE ai_connection_receipts SET value=?1 WHERE attempt_id=?2 AND value=?3",params![value,receipt.attempt_id,old]))
+            .map_err(|_|"AI_CONNECTION_UNAVAILABLE")?;
+        if changed!=1 {return Err("AI_CONNECTION_STALE".into())} Ok(())
+    }
+    pub fn read_ai_service_settings(&mut self) -> Result<Settings, String> {
+        let (revision, value): (i64, String) = self.ai_settings_database().read(|cn| cn.query_row(
+            "SELECT revision,value FROM ai_service_settings WHERE id=1", [], |r| Ok((r.get(0)?, r.get(1)?))))
+            .map_err(|_| "AI_SETTINGS_UNAVAILABLE")?;
+        decode(&self.profile().user_id,revision,&value)
+    }
+    pub fn save_ai_service_settings(&mut self, expected_revision: u64, services: Vec<Service>) -> Result<Settings, String> {
+        validate(&self.profile().user_id, &services)?;
+        // Re-read rejects unknown/corrupt formats before any replacement, even with a matching revision.
+        if self.read_ai_service_settings()?.revision != expected_revision {return Err("AI_SETTINGS_CONFLICT".into())}
+        let pending=self.read_ai_pending_bindings()?.into_iter().filter(|pending|!services.iter().any(|s|s.role==pending.role && s.display_model==pending.display_model)).collect::<Vec<_>>();
+        validate_portable(&services.iter().map(PortableService::from_bound).chain(pending.iter().cloned()).collect::<Vec<_>>())?;
+        let pending=encode_pending(pending)?;
+        let revision = expected_revision.checked_add(1).filter(|v| *v <= 9_007_199_254_740_991).ok_or("AI_SETTINGS_INVALID")?;
+        let value = serde_json::to_string(&Stored {version: 1, services: services.clone()}).map_err(|_| "AI_SETTINGS_INVALID")?;
+        let changed = self.ai_settings_database().write(|tx| {
+            let changed=tx.execute("UPDATE ai_service_settings SET revision=?1,value=?2 WHERE id=1 AND revision=?3",params![revision as i64,value,expected_revision as i64])?;
+            if changed==1 {tx.execute("UPDATE ai_service_pending_bindings SET value=?1 WHERE id=1",[pending])?;}
+            Ok(changed)
+        }).map_err(|_| "AI_SETTINGS_UNAVAILABLE")?;
+        if changed != 1 {return Err("AI_SETTINGS_CONFLICT".into())}
+        Ok(Settings {revision, services})
+    }
+}

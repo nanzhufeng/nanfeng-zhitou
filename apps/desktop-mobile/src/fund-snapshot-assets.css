@@ -1,0 +1,9 @@
+.fund-snapshot-refresh{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:18px 0 24px;color:#666;font-size:13px;}
+.fund-snapshot-refresh button{border:0;border-radius:999px;background:#f1f1f1;min-height:40px;padding:8px 16px;color:inherit;}
+.fund-snapshot-detail dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;}.fund-snapshot-detail dt{color:#707070;font-size:13px;}.fund-snapshot-detail dd{margin:5px 0;font-size:17px;font-variant-numeric:tabular-nums;}
+.fund-calibration-image{display:block;max-width:100%;max-height:720px;object-fit:contain;margin:12px auto;}.fund-calibration-scroll{max-width:100%;overflow-x:auto;}.fund-calibration-scroll table{width:100%;min-width:580px;border-collapse:collapse;}.fund-calibration-scroll td,.fund-calibration-scroll th{padding:12px;text-align:left;border-bottom:1px solid #eee;}.fund-calibration-scroll small{display:block;color:#777;}.fund-calibration-row{padding:16px;border-radius:14px;background:#f5f5f5;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}.fund-calibration-row h3{grid-column:1/-1;}.fund-snapshot-import fieldset{border:0;padding:0;min-width:0;display:grid;gap:14px;}.fund-snapshot-import label{min-width:0;}.fund-snapshot-import input{max-width:100%;box-sizing:border-box;}.fund-snapshot-import input[type=checkbox]{width:auto;min-height:0;}
+@media(max-width:600px){.fund-calibration-row{grid-template-columns:1fr;}.fund-snapshot-refresh{flex-wrap:wrap;}.fund-snapshot-detail dl{gap:14px;}}
+
+/* Anchor filters below the separate refresh row. */
+.fund-snapshot-refresh + .confirmed-fund-holdings {position:relative;}
+.fund-snapshot-refresh + .confirmed-fund-holdings > .confirmed-fund-platform-tools {top:0;right:0;}

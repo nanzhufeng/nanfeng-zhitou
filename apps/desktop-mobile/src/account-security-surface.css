@@ -1,0 +1,24 @@
+body .workspace-product .confirmed-account-security.account-security-surface{display:grid;gap:20px;width:100%;max-width:720px;margin:0 auto;min-width:0;color:#242424;font-family:var(--app-font-family);}
+body .workspace-product .account-security-surface>.security-card{display:block;min-width:0;margin:0;padding:6px 18px;border:0;border-radius:18px;background:#fff;box-shadow:0 2px 12px #00000003;}
+body .workspace-product .account-security-surface>.security-card>h2{margin:12px 0 6px;padding:0;font-size:13px;font-weight:600;line-height:20px;color:#777;}
+body .workspace-product .account-security-surface .security-row{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:76px;box-sizing:border-box;margin:0;padding:14px 0;border:0;border-radius:12px;background:transparent;color:#242424;box-shadow:none;text-align:left;font:inherit;-webkit-tap-highlight-color:transparent;}
+body .workspace-product .account-security-surface .security-row+.security-row::before{content:"";position:absolute;top:0;left:36px;right:0;height:1px;background:#f0f0f0;}
+body .workspace-product .account-security-surface .security-row>svg:first-child{width:22px;height:22px;flex:0 0 22px;color:#737373;}
+body .workspace-product .account-security-surface .security-unlock-row>svg:first-child{color:#278478;}
+body .workspace-product .account-security-surface .security-time-row>svg:first-child{color:#9a7c42;}
+body .workspace-product .account-security-surface .security-row>svg:last-child:not(:first-child){width:14px;height:14px;flex:0 0 14px;margin-left:auto;color:#a4a4a4;}
+body .workspace-product .account-security-surface .security-row-copy{display:grid;gap:5px;flex:1;min-width:0;}
+body .workspace-product .account-security-surface .security-row-copy strong{font-size:16px;font-weight:500;line-height:24px;}
+body .workspace-product .account-security-surface .security-row-copy small{font-size:12px;line-height:19px;color:#858585;overflow-wrap:anywhere;}
+body .workspace-product .account-security-surface .asset-auto-lock-control{display:block;flex:0 0 auto;margin:0;padding:0;}
+body .workspace-product .account-security-surface .asset-auto-lock-control>span{display:none;}
+body .workspace-product .account-security-surface .asset-auto-lock-control select{width:104px;min-width:0;min-height:48px;box-sizing:border-box;margin:0;padding:10px 12px;border:0;border-radius:13px;background:#f2f2f2;color:#353535;font:500 14px/22px var(--app-font-family);box-shadow:none;}
+body .workspace-product .account-security-surface .security-row-value{font-size:13px;color:#777;text-align:right;max-width:45%;}
+body .workspace-product .account-security-surface button.security-row:active{background:#f5f5f5;}
+body .workspace-product .account-security-surface :is(button,select):focus-visible{outline:2px solid #c6c6c6;outline-offset:2px;}
+body .workspace-product .account-security-surface button:disabled{opacity:.6;}
+body .workspace-product .account-security-surface>.security-public-note{margin:-4px 16px 0;padding:0;font-size:12px;line-height:20px;color:#969696;}
+body .workspace-product .account-security-surface>[role="alert"]{margin:0;padding:12px 16px;border-radius:12px;background:#fff5ef;color:#8c4f2d;font-size:13px;line-height:21px;}
+@media(hover:hover){body .workspace-product .account-security-surface button.security-row:hover{background:#f7f7f7;}}
+@media(max-width:360px){body .workspace-product .account-security-surface>.security-card{padding-inline:14px;}body .workspace-product .account-security-surface .security-row{gap:10px;}body .workspace-product .account-security-surface .asset-auto-lock-control select{width:88px;padding-inline:9px;}}
+

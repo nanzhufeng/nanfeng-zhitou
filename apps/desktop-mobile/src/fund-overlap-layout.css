@@ -1,0 +1,25 @@
+@import './research-reading-collection.css';
+body .workspace-product .fund-overlap-workspace {margin:24px 0;padding:0;border:0;border-radius:0;background:transparent;min-width:0;}
+body .workspace-product .fund-overlap-controller[hidden] {display:none;}
+body .workspace-product .fund-overlap-workspace > summary {min-height:44px;padding:10px 0;font-size:15px;line-height:24px;}
+body .workspace-product .fund-overlap-workspace :is(p,small) {font-size:13px;line-height:22px;color:#737373;overflow-wrap:anywhere;}
+body .workspace-product .fund-overlap-workspace details {margin:16px 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+body .workspace-product .fund-overlap-workspace details > summary {min-height:36px;padding:8px 0;font-size:13px;line-height:20px;box-sizing:border-box;}
+body .workspace-product .fund-overlap-workspace.workspace-form-layout .fund-overlap-fieldset {display:block;margin:24px 0;padding:0;border:0;border-radius:0;background:transparent;min-width:0;}
+body .workspace-product .fund-overlap-fieldset > legend {position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+body .workspace-product .fund-overlap-workspace .workspace-form-fields > :is(small,.fund-overlap-wide-field) {grid-column:1/-1;}
+body .workspace-product .fund-overlap-workspace .workspace-form-actions {margin:16px 0;}
+body .workspace-product .fund-overlap-workspace .workspace-form-actions > button {min-height:var(--form-control-height,36px);padding:8px 14px;border:0;border-radius:10px;background:#ededed;color:#242424;font:inherit;font-size:13px;line-height:20px;font-weight:400;overflow:hidden;}
+body .workspace-product .fund-overlap-workspace :is(.fund-overlap-preview,.fund-overlap-history,.fund-overlap-value,.fund-overlap-result-group) {display:block;margin:24px 0;padding:24px 0 0;border:0;border-top:1px solid #ededed;border-radius:0;box-shadow:none;background:transparent;min-width:0;}
+body .workspace-product .fund-overlap-workspace :is(.fund-overlap-report,.fund-overlap-match,.fund-overlap-reader) {margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;min-width:0;}
+body .workspace-product .fund-overlap-workspace .fund-overlap-match {margin:20px 0;}
+body .workspace-product .fund-overlap-match h4 {margin:0;color:#242424;font-size:14px;line-height:22px;overflow-wrap:anywhere;}
+body .workspace-product .fund-overlap-preview > label {display:flex;align-items:center;gap:10px;font-size:13px;line-height:22px;margin:20px 0;}
+body .workspace-product .fund-overlap-preview > label input {flex-shrink:0;}
+body .workspace-product .fund-overlap-workspace .workspace-record-fields > div {min-width:0;padding:0;border:0;border-radius:0;background:transparent;}
+body .workspace-product .fund-overlap-report-list > button {width:100%;}
+@media(max-width:600px){body .workspace-product .fund-overlap-workspace details > summary {min-height:44px;padding:12px 0;}body .workspace-product .fund-overlap-workspace .workspace-form-fields :is(input,select):not([type=checkbox]) {min-height:44px;}}
+
+body .workspace-product .fund-overlap-fieldset > .workspace-form-section {margin:0;}
+
+body .workspace-product .fund-overlap-workspace .fund-overlap-uncertain {margin:20px 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;min-width:0;}

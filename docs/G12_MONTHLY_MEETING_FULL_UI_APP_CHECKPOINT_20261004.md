@@ -1,0 +1,35 @@
+# G12 实际自然月独立权益：完整正常 UI 与当前普通 App
+
+2026-10-04，唯一串行编码者01a106ad-9cff-7833-b860-ef2b44af9f66，原主线01a08ba0-6c5c-7be1-939c-23b22d970eac。启动ready后、App阶段双ID模型门禁均gpt-6.1-sol/medium，exit0/targetVerified。MC-00/06/09/12/13；Return Engine拥有完整收益和因素来源，Journal拥有本人复盘与会议。完整G01–G24未完成，不以本轮局部绿结束。
+
+## 完整实际回包与正常组件
+
+前任G12_MONTHLY_ENTITLEMENT_NATIVE_CHECKPOINT_20261004.md的actual01保留两币22份直接Response wire，原序列不改、不合成替代。本轮新增MonthlyMeetingNative.interaction.mjs，从原MeetingCalendarPanel读取实际计划和真实January候选→原MeetingWorkflow明确选择fund_entitlements_v4及行情/FX一天、NAV31天→原PortfolioReturnsPanel完整正常收益表单。每次请求严格deepEqual：原from/to/scope/currency/known/valuation_policy/max_age、三个实际settlement现金流分类及逐笔原理由、全部points/reviewed/approximate_requested/reason、完整period_coverage含八份source_refs与原fingerprint/owner/declared_ms/evidence。仅Date.now固定到该实际声明时点，确认checkbox前不能冻结。条件成立才返回该次实际Native完整Response。
+
+原InvestmentReviewPanel七段全部人工正文、333...原行动ID/实际UTCdue、状态与outcome逐项输入，完整draft等于原Native preview；原精确token及本人checkbox确认后回读实际历史，Calendar自动回填原review_id。本人输入完整会议summary、原plan/index/parent/review_id精确archive draft，原完整preview展示，原token另勾选确认保存；回读原完整历史验证receipt内容。不是只读fixture或无条件应答，也不是自动归档。
+
+full-ui01：2/2、零skip、9493.5088ms。补加贡献原读取后full-ui02：0/2红；测试为了固定randomUUID误把crypto整体替换，丢失原指纹读取所需subtle，产品门禁未改。修正仅测试保留真实subtle并固定randomUUID。full-ui03：2/2、零skip、6280.2089ms，原readFrozenContribution接受原完整冻结与actual贡献。原DOM显示账户/基金小计、实际非零费用、本期毛权益28/内部再投核销25、申赎费用、实际扣费/扣税；逐份原件ID/SHA/发布receipt、各实际事件UTC日期与全部FX观察ID可见。USD总157、dividend28，EUR总263.2、dividend24.64；没有改金额或来源。
+
+原完整archive.review等于原review；其中sources.returns完整等于原冻结。卸载组件后readonly重挂，严格读取同次实际恢复passes[index]，整个历史正文与原展示精确相等，原完整归档全对象deepEqual，不呈现本人summary写入表单或发出写请求。恢复passes是前任serde_json::Value捕获，未点击其贡献来源读取，不冒原wire指纹读取验证；本次贡献读取使用原正常wire。Native原夹具已证明实际只读拒写和锁Offline重开；本UI不冒OS锁/异机/newKey/本人金融GUI。
+
+## 相邻、功能审阅与当前产物
+
+MeetingPolicy/MeetingReturnLookup/MeetingSaveRecovery/MeetingLifecycleReceipt相邻UI共12/12、零skip、23566.4513ms；旧native_general_全部五个四资产/资本/periodfile/fee/independent入口release lib共5/5、零ignored、6.81s。固定D缓存、jobs1/stack8388608/testthreads1/finally，未改旧入口时点/shape。Node2048单进程concurrency1。full-tsc01退出0。
+
+featureReviewCatalog仅修改journal原行：明确新v3/v4策略、完整实际自然月两币Native与正常组件、同device/Keys本机和真实GUI边界；去留/原低频入口/小字理由同步，不新增常驻按钮。其他产品修复沿前任，不重复实现。
+
+scripts/app.ps1 -Mode release固定D普通构建exit0，Rust32.61s；816source_inputs before/binding逐项零差。当前EXE ECD4B5948BBC7EAA6B98B5E27C09D3A1386B524B000AFC57FC1BEFDCF717DC5B，resources CD167864F2E64F5A2401F9FA10D4356F650BEBD1ADBD7510519FED74001FB6D3，包含本轮会议源码和功能审阅变更。6113/PID116316真实窗口“南枫智投 · 普通候选”/21111530/Respondingtrue；直属helper151268/window0。finally关闭自有进程，helperStopped=true/listenersAfter=0。仅普通隔离启动，不冒本人金融GUI、安装升级或签名发布。
+
+## 下一主要能力与全部目标
+
+回完整原24项和G01_G24_SERIAL_CONTINUATION_MAP_20261003.md，核最近当前源码与收据；G03新KeyWindows8仍具体P0，无获准系统干预、禁旧A/B循环激活/清910/明文Session fallback。不能用这个限制停止其他本地工程。G23V10独立后置；房产/私募/保险第一版不做，所有connectedAndroidTest永久禁。
+
+下一选择较大G20正常AI用户链：已有HTTP适配器、冻结发送负责链、逐职责配置与AiPanel客户端，不能沿旧文档称无传输/无入口。最新G20_USER_SERVICE_CONFIGURATION_RECEIPT_20261002.md仍缺实际Native完整回包贯穿正常AiPanel的完整链；先完整读此doc、G20_FROZEN_TASK_SEND_CHAIN_RECEIPT_20261002.md、G20_PROVIDER_HTTP_LOOPBACK_RECEIPT_20261002.md、V08_IDENTITY_AI_SCOPE/VALIDATION与AI_ROUTING_OVERRIDE。仅复用已明确授权自有数字127.0.0.1 loopback和纯内存ProviderKeyRepository/Keys，不调用系统Key保存或真实provider，不发正式资料。不替换项目路由/模型/角色或用通用Skill目录覆盖。
+
+实际基础为src-tauri/src/identity_ai_send_tests.rs::provider_send_contract::configured/listener/serve/candidate/one_frozen_attempt_real_loopback_candidate_is_safe_and_owner_reviewed；其真实Runtime已有公开AiPrepare/Confirm/SendPrepare及窄ai_send::send_once真实HTTP，未知费用/原候选/本人Cost/Review等现有合同。先精确核完整正文后补直接serde_json::to_string实际Response取证，原初始估值/冻结任务、sendpreview/confirmation、费用Unknown暂停/本人解析费用、候选Review/确认、锁Offline/重开/readonly权限应形成完整原对象来源。新正常AiPanel用户表单与全部实际request逐项deepEqual，原预览/未勾选授权→本人发送→原安全候选/未知费用→人工审阅与重开，不合成wrapper或无条件fixture。系统Key/new身份/真实provider/生产服务只阻具体层。当前只静态选定、未改AI代码或执行新测试，后继接此主要链后仍继续全部G01–G24，不停于单个UI绿。
+
+## 保护与串行接续
+
+前任monthly23证据逐项零差；三入口原1024058/194804/186184混CRLF/LF原字节保持，48组suffix/原24保留；25保护330正式零差；起始前任1268全WIP路径保持。旧唯一g10-reinvestment-v2-adjacent.log SHA119cefea失损仍historicalLogProtectionPassed=false/singleLogKnownExceptionAuthorized=true，仅事故、不冒恢复、不重采原manifest。所有手工apply_patch，无subagent/并行coder/worktree/reset/clean/缓存整树复制；每shell显式checkout。
+
+真实context58.63时停止产品源码/测试/构建；之后只静态文档与证据、模型核验和唯一接续，不因累计rawTokens派发。后继须先等.runtime/g12-meeting-full-handoff-ready-01.json ready=true，再本人env双ID模型exit0/targetVerified及原完整24/三入口byte0约5KB分call/本doc和前任三个checkpoint。context_gate使用当日真实自己rollout位置参数，60只静态收口、70前同actual模型唯一后继。三入口禁止全篇重编码或脚本prepend，以本独立检查点/ready路由。原主线仅只读协调，不回信。

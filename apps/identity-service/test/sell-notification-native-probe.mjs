@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict';
+
+// Writes use normal forms; direct native calls read original identity-owned receipts only.
+export async function runSellNotificationProbe({page,waitFor,fill,click,planId,restart}) {
+ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ const read=async operation=>{
+  await page.evaluate(`(()=>{window.__g17Sell={status:'pending'};(async()=>{const invoke=window.__TAURI_INTERNALS__.invoke,s=await invoke('identity_action',{request:{action:'boot'}});if(!s.profile||!s.access_id||s.error)throw Error('identity unavailable');const r=await invoke('identity_action',{request:{action:'finance',key:s.profile.authority+'-'+s.profile.user_id,access_id:s.access_id,operation:${JSON.stringify(operation)}}});if(r.error||!r.finance)throw Error(r.error||'missing receipt');window.__g17Sell={status:'ready',finance:r.finance}})().catch(e=>window.__g17Sell={status:'error',error:String(e)})})()`);
+  await waitFor(`window.__g17Sell?.status!=='pending'`);
+  const r=await page.evaluate('window.__g17Sell');assert.equal(r.status,'ready',r.error);return r.finance;
+ };
+ const snapshot=async()=>(await read({action:'watch_scheduler_state'})).watch_scheduler;
+ const awaitReceipt=async(predicate,label,seconds=20)=>{for(let i=0;i<seconds;i+=5){const r=await snapshot();if(predicate(r))return r;await sleep(5000)}assert.fail(label)};
+ const view=(await read({action:'sell_followup_view'})).sell_followup_view;
+ const due=view.candidates.filter(c=>c.plan_id===planId&&c.status==='due'&&c.report_id===null);
+ assert.equal(due.length,1,'one-month candidate naturally due; later months pending');
+ const candidate=due[0],id=candidate.id;
+ assert.equal(candidate.due.months,1);assert.ok(candidate.due.due_ms<=Date.now());
+ const history=async()=>(await read({action:'sell_alert_view'})).sell_alert_handling.filter(h=>h.candidate_id===id);
+ const openDue=async()=>{await page.evaluate(`document.querySelector('button[aria-label="提醒中心"]')?.click()`);await waitFor(`!!document.querySelector('button[aria-label="打开卖后候选 ${id}"]')`)};
+ const act=async label=>{await waitFor(`document.querySelector('button[aria-label="${label} ${id}"]')?.disabled===false`);return page.evaluate(`(()=>{const b=document.querySelector('button[aria-label="${label} ${id}"]');if(!b||b.disabled)return false;b.click();return true})()`)};
+ const empty=await snapshot();assert.deepEqual(empty.jobs,{});assert.equal(empty.notifications.sell_due,false);
+ await page.evaluate(`document.querySelector('button[aria-label="设置"]')?.click()`);
+ await waitFor(`!!document.querySelector('[aria-label="自动化与通知实际状态"]')`);
+ await page.evaluate(`(()=>{const s=document.querySelector('[aria-label="自动化与通知实际状态"]');if(!s.open)s.querySelector('summary')?.click()})()`);
+ assert.equal(await click('读取本机通知实际状态'),true);
+ await waitFor(`document.querySelector('[aria-label="本次会话Windows通知"]')?.textContent.includes('本次通知尝试回执 0/32')`);
+ assert.equal(await page.evaluate(`document.querySelector('input[aria-label="包含卖后到期通知"]')?.checked`),false);
+ await page.evaluate(`document.querySelector('input[aria-label="授权本次会话Windows通知"]')?.click();document.querySelector('input[aria-label="包含卖后到期通知"]')?.click()`);
+ assert.equal(await click('启用本次会话Windows通知'),true);
+ await waitFor(`document.querySelector('[aria-label="本次会话Windows通知"]')?.textContent.includes('卖后到期：已授权')`);
+ const first=await awaitReceipt(r=>r.notifications.deliveries.length===1&&r.notifications.deliveries[0].history==='present','independent original sell due system history');
+ assert.deepEqual(first.jobs,{});for(const scope of ['meeting_due','decision_due','review_due'])assert.equal(first.notifications[scope],false);
+ assert.deepEqual(first.notifications.deliveries[0].sell,{plan_id:planId,candidate_id:id,months:1,due_ms:candidate.due.due_ms,cycle_id:id});
+ assert.equal(first.notifications.deliveries[0].job_id,'');
+ await sleep(11000);assert.equal((await snapshot()).notifications.deliveries.length,1);
+ await openDue();
+ const until=Math.ceil((Date.now()+15000)/60000)*60000,localUntil=new Date(until-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
+ await waitFor(`document.querySelector('input[aria-label="卖后延后日期 ${id}"]')?.disabled===false`);
+ assert.equal(await fill(`input[aria-label="卖后延后日期 ${id}"]`,localUntil),true);
+ assert.equal(await act('延后卖后提醒'),true);
+ await waitFor(`document.querySelector('[aria-label="卖后跟踪到期"]')?.textContent.includes('已延后至')`);
+ const snoozed=(await history()).at(-1);assert.equal(snoozed.choice,'snooze');
+ await awaitReceipt(r=>r.notifications.deliveries[0].history==='absent','exact sell snooze withdrawal');
+ const second=await awaitReceipt(r=>r.notifications.deliveries.length===2&&r.notifications.deliveries.some(d=>d.history==='present'),'real clock sell snooze wake',90);
+ assert.equal(second.notifications.deliveries.find(d=>d.history==='present').sell.cycle_id,snoozed.id);
+ assert.equal(await click('重新读取卖后到期候选'),true);
+ await waitFor(`document.querySelector('input[aria-label="卖后关闭原因 ${id}"]')?.disabled===false`);
+ assert.equal(await fill(`input[aria-label="卖后关闭原因 ${id}"]`,'Explicit isolated sell close'),true);
+ assert.equal(await act('关闭卖后提醒'),true);
+ await waitFor(`!!document.querySelector('button[aria-label="恢复卖后提醒 ${id}"]')`);
+ await awaitReceipt(r=>r.notifications.deliveries.every(d=>d.history==='absent'),'exact sell close withdrawal');
+ // Closed rows are in the original collapsed section; open it through its normal summary.
+ await page.evaluate(`(()=>{const b=document.querySelector('button[aria-label="恢复卖后提醒 ${id}"]'),d=b?.closest('details');if(d&&!d.open)d.querySelector('summary')?.click()})()`);
+ assert.equal(await act('恢复卖后提醒'),true);
+ await waitFor(`!!document.querySelector('button[aria-label="确认卖后提醒 ${id}"]')`);
+ const reopened=(await history()).at(-1);assert.equal(reopened.choice,'reopen');
+ const third=await awaitReceipt(r=>r.notifications.deliveries.length===3&&r.notifications.deliveries.some(d=>d.history==='present'),'explicit sell reopen new cycle');
+ assert.equal(third.notifications.deliveries.find(d=>d.history==='present').sell.cycle_id,reopened.id);
+ assert.equal(third.notifications.deliveries.filter(d=>d.history==='present').length,1);
+ assert.equal(new Set(third.notifications.deliveries.map(d=>d.sell.cycle_id)).size,3);
+ assert.equal(await act('确认卖后提醒'),true);
+ await waitFor(`document.querySelector('[aria-label="卖后跟踪到期"]')?.textContent.includes('已确认')`);
+ await awaitReceipt(r=>r.notifications.deliveries.every(d=>d.history==='absent'),'exact sell acknowledgement withdrawal');
+ await sleep(11000);assert.equal((await snapshot()).notifications.deliveries.length,3);
+ const original=(await read({action:'sell_followup_view'})).sell_followup_view.candidates.find(c=>c.id===id);
+ assert.equal(original.status,'due');assert.equal(original.report_id,null,'handling never generates report');
+ page=await restart();
+ const restarted=await snapshot();assert.deepEqual(restarted.jobs,{});assert.equal(restarted.notifications.enabled,false);assert.equal(restarted.notifications.sell_due,false);assert.deepEqual(restarted.notifications.deliveries,[]);
+ await openDue();assert.match(await page.evaluate(`document.querySelector('[aria-label="卖后跟踪到期"]')?.textContent`),/已确认/);
+ assert.equal(await act('打开卖后候选'),true);
+ await waitFor(`document.querySelector('details[aria-label="卖后计划 ${planId}"]')?.open`);
+ assert.match(await page.evaluate(`document.querySelector('[aria-label="精确卖后候选定位"]')?.textContent ?? document.querySelector('[aria-label="卖出后复盘跟踪"]')?.textContent`),new RegExp(id));
+ await sleep(11000);assert.deepEqual((await snapshot()).notifications.deliveries,[]);
+ console.log('G17 normal sell-only notifications:',JSON.stringify({plan:planId,candidate:id,cycles:third.notifications.deliveries.map(d=>d.sell.cycle_id),no_watch_jobs:true,restart_permission:false,real_click:'not exercised'}));
+}

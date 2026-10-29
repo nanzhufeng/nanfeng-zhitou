@@ -1,0 +1,23 @@
+connector_id: replace-me
+version: 0.0.1
+institution: replace-me
+account_types: []
+methods: [api]
+capabilities:
+  accounts: false
+  balances: false
+  positions: false
+  transactions: false
+  history: false
+security:
+  read_only: true
+  secret_storage: os_keychain
+raw_archive: true
+normalization_schema_version: v1
+license_and_terms:
+  personal_use: UNKNOWN
+  commercial_use: UNKNOWN
+health:
+  timeout_ms: 10000
+  retry_policy: default
+  last_contract_test: null

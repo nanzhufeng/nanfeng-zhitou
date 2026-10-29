@@ -1,0 +1,28 @@
+{
+  "family": "D-DIN",
+  "license": "SIL OFL 1.1",
+  "source": "https://github.com/amcchord/datto-d-din",
+  "referenceAudit": "Snowball official APK contains commercial FontFont DIN Medium/Bold. This app bundles licensed open-source D-DIN, not those extracted files.",
+  "assets": [
+    {
+      "file": "D-DIN.woff2",
+      "url": "https://raw.githubusercontent.com/amcchord/datto-d-din/main/D-DIN.woff2",
+      "sha256": "41b210fad6e9eaa120e032bb945a2e4cf30dece4de3657ec0dc42732ba472740"
+    },
+    {
+      "file": "D-DIN-Bold.woff2",
+      "url": "https://raw.githubusercontent.com/amcchord/datto-d-din/main/D-DIN-Bold.woff2",
+      "sha256": "9007288706aafe9616f96be4e856fe91722056c40ea579bbfcd95993a6e82e34"
+    },
+    {
+      "file": "OFL-1.1.txt",
+      "url": "https://raw.githubusercontent.com/amcchord/datto-d-din/main/OFL-1.1.txt",
+      "sha256": "59e505e11e6da3ac3020eb6b4163f4d0382524183db660bf52a08234c764b2e5"
+    },
+    {
+      "file": "COPYING.txt",
+      "url": "https://raw.githubusercontent.com/amcchord/datto-d-din/main/COPYING.txt",
+      "sha256": "59e505e11e6da3ac3020eb6b4163f4d0382524183db660bf52a08234c764b2e5"
+    }
+  ]
+}

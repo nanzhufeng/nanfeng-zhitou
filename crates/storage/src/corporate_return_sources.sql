@@ -1,0 +1,4 @@
+CREATE TABLE corporate_return_sources(seq INTEGER PRIMARY KEY AUTOINCREMENT,id TEXT NOT NULL UNIQUE CHECK(length(id)=32 AND id NOT GLOB '*[^0-9a-f]*'),owner TEXT NOT NULL CHECK(length(owner)=32 AND owner NOT GLOB '*[^0-9a-f]*'),body BLOB NOT NULL,sha256 TEXT NOT NULL CHECK(length(sha256)=64 AND sha256 NOT GLOB '*[^0-9a-f]*'));
+CREATE TRIGGER corporate_return_sources_no_update BEFORE UPDATE ON corporate_return_sources BEGIN SELECT RAISE(ABORT,'immutable corporate return source'); END;
+CREATE TRIGGER corporate_return_sources_no_delete BEFORE DELETE ON corporate_return_sources BEGIN SELECT RAISE(ABORT,'immutable corporate return source'); END;
+CREATE TRIGGER corporate_return_sources_no_replace BEFORE INSERT ON corporate_return_sources WHEN EXISTS(SELECT 1 FROM corporate_return_sources WHERE id=NEW.id) BEGIN SELECT RAISE(ABORT,'immutable corporate source id'); END;

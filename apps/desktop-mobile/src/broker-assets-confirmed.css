@@ -1,0 +1,131 @@
+@import './confirmed-chrome.css';
+body .workspace-product .broker-asset-workspace {min-width:0;}
+body .workspace-product .broker-asset-workspace .broker-holding-reading {margin:0;padding:var(--surface-pad,21px);border:0;border-radius:var(--surface-radius,18px);background:#fff;box-shadow:none;min-width:0;}
+body .workspace-product .broker-holding-reading > p {font-size:13px;line-height:1.8;color:#737373;}
+.broker-holding-reading > .research-company-identity {display:flex;align-items:center;gap:12px;margin:16px 0;min-width:0;}
+.broker-holding-reading .research-company-identity > img,.broker-holding-reading .research-company-monogram {width:40px;height:40px;object-fit:contain;flex-shrink:0;}
+.broker-holding-reading .research-company-monogram {display:grid;place-items:center;border-radius:8px;background:#f1f1f1;color:#737373;}
+.broker-holding-reading .research-company-identity > span {min-width:0;}
+body .workspace-product .broker-holding-reading .research-company-identity strong {display:block;font-size:16px;line-height:22px;color:#242424;overflow-wrap:anywhere;}
+body .workspace-product .broker-holding-reading .research-company-identity small {display:block;font-size:12px;line-height:18px;color:#737373;overflow-wrap:anywhere;}
+body .workspace-product .broker-holding-source {margin:16px 0;padding:0;border:0;background:transparent;box-shadow:none;}
+.broker-holding-source > summary {width:fit-content;min-height:44px;box-sizing:border-box;padding:10px 0;color:#737373;font-size:13px;cursor:pointer;}
+body .workspace-product .broker-holding-reading .workspace-form-actions > button {min-height:44px;padding:8px 14px;border:0;border-radius:10px;background:#ededed;color:#242424;font-size:13px;line-height:20px;font-weight:400;overflow:hidden;}
+body .workspace-product .broker-holding-reading .workspace-form-actions > button:focus-visible {outline:0;box-shadow:inset 0 0 0 2px #c4c4c4;}
+body .workspace-product .confirmed-broker-page {display:grid;gap:var(--section-gap);min-width:0;color:#242424;}
+body .workspace-product .confirmed-asset-summary,body .workspace-product .confirmed-asset-holdings {padding:var(--surface-pad,21px);border:0;border-radius:var(--surface-radius,18px);background:#fff;box-shadow:none;min-width:0;box-sizing:border-box;}
+body .workspace-product .confirmed-asset-summary {padding-bottom:14px;}
+.asset-total-heading {display:flex;align-items:center;gap:clamp(16px,1.84vw,24px);min-height:32px;}
+body .workspace-product .asset-total-heading h1 {min-width:0;font-size:clamp(17px,1.45vw,19px);line-height:1.4;margin:0;font-weight:700;color:#242424;}
+.asset-total-heading > span {min-width:0;font-size:clamp(12px,1.07vw,14px);color:#737373;}
+body .workspace-product .asset-total-heading button {display:grid;place-items:center;flex-shrink:0;min-height:32px;width:32px;padding:6px;background:transparent;border:0;border-radius:50%;color:#737373;}
+.asset-total-heading svg {width:20px;height:20px;}
+body .workspace-product .asset-total-value {display:block;font-size:clamp(26px,2.6vw,34px);line-height:1.3;letter-spacing:1px;margin-top:3px;}
+body .workspace-product .asset-total-scope {font-size:clamp(12px,1.07vw,14px);line-height:1.45;color:#737373;margin:5px 0 9px;}
+body .workspace-product .confirmed-broker-account {min-height:clamp(130px,12.1vw,158px);padding:clamp(12px,1.15vw,15px) clamp(14px,1.61vw,21px) clamp(16px,1.69vw,22px);margin-top:clamp(16px,1.84vw,24px);background:#fafafa;border:0;border-radius:14px;}
+body .workspace-product .confirmed-broker-account h2 {margin:0 0 clamp(10px,1.3vw,17px);font-size:clamp(18px,1.61vw,21px);line-height:1.4;color:#242424;}
+.confirmed-account-values {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;padding:0 6px;}
+.confirmed-account-values small {display:block;color:#737373;font-size:clamp(12px,1.15vw,15px);line-height:1.45;}
+.confirmed-account-values strong {display:block;font-size:clamp(18px,1.84vw,24px);line-height:1.3;margin-top:4px;overflow-wrap:anywhere;}
+body .workspace-product .confirmed-asset-actions {--asset-action-width:clamp(64px,6.13vw,80px);display:flex;align-items:start;justify-content:space-between;gap:16px;margin-top:clamp(16px,1.84vw,24px);}
+body .workspace-product .confirmed-asset-actions > button,body .workspace-product .confirmed-asset-actions > details > summary {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(5px,.61vw,8px);min-width:var(--asset-action-width);min-height:clamp(60px,5.05vw,66px);box-sizing:border-box;padding:8px clamp(10px,1.15vw,15px);border:0;border-radius:12px;background:#f1f1f1;color:#242424;font-size:clamp(11px,.92vw,12px);line-height:16px;font-weight:400;box-shadow:none;cursor:pointer;list-style:none;}
+.confirmed-asset-actions > details {position:relative;}
+.confirmed-asset-actions > details > summary::-webkit-details-marker {display:none;}
+body .workspace-product .confirmed-asset-actions .workspace-icon {width:clamp(22px,1.99vw,26px);height:clamp(22px,1.99vw,26px);box-sizing:border-box;padding:0;background:none;border-radius:0;}
+.confirmed-asset-actions > button:first-child svg,.confirmed-asset-actions > button:nth-child(3) svg {color:#78539e;}
+.confirmed-asset-actions > button:nth-child(2) svg {color:#a77520;}
+.confirmed-asset-actions > details > summary svg {color:#167b70;}
+body .workspace-product .confirmed-asset-actions > button:active,body .workspace-product .confirmed-asset-actions > button:focus-visible,body .workspace-product .confirmed-asset-actions > details > summary:active,body .workspace-product .confirmed-asset-actions > details > summary:focus-visible {outline:0;background:#e4e4e4;box-shadow:inset 0 0 0 2px #d2d2d2;}
+body .workspace-product .confirmed-asset-holdings {min-height:clamp(320px,38.13vw,498px);}
+.confirmed-asset-holdings > header {display:flex;align-items:center;gap:28px;}
+body .workspace-product .confirmed-asset-holdings h2 {font-size:clamp(18px,1.61vw,21px);line-height:1.4;margin:0;color:#242424;}
+.confirmed-asset-holdings > header span {font-size:clamp(12px,1.07vw,14px);color:#737373;}
+.confirmed-holdings-scroll {overflow-x:auto;min-width:0;}
+body .workspace-product .confirmed-holdings-scroll table {width:100%;table-layout:fixed;border-collapse:collapse;margin:0;}
+.confirmed-holdings-scroll col.holding-name {width:22.5%;}
+.confirmed-holdings-scroll col:not(.holding-name) {width:15.5%;}
+body .workspace-product .confirmed-holdings-scroll th {height:50px;box-sizing:border-box;padding:14px 0;color:#737373;font-size:14px;font-weight:400;line-height:22px;border-bottom:1px solid #e9e9e9;text-align:center;background:transparent;}
+body .workspace-product .confirmed-holdings-scroll th:first-child {text-align:left;}
+body .workspace-product .confirmed-holdings-scroll td {position:relative;padding:8px 0;box-sizing:border-box;height:57px;border-bottom:1px solid #e9e9e9;text-align:center;vertical-align:middle;font-size:16px;line-height:20px;overflow-wrap:anywhere;}
+body .workspace-product .confirmed-holdings-scroll tr:first-child td {height:68px;padding-top:16px;}
+body .workspace-product .confirmed-holdings-scroll td:first-child {text-align:left;}
+body .workspace-product .confirmed-holdings-scroll td small {display:block;font-size:14px;line-height:18px;color:#737373;}
+body .workspace-product .confirmed-holdings-scroll td strong {font-weight:700;}
+body .workspace-product .confirmed-holdings-scroll td > button:not(.holding-open) {display:block;width:100%;min-height:40px;padding:0;border:0;border-radius:8px;background:transparent;color:#242424;text-align:left;}
+.confirmed-holdings-scroll .research-company-identity {display:flex;align-items:center;gap:19px;min-width:0;}
+.confirmed-holdings-scroll .research-company-identity > img,.confirmed-holdings-scroll .research-company-monogram {width:47px;height:40px;object-fit:contain;flex-shrink:0;}
+.confirmed-holdings-scroll .research-company-monogram {display:grid;place-items:center;background:#f1f1f1;border-radius:8px;color:#737373;}
+.confirmed-holdings-scroll .research-company-identity > span {min-width:0;}
+body .workspace-product .confirmed-holdings-scroll .research-company-identity strong {display:block;font-size:16px;line-height:20px;}
+body .workspace-product .confirmed-holdings-scroll .holding-open {position:absolute;right:0;top:50%;transform:translateY(-50%);width:20px;min-height:44px;padding:0;border:0;border-radius:8px;background:transparent;color:#737373;font-size:18px;}
+.confirmed-asset-holdings > p {font-size:13px;color:#737373;}
+.confirmed-broker-preview {margin:0 var(--canvas-gap);}
+@media(max-width:600px){
+ body .workspace-product .confirmed-broker-page {gap:var(--section-gap);}
+ body .workspace-product .confirmed-asset-summary,body .workspace-product .confirmed-asset-holdings {padding:var(--surface-pad,16px);border-radius:var(--surface-radius,16px);}
+ body .workspace-product .asset-total-heading h1 {font-size:17px;}
+ .asset-total-heading {gap:12px;}
+ body .workspace-product .asset-total-heading button {width:44px;min-width:44px;min-height:44px;}
+ body .workspace-product .asset-total-value {font-size:28px;line-height:38px;}
+ body .workspace-product .asset-total-scope {font-size:12px;}
+ body .workspace-product .confirmed-broker-account {min-height:210px;margin-top:18px;padding:14px;}
+ body .workspace-product .confirmed-broker-account h2 {font-size:18px;margin-bottom:12px;}
+ .confirmed-account-values {grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;padding:0;}
+ .confirmed-account-values small {font-size:13px;}
+ .confirmed-account-values strong {font-size:21px;}
+ body .workspace-product .confirmed-asset-actions {gap:8px;}
+ body .workspace-product .confirmed-asset-actions > button,body .workspace-product .confirmed-asset-actions > details > summary {min-width:0;width:100%;min-height:66px;padding:8px 7px;font-size:11px;white-space:nowrap;}
+ .confirmed-asset-actions > button,.confirmed-asset-actions > details {flex:1;min-width:0;}
+ body .workspace-product .confirmed-asset-holdings h2 {font-size:18px;}
+ .confirmed-asset-holdings > header {gap:18px;}
+ body .workspace-product .confirmed-holdings-scroll table {min-width:740px;}
+ .confirmed-holdings-scroll col.holding-name {width:180px;}
+ .confirmed-holdings-scroll col:not(.holding-name) {width:112px;}
+ .confirmed-holdings-scroll .research-company-identity {gap:8px;}
+ .confirmed-holdings-scroll .research-company-identity > img,.confirmed-holdings-scroll .research-company-monogram {width:32px;height:32px;}
+ body .workspace-product .confirmed-holdings-scroll .research-company-identity strong {font-size:14px;}
+ body .workspace-product .confirmed-holdings-scroll td small {font-size:12px;}
+ body .workspace-product .confirmed-holdings-scroll th {font-size:12px;}
+ .confirmed-asset-holdings {margin-bottom:28px;}
+}
+
+/* Reset inherited generic section spacing; these two surfaces own the page. */
+body .workspace-product .confirmed-asset-summary,body .workspace-product .confirmed-asset-holdings {margin:0;}
+body .workspace-product .asset-total-scope {margin-bottom:7px;}
+body .workspace-product .confirmed-asset-actions {display:grid;grid-template-columns:repeat(4,var(--asset-action-width));justify-content:space-between;justify-items:center;}
+body .workspace-product .confirmed-asset-actions > button {width:max-content;}
+body .workspace-product .confirmed-holdings-scroll td small {font-weight:400;}
+@media(max-width:600px){
+ body .workspace-product .confirmed-asset-actions {grid-template-columns:repeat(4,minmax(0,1fr));}
+ body .workspace-product .confirmed-asset-actions > button,body .workspace-product .confirmed-asset-actions > details {width:100%;}
+ body .workspace-product .confirmed-broker-account {padding-bottom:14px;}
+ body .workspace-product .confirmed-asset-holdings {margin-bottom:28px;}
+}
+
+.confirmed-account-values {gap:clamp(20px,2.91vw,38px);}
+.confirmed-holdings-scroll col:not(.holding-name) {width:16.2%;}
+.confirmed-holdings-scroll col:last-child {width:12.7%;}
+@media(max-width:600px){
+ .confirmed-account-values {gap:14px 20px;}
+ body .workspace-product .confirmed-holdings-scroll table {min-width:645px;}
+ .confirmed-holdings-scroll col.holding-name {width:150px;}
+ .confirmed-holdings-scroll col:not(.holding-name),.confirmed-holdings-scroll col:last-child {width:99px;}
+}
+
+body .workspace-product .confirmed-asset-actions > details {margin:0;padding:0;border:0;background:transparent;}
+
+body .workspace-product .broker-account-selector {display:grid;gap:6px;min-width:0;max-width:280px;margin:12px 0;font-size:13px;color:#737373;}
+body .workspace-product .broker-account-selector :is(select,.research-choice-trigger) {box-sizing:border-box;width:100%;border:0;border-radius:10px;background:#f1f1f1;min-height:38px;padding:8px 12px;font:inherit;color:#242424;}
+body .workspace-product .broker-account-scope .workspace-record-fields {grid-template-columns:minmax(0,1fr);gap:10px;margin:12px 0;}
+body .workspace-product .broker-account-scope > p {font-size:12px;line-height:1.7;color:#737373;}
+body .workspace-product .broker-read-recovery {margin:12px 0;padding:0;min-height:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+body .workspace-product .broker-read-recovery > p {margin:0;min-height:1.7em;font-size:13px;line-height:1.7;color:#737373;}
+body .workspace-product .broker-read-recovery .workspace-form-actions {margin-top:8px;}
+body .workspace-product .broker-asset-workspace .workspace-form-actions > button {min-height:var(--form-control-height,38px);padding:8px 14px;border:0;border-radius:10px;background:#f1f1f1;color:#242424;font-size:14px;font-weight:400;box-shadow:none;}
+body .workspace-product .broker-asset-workspace .workspace-form-actions > button:disabled {color:#737373;}
+@media(max-width:600px){body .workspace-product .broker-account-selector :is(select,.research-choice-trigger) {min-height:44px;}}
+
+
+body .workspace-product .confirmed-asset-source-tabs {margin:0;}
+body .workspace-product .confirmed-asset-source-tabs > button {min-height:36px;padding:6px 14px;font-size:13px;line-height:20px;}
+@media(max-width:600px){body .workspace-product .confirmed-asset-source-tabs > button {min-height:44px;font-size:14px;padding:6px 12px;}}

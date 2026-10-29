@@ -1,0 +1,14 @@
+.broker-source-audit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+}
+.broker-source-audit-record { min-width: 0; overflow-wrap: anywhere; }
+.broker-source-audit-record dl { margin: 0; }
+.broker-source-audit-record dl > div {
+  display: grid;
+  grid-template-columns: minmax(5rem, 1fr) minmax(0, 2fr);
+  gap: .5rem;
+  padding-block: .25rem;
+}
+.broker-source-audit-record dd { margin: 0; overflow-wrap: anywhere; }

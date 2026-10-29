@@ -1,0 +1,65 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { randomBytes } from 'node:crypto';
+import { createIdentityService } from '../src/service.mjs';
+
+test('invitation, real library passwords, owner sessions, device revocation and restart',async()=>{
+  const root=mkdtempSync(join(tmpdir(),'nf-identity-'));const deliveries=[];const delivery=async v=>deliveries.push(v);let service=await createIdentityService(root,undefined,delivery);
+  const password=randomBytes(24).toString('base64url');
+  const call=async(path,body={},token)=>{
+    const headers={'Content-Type':'application/json',Origin:'http://127.0.0.1:17365','x-nanfeng-native':'1'};
+    if(token)headers.Authorization='Bearer '+token;
+    return service.handle(new Request('http://127.0.0.1:17365'+path,{method:'POST',headers,body:JSON.stringify(body)}));
+  };
+  try {
+    const health = await service.handle(new Request('http://127.0.0.1:17365/health', { headers: { Origin: 'http://127.0.0.1:17365', 'x-nanfeng-native': '1' } }));
+    assert.equal(health.status, 200);
+    assert.deepEqual(await health.json(), { service: 'nanfeng-local-identity', protocol: 1 });
+    assert.equal((await service.handle(new Request('http://127.0.0.1:17365/health'))).status, 403);
+    const a=await service.issueInvite('alice@example.test','alice');
+    const expired=await service.issueInvite('expired@example.test','expired',Date.now()-1);
+    assert.equal((await call('/activate',{invite:expired,password})).status,400);
+    const parallel=await Promise.all([call('/activate',{invite:a,password}),call('/activate',{invite:a,password})]);
+    assert.deepEqual(parallel.map(r=>r.status).sort(),[200,400]);
+    assert.notEqual((await call('/api/auth/sign-up/email',{email:'public@example.test',password,name:'Public'})).status,200);
+    assert.notEqual((await call('/api/auth/admin/create-user',{email:'public@example.test',password,name:'Public'})).status,200);
+    assert.equal((await call('/login',{identifier:'alice',password:'wrong-password',device_label:'A'})).status,401);
+    const login=await call('/login',{identifier:'alice@example.test',password,device_label:'Windows A'});assert.equal(login.status,200);
+    const alice=await login.json();assert.equal(alice.username,'alice');assert.match(alice.user_id,/^[a-f0-9]{32}$/);assert(alice.token.includes('.'));
+    const login2=await call('/login',{identifier:'alice',password,device_label:'Windows B'});assert.equal(login2.status,200);const second=await login2.json();
+    assert.equal(second.user_id,alice.user_id);assert(second.device_id!==alice.device_id);
+    const b=await service.issueInvite('bob@example.test','bob');assert.equal((await call('/activate',{invite:b,password})).status,200);
+    const bobResponse=await call('/login',{identifier:'bob',password,device_label:'Bob'});assert.equal(bobResponse.status,200);const bob=await bobResponse.json();assert(bob.user_id!==alice.user_id);
+    assert.equal((await call('/session',{owner:bob.user_id},alice.token)).status,400);
+    assert.equal((await call('/revoke',{device_id:alice.device_id},bob.token)).status,404);
+    const view=await (await call('/session',{},alice.token)).json();assert.equal(view.user_id,alice.user_id);
+    assert.equal((await call('/revoke',{device_id:second.device_id},alice.token)).status,200);
+    assert.equal((await call('/session',{},second.token)).status,401);
+    await service.close();service=await createIdentityService(root,undefined,delivery);
+    assert.equal((await call('/session',{},second.token)).status,401);
+    assert.equal((await call('/session',{},alice.token)).status,200);
+    assert.equal((await call('/request-reset',{email:'bob@example.test'})).status,200);
+    assert.equal(deliveries.length,1);const reset=deliveries[0].token;const replacement=randomBytes(24).toString('base64url');
+    assert.equal((await call('/reset-password',{token:reset,password:replacement})).status,200);
+    assert.equal((await call('/reset-password',{token:reset,password:replacement})).status,400);
+    assert.equal((await call('/session',{},bob.token)).status,401);
+    assert.equal((await call('/login',{identifier:'bob',password,device_label:'Bob'})).status,401);
+    assert.equal((await call('/login',{identifier:'bob',password:replacement,device_label:'Bob'})).status,200);
+    const inspector=new DatabaseSync(join(root,'identity.sqlite'));
+    const rollbackInvite=await service.issueInvite('rollback@example.test','rollback');
+    inspector.exec("CREATE TRIGGER test_fail_credential BEFORE INSERT ON account BEGIN SELECT RAISE(ABORT,'fixture'); END;");
+    assert.equal((await call('/activate',{invite:rollbackInvite,password})).status,400);
+    assert.equal(inspector.prepare("SELECT COUNT(*) AS n FROM user WHERE email='rollback@example.test'").get().n,0);
+    inspector.exec('DROP TRIGGER test_fail_credential');inspector.close();
+    assert.equal((await call('/activate',{invite:rollbackInvite,password})).status,200);
+    assert.equal((await call('/logout',{},alice.token)).status,200);
+    assert.equal((await call('/session',{},alice.token)).status,401);
+    for(let i=0;i<5;i++)await call('/login',{identifier:'unknown',password:'wrong-password',device_label:'X'});
+    assert.equal((await call('/login',{identifier:'unknown',password:'wrong-password',device_label:'X'})).status,429);
+    assert.equal((await service.handle(new Request('http://127.0.0.1:17365/session',{method:'POST',body:'{}',headers:{Origin:'https://evil.test'}}))).status,403);
+  }finally{await service.close();rmSync(root,{recursive:true,force:true});}
+});

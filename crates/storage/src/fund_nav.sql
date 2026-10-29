@@ -1,0 +1,4 @@
+CREATE TABLE fund_nav_observations(id TEXT PRIMARY KEY NOT NULL CHECK(length(id)=32),catalog TEXT NOT NULL CHECK(length(catalog)=32),fund TEXT NOT NULL CHECK(length(fund)=32),currency TEXT NOT NULL CHECK(length(currency)=3),collected_ms INTEGER NOT NULL CHECK(collected_ms BETWEEN 0 AND 253402300799999),observation_json BLOB NOT NULL,observation_sha256 TEXT NOT NULL CHECK(length(observation_sha256)=64));
+CREATE TRIGGER fund_nav_observations_no_update BEFORE UPDATE ON fund_nav_observations BEGIN SELECT RAISE(ABORT,'immutable fund nav'); END;
+CREATE TRIGGER fund_nav_observations_no_delete BEFORE DELETE ON fund_nav_observations BEGIN SELECT RAISE(ABORT,'immutable fund nav'); END;
+CREATE TRIGGER fund_nav_observations_no_replace BEFORE INSERT ON fund_nav_observations WHEN EXISTS(SELECT 1 FROM fund_nav_observations WHERE id=NEW.id) BEGIN SELECT RAISE(ABORT,'immutable fund nav'); END;

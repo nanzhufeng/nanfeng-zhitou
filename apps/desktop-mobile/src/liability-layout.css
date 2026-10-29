@@ -1,0 +1,27 @@
+body .workspace-product details.liability-workspace {margin:24px 0;padding:var(--surface-pad,21px);border:0;border-radius:var(--surface-radius,18px);background:#fff;box-shadow:none;min-width:0;}
+body .workspace-product .liability-workspace > summary {font-size:16px;font-weight:400;color:#242424;}
+body .workspace-product .liability-workspace details {margin:16px 0 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;min-width:0;}
+body .workspace-product .liability-workspace details summary {font-size:13px;font-weight:400;color:#737373;}
+body .workspace-product .liability-workspace :is(p,small) {font-size:13px;line-height:22px;color:#737373;overflow-wrap:anywhere;}
+body .workspace-product .liability-workspace .workspace-form-actions {margin:16px 0;}
+body .workspace-product .liability-workspace .workspace-form-actions > button {min-height:var(--form-control-height);padding:8px 14px;border:0;border-radius:10px;background:#f1f1f1;color:#242424;font-size:13px;line-height:20px;font-weight:400;box-shadow:none;}
+body .workspace-product .liability-workspace fieldset {display:block;margin:24px 0 0;padding:0;border:0;background:transparent;min-width:0;}
+body .workspace-product .liability-workspace .workspace-form-section {margin:0;padding:0;border:0;border-radius:0;background:transparent;}
+body .workspace-product .liability-workspace .workspace-record-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0;}
+body .workspace-product .liability-workspace .workspace-record-fields.is-metrics {grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 0;}
+body .workspace-product .liability-workspace .workspace-record-fields > div {padding:0;border:0;min-width:0;}
+body .workspace-product .liability-workspace .workspace-record-fields :is(dt,dd) {float:none;width:auto;margin:0;text-align:left;overflow-wrap:anywhere;}
+body .workspace-product .liability-workspace .workspace-record-fields dt {font-size:12px;line-height:20px;color:#737373;}
+body .workspace-product .liability-workspace .workspace-record-fields dd {font-size:14px;line-height:22px;color:#242424;}
+body .workspace-product .liability-workspace :is(h3,h4) {margin:0 0 16px;font-size:15px;line-height:22px;color:#242424;overflow-wrap:anywhere;}
+body .workspace-product .liability-workspace section.liability-preview {margin:24px 0 0;padding:20px;border:0;border-radius:12px;background:#f7f7f7;box-shadow:none;min-width:0;}
+body .workspace-product .liability-comparison {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;}
+body .workspace-product .liability-comparison .workspace-record-fields.is-metrics {grid-template-columns:repeat(2,minmax(0,1fr));}
+body .workspace-product .liability-workspace .liability-saved-record {margin:16px 0;padding:16px;border:0;border-radius:12px;background:#f7f7f7;min-width:0;}
+body .workspace-product .liability-workspace pre {max-height:360px;max-width:100%;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;}
+body .workspace-product .liability-workspace .liability-feedback {min-height:44px;}
+body .workspace-product .liability-workspace p[role=alert] {color:#853e3e;}
+@media(max-width:600px){body .workspace-product .liability-comparison {grid-template-columns:minmax(0,1fr);}body .workspace-product .liability-workspace .workspace-record-fields {grid-template-columns:minmax(0,1fr);}body .workspace-product .liability-workspace .workspace-record-fields.is-metrics {grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+body .workspace-product .liability-workspace .workspace-form-fields > label:is(.wide,:only-child) {grid-column:1/-1;}
+body .workspace-product .liability-workspace section.liability-recovery {margin:24px 0 0;padding:20px;border:0;border-radius:12px;background:#f7f7f7;box-shadow:none;min-width:0;}

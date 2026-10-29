@@ -1,0 +1,13 @@
+/* Shared field geometry for both the asset summary and holding source reader. */
+body .workspace-product .fund-source-row-grid:has(> article:only-child) {grid-template-columns:minmax(0,1fr);}
+body .workspace-product .fund-valuation-sources .workspace-record-fields.is-metrics {grid-template-columns:repeat(2,minmax(0,1fr));}
+body .workspace-product .fund-valuation-sources .workspace-record-fields {gap:16px 24px;margin:16px 0;}
+body .workspace-product .fund-valuation-sources .workspace-record-fields > div {min-width:0;padding:0;border:0;border-radius:0;background:transparent;}
+body .workspace-product .fund-valuation-sources .workspace-record-fields:not(.is-metrics) dd {font-size:14px;line-height:22px;}
+body .workspace-product .fund-valuation-sources .workspace-record-fields.is-metrics dd {font-size:18px;line-height:26px;}
+body .workspace-product .fund-valuation-sources details > summary {min-height:36px;padding:8px 0;box-sizing:border-box;font-size:13px;line-height:20px;}
+body .workspace-product .fund-valuation-sources .fund-source-issue {margin:16px 0;padding:0;border:0;border-radius:0;background:transparent;}
+@media(max-width:600px){
+ body .workspace-product .fund-valuation-sources .workspace-record-fields:not(.is-metrics) {grid-template-columns:minmax(0,1fr);}
+ body .workspace-product .fund-valuation-sources details > summary {min-height:44px;padding:12px 0;}
+}

@@ -1,0 +1,23 @@
+body .workspace-product section.source-history-workspace {margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;display:grid;gap:24px;min-width:0;}
+body .workspace-product .source-history-workspace > section {margin:0;padding:24px;border:0;border-radius:16px;background:#fff;box-shadow:none;min-width:0;}
+body .workspace-product .source-history-workspace h2 {margin:0 0 20px;font-size:18px;line-height:26px;color:#242424;}
+body .workspace-product .source-history-workspace h3 {margin:0 0 16px;font-size:15px;line-height:22px;color:#242424;overflow-wrap:anywhere;}
+body .workspace-product .source-history-workspace .workspace-form-section {margin:0 0 16px;}
+body .workspace-product .source-history-workspace .workspace-form-fields > label {grid-column:1/-1;}
+body .workspace-product .source-history-workspace .workspace-form-section > h4 {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+body .workspace-product .source-history-workspace .workspace-form-actions > button {min-height:var(--form-control-height);padding:8px 14px;border:0;border-radius:10px;background:#f1f1f1;color:#242424;font-size:13px;line-height:20px;font-weight:400;box-shadow:none;}
+body .workspace-product .source-history-workspace .source-history-status {min-height:44px;box-sizing:border-box;padding:12px 0;font-size:13px;line-height:20px;color:#737373;overflow-wrap:anywhere;}
+body .workspace-product .source-history-workspace .source-history-record {margin:16px 0 0;padding:16px;border:0;border-radius:12px;background:#f7f7f7;box-shadow:none;min-width:0;}
+body .workspace-product .source-history-workspace .workspace-record-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0;}
+body .workspace-product .source-history-workspace .workspace-record-fields > div {padding:0;border:0;min-width:0;}
+body .workspace-product .source-history-workspace .workspace-record-fields :is(dt,dd) {float:none;width:auto;text-align:left;margin:0;overflow-wrap:anywhere;}
+body .workspace-product .source-history-workspace .workspace-record-fields dt {font-size:12px;line-height:20px;color:#737373;}
+body .workspace-product .source-history-workspace .workspace-record-fields dd {font-size:14px;line-height:22px;color:#242424;}
+body .workspace-product .source-history-workspace details {margin:12px 0 0;padding:0;border:0;border-radius:0;background:transparent;min-width:0;}
+body .workspace-product .source-history-workspace summary {font-size:13px;font-weight:400;color:#737373;}
+body .workspace-product .source-history-workspace pre {max-height:360px;max-width:100%;overflow:auto;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;}
+body .workspace-product .source-history-workspace p {font-size:13px;line-height:22px;color:#737373;overflow-wrap:anywhere;}
+body .workspace-product .source-history-workspace p[role=alert] {color:#853e3e;}
+body .workspace-product .source-history-groups {display:grid;gap:16px;margin-top:20px;}
+body .workspace-product .source-history-cash-records {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
+@media(max-width:600px){body .workspace-product .source-history-workspace > section {padding:20px 16px;}body .workspace-product .source-history-workspace :is(.workspace-record-fields,.source-history-cash-records) {grid-template-columns:minmax(0,1fr);}}

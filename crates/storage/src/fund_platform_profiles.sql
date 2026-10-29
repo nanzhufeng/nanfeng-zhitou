@@ -1,0 +1,3 @@
+CREATE TABLE fund_platform_profiles(id TEXT PRIMARY KEY NOT NULL CHECK(length(id)=32),profile_json BLOB NOT NULL,profile_sha256 TEXT NOT NULL CHECK(length(profile_sha256)=64),recorded_ms INTEGER NOT NULL CHECK(recorded_ms BETWEEN 0 AND 253402300799999));
+CREATE TRIGGER fund_platform_profiles_no_update BEFORE UPDATE ON fund_platform_profiles BEGIN SELECT RAISE(ABORT,'immutable fund platform profile'); END;
+CREATE TRIGGER fund_platform_profiles_no_delete BEFORE DELETE ON fund_platform_profiles BEGIN SELECT RAISE(ABORT,'immutable fund platform profile'); END;

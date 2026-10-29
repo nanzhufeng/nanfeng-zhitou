@@ -1,0 +1,7 @@
+/* Open-source DIN numerals; Chinese remains the platform sans-serif face. */
+@font-face{font-family:"Nanfeng Numeric";src:url('/fonts/D-DIN.woff2') format('woff2');font-weight:400 500;font-style:normal;font-display:swap;unicode-range:U+0025,U+002B-0039,U+2212;}
+@font-face{font-family:"Nanfeng Numeric";src:url('/fonts/D-DIN-Bold.woff2') format('woff2');font-weight:600 900;font-style:normal;font-display:swap;unicode-range:U+0025,U+002B-0039,U+2212;}
+:root{--app-font-family:"Nanfeng Numeric","Roboto","Noto Sans CJK SC","Noto Sans SC","Microsoft YaHei UI","PingFang SC",system-ui,-apple-system,BlinkMacSystemFont,sans-serif;}
+body,body .investment-workspace.workspace-product{font-family:var(--app-font-family);font-synthesis:none;}
+body .workspace-product :is(button,input,select,textarea){font-family:inherit;}
+body .workspace-product :is(p,label){line-height:1.6;}

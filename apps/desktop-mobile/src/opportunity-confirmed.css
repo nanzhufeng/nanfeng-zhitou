@@ -1,0 +1,64 @@
+@import './research-confirmed.css';
+body .workspace-product .opportunity-confirmed-page {display:block;}
+.opportunity-scope-controls {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin:0 0 24px;}
+.opportunity-scope-controls > label {display:flex;align-items:center;gap:16px;font-size:14px;color:#737373;}
+body .workspace-product .opportunity-scope-controls select {width:300px;min-height:42px;padding:8px 14px;border:0;border-radius:12px;background:#f1f1f1;color:#242424;box-shadow:none;font:inherit;}
+.opportunity-scope-controls > div {display:flex;align-items:center;gap:16px;}
+body .workspace-product .opportunity-scope-controls button {display:flex;align-items:center;gap:10px;min-height:36px;padding:7px 16px;border:0;border-radius:999px;background:#f1f1f1;color:#242424;font-size:14px;font-weight:400;}
+.opportunity-scope-controls button svg {width:18px;height:18px;color:#167b70;}
+.opportunity-scope-controls button:first-child svg {color:#78539e;}
+.opportunity-filter-controls {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin:0 0 18px;}
+.opportunity-filter-controls nav {display:flex;flex-wrap:wrap;width:fit-content;gap:2px;padding:3px;background:#f0f0f0;border-radius:999px;}
+body .workspace-product .opportunity-filter-controls nav button {min-height:28px;padding:4px 12px;border:0;border-radius:999px;background:transparent;color:#242424;font-size:13px;line-height:20px;font-weight:400;}
+body .workspace-product .opportunity-filter-controls button[aria-pressed=true] {background:#e5e5e5;color:var(--ui-accent,#d55b1c);font-weight:700;}
+.opportunity-filter-controls > label {display:flex;align-items:center;gap:10px;min-height:36px;padding:0 12px;background:#f1f1f1;border-radius:999px;}
+.opportunity-filter-controls label svg {width:16px;height:16px;color:#737373;}
+body .workspace-product .opportunity-filter-controls input {min-height:36px;width:200px;padding:6px 0;border:0;background:transparent;color:#242424;box-shadow:none;font:inherit;font-size:13px;}
+.opportunity-index-columns,.opportunity-index-row {display:grid;grid-template-columns:23% 18% 28% 12% 19%;align-items:center;gap:0;}
+.opportunity-index-columns {min-height:48px;border-bottom:1px solid #e9e9e9;color:#737373;font-size:14px;}
+body .workspace-product .opportunity-index-row {width:100%;min-height:100px;padding:18px 0;border:0;border-bottom:1px solid #e9e9e9;border-radius:0;background:transparent;color:#242424;box-shadow:none;text-align:left;font-size:15px;font-weight:400;}
+.opportunity-index-row > span {min-width:0;padding-right:20px;overflow-wrap:anywhere;}
+.opportunity-index-row .research-company-identity {display:flex;align-items:center;gap:18px;}
+.opportunity-index-row .research-company-identity > img,.opportunity-index-row .research-company-monogram {width:47px;height:42px;object-fit:contain;flex-shrink:0;}
+.opportunity-index-row .research-company-monogram {display:grid;place-items:center;border-radius:8px;background:#f1f1f1;color:#737373;}
+.opportunity-index-row .research-company-identity strong {display:block;font-size:17px;line-height:24px;}
+.opportunity-index-row .research-company-identity small {display:block;font-size:14px;line-height:22px;color:#737373;}
+.opportunity-index-state {font-size:14px;}
+.opportunity-index-conditions {font-size:14px;line-height:23px;color:#737373;}
+.opportunity-index-version {font-size:14px;}
+.opportunity-index-date {display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;line-height:21px;white-space:pre-line;color:#737373;}
+.opportunity-index-date > span {font-size:18px;}
+.opportunity-index-empty {display:grid;justify-items:center;align-content:center;min-height:280px;color:#737373;font-size:14px;text-align:center;}
+.opportunity-index-empty > svg {width:30px;height:30px;color:#999;}
+body .workspace-product .opportunity-index-empty button {min-height:44px;padding:8px 18px;border:0;border-radius:999px;background:#f1f1f1;color:#242424;font-size:14px;font-weight:400;}
+.opportunity-history-note {font-size:13px;line-height:22px;color:#737373;margin:24px 0 0;}
+body .workspace-product .opportunity-detail-page {margin:0 var(--canvas-gap);padding:21px;background:#fff;border:0;border-radius:18px;min-width:0;}
+body .workspace-product .opportunity-detail-page > button {min-height:44px;padding:8px 14px;border:0;border-radius:999px;background:#f1f1f1;color:#242424;font-size:14px;font-weight:400;}
+.opportunity-detail-page .opportunity-report {min-width:0;overflow-wrap:anywhere;}
+.opportunity-detail-page .opportunity-inputs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+body .workspace-product .opportunity-confirmed-page button:focus-visible {outline:0;box-shadow:inset 0 0 0 2px #d6d6d6;}
+body .workspace-product .opportunity-confirmed-page button:active {background:#e7e7e7;}
+@media(max-width:600px){
+ .opportunity-scope-controls {display:block;}
+ .opportunity-scope-controls > label {display:grid;gap:8px;}
+ body .workspace-product .opportunity-scope-controls select {width:100%;min-height:44px;}
+ .opportunity-scope-controls > div {margin-top:12px;gap:12px;}
+ body .workspace-product .opportunity-scope-controls button {min-height:44px;flex:1;justify-content:center;}
+ .opportunity-filter-controls nav {border-radius:16px;gap:4px;}
+ body .workspace-product .opportunity-filter-controls nav button {min-height:36px;font-size:12px;padding:6px 10px;}
+ .opportunity-filter-controls > label {width:100%;}
+ body .workspace-product .opportunity-filter-controls input {width:100%;min-height:42px;}
+ .opportunity-index-columns {display:none;}
+ body .workspace-product .opportunity-index-row {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px;padding:18px 0;}
+ .opportunity-index-row > span {padding-right:0;}
+ .opportunity-index-row .research-company-identity {gap:8px;}
+ .opportunity-index-row .research-company-identity > img,.opportunity-index-row .research-company-monogram {width:32px;height:32px;}
+ .opportunity-index-row .research-company-identity strong {font-size:15px;}
+ .opportunity-index-row .research-company-identity small {font-size:12px;}
+ .opportunity-index-state {justify-self:end;text-align:right;font-size:13px;}
+ .opportunity-index-conditions {grid-column:1/-1;font-size:13px;}
+ .opportunity-index-version,.opportunity-index-date {font-size:12px;}
+ .opportunity-history-note {font-size:12px;}
+ body .workspace-product .opportunity-detail-page {padding:16px;}
+ .opportunity-detail-page .opportunity-inputs {grid-template-columns:1fr;}
+}

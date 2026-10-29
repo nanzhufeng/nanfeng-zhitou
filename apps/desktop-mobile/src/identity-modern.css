@@ -1,0 +1,49 @@
+/* 身份入口与投资工作台共用：浅灰基底、纯白卡片、唯一强调色为橙色。 */
+.identity-workspace {
+  grid-template-columns: 220px minmax(0, 1fr) !important;
+  min-height: 100vh;
+  background: #f7f7f7 !important;
+  color: #1e2925 !important;
+  font-family:var(--app-font-family);
+}
+
+.identity-sidebar {
+  padding: 18px 13px !important;
+  border-right: 1px solid #eceeeb;
+  background: #f5f5f5 !important;
+  color: #45554d !important;
+}
+
+.identity-brand { padding: 0 7px !important; color: #1e2925 !important; }
+.identity-brand-mark { width: 34px !important; height: 34px !important; padding: 7px !important; gap: 3px !important; border: 0 !important; border-radius: 10px !important; background: #e97128 !important; transform: rotate(-12deg); }
+.identity-brand-mark span,
+.identity-brand-mark span:nth-child(3) { width: 4px !important; background: #fff !important; }
+.identity-brand-mark span:nth-child(1) { height: 8px !important; }.identity-brand-mark span:nth-child(2) { height: 13px !important; }.identity-brand-mark span:nth-child(3) { height: 18px !important; }
+.identity-sidebar-title { margin: 29px 7px 9px !important; color: #89938e !important; letter-spacing: .08em !important; }
+.identity-nav { gap: 4px !important; }
+.identity-nav-item { min-height: 38px !important; padding: 7px 10px !important; border-radius: 9px !important; color: #45554d !important; font-size:14px !important; font-weight: 500 !important; }
+.identity-nav-item.is-active { color: #a9470b !important; background: #fff1e5 !important; box-shadow: inset 3px 0 #e97128 !important; }
+.identity-nav-item.is-muted { color: #6e7b74 !important; }.identity-nav-lock { color: #9aa39e !important; }
+.identity-sidebar-footer { border-top: 0 !important; color: #829088 !important; font-size:11px !important; }.identity-status-dot { width: 7px !important; height: 7px !important; background: #b9c1bc !important; box-shadow: none !important; }
+
+.identity-content { width: min(1120px, 100%) !important; margin: 0 auto !important; padding: 44px 46px 56px !important; }
+.identity-header { margin-bottom: 28px !important; }.identity-header h1 { color: #1e2925 !important; font-size: clamp(30px, 3vw, 38px) !important; }.identity-header p { color: #728078 !important; }
+.identity-environment { border-color: #d8deda !important; color: #607067 !important; background: #fff !important; font-weight: 600 !important; }.identity-environment-dot { background: #b9c1bc !important; box-shadow: none !important; }
+.identity-notice { border-color: #f0d4b8 !important; background: #fff7ed !important; }.identity-notice-icon { color: #d65c19 !important; background: #fff1e5 !important; }.identity-notice p { color: #805332 !important; }
+.identity-service-status { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 0 0 18px; padding: 16px 20px; border: 1px solid #e3e6e3; border-radius: 12px; background: #fff; color: #26352d; }
+.identity-service-status p { margin: 5px 0 0; color: #68766f; line-height: 1.5; }
+.identity-service-status button { flex: none; padding: 8px 13px; border: 1px solid #e97128; border-radius: 8px; background: #fff; color: #a9470b; cursor: pointer; }
+.identity-service-status button:hover:not(:disabled) { background: #fff1e5; }.identity-service-status button:disabled { opacity: .55; cursor: default; }
+
+.identity-auth-panel { border-color: #dce3df !important; border-radius: 14px !important; background: #fff !important; box-shadow: none !important; }.identity-auth-main { padding: 36px 38px 30px !important; }
+.identity-section-kicker { color: #e97128 !important; }.identity-panel-heading h2, .identity-known-heading h2, .identity-signed-in h2 { color: #202b25 !important; }.identity-panel-heading p { color: #728078 !important; }
+.identity-shield { color: #d95e1a !important; background: #fff1e5 !important; }
+.identity-form-fields label, .identity-details-body label { color: #45554d !important; }.identity-form-fields input, .identity-details-body input, .identity-details-body textarea { border-color: #cfd8d2 !important; color: #25342c !important; }.identity-form-fields input:focus, .identity-details-body input:focus, .identity-details-body textarea:focus { border-color: #e97128 !important; box-shadow: 0 0 0 3px rgba(233,113,40,.13) !important; }
+.identity-primary-action { border-color: #e97128 !important; background: #e97128 !important; box-shadow: none !important; }.identity-primary-action:hover:not(:disabled) { border-color: #d86520 !important; background: #d86520 !important; }.identity-text-action, .identity-row-action { color: #c55514 !important; }.identity-text-action:hover:not(:disabled), .identity-row-action:hover:not(:disabled) { color: #a9470b !important; background: #fff1e5 !important; }
+.identity-assurance { border-left-color: #e2e7e4 !important; background: #fafafa !important; }.identity-assurance h3 { color: #26352d !important; }.identity-assurance > p { color: #68766f !important; }.identity-check { color: #c45617 !important; background: #fff1e5 !important; }.identity-assurance-list strong { color: #405149 !important; }.identity-assurance-list small { color: #829088 !important; }
+.identity-known-panel, .identity-signed-in { border-color: #dce3df !important; border-radius: 14px !important; box-shadow: none !important; }.identity-profile-avatar { color: #b94f12 !important; background: #fff1e5 !important; }.identity-profile-row strong { color: #33433b !important; }.identity-profile-status { color: #a75623 !important; background: #fff1e5 !important; }.identity-profile-status.is-disabled { color: #8a6429 !important; background: #fff7e9 !important; }
+.identity-details { border-bottom-color: #dce3df !important; }.identity-details summary { color: #45554d !important; }.identity-details-body button, .identity-signed-in button { border-color: #e97128 !important; background: #e97128 !important; }.identity-details-body button.secondary, .identity-signed-in button.secondary { color: #a9470b !important; border-color: #f0c7ab !important; background: #fff !important; }.identity-live-status { color: #65746b !important; }
+
+@media (max-width: 900px) { .identity-workspace { grid-template-columns: 66px minmax(0, 1fr) !important; }.identity-sidebar { padding-inline: 9px !important; }.identity-content { padding: 36px 30px 48px !important; } }
+@media (max-width: 720px) { .identity-content { padding: 28px 18px 38px !important; }.identity-assurance { border-top-color: #e2e7e4 !important; } }
+@media (max-width: 720px) { .identity-service-status { align-items: flex-start; flex-direction: column; } }

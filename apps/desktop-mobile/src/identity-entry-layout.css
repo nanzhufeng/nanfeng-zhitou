@@ -1,0 +1,28 @@
+body .workspace-product .identity-entry-layout {display:grid;gap:20px;margin:0;padding:0;min-width:0;color:#242424;}
+body .workspace-product .identity-entry-layout > section {margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+body .workspace-product .identity-entry-layout p {margin:0;font-size:13px;line-height:22px;color:#737373;overflow-wrap:anywhere;}
+body .workspace-product .identity-entry-layout form,
+body .workspace-product .identity-entry-layout fieldset {display:block;min-width:0;margin:0;padding:0;border:0;background:transparent;}
+body .workspace-product .identity-entry-layout .workspace-form-section {margin:16px 0;}
+body .workspace-product .identity-entry-layout .workspace-form-actions {margin:16px 0;}
+body .workspace-product .identity-entry-layout details {margin:0;padding:0;border:0;background:transparent;box-shadow:none;}
+body .workspace-product .identity-entry-layout summary {font-size:14px;color:#242424;}
+body .workspace-product .identity-entry-layout h2 {margin:0 0 16px;font-size:17px;line-height:24px;color:#242424;}
+.identity-entry-known ul {list-style:none;margin:0;padding:0;}
+body .workspace-product .identity-entry-known li {display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:14px;min-width:0;margin:0;padding:16px 0;border:0;border-bottom:1px solid #ededed;}
+.identity-entry-known li > svg {width:20px;height:20px;color:#737373;}
+.identity-entry-known li > div {display:grid;gap:4px;min-width:0;overflow-wrap:anywhere;}
+.identity-entry-known strong {font-size:14px;line-height:22px;color:#242424;}
+.identity-entry-known small {font-size:12px;line-height:20px;color:#737373;}
+@media(max-width:600px){.identity-entry-layout .workspace-form-actions {grid-auto-flow:row;grid-template-columns:minmax(0,1fr);}}
+
+/* Familiar single-column sign-in; account/device utilities live in security settings. */
+body .workspace-product .identity-entry-layout > .identity-auth-main {width:100%;max-width:420px;margin:clamp(24px,6vh,56px) auto 20px;}
+body .workspace-product .identity-auth-main .workspace-form-fields {display:grid;grid-template-columns:minmax(0,1fr);gap:18px;}
+body .investment-workspace.workspace-product .identity-entry-layout .identity-auth-main input {min-height:44px;border:1px solid #dedede;border-radius:10px;background:#fff;padding:10px 12px;font-size:15px;}
+body .workspace-product .identity-auth-main .workspace-form-actions {display:flex;flex-direction:column;align-items:stretch;gap:8px;}
+body .workspace-product .identity-auth-main button {min-height:44px;border:0;border-radius:10px;background:transparent;color:#242424;box-shadow:none;}
+body .workspace-product .identity-auth-main button[type=submit] {border:1px solid #d7d7d7;color:var(--ui-accent,#c6540a);font-size:16px;font-weight:600;}
+body .workspace-product .identity-entry-layout>.identity-entry-known,body .workspace-product .identity-entry-layout>.identity-entry-reset {width:100%;max-width:420px;margin:0 auto;}
+.identity-auth-main>small {color:#737373;display:block;text-align:center;font-size:12px;}
+body .workspace-product .identity-security-tools {margin:20px 0;padding:0;border:0;background:transparent;}

@@ -1,0 +1,11 @@
+/* Observation forms share geometry; the original controller owns all record writes. */
+body .workspace-product .market-observation-editor {margin:0;}
+body .workspace-product :is(.market-insight-form,.market-insight-review).workspace-form-layout,body .workspace-product .market-insight-review-workspace {display:block;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;min-width:0;}
+body .workspace-product :is(.market-insight-form,.market-insight-review) .workspace-form-section {margin:24px 0;}
+body .workspace-product :is(.market-insight-form,.market-insight-review) .workspace-form-fields {gap:20px 24px;}
+body .workspace-product :is(.market-insight-form,.market-insight-review) .market-insight-wide {grid-column:1/-1;}
+body .workspace-product :is(.market-insight-form,.market-insight-review) .workspace-form-fields > label {display:grid;gap:8px;margin:0;min-width:0;color:#242424;font-size:14px;line-height:22px;}
+body .workspace-product :is(.market-insight-form,.market-insight-review,.market-insight-review-workspace) .workspace-form-actions {margin:16px 0;}
+body .workspace-product :is(.market-insight-form,.market-insight-review,.market-insight-review-workspace) .workspace-form-actions > button {max-width:100%;min-height:var(--form-control-height,36px);padding:8px 14px;border:0;border-radius:10px;background:#ededed;color:#242424;font:inherit;font-size:13px;line-height:20px;font-weight:400;overflow:hidden;}
+body .workspace-product .market-insight-feedback {margin:16px 0;color:#737373;font-size:13px;line-height:22px;overflow-wrap:anywhere;}
+@media(max-width:600px){body .workspace-product :is(.market-insight-form,.market-insight-review) .workspace-form-fields {gap:18px;}}

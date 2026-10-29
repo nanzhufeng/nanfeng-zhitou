@@ -1,0 +1,19 @@
+/* Same compact outer-screen holding cards; column facts and actions stay with each domain. */
+@media(max-width:600px){
+ body .workspace-product .workspace-holdings-table {overflow:visible;}
+ body .workspace-product .workspace-holdings-table table {display:block;min-width:0;}
+ body .workspace-product .confirmed-holdings-scroll.workspace-holdings-table table {width:100%;min-width:0;max-width:100%;}
+ body .workspace-product .confirmed-holdings-scroll.workspace-holdings-table :is(tbody,tr) {min-width:0;max-width:100%;box-sizing:border-box;}
+ body .workspace-product .confirmed-holdings-scroll.workspace-holdings-table td,
+ body .workspace-product .confirmed-holdings-scroll.workspace-holdings-table tr:first-child td {height:auto;min-width:0;padding:0;border:0;text-align:left;}
+ body .workspace-product .workspace-holdings-table colgroup {display:none;}
+ body .workspace-product .workspace-holdings-table thead {position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+ body .workspace-product .workspace-holdings-table tbody {display:grid;gap:3px;}
+ body .workspace-product .workspace-holdings-table tr {position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:3px 14px;background:#f7f7f7;border-radius:12px;}
+ body .workspace-product .workspace-holdings-table td,body .workspace-product .workspace-holdings-table tr:first-child td {height:auto;min-width:0;padding:0;border:0;text-align:left;}
+ body .workspace-product .workspace-holdings-table td:first-child,body .workspace-product .workspace-holdings-table tr:first-child td:first-child {grid-column:1 / -1;padding-right:0;}
+ body .workspace-product .workspace-holdings-table td:first-child > button:not(.workspace-holding-open) {min-height:44px;}
+ body .workspace-product .workspace-holdings-table td[data-label]::before {content:attr(data-label);display:block;margin-bottom:1px;color:#737373;font-size:12px;font-weight:400;}
+ body .workspace-product .workspace-holdings-table td:last-child:has(.workspace-holding-open) {position:static;padding-right:0;}
+ body .workspace-product .workspace-holdings-table .workspace-holding-open {right:14px;top:14px;bottom:auto;transform:none;min-height:44px;min-width:44px;width:44px;}
+}

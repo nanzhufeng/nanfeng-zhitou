@@ -1,0 +1,50 @@
+body .workspace-product .cash-quality-confirmed-view { margin:16px 0 0; padding:0; border:0; border-radius:0; box-shadow:none; background:transparent; }
+.cash-quality-confirmed-view section { margin:0; padding:0; border:0; border-radius:0; box-shadow:none; background:transparent; min-width:0; }
+.cash-quality-top,.cash-quality-bottom { display:grid; grid-template-columns:49.3% minmax(0,1fr); }
+.cash-quality-top { min-height:clamp(152px,15.93vw,208px); }
+.cash-quality-top h2,.cash-quality-bottom h2,.cash-flow-composition h2 { margin:0; font-size:clamp(16px,1.69vw,22px); line-height:1.4; color:#242424; }
+.cash-per-share-panel > header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding-right:110px; }
+.cash-per-share-panel h2 { display:flex; align-items:center; gap:clamp(10px,1.15vw,15px); font-size:clamp(16px,1.76vw,23px); }
+.cash-per-share-panel h2 > svg { width:clamp(18px,1.76vw,23px); height:clamp(18px,1.76vw,23px); color:#167b70; }
+.cash-quality-top nav { display:flex; flex-shrink:0; gap:0; width:fit-content; padding:3px; border-radius:999px; background:#f0f0f0; }
+body .workspace-product .cash-quality-top nav > button { min-height:22px; padding:3px 11.5px; border:0; border-radius:999px; background:transparent; color:#242424; font-size:clamp(11px,1vw,13px); font-weight:400; line-height:1.2; white-space:nowrap; }
+.cash-per-share-panel > p { margin:4px 0 0; color:#737373; font-size:clamp(12px,1.15vw,15px); line-height:1.4; }
+.cash-per-share-panel > h3 { display:flex; align-items:center; gap:clamp(16px,1.99vw,26px); margin:clamp(24px,2.76vw,36px) 0 0; color:#242424; font-size:clamp(14px,1.38vw,18px); line-height:1.4; }
+.cash-per-share-panel abbr { color:#737373; text-decoration:none; font-size:14px; font-weight:400; }
+.cash-per-share-value { display:flex; align-items:baseline; gap:30px; margin-top:20px; }
+.cash-per-share-value strong { font-size:clamp(28px,3.22vw,42px); line-height:1.3; color:#242424; font-weight:700; }
+.cash-per-share-value > span { color:#737373; font-size:clamp(12px,1.225vw,16px); }
+.cash-per-share-trend { border-left:1px solid #e8e8e8!important; padding-left:28px!important; }
+.cash-per-share-trend > header { display:flex; align-items:center; gap:34px; }
+.cash-trend-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; min-height:146px; margin-top:31px; color:#737373; }
+.cash-trend-empty > svg { width:28px; height:28px; }.cash-trend-empty > span { font-size:clamp(14px,1.38vw,18px); }
+.cash-quality-confirmed-view .cash-flow-composition { margin-top:clamp(24px,2.6vw,34px); padding-top:clamp(20px,2.3vw,30px); padding-bottom:clamp(20px,2.37vw,31px); border-top:1px solid #e8e8e8; border-bottom:1px solid #e8e8e8; }
+.cash-flow-composition > header { display:flex; align-items:center; gap:22px; }.cash-flow-composition header > span { color:#737373; font-size:clamp(12px,1.07vw,14px); }
+.cash-flow-equation { display:grid; grid-template-columns:19% 21% 19% 21% 20%; align-items:end; margin-top:18px; }
+.cash-flow-equation > div { min-width:0; text-align:center; }.cash-flow-equation > div > span { display:block; font-size:clamp(12px,1.225vw,16px); line-height:1.4; color:#242424; }
+.cash-flow-equation strong { display:block; margin-top:14px; font-size:clamp(24px,2.3vw,30px); line-height:1.3; color:#167b70; font-weight:700; }.cash-flow-equation > div:nth-child(3) > strong { color:#78539e; }
+.cash-equation-operator { align-self:end; padding-bottom:9px; font-size:24px; color:#242424; text-align:center; }
+.cash-quality-bottom { margin-top:var(--section-gap); min-height:clamp(110px,11.33vw,148px); }.cash-quality-bottom > section:last-child { border-left:1px solid #e8e8e8; padding-left:28px; }
+.cash-quality-metric-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(10px,1.07vw,14px); margin-top:clamp(12px,1.38vw,18px); }
+.cash-quality-metric-grid > div { min-width:0; }.cash-quality-metric-grid span { display:block; font-size:clamp(12px,1.07vw,14px); line-height:1.4; color:#242424; }.cash-quality-metric-grid strong { display:block; margin-top:10px; font-size:clamp(22px,1.99vw,26px); line-height:1.3; color:#242424; font-weight:700; }.cash-quality-metric-grid strong.is-purple { color:#78539e; }.cash-quality-metric-grid small { display:block; margin-top:8px; font-size:clamp(12px,1.07vw,14px); line-height:1.4; color:#737373; }
+.cash-quality-layout-preview-frame { padding:0 var(--canvas-gap); }
+@media(max-width:1100px){.cash-per-share-panel > header {padding-right:20px;}.cash-per-share-trend > header {gap:16px;flex-wrap:wrap;}.cash-per-share-trend {padding-left:20px!important;}}
+@media(max-width:600px){
+ .cash-quality-top,.cash-quality-bottom {grid-template-columns:minmax(0,1fr);gap:26px;}.cash-per-share-panel > header {padding-right:0;}.cash-per-share-panel > h3 {margin-top:28px;}.cash-per-share-value {gap:20px;}
+ .cash-per-share-trend {border-left:0!important;padding-left:0!important;padding-top:20px!important;border-top:1px solid #e8e8e8!important;}.cash-per-share-trend > header {gap:14px;}.cash-per-share-trend > header h2 {width:100%;}.cash-trend-empty {margin-top:14px;min-height:130px;}
+ .cash-quality-confirmed-view .cash-flow-composition {margin-top:24px;padding-top:24px;padding-bottom:24px;}.cash-flow-composition > header {gap:16px;}.cash-flow-equation {grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr) 20px minmax(0,1fr);}.cash-equation-operator {font-size:20px;padding-bottom:6px;}
+ .cash-quality-bottom {margin-top:24px;}.cash-quality-bottom > section:last-child {border-left:0;padding-left:0;padding-top:24px;border-top:1px solid #e8e8e8;}.cash-quality-metric-grid {gap:12px;}.cash-quality-metric-grid span {min-height:34px;font-size:12px;}.cash-quality-metric-grid strong {font-size:24px;}.cash-quality-metric-grid small {font-size:12px;}
+}
+
+.cash-per-share-trend header > nav:last-child {margin-left:3px;}.cash-trend-empty {margin-right:40px;gap:16px;}
+.cash-quality-bottom > section:first-child .cash-quality-metric-grid {grid-template-columns:32.55% 32% minmax(0,1fr);}.cash-quality-bottom > section:last-child .cash-quality-metric-grid {grid-template-columns:31.7% 33.6% minmax(0,1fr);}
+@media(max-width:600px){.cash-quality-top h2,.cash-quality-top nav {transform:none;}.cash-trend-empty {margin-right:0;}.cash-quality-bottom > section:first-child .cash-quality-metric-grid,.cash-quality-bottom > section:last-child .cash-quality-metric-grid {grid-template-columns:repeat(3,minmax(0,1fr));}}
+.cash-per-share-panel > header,.cash-per-share-trend > header {flex-wrap:wrap;}
+.cash-per-share-value {flex-wrap:wrap;}
+.cash-per-share-value > strong,.cash-per-share-value > span {min-width:0;max-width:100%;overflow-wrap:anywhere;}
+.cash-flow-equation strong,.cash-quality-metric-grid strong,.cash-quality-metric-grid small {overflow-wrap:anywhere;}
+.cash-quality-top nav {max-width:100%;}
+.cash-quality-actions {margin-top:clamp(24px,4.98vw,65px);}
+@media(max-width:600px){.cash-quality-actions{margin-top:32px;}}
+
+.cash-quality-reading-state {min-height:22px;margin:12px 0 0;color:#767676;font-size:13px;line-height:22px;overflow-wrap:anywhere;}

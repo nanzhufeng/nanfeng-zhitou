@@ -1,0 +1,37 @@
+body .workspace-product details.fund-scope-workspace {margin:24px 0;padding:20px;border:0;border-radius:12px;background:#f7f7f7;box-shadow:none;min-width:0;}
+body .workspace-product details.fund-scope-workspace.fund-scope-mapping {margin:0;padding:0;border:0;border-radius:0;background:transparent;}
+body .workspace-product .fund-scope-workspace > summary {font-size:15px;font-weight:400;color:#242424;}
+body .workspace-product .fund-scope-workspace details {margin:16px 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;min-width:0;}
+body .workspace-product .fund-scope-workspace details summary {font-size:13px;font-weight:400;color:#737373;}
+body .workspace-product .fund-scope-workspace .workspace-form-section {margin:24px 0 0;padding:0;border:0;border-radius:0;background:transparent;}
+body .workspace-product .fund-scope-workspace .workspace-form-fields > label:only-child {grid-column:1/-1;}
+body .workspace-product .fund-scope-workspace.workspace-form-layout .workspace-form-fields :is(input,select):not([type=checkbox]):not([type=radio]) {height:var(--form-field-height);min-height:var(--form-field-height);padding:8px 12px;background:#f1f1f1;font-size:14px;line-height:20px;}
+body .workspace-product .fund-scope-workspace .workspace-form-actions {margin:16px 0;}
+body .workspace-product .fund-scope-workspace .workspace-form-actions > button {min-height:var(--form-control-height);margin:0;padding:8px 14px;border:0;border-radius:10px;background:#ededed;color:#242424;font-size:13px;line-height:20px;font-weight:400;box-shadow:none;}
+body .workspace-product .fund-scope-workspace fieldset.scope-choice-group {display:block;margin:24px 0;padding:0;border:0;min-width:0;background:transparent;}
+body .workspace-product .scope-choice-group legend {margin:0;padding:0 0 16px;font-size:14px;line-height:22px;color:#242424;}
+body .workspace-product .scope-choice-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
+body .workspace-product .scope-choice-list > label {display:flex;align-items:flex-start;gap:10px;min-width:0;margin:0;padding:12px;border:0;border-radius:12px;background:#fff;font-size:13px;line-height:22px;color:#242424;overflow-wrap:anywhere;}
+body .workspace-product .scope-choice-list > label:has(input:checked) {background:#e9e9e9;}
+body .workspace-product .scope-choice-list input[type=checkbox] {flex:0 0 auto;}
+body .workspace-product .scope-choice-list small {display:block;}
+body .workspace-product .fund-scope-workspace :is(p,small),body .workspace-product .fund-scope-reading p {font-size:13px;line-height:22px;color:#737373;overflow-wrap:anywhere;}
+body .workspace-product .fund-scope-workspace :is(h4,h5),body .workspace-product .fund-scope-reading h4 {margin:0 0 16px;font-size:14px;line-height:22px;color:#242424;overflow-wrap:anywhere;}
+body .workspace-product .fund-scope-workspace :is(section.scope-preview,section.scope-recovery) {margin:24px 0;padding:20px;border:0;border-radius:12px;background:#fff;box-shadow:none;min-width:0;}
+body .workspace-product .scope-preview-groups {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
+body .workspace-product .fund-scope-workspace .workspace-record-fields,body .workspace-product .fund-scope-reading .workspace-record-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0;}
+body .workspace-product :is(.fund-scope-workspace,.fund-scope-reading) .workspace-record-fields > div {min-width:0;padding:0;border:0;margin:0;}
+body .workspace-product :is(.fund-scope-workspace,.fund-scope-reading) .workspace-record-fields :is(dt,dd) {float:none;width:auto;margin:0;text-align:left;overflow-wrap:anywhere;}
+body .workspace-product :is(.fund-scope-workspace,.fund-scope-reading) .workspace-record-fields dt {font-size:12px;line-height:20px;color:#737373;}
+body .workspace-product :is(.fund-scope-workspace,.fund-scope-reading) .workspace-record-fields dd {font-size:14px;line-height:22px;color:#242424;}
+body .workspace-product section.fund-scope-reading {margin:24px 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;min-width:0;}
+body .workspace-product .fund-scope-holdings {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
+body .workspace-product .fund-scope-holdings > article {margin:16px 0;padding:16px;border:0;border-radius:12px;background:#fff;min-width:0;}
+body .workspace-product .fund-scope-reading details {margin:16px 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;min-width:0;}
+body .workspace-product .fund-scope-reading summary {font-size:13px;font-weight:400;color:#737373;}
+body .workspace-product .fund-scope-reading pre {max-width:100%;max-height:360px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;}
+body .workspace-product .scope-feedback {min-height:44px;}
+@media(max-width:600px){body .workspace-product :is(.scope-choice-list,.scope-preview-groups,.fund-scope-holdings) {grid-template-columns:minmax(0,1fr);}body .workspace-product .fund-scope-workspace .workspace-record-fields,body .workspace-product .fund-scope-reading .workspace-record-fields {grid-template-columns:minmax(0,1fr);}}
+
+body .workspace-product .fund-scope-workspace .scope-choice-list input[type=checkbox] {align-self:flex-start;margin:2px 0 0;}
+body .workspace-product .scope-choice-list > label > span {flex:1;min-width:0;}

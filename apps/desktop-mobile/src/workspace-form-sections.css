@@ -1,0 +1,26 @@
+body .workspace-product .workspace-form-layout .workspace-form-section {margin:var(--section-gap,28px) 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;min-width:0;}
+body .workspace-product .workspace-form-section > h4 {margin:0 0 var(--section-heading-gap,12px);font-size:15px;line-height:22px;color:#242424;}
+.workspace-form-section > .workspace-form-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--related-gap,16px) 24px;min-width:0;}
+body .workspace-product .workspace-form-fields > label {display:grid;align-content:start;gap:8px;margin:0;min-width:0;}
+.workspace-form-fields > :where(p,div,dl,details,fieldset,section,h4) {grid-column:1/-1;min-width:0;}
+/* Native date editors have an intrinsic height; keep peer fields aligned. */
+body .workspace-product .workspace-form-fields :is(input[type=date],input[type=time],input[type=datetime-local]) {height:var(--form-field-height,38px);}
+body .workspace-product .workspace-form-fields label:has(>input[type=checkbox]) {display:flex;align-items:center;grid-column:1/-1;gap:8px;}
+body .workspace-product .workspace-form-fields :is(input,select,textarea):not([type=checkbox]):not([type=radio]) {box-sizing:border-box;min-width:0;width:100%;border:0;border-radius:10px;padding:calc((var(--form-field-height,38px) - 20px)/2) 12px;background:#f1f1f1;color:#242424;font:inherit;font-size:14px;line-height:20px;}
+body .workspace-product .workspace-form-fields select {height:var(--form-field-height,38px);padding-block:8px;}
+body .workspace-product .workspace-form-fields textarea {min-height:96px;resize:vertical;}
+body .workspace-product .workspace-form-fields fieldset {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0;padding:16px;border:0;border-radius:12px;background:#f7f7f7;min-width:0;}
+body .workspace-product .workspace-form-fields fieldset > :where(legend,p) {grid-column:1/-1;}
+body .workspace-product .workspace-form-fields fieldset label {display:grid;align-content:start;gap:8px;margin:0;min-width:0;}
+@media(max-width:600px){
+ .workspace-form-section > .workspace-form-fields {grid-template-columns:minmax(0,1fr);gap:var(--related-gap,16px);}
+ body .workspace-product .workspace-form-fields fieldset {grid-template-columns:minmax(0,1fr);}
+ body .workspace-product .workspace-form-layout .workspace-form-section {margin-block:var(--section-gap,28px);}
+}
+
+/* Adaptive selects use the same field surface as native inputs in every form. */
+body .workspace-product .workspace-form-layout .workspace-form-fields .research-choice-trigger {box-sizing:border-box;width:100%;height:auto;min-height:var(--form-field-height,38px);padding:calc((var(--form-field-height,38px) - 20px)/2) 12px;border:0;border-radius:10px;background:#f1f1f1;color:#242424;font:inherit;font-size:14px;line-height:20px;}
+
+body .workspace-product .workspace-form-layout .workspace-form-section-heading {display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0;margin:0 0 var(--section-heading-gap,12px);padding:0;border:0;background:transparent;box-shadow:none;}
+body .workspace-product .workspace-form-layout .workspace-form-section-heading > h4 {margin:0;min-width:0;font-size:15px;line-height:22px;color:#242424;}
+body .workspace-product .workspace-form-layout .workspace-form-section > .workspace-form-section-heading > .workspace-form-actions {display:flex;flex:0 0 auto;width:auto;gap:10px;margin:0;}

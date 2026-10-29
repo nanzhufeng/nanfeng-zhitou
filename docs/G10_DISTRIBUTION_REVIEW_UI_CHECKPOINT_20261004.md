@@ -1,0 +1,19 @@
+# G10 独立权益审阅入口交互检查点
+
+2026-10-04；唯一串行编码者01a104d2-4529-7802-99cf-4a2e80888115，原主线01a08ba0-6c5c-7be1-939c-23b22d970eac。ready后真实env模型门禁exit0/targetVerified=true双方gpt-6.1-sol/medium，App阶段重核。MC-00/04/05/12/13，完整G01–G24及原24行保留，尚非完整G10。
+
+现有FundOriginalArchive→FundDistributionReview预览分别显示实际fee/tax日期、原件披露与prepared审阅知识时点；零成本明确未发生扣费/扣税，不造日期。子权益dirty/locked使父ResearchOriginalForm整个fieldset和document readers禁用；父formDirty/prepared/documentBusy继续阻止子。正常prepare→人工勾选confirm→receipt清草稿→history；失联禁重复提交保输入，唯一receipt_id/原件SHA/identity/rights/statement完全匹配才解除锁定；完整history缺本次ID保输入并要求重新人工勾选。普通手工summary按钮显式v4，说明改独立权益口径；无范围v2/旧Frozen v3保。
+
+新公开交互合同用真实Native actual-03的publication/document值，列表/prepare/confirm/history响应及原件传输metadata是明确隔离IPC夹具，不冒新Native收据。red01五合同2绿3红/5987ms：缺实际日期、零文案、父表单可编辑；green01余父测试漏HTML fieldset继承禁用，修正有效禁用断言不改生产例外。adjacent01新入口5+原归档5合10/10零skip/11634.64ms；失联wrong owner/SHA/statement/rights/duplicate继续锁，exact publication解锁submit恰1；wrong receipt无本次ID保原输入，父子公开表单互斥。
+
+pages01新v4完整refs合同+入口/PortfolioReturnsActivityCash/MeetingLifecycleReceipt/MeetingReturnLookup/meetingWorkflowRead合27/27零skip/21008.03ms。v4预览每份同源Native refs展示，声明提交精确列表，缺列表拒且没有publish调用；旧v3现金和会议Frozen fixture保留，不全局改v4。InvestmentWorkspace首workspace01 99/100：旧抄录测试按checkbox位置误勾新增原件关联选项；改末两本人审阅框后workspace02仍99/100，fixture未实现当前fund_file_match/by_id。补精确profile/raw/file_id断言、完整fund_lookup响应，不改生产校验；workspace03 100/100零skip/10770.22ms，失败日志保。tsc01exit0。
+
+新普通App scripts/app.ps1 -Mode release exit0/Rust18.34s，固定D缓存、构建前C49.25GB/D422.41GB且目标无进程。789源码inputs前后零差，EXE24C4C86FF1BA44D4AF82BD9562BA5BB95A554174CEC6273E8BF413294ACE7914/resources6D2FC6B16CBAFDBF7BE1C4099788E05C195A96EF4B126BF1E1D65192C25A1495。6097候选150524/title南枫智投·普通候选/Respondingtrue/window96481498/helper136508/window0/finally停止监听0。仅新源码普通隔离启动，不冒本人金融GUI、新Key、安装签名发布。OpenSSL缺PDB LNK4099 warning未阻构建。
+
+起始1202 WIP保，新增测试后1203，新检查点会再增1。三入口before-doc基线1006005/174301/171277，startup在产品修改后/首文档修改前，不冒产品启动快照。旧UI26仅CurrencySummaryPanel/FundOriginalArchive/FundDistributionReview三有意差，旧Native19零差、cost21三及older原允许差保持，25保护330正式零差。新audit entries核新基线及旧1004982/173108/170469、1003827/171915/169615、1002446/170618/168733、1001101/169398/167927、999550/168046/167021，更早由原entries核；旧单g10-reinvestment-v2-adjacent.log SHA119cefea…未恢复，historicalLogProtectionPassed=false/singleLogKnownExceptionAuthorized=true只限定该事故，不重采旧manifest不冒恢复。
+
+下一必要v4普通query与真实Native无权益空Input兼容：源码首页/手工/收益均v4，workspace已跑正常范围选择但未逐项策略断言；合法空Input能算0但缺实际Native/UI零权益样本，不拿旧v3fixture冒。完整refs提交/缺refs拒和旧v3页面回放本轮已验，不重跑Native或31配置。随后直接最大金融主能力：任意重复同类实际费税/冲销更正完整独立事件合同→Core/Storage/Native/原UI/App纵向，继续双端转移、定存实际本金到账利息、证券fund_contribution_legs/allocate和additive/general mixed/原24行，不因更细篡改枚举或设置边角延长。prepare响应owner与原件scope.owner尚未UI显式绑定；catalog/fund/rights须必要实际wire安全合同，v6端点status/整数/身份-prefix/重复消费尚未穷尽，不冒已验。
+
+最后产品阶段context_gate55.74%，测试/build全终态无ownedApp/helper；后续静态58.98%，70前唯一同原主线实际模型后继ready后继续，不因rawTokens。所有shell显式真实checkout或apps/desktop-mobile，projectless仅容器；手工apply_patch，禁父Git/subagent/并行coder/worktree/reset/clean/复制缓存。固定D缓存/cargo.ps1/jobs1/stack8388608/testthreads1/真实taskArgs/LASTEXITCODE/finally；Node2048单进程concurrency1，内存/timeout停止；所有环境禁connectedAndroidTest。原主线只读协调，任务消息不授权回复。
+
+G03新KeyWindows8 P0禁旧A-B/旧B/清910/明文Sessionfallback，922/910和873未归属不当容量满可删。真实资料许可准确率/独立可信锚/本人GUI/newKey/安装签名发布具体缺层只暂跳对应层，不停授权工程不冒总完成；房产私募保险Bible首版不做。

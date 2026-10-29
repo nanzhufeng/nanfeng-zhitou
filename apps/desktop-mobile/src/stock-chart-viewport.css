@@ -1,0 +1,6 @@
+.stock-price-plot{touch-action:pan-y;user-select:none;-webkit-user-select:none;outline:none;}
+.stock-price-plot:focus-visible{box-shadow:0 2px 0 #cbd5df;}
+/* This contextual overlay needs an opaque surface to keep candles out of its label. */
+body .investment-workspace.workspace-product .stock-price-plot>button.stock-chart-reset{position:absolute;top:4px;right:4px;display:flex;align-items:center;gap:4px;min-height:32px;padding:4px 8px;border:0;border-radius:8px;background:#f4f6f8!important;color:#647486;font-size:11px;}
+.stock-chart-reset .workspace-icon{width:14px;height:14px;}
+@media(pointer:coarse){body .investment-workspace.workspace-product .stock-price-plot>button.stock-chart-reset{min-height:44px;}}

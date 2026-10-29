@@ -1,0 +1,8 @@
+body .workspace-product .fund-manual-workspace {margin:24px 0;padding:0;border:0;border-radius:0;background:transparent;min-width:0;}
+body .workspace-product .fund-manual-workspace > summary {min-height:44px;font-size:15px;line-height:24px;padding:10px 0;}
+body .workspace-product .fund-manual-controller[hidden] {display:none;}
+body .workspace-product .fund-manual-workspace :is(p,small) {font-size:13px;line-height:22px;color:#737373;overflow-wrap:anywhere;}
+body .workspace-product .fund-manual-workspace .workspace-form-fields > p {grid-column:1/-1;margin:0;}
+body .workspace-product .fund-manual-workspace .workspace-form-fields :is(input,select):not([type=checkbox]) {height:var(--form-field-height,38px);}
+body .workspace-product .fund-manual-workspace .workspace-form-actions {margin:16px 0;}
+body .workspace-product .fund-manual-workspace .fund-manual-source-identifiers {margin:20px 0;}

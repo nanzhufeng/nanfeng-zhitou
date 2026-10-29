@@ -1,0 +1,37 @@
+# G16冻结汇总、分红现金与净资产历史反馈隐私
+
+2026-10-05；唯一串行执行者01a10840-e951-7f02-8cde-f60dd8dde977，原主线01a08ba0-6c5c-7be1-939c-23b22d970eac。启动fund-link ready=true，真实env双ID模型校验和构建前校验exit0/targetVerified，双方actual gpt-6.1-sol/medium。前任31新证据零差，656prior仅继承明示差异。MC-00/05/06/09/10/12/13；Storage拥有冻结历史反馈，Ledger拥有金融操作，Identity保持授权，原CurrencySummaryPanel消费反馈。完整G01–G24未完成。
+
+完整读两前任检查点、24索引和原24第7节，MC分段；三大入口仅byte0约5KB读取，1024058/194804/186184全bytes保。真实checkout所有shell显式workdir，单串行、无subagent/worktree/reset/clean/缓存复制；源码/测试/临时脚本/文档手工apply_patch。接管1331WIP，源码后1333、文档后1334原路径全保。不依Git旧基线覆盖WIP。
+
+## 正常组合、栈溢出与真实隐私红灯
+
+新identity_summary_readback_privacy_tests.rs沿原Runtime/内存Keys/setup：合成USD账户20000、SYN买100份价格100/费用10的原Ledger金融预览确认作为前置；本人公开CorporateSourcePrepare/Finish保存完整合成分红原件→CorporateApplicationPrepare/Finish人工权益→Ledger实际现金100来源→公开DividendReceiptView/Prepare/Finish本人明确来源关联→SummaryRead→带expected_net_worth同源资产/净资产SummaryFreeze→SummaryHistory→锁拒读→Offline重开历史完整等值及DividendReceiptRead完整等值。缺行情使资产总额与净资产保持Unknown；不捏造真实行情、机构原件、完整收益或本人GUI。不是全链所有前置金融写入都通过IPC。
+
+red01/02为新夹具字段、缺import及Rust借用编译失败，不是产品红。red03/04/05正常链真实0xc00000fd栈溢出，阶段标记确认公开CorporateApplicationPrepare；原dividend_receipt_native_identity_two_phase_recovery_and_readonly相邻before01同条件也栈溢出，不是新夹具独有。维持8MiB栈，没有扩上限。
+
+最小原责任模块栈修复：ledger::execute_dividend共享七个CorporateApplication/DividendReceipt处理操作，原execute_context也委托；Identity沿现有act_narrow_finance分派模式使用同一helper。门禁、身份、readonly、预览确认、一次token及存储规则不改。新正常组合随后走通。
+
+仅INSERT一条新financial_summary_snapshots坏Frozen历史，新id，created_ms设synthetic-private-summary-C:/private/token-account；原immutable triggers/schema、所有者、金融规则不改，不改旧历史。公开SummaryHistory真实Err；red06隐私assert确实回显私密路径/i64/真实行列，0/1零ignored0.59s。只此公开历史分支独立红；load_frozen等共享审计消费者未分别public red，不冒穷尽。
+
+隐私assert前原/新坏body与sha256全bytes核对，全部用户表逐列SQLite ValueRef含Blob全部字节、文本、数值/空值等值，仅增加新坏快照。无删除、替换、明文fallback。
+
+## 反馈修复与当前证据
+
+只financial_summary冻结Frozen三个from_slice位置（audit_snapshot/load_frozen/summary_history）复用既有parser_feedback::readback固定说明与实际行列。不改body/hash/version/owner/seed/原金融重放。native01为1/1零ignored0.60s；原分红身份/两阶段/重试/只读/重开adjacent01为1/1零ignored0.51s。
+
+actual01/binding只从native01原log提正常SummaryRead/SummaryHistory/DividendReceiptSaved及一个实际公开Err，不手造DTO。原CurrencySummaryPanel正常实际历史→人工FX理由草稿→两次人工读取实际坏错误，exact request/deepEqual，已知冻结净资产与草稿保，status原安全错误，无私密值/坏版本/可用冻结保存，无自动retry/write。ui01专属1/1零skip46.3047ms，相邻原FrozenNetWorthNative及DividendReceiptPanel共5/5，整组6/6零skip15144.9309ms；tsc01 exit0。不是视觉QA、全分红/汇总表单wire或本人金融GUI。功能审阅summary_history_feedback_privacy原入口去留/理由，无新常驻按键。
+
+全新before-g16-summary-01为855inputs；目标EXE零运行，C37720596480/D414031593472bytes余量，CARGO_TARGET_DIR空，经app/cargo复用D:/CodexBuildCache/nanfeng-zhitou-target，jobs1/stack8388608/testthreads1。app.ps1 -Mode release成功、Rust1m10s/exit0，原OpenSSL warning保。binding855逐项零差；EXE01B317B32AEA2DEF21E1CA01F944FA36BC4920DCE1469872CE16095E8814DA85，resourcesE1F1E15840563F6CD9535C06D477AC3360158BF3535EF3A80DE6C08EA45268F0。6134/PID132560/window175768140实际“南枫智投 · 普通候选”Responding=true，helper145628/window0/finallyStopped=true/listeners0。仅普通隔离启动，不是newKey/异机/本人金融GUI/安装升级/生产签名。源码/测试改变后全新before，不复用855。
+
+Node2048/concurrency1单组，没触内存timeout。protect01四个源差异限定，identity/ledger逐bytes原代码证明当时pending；protect02已在内存仅还原本轮明确helper、分派、include、三个反馈、catalog后逐bytes/hash匹配前任853inputs，完成原源码外侧保全。不用Git旧baseline覆盖任何WIP。三入口全bytes、25保护、330正式metadata和1331WIP原路径保持。旧唯一g10-reinvestment-v2-adjacent.log事故仍historicalLogProtectionPassed=false/singleLogKnownExceptionAuthorized=true，不改旧manifest/log、不冒恢复。
+
+普通App后阶段变化context57.28停止全部产品操作，仅静态收口并唯一同模型后继，不因rawTokens派发。后继须先等.runtime/g16-summary-handoff-ready-01.json ready=true，再真实env双ID模型exit0/targetVerified，python -X utf8 .runtime/g16-summary-audit.py verify。
+
+## 下一主要范围
+
+继续G16完整系统隐私和全部G01–G24，不能以本检查点或局部green结束。不要重复本轮坏created_ms、fund_links、独立模板、三archive policy、worker任务恢复/pipe反馈、月会卖后/link、决定复盘、researchkind、基金券商现金坏历史/数据库健康绿色微枚举。
+
+dividend_cash_receipts原Receipt/ActionRequest从Value和来源raw回读仍未公开坏历史验收；本轮正常组合不能当它们已脱敏。其他workspace_preferences/fund_account_cash/sync_notes/review/holding/identity_workspace也是未闭合候选。production panic默认hook/stderr、完整IPC命令panic/异常、其他worker/既有日志仍未闭合；serde历史反馈/recognizer注入不证明生产日志隐私。先完整正常公开组合与实际public red，再原模块最小修复，不静态批改ResearchReport/Request缓存或cfg/test清单。禁全局panic hook掩事实、删旧log、删除成功stdout业务协议或本人明确DOM原件。
+
+G16覆盖后按最新24索引选较大未闭合正常客户端能力，不重做已绿G01/G08/G10/G11/G12/G13/G18/G19/G15HTTP/G20/G21工程。G03Windows新Key错误8仍P0，禁旧A/B四探针循环/清910/明文fallback，922/910与873归属未证。真实Endpoint/金融资料/许可/准确率/本人GUI/独立可信锚/newKey异机/生产签名仅阻具体层。G23V10独立后置、房产私募保险首版不做，永久禁connected*AndroidTest。原主线只读协调，任务消息不授权回信。

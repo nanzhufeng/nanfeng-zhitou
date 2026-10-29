@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import {test,after} from 'node:test';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {Window} from 'happy-dom';
+import {createServer} from 'vite';
+const window=new Window({url:'http://fixture.local.invalid',settings:{enableJavaScriptEvaluation:false,disableJavaScriptFileLoading:true,disableCSSFileLoading:true,enableImageFileLoading:false}});
+for(const name of ['window','document','HTMLElement','HTMLInputElement','HTMLTextAreaElement','HTMLSelectElement','Event','Node'])globalThis[name]=name==='window'?window:window[name];globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+const {createElement,act}=await import('react'),{createRoot}=await import('react-dom/client');
+const server=await createServer({server:{middlewareMode:true,watch:null},appType:'custom'});after(async()=>{await server.close();await window.happyDOM.close()});
+const {validatePdfScan,validatePdfCropRequest,inversePdfBounds,ResearchPdfScanContext,PDF_SCAN_CROP_VERSION,PDF_SCAN_PREVIEW_VERSION}=await server.ssrLoadModule('/src/researchPdfScan.ts');
+const {ResearchOriginalForm}=await server.ssrLoadModule('/src/ResearchOriginalForm.tsx'),{readOriginalFile,prepareOriginalDraft}=await server.ssrLoadModule('/src/researchOriginalDraft.ts');
+const sha=x=>createHash('sha256').update(x).digest('hex'),raw=Buffer.from('%PDF-1.7 synthetic frozen UI envelope; no render proof');
+const original=JSON.parse(readFileSync('../../.runtime/g11-crop-native-snapshots.json','utf8'))[0].original,e=structuredClone(original.archive_extraction);e.image_ocr.reviewed=false;e.image_ocr.candidate_id='a'.repeat(32);
+const processing=e.image_ocr.processing,cropbox=[10000,30000,810500,255500],c={number:1,crop_bounds:processing.crop_bounds,rotation_quarters:processing.rotation_quarters,scale_divisor:processing.scale_divisor};
+const page={number:1,crop_box_millipoints:cropbox,rotation_quarters:0,kind:'ocr_text',text:e.text,render_png:original.document,render_sha256:original.document_sha256,render_width:1601,render_height:451,processed_width:processing.processed_width,processed_height:processing.processed_height,crop_processing:c,extraction:e,pdf_bounds:e.image_ocr.words.map(w=>inversePdfBounds(cropbox,0,[1601,451],w.bounds))};
+const snapshot={format:'pdf',parser_version:PDF_SCAN_CROP_VERSION,text:e.text,text_sha256:e.text_sha256,paragraphs:[],pages:[{number:1,byte_start:0,byte_end:Buffer.byteLength(e.text)}],pdf_scan:{candidate_id:'a'.repeat(32),original_sha256:sha(raw),plan_version:'pdfjs-6.3.289-scan-plan-v1',worker_version:'windows-pdf-scan-crop-worker-v3',language:'zh-Hans-CN',processing:{rotation_quarters:0,scale_divisor:1},reviewed:false,pages:[page]}};
+const preview=structuredClone(snapshot);preview.parser_version=PDF_SCAN_PREVIEW_VERSION;preview.pdf_scan.worker_version='windows-pdf-scan-preview-worker-v1';preview.text='';preview.text_sha256=sha('');preview.pages[0].byte_end=0;const pp=preview.pdf_scan.pages[0];pp.kind='scan_preview';pp.text='';pp.extraction=null;pp.pdf_bounds=[];pp.processed_width=0;pp.processed_height=0;delete pp.crop_processing;
+test('preview never prepares an Original and legal alternate ROI is rejected at the public file request boundary',async()=>{
+ assert.deepEqual(await validatePdfScan(raw,preview,false),preview);await assert.rejects(validatePdfScan(raw,preview,true));
+ await assert.rejects(prepareOriginalDraft({sourceKind:'archive',source:'synthetic',publishedUtc:'1990-01-01T00:00',text:'',archive:{document:Array.from(raw),extraction:preview}},{owner:'1'.repeat(32),catalog:'2'.repeat(32),entity:'3'.repeat(32)},'f'.repeat(32),Date.now()));
+ const empty=structuredClone(snapshot);empty.text='';empty.text_sha256=sha('');empty.pages[0].byte_end=0;const p=empty.pdf_scan.pages[0];p.kind='ocr_complete_empty';p.text='';p.extraction=null;p.pdf_bounds=[];
+ const wrong=structuredClone(empty);wrong.pdf_scan.pages[0].crop_processing.crop_bounds[0]+=1;await validatePdfScan(raw,wrong,false);
+ const file={name:'synthetic.pdf',size:raw.length,arrayBuffer:async()=>raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength)},scope={owner:'1'.repeat(32),catalog:'2'.repeat(32),entity:'3'.repeat(32)};
+ await assert.rejects(readOriginalFile(file,undefined,{recognize:async()=>wrong,scope,language:'zh-Hans-CN',processing:{rotation_quarters:0,scale_divisor:1},cropPages:[c]}));
+ for(const bad of [[c,c],[{...c,number:0}],[{...c,crop_bounds:[0,0,1602,451]}]]){if(bad.length===1&&bad[0].crop_bounds[2]===1602)continue;assert.throws(()=>validatePdfCropRequest(bad));}
+});
+test('actual page preview precedes OCR, has editable defaults and orange contour; parameters and scope clear authority and reject late OCR',async()=>{
+ const host=document.createElement('div');document.body.append(host);const root=createRoot(host);let authority=false,calls=[],resolve;
+ const props={scope:{owner:'1'.repeat(32),catalog:'2'.repeat(32),entity:'3'.repeat(32)},disabled:false,onEdit:()=>authority=false,onPrepared:()=>assert.fail('must not auto-prepare')};
+ const recognize=async(bytes,scope,language,processing,automatic,crops,isPreview)=>{calls.push({processing,automatic,crops,isPreview});if(isPreview)return structuredClone(preview);return new Promise(r=>resolve=r)};
+ const render=()=>act(async()=>root.render(createElement(ResearchPdfScanContext.Provider,{value:recognize},createElement(ResearchOriginalForm,props))));
+ const change=async(label,value)=>act(async()=>{const input=host.querySelector(`[aria-label="${label}"]`);assert.ok(input,label);if(input instanceof window.HTMLInputElement){Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set.call(input,value);input.dispatchEvent(new window.Event('input',{bubbles:true}));input.dispatchEvent(new window.Event('change',{bubbles:true}));}else{input.value=value;input.dispatchEvent(new window.Event('change',{bubbles:true}))}});
+ const idle=async()=>{for(let i=0;i<100&&host.querySelector('fieldset').disabled;i++)await act(async()=>new Promise(r=>setTimeout(r,10)));assert.equal(host.querySelector('fieldset').disabled,false)};
+ const file=async()=>{await act(async()=>{const input=host.querySelector('[aria-label="选择本地原报告文件"]');Object.defineProperty(input,'files',{configurable:true,value:[new File([raw],'synthetic.pdf')]});input.dispatchEvent(new window.Event('change',{bubbles:true}));});await idle()};
+ try{await render();await change('PDF读取方式','scan');assert.equal(host.querySelector('[aria-label="扫描PDF裁切方式"]').value,'none');await change('扫描PDF裁切方式','pages');await file();assert.equal(calls.length,1);assert.equal(calls[0].isPreview,true);assert.equal(host.querySelector('[aria-label="扫描PDF方向方式"]'),null);assert.equal(host.querySelector('[aria-label="PDF页 1 裁切右"]').value,'1601');assert.equal(host.querySelector('[aria-label="PDF页 1 裁切下"]').value,'451');assert.equal(host.querySelector('img[alt="PDF页 1 裁切前完整渲染图"]')!==null,true);assert.equal(host.querySelector('[aria-label="PDF页 1 本人裁切框"] rect').getAttribute('stroke'),'var(--nf-accent)');assert.equal(host.querySelector('[aria-label="本人已核对扫描PDF候选"]'),null);
+ for(const [label,value]of [['左','100'],['上','70'],['右','1501'],['下','411']])await change(`PDF页 1 裁切${label}`,value);await change('PDF页 1 裁切缩小','2');await act(async()=>host.querySelector('button').click());for(let i=0;i<100&&calls.length<2;i++)await act(async()=>new Promise(r=>setTimeout(r,10)));assert.deepEqual(calls[1].crops,[c]);await act(async()=>resolve(structuredClone(snapshot)));await idle();assert.equal(host.querySelector('[aria-label="本人已核对扫描PDF候选"]').checked,false);
+ authority=true;await change('PDF页 1 裁切左','101');assert.equal(authority,false);assert.equal(host.querySelector('[aria-label="本人已核对扫描PDF候选"]'),null);assert.ok(host.querySelector('[aria-label="扫描PDF逐页裁切编辑"]'));
+ await change('PDF页 1 裁切左','100');await act(async()=>host.querySelector('button').click());for(let i=0;i<100&&calls.length<3;i++)await act(async()=>new Promise(r=>setTimeout(r,10)));assert.equal(calls.length,3);props.scope={...props.scope,entity:'4'.repeat(32)};await render();await act(async()=>resolve(structuredClone(snapshot)));assert.equal(host.querySelector('[aria-label="扫描PDF逐页裁切编辑"]'),null);assert.equal(host.querySelector('[aria-label="本人已核对扫描PDF候选"]'),null);
+ }finally{await act(async()=>root.unmount());host.remove()}
+});

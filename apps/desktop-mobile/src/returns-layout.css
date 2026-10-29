@@ -1,0 +1,26 @@
+body .workspace-product details.returns-workspace {margin:24px 0;padding:20px;border:0;border-radius:12px;background:#f7f7f7;box-shadow:none;min-width:0;}
+body .workspace-product .returns-workspace > summary {font-size:15px;font-weight:400;color:#242424;}
+body .workspace-product .returns-workspace :is(p,small),body .workspace-product .return-result-read :is(p,small) {font-size:13px;line-height:22px;color:#737373;overflow-wrap:anywhere;}
+body .workspace-product .returns-workspace :is(h3,h4),body .workspace-product .return-result-read :is(h3,h4) {margin:0 0 16px;font-size:15px;line-height:24px;color:#242424;overflow-wrap:anywhere;}
+body .workspace-product .returns-workspace .workspace-form-section {margin:24px 0 0;padding:0;border:0;border-radius:0;background:transparent;}
+body .workspace-product .returns-workspace .workspace-form-fields > label:only-child {grid-column:1/-1;}
+body .workspace-product .returns-workspace .workspace-form-actions {margin:16px 0;}
+body .workspace-product .returns-workspace .workspace-form-actions > button {min-height:var(--form-control-height);margin:0;padding:8px 14px;border:0;border-radius:10px;background:#ededed;color:#242424;font-size:13px;line-height:20px;font-weight:400;box-shadow:none;}
+body .workspace-product .returns-workspace fieldset.return-flow-review {display:block;margin:24px 0;padding:16px;border:0;border-radius:12px;background:#fff;min-width:0;}
+body .workspace-product .return-flow-review legend {padding:0 0 12px;font-size:14px;line-height:22px;color:#242424;}
+body .workspace-product .returns-workspace details,body .workspace-product .return-result-read details {margin:16px 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;min-width:0;}
+body .workspace-product .returns-workspace details summary,body .workspace-product .return-result-read summary {font-size:13px;font-weight:400;color:#737373;}
+body .workspace-product :is(.returns-workspace,.return-result-read) .workspace-record-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0;}
+body .workspace-product :is(.returns-workspace,.return-result-read) .workspace-record-fields > div {min-width:0;margin:0;padding:0;border:0;}
+body .workspace-product :is(.returns-workspace,.return-result-read) .workspace-record-fields :is(dt,dd) {float:none;width:auto;margin:0;text-align:left;overflow-wrap:anywhere;}
+body .workspace-product :is(.returns-workspace,.return-result-read) .workspace-record-fields dt {font-size:12px;line-height:20px;color:#737373;}
+body .workspace-product :is(.returns-workspace,.return-result-read) .workspace-record-fields dd {font-size:14px;line-height:22px;color:#242424;}
+body .workspace-product section.return-result-read,body .workspace-product .returns-workspace section.return-coverage-review {margin:24px 0;padding:20px;border:0;border-radius:12px;background:#fff;box-shadow:none;min-width:0;}
+body .workspace-product .return-fee-read {margin:16px 0;padding:16px;border:0;border-radius:12px;background:#f7f7f7;min-width:0;}
+body .workspace-product .returns-workspace details.return-frozen-record {margin:24px 0;padding:16px;border:0;border-radius:12px;background:#fff;box-shadow:none;}
+body .workspace-product .return-frozen-record section.return-result-read {margin:20px 0;padding:0;border-radius:0;background:transparent;}
+body .workspace-product :is(.returns-workspace,.return-result-read) pre {max-width:100%;max-height:360px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;}
+body .workspace-product .return-feedback {min-height:44px;}
+@media(max-width:600px){body .workspace-product :is(.returns-workspace,.return-result-read) .workspace-record-fields {grid-template-columns:minmax(0,1fr);}}
+
+body .workspace-product .returns-workspace section[aria-label^="非零转账费税"],body .workspace-product :is(.returns-workspace,.return-result-read) section[aria-label="券商收入分类边界"] {margin:20px 0;padding:16px;border:0;border-radius:12px;background:#f7f7f7;box-shadow:none;min-width:0;}

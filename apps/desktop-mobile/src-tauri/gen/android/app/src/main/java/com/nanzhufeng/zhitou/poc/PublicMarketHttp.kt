@@ -1,0 +1,63 @@
+package com.nanzhufeng.zhitou.poc
+
+import app.tauri.annotation.InvokeArg
+import app.tauri.plugin.JSObject
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.Dns
+import okhttp3.CookieJar
+import java.net.InetAddress
+import java.net.Inet4Address
+import java.util.concurrent.TimeUnit
+import java.net.URI
+import java.io.ByteArrayOutputStream
+
+@InvokeArg class PublicMarketArgs { var url: String = "" }
+/** Public GET only. No cookies, account headers, configurable host or redirects. */
+object PublicMarketHttp {
+ // Use the existing OkHttp dependency. Some mobile networks advertise IPv6
+ // without a working route. Retain both families, with IPv4 attempted first;
+ // hostname, SNI and the platform certificate verifier remain unchanged.
+ private val client = OkHttpClient.Builder()
+  .dns(object: Dns { override fun lookup(hostname: String): List<InetAddress> = Dns.SYSTEM.lookup(hostname).sortedBy { if(it is Inet4Address) 0 else 1 } })
+  .cookieJar(CookieJar.NO_COOKIES)
+  .followRedirects(false).followSslRedirects(false)
+  .connectTimeout(5, TimeUnit.SECONDS).readTimeout(10, TimeUnit.SECONDS)
+  .callTimeout(15, TimeUnit.SECONDS).build()
+
+ fun get(args: PublicMarketArgs): JSObject {
+  val uri=URI(args.url)
+  require(uri.scheme=="https" && uri.userInfo==null && uri.fragment==null && uri.port==-1)
+  require(when(uri.host){
+   "fred.stlouisfed.org" -> uri.path=="/graph/fredgraph.csv" && uri.rawQuery in setOf("id=DGS2,DGS10","id=BAMLH0A0HYM2")
+   "www.cboe.com" -> uri.path=="/markets/us/options/market-statistics/daily" && uri.rawQuery==null
+   "home.treasury.gov" -> Regex("/resource-center/data-chart-center/interest-rates/daily-treasury-rates\\.csv/(199[0-9]|20[0-9]{2}|2100)/all").matches(uri.path)
+   "fund.eastmoney.com" -> Regex("/pingzhongdata/[0-9]{6}\\.js").matches(uri.path) && uri.rawQuery==null
+   "searchapi.eastmoney.com" -> uri.path=="/api/suggest/get"
+   "push2.eastmoney.com" -> uri.path=="/api/qt/clist/get"
+   "vip.stock.finance.sina.com.cn" -> uri.path in setOf("/quotes_service/api/json_v2.php/Market_Center.getHQNodeData","/quotes_service/api/json_v2.php/Market_Center.getHKStockData","/q/view/newSinaHy.php")
+   "stock.finance.sina.com.cn" -> uri.rawPath=="/usstock/api/jsonp.php/var%20rank=/US_CategoryService.getList"
+   "qt.gtimg.cn" -> uri.path=="/q=" || uri.path.startsWith("/q=")
+   "query1.finance.yahoo.com" -> uri.path.startsWith("/v8/finance/chart/")
+   "ifzq.gtimg.cn" -> uri.path=="/appstock/app/kline/mkline"
+   "web.ifzq.gtimg.cn" -> uri.path in setOf("/appstock/app/fqkline/get","/appstock/app/usfqkline/get","/appstock/app/minute/query","/appstock/app/UsMinute/query")
+   "cdn-api.cboe.com" -> uri.path in setOf("/api/global/us_indices/daily_prices/VIX_History.csv","/api/global/us_indices/daily_prices/VXN_History.csv")
+   else -> false
+  })
+  val request=Request.Builder().url(args.url)
+   .header("User-Agent",if(uri.host=="fred.stlouisfed.org") "NanfengZhitou/0.1" else "Mozilla/5.0 NanfengZhitou/0.1")
+  if(uri.host!="fred.stlouisfed.org")request.header("Accept-Encoding","identity")
+  else request.header("Accept","*/*")
+  if(uri.host.endsWith(".sina.com.cn"))request.header("Referer","https://finance.sina.com.cn/")
+  client.newCall(request.build()).execute().use{response ->
+   if(response.code!=200)return JSObject().apply{put("status",response.code);put("body","")}
+   val body=requireNotNull(response.body)
+   val bytes=ByteArrayOutputStream();val buffer=ByteArray(8192)
+   body.byteStream().use{stream->while(true){val n=stream.read(buffer);if(n<0)break;require(bytes.size()+n<=1048576);bytes.write(buffer,0,n)}}
+   require(bytes.size()>0)
+   val contentType=response.header("Content-Type").orEmpty().lowercase()
+   val charset=if(uri.host=="qt.gtimg.cn"||contentType.contains("charset=gbk")||contentType.contains("charset=gb2312"))charset("GB18030") else Charsets.UTF_8
+   return JSObject().apply{put("status",200);put("body",String(bytes.toByteArray(),charset))}
+  }
+ }
+}

@@ -1,0 +1,59 @@
+[package]
+name = "nanfeng-runtime-contracts"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Development-only source-shared mobile Runtime contracts"
+
+[[bin]]
+name = "mobile-broker-source-contract"
+path = "../../apps/desktop-mobile/src-tauri/src/bin/mobile-broker-source-contract.rs"
+required-features = ["foundation-probe"]
+
+[[bin]]
+name = "mobile-mixed-trade-source-contract"
+path = "../../apps/desktop-mobile/src-tauri/src/bin/mobile-mixed-trade-source-contract.rs"
+required-features = ["foundation-probe"]
+
+[[bin]]
+name = "mobile-nav-recovery-pages-contract"
+path = "../../apps/desktop-mobile/src-tauri/src/bin/mobile-nav-recovery-pages-contract.rs"
+required-features = ["foundation-probe"]
+
+[[bin]]
+name = "mobile-generic-fee-review-contract"
+path = "../../.runtime/android-identity-qa/m3-generic-fee-adjacent-01a12e64-entry.rs"
+required-features = ["foundation-probe"]
+
+[[bin]]
+name = "mobile-broker-history-contract"
+path = "../../apps/desktop-mobile/src-tauri/src/bin/mobile-broker-history-contract.rs"
+required-features = ["foundation-probe"]
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+tauri = { version = "=2.11.5", features = [] }
+tauri-plugin-opener = "=2.5.3"
+nanfeng-core = { path = "../core" }
+nanfeng-storage = { path = "../storage" }
+nanfeng-market-data = { path = "../market-data" }
+tempfile = { version = "3.27", optional = true }
+zeroize = "1.9"
+base64 = "=0.22.1"
+sha2 = "0.10"
+dirs = "=6.0.0"
+uuid = { version = "1", features = ["v4"] }
+chrono = { version = "=0.4.45", default-features = false, features = ["clock"], optional = true }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-registry = "=0.6.1"
+windows-core = { version = "=0.61.2", optional = true }
+reqwest = { version = "=0.13.4", default-features = false, features = ["blocking", "native-tls-no-alpn", "system-proxy"], optional = true }
+windows = { version = "0.61.3", optional = true, features = ["Data_Xml_Dom", "UI_Notifications", "Win32_NetworkManagement_IpHelper", "Win32_Networking_WinSock", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Variant", "Win32_UI_Notifications", "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_UI_Shell_PropertiesSystem", "Win32_Storage_FileSystem", "Win32_Foundation", "Win32_Security", "Win32_System_Threading", "Win32_System_JobObjects", "Win32_System_Pipes"] }
+
+[features]
+default = ["windows-app"]
+windows-app = ["dep:tempfile", "dep:reqwest", "dep:chrono", "dep:windows", "dep:windows-core", "windows/Win32_Security_Cryptography", "windows/Win32_System_WinRT", "windows/Media_Ocr", "windows/Globalization", "windows/Graphics_Imaging", "windows/Storage_Streams", "windows/Data_Pdf"]
+foundation-probe = ["windows-app", "dep:windows", "dep:windows-core"]

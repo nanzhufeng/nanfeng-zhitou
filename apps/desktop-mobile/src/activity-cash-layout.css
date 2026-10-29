@@ -1,0 +1,15 @@
+body .workspace-product .activity-cash-workspace {display:block;margin:24px 0;padding:16px;border:0;border-radius:12px;background:#f7f7f7;min-width:0;}
+body .workspace-product .activity-cash-workspace > h4 {margin:0 0 16px;font-size:16px;line-height:24px;color:#242424;}
+body .workspace-product .activity-cash-workspace .workspace-form-section {margin:20px 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+body .workspace-product .activity-cash-workspace .workspace-form-fields > p {grid-column:1 / -1;}
+body .workspace-product .activity-cash-workspace .workspace-form-fields label {display:grid;gap:6px;min-width:0;font-size:13px;line-height:22px;color:#737373;}
+body .workspace-product .activity-cash-workspace :is(input:not([type=checkbox]),select) {min-height:var(--form-field-height);width:100%;max-width:100%;min-width:0;padding:8px 12px;border:0;border-radius:10px;background:#eee;color:#242424;font-size:13px;line-height:20px;box-sizing:border-box;box-shadow:none;}
+body .workspace-product .activity-cash-workspace button {min-height:var(--form-control-height);max-width:100%;padding:8px 14px;border:0;border-radius:10px;background:#ededed;color:#242424;font-size:13px;line-height:20px;font-weight:400;overflow-wrap:anywhere;box-shadow:none;}
+body .workspace-product .activity-cash-workspace .workspace-form-actions {margin:16px 0;}
+body .workspace-product .activity-cash-workspace button:active:not(:disabled) {background:#e1e1e1;}
+body .workspace-product .activity-cash-workspace :is(button,input,select,summary):focus-visible {outline:0;box-shadow:inset 0 0 0 2px #c4c4c4;}
+body .workspace-product .activity-cash-workspace details {margin:16px 0;padding:8px 0 0;border:0;border-top:1px solid #e5e5e5;border-radius:0;background:transparent;box-shadow:none;min-width:0;}
+body .workspace-product .activity-cash-workspace summary {font-size:13px;font-weight:400;color:#242424;}
+body .workspace-product .activity-cash-workspace :is(p,small) {font-size:13px;line-height:22px;color:#737373;overflow-wrap:anywhere;}
+body .workspace-product .activity-cash-workspace .workspace-record-fields.is-metrics > div {background:#fff;}
+body .workspace-product .activity-cash-workspace [aria-label="活动报表现金冲销"] {display:block;margin:20px 0 0;padding:16px;border:0;border-radius:12px;background:#fff;}

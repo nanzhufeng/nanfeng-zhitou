@@ -1,0 +1,17 @@
+body .workspace-product .vault-status-workspace {min-width:0;}
+body .workspace-product .vault-status-workspace > .workspace-record-fields,
+body .workspace-product .database-health-result .workspace-record-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px;margin:16px 0;}
+body .workspace-product :is(.vault-status-workspace,.database-health-result) .workspace-record-fields > div {min-width:0;}
+body .workspace-product :is(.vault-status-workspace,.database-health-result) .workspace-record-fields :is(dt,dd) {float:none;width:auto;margin:0;text-align:left;overflow-wrap:anywhere;font-size:14px;line-height:22px;color:#242424;}
+body .workspace-product :is(.vault-status-workspace,.database-health-result) .workspace-record-fields dt {font-size:12px;line-height:20px;color:#737373;}
+body .workspace-product :is(.vault-location-details,.database-health-workspace,.database-health-workspace details) {margin:20px 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;min-width:0;}
+body .workspace-product :is(.vault-location-details,.database-health-workspace) > summary {min-height:var(--form-control-height,36px);padding:8px 0;box-sizing:border-box;font-size:14px;line-height:20px;color:#242424;}
+body .workspace-product :is(.vault-location-details,.database-health-workspace) p {font-size:13px;line-height:22px;color:#737373;overflow-wrap:anywhere;}
+body .workspace-product .vault-status-workspace .workspace-form-actions > button {min-height:var(--form-control-height,36px);margin:0;padding:8px 14px;border:0;border-radius:10px;background:#eee;color:#242424;font-size:13px;line-height:20px;font-weight:400;box-shadow:none;overflow:hidden;-webkit-tap-highlight-color:transparent;}
+body .workspace-product .database-health-action {display:grid;grid-template-columns:minmax(0,1fr);}
+body .workspace-product .database-health-action > span {grid-area:1/1;}
+body .workspace-product .database-health-action-reserve {visibility:hidden;}
+body .workspace-product .database-health-result {margin:20px 0;padding:16px;border:0;border-radius:12px;background:#f7f7f7;box-shadow:none;min-width:0;}
+body .workspace-product .database-health-result > [role=status] {margin-top:0;color:#242424;}
+body .workspace-product .database-health-result summary,body .workspace-product .database-health-scope > summary {font-size:13px;font-weight:400;color:#737373;}
+@media(max-width:600px){body .workspace-product .vault-status-workspace > .workspace-record-fields,body .workspace-product .database-health-result .workspace-record-fields {grid-template-columns:minmax(0,1fr);}}

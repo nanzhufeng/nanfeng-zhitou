@@ -1,0 +1,408 @@
+{
+  "schema_version": 2,
+  "import_date": "2026-09-02",
+  "active_source": {
+    "path": "C:\\Users\\Administrator\\Downloads\\Compressed\\Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex.zip",
+    "bytes": 187401,
+    "sha256": "dea78217710e2147eafd865a5814d9978f78953db66811dfeeeb5b9f5b1bf0a9"
+  },
+  "package_root": "docs/bible-v2.7-full",
+  "package_files": [
+    {
+      "path": "docs/bible-v2.7-full/references/Reference_Personal_AI_Hub_Architecture.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/references/Reference_Personal_AI_Hub_Architecture.md",
+      "bytes": 19496,
+      "lines": 463,
+      "sha256": "7b2e744f5c722791471978baca9728e04c5c3c65dfcd65f17cc18fe720b4252a"
+    },
+    {
+      "path": "docs/bible-v2.7-full/references/Reference_OpenAI_Compatible_API_Adapter.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/references/Reference_OpenAI_Compatible_API_Adapter.md",
+      "bytes": 18488,
+      "lines": 444,
+      "sha256": "910a502ce094b385cb07061f50afd6ae6d245f764be4688e7e597c829406040c"
+    },
+    {
+      "path": "docs/bible-v2.7-full/CHANGELOG.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/CHANGELOG.md",
+      "bytes": 911,
+      "lines": 18,
+      "sha256": "a27cdee42677dd88853ced1dfa8e0a28c78e897edc2d6013123b876179a7c421"
+    },
+    {
+      "path": "docs/bible-v2.7-full/START_PROJECT.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/START_PROJECT.md",
+      "bytes": 3060,
+      "lines": 95,
+      "sha256": "ab7ad329c3857771f5014f7a5bba348393ae3e9cb82fe5adf6e559e52e318738"
+    },
+    {
+      "path": "docs/bible-v2.7-full/AGENTS.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/AGENTS.md",
+      "bytes": 3235,
+      "lines": 64,
+      "sha256": "a6c5710580a4ccc67a39425cf6c0ba3af4aee9abb55fa9dccf55a0d9b4e105a8"
+    },
+    {
+      "path": "docs/bible-v2.7-full/docs/09_Fund_Center_Specification.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/docs/09_Fund_Center_Specification.md",
+      "bytes": 3657,
+      "lines": 145,
+      "sha256": "27ed487c0486d300a4389088173fdd6ff8a437e1d8ff989df07e23a29fd8dd24"
+    },
+    {
+      "path": "docs/bible-v2.7-full/docs/23_Repository_Codex_Workflow_and_Development_Standards.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/docs/23_Repository_Codex_Workflow_and_Development_Standards.md",
+      "bytes": 3402,
+      "lines": 140,
+      "sha256": "211d39e17f76f9b9d096e0ed1a1d1545ae7793c749ea8d8b49e9d8be5acd297e"
+    },
+    {
+      "path": "docs/bible-v2.7-full/docs/06_Market_Data_Instrument_and_Corporate_Actions.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/docs/06_Market_Data_Instrument_and_Corporate_Actions.md",
+      "bytes": 3776,
+      "lines": 137,
+      "sha256": "087934b25548809f9ad1c5114a985c6b5aa7f7542b83d49be0f57e1b70a1d90d"
+    },
+    {
+      "path": "docs/bible-v2.7-full/docs/25_Risk_Register_and_Deferred_Items.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/docs/25_Risk_Register_and_Deferred_Items.md",
+      "bytes": 2947,
+      "lines": 104,
+      "sha256": "4bdd41efd118059f773997987fa9a3eb5d34ae379c4cf9e738b05a69d733aadb"
+    },
+    {
+      "path": "docs/bible-v2.7-full/docs/03_UI_UX_Design_Specification.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/docs/03_UI_UX_Design_Specification.md",
+      "bytes": 10021,
+      "lines": 353,
+      "sha256": "d6a2ba330e88b3a8c3de813a62c189aa47f9ebc98932b835532b7187f3443b2b"
+    },
+    {
+      "path": "docs/bible-v2.7-full/docs/13_Valuation_Discipline_and_Opportunity_Engine.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/docs/13_Valuation_Discipline_and_Opportunity_Engine.md",
+      "bytes": 3486,
+      "lines": 155,
+      "sha256": "7c5ec7ad45e22b2b966a4177aee47ce0d63207607b54b36fa8bcd27c1cd0e8f6"
+    },
+    {
+      "path": "docs/bible-v2.7-full/docs/19_AI_Reliability_Privacy_Review_Pack_and_Tool_Runtime.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/docs/19_AI_Reliability_Privacy_Review_Pack_and_Tool_Runtime.md",
+      "bytes": 4426,
+      "lines": 174,
+      "sha256": "9565b9624e8f54dfa2ef2ce2630cf6fb77d86a49a485a8aa915703695e552dcb"
+    },
+    {
+      "path": "docs/bible-v2.7-full/docs/12_Company_Research_Hypothesis_Evidence_and_Versioning.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/docs/12_Company_Research_Hypothesis_Evidence_and_Versioning.md",
+      "bytes": 4251,
+      "lines": 184,
+      "sha256": "e301550bdb0e79fb229b3e2f9ec643aa6b31373b62e69698b9d7b9f3b4657941"
+    },
+    {
+      "path": "docs/bible-v2.7-full/docs/02_Information_Architecture_and_User_Flows.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/docs/02_Information_Architecture_and_User_Flows.md",
+      "bytes": 6185,
+      "lines": 198,
+      "sha256": "44dc0ad2bf75c516bc59730b369f7d51a822b5298f8e14211b98358e8fe2822b"
+    },
+    {
+      "path": "docs/bible-v2.7-full/docs/21_Free_Deployment_Cloudflare_and_Operational_Boundaries.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/docs/21_Free_Deployment_Cloudflare_and_Operational_Boundaries.md",
+      "bytes": 2197,
+      "lines": 77,
+      "sha256": "4bfdca15a34d559c9207a920264726af0445769d23766ce571c4ccc683ef0ef2"
+    },
+    {
+      "path": "docs/bible-v2.7-full/docs/10_Data_Connectors_Raw_Archive_Import_and_OCR.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/docs/10_Data_Connectors_Raw_Archive_Import_and_OCR.md",
+      "bytes": 3560,
+      "lines": 147,
+      "sha256": "f1f976ac94845aa9d9cd47b0aec1b7fae022e2516920210cc68c8e61b79bc131"
+    },
+    {
+      "path": "docs/bible-v2.7-full/docs/08_Portfolio_Terminal_IBKR_and_Eastmoney.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/docs/08_Portfolio_Terminal_IBKR_and_Eastmoney.md",
+      "bytes": 3997,
+      "lines": 143,
+      "sha256": "1e1b21db1a8383be335cadd6db55ac6506d18d730c9e0511a9b830e6932f342b"
+    },
+    {
+      "path": "docs/bible-v2.7-full/docs/30_External_Review_Integration_Matrix.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/docs/30_External_Review_Integration_Matrix.md",
+      "bytes": 2998,
+      "lines": 73,
+      "sha256": "a23e323f3b8bf03b2064f83de2e49087becfe7803266924e5f25cc87ffd8bdae"
+    },
+    {
+      "path": "docs/bible-v2.7-full/docs/14_Investment_Journal_Sell_Review_and_Investment_Meeting.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/docs/14_Investment_Journal_Sell_Review_and_Investment_Meeting.md",
+      "bytes": 3478,
+      "lines": 122,
+      "sha256": "84ea240ce7a18b212338d060e3ec457272fa4ad751f92c17d77335f15a968ad2"
+    },
+    {
+      "path": "docs/bible-v2.7-full/docs/05_Core_Ledger_and_Financial_Data_Model.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/docs/05_Core_Ledger_and_Financial_Data_Model.md",
+      "bytes": 5919,
+      "lines": 210,
+      "sha256": "995b499f31da8ff5f05068b28a59cd7c7de92dad809557487256aa60662caf02"
+    },
+    {
+      "path": "docs/bible-v2.7-full/docs/20_Security_Identity_Multiuser_and_Event_Sync.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/docs/20_Security_Identity_Multiuser_and_Event_Sync.md",
+      "bytes": 4440,
+      "lines": 171,
+      "sha256": "41f065e25552ad75cd120a138552c776c13762845222dfef4969d8dad0201867"
+    },
+    {
+      "path": "docs/bible-v2.7-full/docs/16_Data_Pipeline_Automation_and_Notifications.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/docs/16_Data_Pipeline_Automation_and_Notifications.md",
+      "bytes": 3823,
+      "lines": 158,
+      "sha256": "9ab7fce0037c5dc57d3ed35a1d74a50b963c6f79e7cb24e452a4f110067e1e4f"
+    },
+    {
+      "path": "docs/bible-v2.7-full/docs/22_MVP_Roadmap_Milestones_Sprints_and_Issues.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/docs/22_MVP_Roadmap_Milestones_Sprints_and_Issues.md",
+      "bytes": 6173,
+      "lines": 235,
+      "sha256": "18f01ca441867db694b655927590a75eb530cf987e8b0bb0fa002b3b72e907d4"
+    },
+    {
+      "path": "docs/bible-v2.7-full/docs/17_App_AI_Provider_Framework_and_AI_Hub_Boundary.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/docs/17_App_AI_Provider_Framework_and_AI_Hub_Boundary.md",
+      "bytes": 2601,
+      "lines": 88,
+      "sha256": "ea7aa47602b526b2a3510c9b3f0afa1f64cdb608191330e112336cf4e18bf5f8"
+    },
+    {
+      "path": "docs/bible-v2.7-full/docs/28_AI_Gateway_Reference_Interfaces.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/docs/28_AI_Gateway_Reference_Interfaces.md",
+      "bytes": 5406,
+      "lines": 191,
+      "sha256": "ed7593128613c4cdde14438f2566fdee812b298e4fe69d04df30a9a3417e01d1"
+    },
+    {
+      "path": "docs/bible-v2.7-full/docs/11_Estimated_Position_Reconciliation_Confidence_and_Audit.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/docs/11_Estimated_Position_Reconciliation_Confidence_and_Audit.md",
+      "bytes": 4387,
+      "lines": 174,
+      "sha256": "c699e2a22c90f4555e0e395858aab906a8a1509057a5cf833d0ff5eded78e170"
+    },
+    {
+      "path": "docs/bible-v2.7-full/docs/27_Architecture_Freeze_and_Change_Control.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/docs/27_Architecture_Freeze_and_Change_Control.md",
+      "bytes": 1673,
+      "lines": 59,
+      "sha256": "4f156b1133a53700e4e1890db03b58a348ee6bfd9e899c397375c10f8f3d1b3a"
+    },
+    {
+      "path": "docs/bible-v2.7-full/docs/07_Transaction_Cost_Basis_and_Return_Engine.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/docs/07_Transaction_Cost_Basis_and_Return_Engine.md",
+      "bytes": 3514,
+      "lines": 135,
+      "sha256": "7a3396accaa7e8f08439195ba8e07502204711b6b82e3abe3e86015c31e79617"
+    },
+    {
+      "path": "docs/bible-v2.7-full/docs/29_Database_Schema_Reference.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/docs/29_Database_Schema_Reference.md",
+      "bytes": 5865,
+      "lines": 228,
+      "sha256": "91d93510429c2a0cf17574fd75509588ffe0447552f50ccf17c272543090d1ea"
+    },
+    {
+      "path": "docs/bible-v2.7-full/docs/24_Testing_Data_Quality_and_Release_Gates.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/docs/24_Testing_Data_Quality_and_Release_Gates.md",
+      "bytes": 3567,
+      "lines": 142,
+      "sha256": "f70ea479e44614b04b0d808631ba98edf8facc78931bae04a98bf1080301e618"
+    },
+    {
+      "path": "docs/bible-v2.7-full/docs/18_AI_Gateway_Engineering_Routing_and_Model_Governance.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/docs/18_AI_Gateway_Engineering_Routing_and_Model_Governance.md",
+      "bytes": 5205,
+      "lines": 210,
+      "sha256": "e0d448cd7bd5bf0b4e434684a16edc5bddfe8ea23bee088a4675f2d28619bd9f"
+    },
+    {
+      "path": "docs/bible-v2.7-full/docs/26_Core_Entity_Data_Dictionary.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/docs/26_Core_Entity_Data_Dictionary.md",
+      "bytes": 6140,
+      "lines": 335,
+      "sha256": "ab59df63f931b48507401517040de276eb64d2d1c644f5a95e425b36e4db73cd"
+    },
+    {
+      "path": "docs/bible-v2.7-full/docs/04_System_and_Technical_Architecture.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/docs/04_System_and_Technical_Architecture.md",
+      "bytes": 6738,
+      "lines": 164,
+      "sha256": "045c9708efd2ad16c8afe5678be03adda07c77f037ee1963aad6eb9c46bfa534"
+    },
+    {
+      "path": "docs/bible-v2.7-full/docs/15_Market_Observatory_and_Tool_Ecosystem.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/docs/15_Market_Observatory_and_Tool_Ecosystem.md",
+      "bytes": 3622,
+      "lines": 107,
+      "sha256": "1b750295924aa51f950d6891c2c2914d25b6648dfa1d0fe02d4113ffb2c673e3"
+    },
+    {
+      "path": "docs/bible-v2.7-full/docs/00_Baseline_and_Decision_Register.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/docs/00_Baseline_and_Decision_Register.md",
+      "bytes": 7879,
+      "lines": 151,
+      "sha256": "84a031a08fd44e60cf96172798741d99b0a5c8280dd648a8eabf4586e821e4ca"
+    },
+    {
+      "path": "docs/bible-v2.7-full/docs/01_Product_Vision_Scope_and_Success.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/docs/01_Product_Vision_Scope_and_Success.md",
+      "bytes": 3964,
+      "lines": 98,
+      "sha256": "ea93fa25921d9b397581cc37696f17c9a4bc0bd7b8b1840c90c74a354b2caaf4"
+    },
+    {
+      "path": "docs/bible-v2.7-full/adr/ADR-0000-template.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/adr/ADR-0000-template.md",
+      "bytes": 375,
+      "lines": 34,
+      "sha256": "acdf8448aea3fa2a62a2a7e705c0bcb6f3a0031f114b0ac0c5314675a70df44e"
+    },
+    {
+      "path": "docs/bible-v2.7-full/issues/Phase-0-and-Phase-1-Issue-Backlog.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/issues/Phase-0-and-Phase-1-Issue-Backlog.md",
+      "bytes": 866,
+      "lines": 28,
+      "sha256": "6105557da66b7c7f45b3997990005a74cf698d96d26fdbcffd0740d3623c3827"
+    },
+    {
+      "path": "docs/bible-v2.7-full/CODEX_USAGE.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/CODEX_USAGE.md",
+      "bytes": 2077,
+      "lines": 53,
+      "sha256": "be4c4c18b15189f57b20399ad673a0ff9a6f407f9f00a227bd33f95de7e83da5"
+    },
+    {
+      "path": "docs/bible-v2.7-full/PACKAGE_MANIFEST.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/PACKAGE_MANIFEST.md",
+      "bytes": 3567,
+      "lines": 64,
+      "sha256": "b02bbc4c1dd1237f92502eafbf09cce31c24d7a5971e53e81b26e59f539e7b41"
+    },
+    {
+      "path": "docs/bible-v2.7-full/FULL_PROJECT_BIBLE.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/FULL_PROJECT_BIBLE.md",
+      "bytes": 139706,
+      "lines": 5135,
+      "sha256": "32f6e76e178197c812351608c3431c37f3091f6d685b380d0f12ace3f5783b4e"
+    },
+    {
+      "path": "docs/bible-v2.7-full/SHA256SUMS.txt",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/SHA256SUMS.txt",
+      "bytes": 5809,
+      "lines": 52,
+      "sha256": "663812edef491be8b996f65f6c03ebdccf52beb888a67ee6731218bedd359b15"
+    },
+    {
+      "path": "docs/bible-v2.7-full/README.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/README.md",
+      "bytes": 3027,
+      "lines": 68,
+      "sha256": "0af18941126d106a7a88a93ef71de8df0be733366adede81ba22a41759ad4b6e"
+    },
+    {
+      "path": "docs/bible-v2.7-full/templates/data-source-registry-entry.yaml",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/templates/data-source-registry-entry.yaml",
+      "bytes": 415,
+      "lines": 21,
+      "sha256": "a188eecdfefecc07b3d3a325f0e3e17a65052403e89f3e2dd34aac1827ba7c81"
+    },
+    {
+      "path": "docs/bible-v2.7-full/templates/model-registry-entry.yaml",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/templates/model-registry-entry.yaml",
+      "bytes": 779,
+      "lines": 36,
+      "sha256": "c014c5d5d98fafa19b8aca9de2c7574e52293b6d87fb060cad5efaee344e77b3"
+    },
+    {
+      "path": "docs/bible-v2.7-full/templates/connector-manifest.yaml",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/templates/connector-manifest.yaml",
+      "bytes": 462,
+      "lines": 23,
+      "sha256": "bc0e834dec387f4826ee5ef5288b5f30e61917885dc21f891b9809b518e4a3c8"
+    },
+    {
+      "path": "docs/bible-v2.7-full/templates/ai-routing-policy.yaml",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/templates/ai-routing-policy.yaml",
+      "bytes": 524,
+      "lines": 16,
+      "sha256": "c5358aadb3239fa4b854334d0e727ba768bb2abef8ac7eba800d6788ffcf946e"
+    },
+    {
+      "path": "docs/bible-v2.7-full/prompts/03_Feature_Task_Template.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/prompts/03_Feature_Task_Template.md",
+      "bytes": 648,
+      "lines": 48,
+      "sha256": "331d253fe03d29e5e17ef91afa2cb4eb1aacc94d69656215a833158ccc1e30e5"
+    },
+    {
+      "path": "docs/bible-v2.7-full/prompts/05_Release_Validation_Prompt.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/prompts/05_Release_Validation_Prompt.md",
+      "bytes": 458,
+      "lines": 17,
+      "sha256": "92d8b0415d7b49b10ae1670dd88dd1897cf3028bd781c05f2183c9aae516e579"
+    },
+    {
+      "path": "docs/bible-v2.7-full/prompts/04_Architecture_and_Data_Review_Prompt.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/prompts/04_Architecture_and_Data_Review_Prompt.md",
+      "bytes": 571,
+      "lines": 16,
+      "sha256": "cdf6dd75637b018dbef950f2f6e7a032d6a50a500dfa933f50e12d00e2d75863"
+    },
+    {
+      "path": "docs/bible-v2.7-full/prompts/02_Financial_Data_Foundation_Prompt.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/prompts/02_Financial_Data_Foundation_Prompt.md",
+      "bytes": 984,
+      "lines": 36,
+      "sha256": "2b75c761b284893682ef3d442c1bc0b86c03fc7021bb9240d9ffa7637c6fce72"
+    },
+    {
+      "path": "docs/bible-v2.7-full/prompts/01_Phase0_Foundation_Prompt.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/prompts/01_Phase0_Foundation_Prompt.md",
+      "bytes": 1065,
+      "lines": 41,
+      "sha256": "f15c203408a61f32331b5dd05522b84a089bc55ec63f1113d74927d09981b8cc"
+    },
+    {
+      "path": "docs/bible-v2.7-full/prompts/00_First_Start_Full_Prompt.md",
+      "archive_member": "Nanfeng-Zhitou-Project-Bible-v2.7-Full-Final-Codex/prompts/00_First_Start_Full_Prompt.md",
+      "bytes": 3060,
+      "lines": 95,
+      "sha256": "ab7ad329c3857771f5014f7a5bba348393ae3e9cb82fe5adf6e559e52e318738"
+    }
+  ],
+  "supersedes": {
+    "source": "Nanfeng-Zhitou-Project-Bible-v2.7-Final-Codex.zip",
+    "archive": "docs/archive/incomplete-v2.7",
+    "git_baseline": "d53a9eaf1096a5aaad7cb82e784334fb224dd7ab",
+    "status": "obsolete; excluded from current design authority"
+  },
+  "supplement": {
+    "path": "docs/南枫智投_AI投研工作流设计_v1.0_20260810.md",
+    "bytes": 26596,
+    "lines": 2063,
+    "sha256": "fa714529d6164c43962f2c93ff4ed8103a34adba00145a00081363c79c54242d",
+    "authority": "supporting research reference; latest user policy and full Bible take precedence"
+  },
+  "user_override": "docs/AI_ROUTING_OVERRIDE_20260902.md",
+  "checks": {
+    "zip_crc": "pass",
+    "package_internal_sha256_entries": 52,
+    "package_internal_sha256": "pass",
+    "full_bible_exact_module_matches": 31,
+    "imported_byte_identical": 53,
+    "archived_byte_identical_to_prior_git": 14,
+    "standalone_supplement_unchanged": true,
+    "package_manifest_line_counts_verified": 31,
+    "new_document_links_verified": 90
+  }
+}

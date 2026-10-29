@@ -1,0 +1,16 @@
+policies:
+  transaction_classification:
+    quality: economy
+    privacy: redacted
+    candidates: [deepseek_fast, qwen_fast, local_small]
+    fallback: allowed
+    fallback_result_status: candidate
+  investment_thesis_challenge:
+    quality: expert
+    privacy: public_or_redacted
+    candidates: [gpt_high, claude_high, deepseek_provisional]
+    fallback: allowed_with_provisional_label
+    requires_human_confirmation: true
+  formal_valuation_publish:
+    ai_execution: prohibited
+    deterministic_engine_required: true

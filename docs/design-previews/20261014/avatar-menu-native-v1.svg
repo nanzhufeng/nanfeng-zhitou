@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1306" height="1205" viewBox="0 0 1306 1205">
+<image x="0" y="0" width="1306" height="1205" href="home-native-v1.png"/>
+<rect x="37" y="25" width="56" height="56" rx="28" fill="#E8E8E8"/>
+<image x="42" y="30" width="46" height="46" href="native-assets/avatar.png" preserveAspectRatio="xMidYMid meet"/>
+<defs><filter id="menuShadow" x="-20%" y="-35%" width="140%" height="170%"><feGaussianBlur stdDeviation="4.5"/></filter></defs>
+<rect x="42" y="93" width="288" height="128" rx="14" fill="#000000" opacity="0.141" filter="url(#menuShadow)"/>
+<rect x="42" y="91" width="288" height="128" rx="14" fill="#FFFFFF"/>
+<g transform="translate(66,115) scale(0.8333333333333334)" fill="none" stroke="#78539E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <rect width="7" height="7" x="3" y="3" rx="1" />
+  <rect width="7" height="7" x="14" y="3" rx="1" />
+  <rect width="7" height="7" x="14" y="14" rx="1" />
+  <rect width="7" height="7" x="3" y="14" rx="1" />
+</g>
+<text x="102.00" y="131.50" fill="#242424" font-family="Microsoft YaHei" font-size="18" font-weight="400">全部功能</text>
+<g transform="translate(301,119) scale(0.5)" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m9 18 6-6-6-6" />
+</g>
+<g transform="translate(66,171) scale(0.8333333333333334)" fill="none" stroke="#167B70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />
+  <circle cx="12" cy="12" r="3" />
+</g>
+<text x="102.00" y="186.88" fill="#242424" font-family="Microsoft YaHei" font-size="18" font-weight="400">设置</text>
+<g transform="translate(301,175) scale(0.5)" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m9 18 6-6-6-6" />
+</g>
+</svg>

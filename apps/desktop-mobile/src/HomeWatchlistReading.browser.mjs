@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict';
+import {writeFileSync} from 'node:fs';
+import {createServer} from 'vite';
+import {createRequire} from 'node:module';
+const require=createRequire('C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/package.json'),{chromium}=require('playwright');
+const entries=Array.from({length:24},(_,i)=>({id:`US:SYN${String(i).padStart(2,'0')}:USD:stock`,symbol:`SYN${String(i).padStart(2,'0')}`,name:`核对公司${String(i).padStart(2,'0')}`,venue:'US',currency:'USD',kind:'stock',changed_ms:i+1})),watchlist={version:1,revision:24,entries};
+entries[1].name='用于核对长名称排版的普通研究公司';
+const server=await createServer({server:{host:'127.0.0.1',port:0,watch:null,hmr:false}});let browser;const receipts=[],output='../../.runtime/ui-implementation-20261014/';
+try{
+ await server.listen();browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+ for(const [screen,width,height] of [['inner',842,641],['outer',412,732],['narrow',320,732]]){
+  const page=await browser.newPage({viewport:{width,height}}),errors=[];page.setDefaultTimeout(10000);page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(value=>localStorage.setItem('nanfeng.ordinary-watchlist.v1:guest',JSON.stringify(value)),watchlist);
+  await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/design/layout-regression.html`);
+  const main=page.locator('.investment-main'),nav=label=>page.locator(`.mobile-bottom-nav button[aria-label="${label}"]`);
+  const homeRow=page.locator('.home-followed-row').filter({hasText:entries[1].name}),homeTrigger=homeRow.locator('.home-open-research');
+  await homeTrigger.scrollIntoViewIfNeeded();await homeTrigger.evaluate(e=>e.addEventListener('click',()=>{window.homeReadingScroll=document.querySelector('.investment-main').scrollTop},{capture:true,once:true}));await homeTrigger.click();const homeOrigin=await page.evaluate(()=>window.homeReadingScroll);
+  await page.locator('[data-page="research"]').waitFor();
+  const context=page.getByRole('region',{name:'来自首页的查询上下文',exact:true});await context.waitFor();
+  assert.match(await context.locator('h2').innerText(),new RegExp(entries[1].symbol));assert.match(await context.locator('h2').innerText(),new RegExp(entries[1].name));
+  await page.screenshot({path:output+`home-company-research-${screen}.png`});
+  await context.getByRole('button',{name:'返回首页',exact:true}).click();
+  await homeTrigger.waitFor();const homeRestored=await main.evaluate(e=>e.scrollTop);assert.ok(Math.abs(homeRestored-homeOrigin)<=1,`${screen}: home research return ${homeOrigin}->${homeRestored}`);assert.equal(await homeTrigger.evaluate(e=>document.activeElement===e),true);
+  await page.screenshot({path:output+`home-company-return-${screen}.png`});
+  await nav('自选').click();
+  const rowsFit=await page.locator('.watchlist-quote-row').evaluateAll(rows=>rows.map(row=>{const identity=row.querySelector('.research-company-identity'),r=identity.getBoundingClientRect(),price=row.querySelector('.watchlist-row-price').getBoundingClientRect();return {clipped:identity.scrollWidth>identity.clientWidth+1,right:r.right,bottom:r.bottom,priceLeft:price.left,priceTop:price.top}}));assert.ok(rowsFit.length>0&&rowsFit.every(r=>!r.clipped&&(width<=360?r.bottom<=r.priceTop:r.right<=r.priceLeft+1)),'watchlist company identity and quote cells do not overlap');
+  await page.screenshot({path:output+`watchlist-page-proportion-${screen}.png`});
+  for(const [name,choice] of [['自选类别','股票'],['自选市场','美股']])await page.getByRole('navigation',{name,exact:true}).getByRole('button',{name:choice,exact:true}).click();
+  const actionsGeometry=()=>page.locator('.watchlist-toolbar-actions button').evaluateAll(buttons=>buttons.map(button=>{const r=button.getBoundingClientRect();return [r.x,r.y,r.width,r.height]}));const actionsBefore=await actionsGeometry();
+  await page.getByRole('button',{name:'管理',exact:true}).click();assert.deepEqual(await actionsGeometry(),actionsBefore,'manage label change keeps toolbar geometry');await page.getByRole('searchbox',{name:'搜索自选证券',exact:true}).fill('核对公司');
+  await page.getByRole('button',{name:'添加',exact:true}).click();
+  await page.getByRole('textbox',{name:'自选证券代码',exact:true}).fill('UNSAVED');await page.getByRole('textbox',{name:'自选证券名称',exact:true}).fill('保留添加草稿');
+  const form=page.getByRole('form',{name:'添加本地自选',exact:true});
+  const formGeometry=await form.locator('.workspace-form-fields').evaluate(e=>({columns:getComputedStyle(e).gridTemplateColumns.split(' ').length,controls:[...e.querySelectorAll('input,select')].map(e=>({h:e.getBoundingClientRect().height,bg:getComputedStyle(e).backgroundColor})),overflow:e.scrollWidth>e.clientWidth+1}));
+  assert.equal(formGeometry.columns,width>600?2:1);assert.equal(formGeometry.overflow,false);assert.ok(formGeometry.controls.every(c=>c.h===(width>600?38:44)&&c.bg==='rgb(241, 241, 241)'),JSON.stringify({screen,formGeometry}));
+  await form.scrollIntoViewIfNeeded();await page.screenshot({path:output+`watchlist-add-form-${screen}.png`});
+  const row=page.locator('.watchlist-quote-row').last();await row.scrollIntoViewIfNeeded();await row.evaluate(e=>e.addEventListener('click',()=>{window.watchReadingScroll=document.querySelector('.investment-main').scrollTop},{capture:true,once:true}));
+  await row.click();const watchOrigin=await page.evaluate(()=>window.watchReadingScroll);assert.ok(watchOrigin>200);const detail=page.getByRole('region',{name:'个股概览',exact:true});await detail.waitFor();assert.equal(await main.evaluate(e=>e.scrollTop),0);
+  assert.match(await detail.locator('h1').innerText(),new RegExp(entries.at(-1).name));
+  await detail.getByRole('button',{name:'返回自选列表',exact:true}).click();await row.waitFor();
+  const restored=await main.evaluate(e=>e.scrollTop);assert.ok(Math.abs(restored-watchOrigin)<=1,`${screen} watchlist return ${watchOrigin}->${restored}`);assert.equal(await row.evaluate(e=>document.activeElement===e),true);
+  assert.equal(await page.getByRole('searchbox',{name:'搜索自选证券',exact:true}).inputValue(),'核对公司');
+  assert.equal(await page.getByRole('textbox',{name:'自选证券代码',exact:true}).inputValue(),'UNSAVED');assert.equal(await page.getByRole('textbox',{name:'自选证券名称',exact:true}).inputValue(),'保留添加草稿');
+  await page.screenshot({path:output+`watchlist-detail-return-${screen}.png`});
+  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('nanfeng.ordinary-watchlist.v1:guest'))),watchlist,'reading never changes followed declarations');
+  await page.getByRole('button',{name:'加入自选',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('input[aria-label="自选证券代码"]').value==='');
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('nanfeng.ordinary-watchlist.v1:guest')));
+  assert.equal(saved.revision,watchlist.revision+1);assert.equal(saved.entries.length,entries.length+1);assert.deepEqual(saved.entries.slice(0,entries.length),entries,'original declarations survive the existing writer');
+  const added=saved.entries.find(row=>row.symbol==='UNSAVED');assert.ok(added);assert.equal(added.id,'US:UNSAVED:USD:stock');assert.equal(added.name,'保留添加草稿');assert.ok(added.changed_ms>0);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.deepEqual(errors,[]);
+  receipts.push({screen,homeOrigin,watchOrigin,restored,exactCompany:true,inputsPreserved:true,watchlistUnchangedBeforeSubmit:true,existingWriterAddsOnlyDeclaredEntry:true});await page.close();
+ }
+ writeFileSync(output+'home-watchlist-reading-browser.json',JSON.stringify(receipts,null,2));console.log(JSON.stringify({viewports:3,homeCompany:true,watchlistReturn:true,filtersAndDraft:true,declarationsUnchangedBeforeSubmit:true,existingWriter:true}));
+}finally{await browser?.close();await server.close()}

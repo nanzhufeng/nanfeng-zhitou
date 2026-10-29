@@ -1,0 +1,17 @@
+# G10 配对转移贡献实际 Native、原 UI 与普通 App
+
+静态收口：context60.25 WARN及主要证据阶段完成后停止产品操作。唯一后继01a10548-3547-7501-a577-272367db3c67已显式model/thinking创建，创建后真实双ID门禁exit0/targetVerified，双方实时gpt-6.1-sol/medium；wait_threads确认active/inProgress，等ready后接管。当前1219完整WIP；三入口18历史suffix/原24行、前任22零差/33既有两意差、25保护330正式全保。最终Native1/1零ignored1.35s、最终UI1/1零skip1585.7977ms、相邻2/2、tsc0、当前普通App794inputs零差/窗口与finally通过；总目标未完成。本聊天不回复主线，后继直接一般mixed证券/定存主能力。
+
+2026-10-04；唯一串行编码者01a10535-f457-7de1-8425-8563aa4c109d，原主线01a08ba0-6c5c-7be1-939c-23b22d970eac。前任ready后接管；真实env双ID门禁启动与App阶段exit0/targetVerified，双方实时gpt-6.1-sol/medium。MC-00/04/12/13，承接G10_PAIRED_COMPONENT_BOUNDARIES_CHECKPOINT_20261004.md及其ADR。全部1216起始WIP保留，无父Git、子代理、并行coder、worktree/reset/clean或复制缓存。完整G01–G24继续，尚非全部G10或总目标完成。
+
+本轮未再改存储计算。新增identity_transfer_component_tests.rs与原identity_client测试路由：真实Native JSON sources→prepare→false finish拒→重新prepare→明确finish→贡献/转账费税/历史→lock读取拒→Offline重开逐份相同。隔离一次性身份/Keys和独立现金事实；不是本人资料或平台凭据验收。三个样例：USD含费税1500→1515/PNL15，账户-5/+20，本金-100/+100；USD零费1500→1520/PNL20，账户0/+20；同币USD转移以EUR报告，独立FX原件150日0.8、300日0.85、400日0.9，opening1200/closing1363.5/PNL163.5，账户90.5/+73，本金腿-85/+85，原币变化按期末FX13.5、FX150。成本原币-2/-3，USD小计-5，实际转移日EUR小计-4.25，真实观察/上下文绑定。未扩跨币Pair。
+
+native01 Rust1m04s后夹具错误missing kind，按实际tagged IPC格式修；native02 Rust31.75s后8MiB栈溢出。diagnostic03只加请求阶段记录：sources/prepare/finish/contribution先成立，到portfolio_return_transfer_fee_tax_cost溢出；unwind streaming保轻量stack-summary01，不保巨量原输出。源码确认该只读请求遗漏在窄finance分发列表，误进act_general。最小修复只将这一请求接入既有窄身份/离线/access_id/恢复execute_context，并标记为读取，保预览上下文；不增加权限或改金融算法，未冒其余通用分支栈风险已消。native04通过1/1零ignored1.54s；追加新路由锁定拒后最终native-final05 Rust27.80s、1/1零ignored1.35s。失败原日志不覆盖，未增栈或内存。
+
+原日志唯一marker提取：actual01绑定native04，actual-final02绑定最终native-final05，未手造Storage DTO或覆写旧文件。TransferComponentNative.interaction.mjs加载真实原ContributionResult/TransferCostResult与读取函数，三个样例原DOM可读账户贡献、本金流、负费税及EUR13.5/150和实际FX观察；每样例四类新旧/未知版本错配拒及成本foreign frozen拒。最终ui-final02 1/1零skip1585.7977ms，合同29.1761ms；首次ui01也保。相邻仅转账成本读合同及前任实际v7消费原UI，2/2零skip2398.4504ms；未复跑v7细枚举。tsc02exit0。
+
+当前普通scripts/app.ps1 -Mode release，固定D缓存/jobs1/stack8388608/finally，exit0/Rust34.12s。794inputs前后零差，EXE A1733514E9AB72E3F2A96E1838A6874B70C815082168B29BD92F2B5B8DE5571B，resources FD476B41FA96E7D3EF0718F648B4F2524DB54ED1B84ED502C33BF040E94A430E。6100实际PID84684，标题南枫智投·普通候选、window107872402、Respondingtrue；直属helper17232/window0，finally清理helper/listener0。仅当前源码普通隔离启动，不是本人金融GUI、安装升级、新Key或签名发布。
+
+下一直接一般mixed中的定存与证券主能力：定存实际本金/净到账利息已在G10_MIXED_CONFIRMED_INCOME_NAV_CONTRIBUTION_REOPEN_RECEIPT_20261001.md成立，不重修。真实mixed_factors.rs的流门禁只接受fund-settlement，账户endpoint拒证券/非零term_deposit；additive.rs拒fund scope/nonzero deposit/fixed proofs。fund_contribution_legs/allocate已按冻结settlement prefix及实际日FX分配，须结合真实源码定位复用边界，不先说证券根本没有。先独立PNL和完整各资产资金边界金标→最小红合同→来源/算法版本ADR与旧freeze bytes兼容→公开存储恢复→实际Native/原UI→功能审阅/相邻/tsc/当前普通App。不以永久Unknown或本局部绿结束全部24行。费税单端仍缺完整来源合同；跨币Pair仍严格拒，不凭猜FX扩支持。
+
+入口prepend前真实baseline1010431/179544/174666，前任1009454/178323/174071及全部更早suffix保持。新audit .runtime/g10-transfer-native-ui-audit.py；前任22证据零差，前任33只有原FrozenContribution/featureReviewCatalog两意差，25保护330正式零差，原manifest/log不重采。旧唯一g10-reinvestment-v2-adjacent.log SHA119cefea未恢复：historicalLogProtectionPassed=false/singleLogKnownExceptionAuthorized=true仅限既有事故，不能冒恢复或阻断其余工程。workflow hardErrors0。Node2048单进程concurrency1，内存/timeout停；禁全部connectedAndroidTest。G03新KeyWindows8P0禁旧A-B/旧B/清910/明文Sessionfallback，922/910和873未归属不作容量满或可删；房产私募保险Bible首版不做。真实来源许可/准确率/可信锚/本人GUI/newKey/签名发布只跳具体缺层，其他授权工程继续。

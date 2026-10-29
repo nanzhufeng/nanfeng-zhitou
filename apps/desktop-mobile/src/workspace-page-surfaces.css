@@ -1,0 +1,31 @@
+/* 2026-10-21: continuous white canvas outside the approved asset workspace. */
+body .investment-workspace.workspace-product:not([data-page=portfolio]):not([data-page=funds]):not([data-page=overview]),
+body .investment-workspace.workspace-product:not([data-page=portfolio]):not([data-page=funds]):not([data-page=overview]) :is(.investment-main,.investment-topbar,.settings-page,.confirmed-settings-page,.personal-center-page) {
+ background:#fff;
+}
+/* Keep existing readable insets and internal data surfaces; remove outer card edges. */
+body .investment-workspace.workspace-product:not([data-page=portfolio]):not([data-page=funds]):not([data-page=overview]) :is(.home-confirmed-page,.market-confirmed-page,.watchlist-confirmed-page,.security-confirmed-page,.confirmed-research-page,.approved-home,.approved-surface,.ordinary-watchlist,.research-workspace-heading,.valuation-confirmed-summary,.valuation-confirmed-range),
+body .investment-workspace.workspace-product .personal-center-page,
+body .investment-workspace.workspace-product .confirmed-settings-page {
+ background:#fff;border:0;border-radius:0;box-shadow:none;
+}
+/* One horizontal inset per main page, instead of nesting canvas and card padding. */
+body .investment-workspace.workspace-product:is([data-page=overview],[data-page=market],[data-page=watchlist],[data-page=research],[data-page=portfolio],[data-page=funds]) {--page-inline-gutter:clamp(10px,1.5vw,18px);}
+body .investment-workspace.workspace-product:is([data-page=overview],[data-page=market],[data-page=watchlist],[data-page=research]) :is(.home-layout-preview-frame,.watchlist-layout-preview-frame,.workspace-guest-page,.workspace-domain-panel > .workspace-ordinary-page) {padding-inline:0;}
+body .investment-workspace.workspace-product:is([data-page=overview],[data-page=market],[data-page=watchlist],[data-page=research]) :is(.home-confirmed-page,.market-confirmed-page,.watchlist-confirmed-page,.confirmed-research-page) {margin-inline:0;padding-inline:var(--page-inline-gutter);}
+/* Stable main-page chrome, including the asset avatar and platform field. */
+body .investment-workspace.workspace-product:is([data-page=overview],[data-page=market],[data-page=watchlist],[data-page=research],[data-page=portfolio],[data-page=funds]) .investment-topbar {height:auto;min-height:56px;padding:6px var(--page-inline-gutter);}
+/* Entry gates are a continuous white page. Authorized asset cards retain their canvas. */
+body .investment-workspace.workspace-product[data-asset-entry],
+body .investment-workspace.workspace-product[data-asset-entry] :is(.investment-main,.investment-topbar) {background:#fff;}
+
+
+/* Compact application chrome; section rhythm is owned by semantic spacing tokens. */
+body .investment-workspace.workspace-product .investment-topbar {height:auto;min-height:56px;padding-block:6px;flex-shrink:0;}
+body .investment-workspace.workspace-product :is(.market-confirmed-page,.watchlist-confirmed-page,.confirmed-research-page) {padding-top:4px;}
+body .investment-workspace.workspace-product .home-confirmed-page {padding-top:6px;padding-bottom:6px;}
+body .investment-workspace.workspace-product nav.workspace-section-tabs:not([hidden]) {padding-block:.6px;margin-top:0;--workspace-tab-min-height:22px;}
+body .investment-workspace.workspace-product nav.workspace-section-tabs:not([hidden]) > button {min-height:22px;padding-block:2px;line-height:18px;}
+body .investment-workspace.workspace-product .watchlist-primary-toolbar {min-height:23.2px;}
+body .investment-workspace.workspace-product .watchlist-primary-toolbar .watchlist-toolbar-actions > button {min-height:22px;padding-block:2px;}
+body .investment-workspace.workspace-product .market-quote-status {margin:3px 0;font-size:12px;line-height:1.5;color:#737373;}

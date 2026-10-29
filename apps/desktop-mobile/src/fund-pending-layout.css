@@ -1,0 +1,13 @@
+body .workspace-product .fund-pending-workspace {margin:24px 0;padding:0;border:0;border-radius:0;background:transparent;min-width:0;}
+body .workspace-product .fund-pending-workspace > summary {min-height:44px;padding:10px 0;font-size:15px;line-height:24px;}
+body .workspace-product :is(.fund-pending-controller,.fund-adjudication-controller)[hidden] {display:none;}
+body .workspace-product :is(.fund-pending-workspace,.fund-adjudication-workspace) :is(p,small) {font-size:13px;line-height:22px;color:#737373;overflow-wrap:anywhere;}
+body .workspace-product :is(.fund-pending-workspace,.fund-adjudication-workspace) .workspace-form-fields > :is(small,p,details) {grid-column:1/-1;}
+body .workspace-product :is(.fund-pending-workspace,.fund-adjudication-workspace) .workspace-form-fields :is(input,select):not([type=checkbox]) {height:var(--form-field-height);min-height:var(--form-field-height);line-height:20px;box-sizing:border-box;}
+body .workspace-product :is(.fund-pending-workspace,.fund-adjudication-workspace) .workspace-form-actions {margin:16px 0;}
+body .workspace-product :is(.fund-pending-workspace,.fund-adjudication-workspace) .workspace-form-actions > button {min-height:var(--form-control-height);padding:8px 14px;border:0;border-radius:10px;background:#ededed;color:#242424;font:inherit;font-size:13px;line-height:20px;font-weight:400;overflow:hidden;}
+body .workspace-product :is(.fund-pending-workspace,.fund-adjudication-workspace) :is(.fund-pending-metadata,.fund-adjudication-metadata) {margin:20px 0;padding:0;border:0;border-radius:0;background:transparent;}
+body .workspace-product :is(.fund-pending-workspace,.fund-adjudication-workspace) h4 {font-size:15px;line-height:24px;color:#242424;}
+body .workspace-product :is(.fund-pending-workspace,.fund-adjudication-workspace) label:has(>input[type=checkbox]) {font-size:13px;line-height:22px;gap:10px;margin:16px 0;}
+body .workspace-product .fund-pending-controller > section,body .workspace-product .fund-adjudication-controller > section {display:block;margin:24px 0;padding:20px 0 0;border:0;border-top:1px solid #ededed;border-radius:0;background:transparent;min-width:0;}
+body .workspace-product .fund-pending-comparison {margin:24px 0;padding:0;border:0;border-radius:0;background:transparent;min-width:0;}
