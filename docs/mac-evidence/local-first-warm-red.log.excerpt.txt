@@ -1,0 +1,5 @@
+Historical excerpt only; not a new run. Original SHA256: cd56b5455f7ed9954af510004e6644a8393b3f1dfb154417ebeaa76d8ec6f62e
+1164: test mobile_identity::contract::google_contract::mobile_google_warm_resume_reads_local_assets_before_provider_io ... FAILED
+1170: thread '<unnamed>' (40080) panicked at apps\desktop-mobile\src-tauri\src\mobile_google_contract.rs:243:3:
+1174: thread 'mobile_identity::contract::google_contract::mobile_google_warm_resume_reads_local_assets_before_provider_io' (46104) panicked at apps\desktop-mobile\src-tauri\src\mobile_google_contract.rs:249:21:
+1181: test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 309 filtered out; finished in 0.12s

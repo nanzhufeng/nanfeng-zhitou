@@ -1,0 +1,40 @@
+{
+  "evidenceKind": "historical sanitized receipt; not a fresh device check",
+  "sourceSha256": "399c90c896015610d673327c9a86c10dd86cfcb596a60cce4e4e6136e3be8585",
+  "receipt": {
+    "passed": true,
+    "apk": "$WINDOWS_WORKSPACE\\artifacts\\android\\南枫智投-Android-arm64-v8a-180c9bc2c4bd.apk",
+    "sha256": "180c9bc2c4bd97b691c0dc368f4f9f362cf57e077da507d9707cd2697c80d8a2",
+    "bytes": 151201807,
+    "certificateSha256": "d00718f9e34fa2f0162b5eb57c52e0d9e25a9e3756f63cc761f9f5263d28dd25",
+    "packageId": "com.nanzhufeng.zhitou.poc",
+    "versionCode": 1000,
+    "debuggable": false,
+    "abi": "arm64-v8a",
+    "zip16kAligned": true,
+    "nativeHash": "0f953ffbb8be6e44d6efbb5c13555651e08d0586e1fe283e29a6b39b098be940",
+    "matchesFixedCacheNative": true,
+    "currentFrontendEntries": [
+      "assets/index-DnP1qzE8.js",
+      "assets/index-fYw6xEqt.css"
+    ],
+    "embeddedLogoPaths": 122,
+    "installedYet": false,
+    "extraPublicAssets": [
+      "skins/champagne.png",
+      "skins/celadon.png",
+      "skins/porcelain.png",
+      "skins/sky.png",
+      "skins/blush.png",
+      "platform-logos/ibkr.png",
+      "platform-logos/eastmoney.png",
+      "platform-logos/ccbfund.png",
+      "platform-logos/flag-us.svg",
+      "platform-logos/flag-hk.svg",
+      "platform-logos/flag-cn.svg",
+      "fonts/D-DIN.woff2",
+      "fonts/D-DIN-Bold.woff2",
+      "fonts/OFL-1.1.txt"
+    ]
+  }
+}

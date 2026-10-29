@@ -1,0 +1,2 @@
+Historical excerpt only; not a new run. Original SHA256: 9346728f93ba633654a81fffbc8c379cadeab7966d7d503130be3c4969ceadd4
+2: PASS portfolio total: three platforms, two widths, distinct source values, updates, FX, privacy and missing sources

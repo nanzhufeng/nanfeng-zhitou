@@ -1,0 +1,19 @@
+{
+  "evidenceKind": "historical sanitized receipt; not a fresh device check",
+  "sourceSha256": "9ab27d2ea482cd2f5f7de992a0676888b3d5f9edc55b493df2ed65098045853f",
+  "receipt": {
+    "passed": true,
+    "installedUtc": "2026-10-29T06:38:12.040809+00:00",
+    "packageId": "com.nanzhufeng.zhitou.poc",
+    "apk": "$WINDOWS_WORKSPACE\\artifacts\\android\\南枫智投-Android-arm64-v8a-5a0dcf89bdda.apk",
+    "sha256": "5a0dcf89bdda6caf8ad3756db66746f274104e93f54735dd8d4d6f92801e6294",
+    "certificateSha256": "d00718f9e34fa2f0162b5eb57c52e0d9e25a9e3756f63cc761f9f5263d28dd25",
+    "installedByteEquality": true,
+    "lastUpdateTime": "2026-10-29 14:38:06",
+    "nonDebuggable": true,
+    "installMethod": "push then pm install -r --user 0; exact temporary APK removed",
+    "uninstallOrClearData": false,
+    "privateDataInspected": false,
+    "realProviderTested": false
+  }
+}

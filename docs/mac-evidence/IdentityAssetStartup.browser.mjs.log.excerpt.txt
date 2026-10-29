@@ -1,0 +1,2 @@
+Historical excerpt only; not a new run. Original SHA256: 70f9fe79a1b23de1add248f3e1149b6e2bd19c156962c83767cc202ac8a31861
+1: PASS Android authenticated boot restores existing IBKR before first business render; one open, no biometric or setup flash

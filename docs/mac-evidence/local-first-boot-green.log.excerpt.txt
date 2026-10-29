@@ -1,0 +1,18 @@
+Historical excerpt only; not a new run. Original SHA256: e99eb62a0e4ed72f03b1b7db1c0d28ec004ae238c376f40fc1bc17cb064d11c6
+1164: test mobile_identity::contract::google_contract::mobile_google_asset_read_network_failure_keeps_the_saved_account_usable ... ok
+1165: test mobile_identity::contract::google_contract::mobile_google_avatar_cannot_expand_identity_protocol_or_accept_arbitrary_sources ... ok
+1166: test mobile_identity::contract::google_contract::mobile_google_avatar_is_bound_to_verified_owner_and_cleared_on_lock ... ok
+1167: test mobile_identity::contract::google_contract::mobile_google_background_check_refuses_a_different_verified_server_owner ... ok
+1168: test mobile_identity::contract::google_contract::mobile_google_cancel_or_wrong_server_owner_never_switches_current_account ... ok
+1169: test mobile_identity::contract::google_contract::mobile_google_cold_boot_offline_keeps_existing_local_owner_instead_of_an_empty_guest_scope ... ok
+1170: test mobile_identity::contract::google_contract::mobile_google_cold_boot_restores_same_persisted_owner_without_picker_or_new_identity ... ok
+1171: test mobile_identity::contract::google_contract::mobile_google_invalid_refresh_timestamp_retains_only_prior_local_authorization ... ok
+1172: test mobile_identity::contract::google_contract::mobile_google_missing_original_workspace_never_creates_an_empty_replacement ... ok
+1173: test mobile_identity::contract::google_contract::mobile_google_open_restores_encrypted_broker_display_after_restart ... ok
+1174: test mobile_identity::contract::google_contract::mobile_google_refresh_fallback_cannot_restore_revoked_or_locked_access ... ok
+1175: test mobile_identity::contract::google_contract::mobile_google_stale_asset_request_cannot_log_out_the_current_account ... ok
+1176: test mobile_identity::contract::google_contract::mobile_google_temporary_asset_gate_failure_does_not_erase_the_saved_login ... ok
+1177: test mobile_identity::contract::google_contract::mobile_google_verified_identity_has_separate_owner_and_no_renderer_token ... ok
+1178: test mobile_identity::contract::google_contract::mobile_google_warm_resume_reads_local_assets_before_provider_io ... ok
+1179: test mobile_identity::contract::google_contract::remembered_google_display_never_grants_private_assets_or_changes_saved_data_scope ... ok
+1181: test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 294 filtered out; finished in 3.24s

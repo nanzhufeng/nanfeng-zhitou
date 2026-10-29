@@ -1,0 +1,2 @@
+Historical excerpt only; not a new run. Original SHA256: a03b0566cde0267af1712b96e60fb757b2625c80333171ba8a819b3d4dbcf69b
+2: PASS Ledger reopen adopts authenticated fund bootstrap before background source read

@@ -1,0 +1,4 @@
+Historical excerpt only; not a new run. Original SHA256: b7892102e2c49ef3bda7913f664129d29f21b3090b481dcaf3db947e6ece5491
+2: PASS skin scroll/keys, one tick per center, persistence, outside/Escape/Android Back and geometry 320px
+3: PASS skin scroll/keys, one tick per center, persistence, outside/Escape/Android Back and geometry 413px
+4: PASS skin scroll/keys, one tick per center, persistence, outside/Escape/Android Back and geometry 814px

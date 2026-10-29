@@ -1,0 +1,8 @@
+2026-10-29 Windows execution using explicit Playwright/Chrome overrides. Not a macOS run.
+PASS Ledger reopen adopts authenticated fund bootstrap before background source read
+PASS portfolio total: three platforms, two widths, distinct source values, updates, FX, privacy and missing sources
+PASS skin scroll/keys, one tick per center, persistence, outside/Escape/Android Back and geometry 320px
+PASS skin scroll/keys, one tick per center, persistence, outside/Escape/Android Back and geometry 413px
+PASS skin scroll/keys, one tick per center, persistence, outside/Escape/Android Back and geometry 814px
+PASS Android authenticated boot restores existing IBKR before first business render; one open, no biometric or setup flash
+PASS portable synthetic browser baseline (4 scripts); native/device acceptance not covered

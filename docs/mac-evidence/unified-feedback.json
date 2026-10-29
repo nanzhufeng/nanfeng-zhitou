@@ -1,0 +1,58 @@
+{
+  "evidenceKind": "historical sanitized receipt; not a fresh device check",
+  "sourceSha256": "fef5b9eace832dd89b50e9ab09f6cff092916849b1eda3422c557a0b95dafe68",
+  "receipt": {
+    "time": "2026-10-29T05:02:27.830893+00:00",
+    "packageSha256": "180c9bc2c4bd97b691c0dc368f4f9f362cf57e077da507d9707cd2697c80d8a2",
+    "packageVerified": true,
+    "nativeSystemSurfaceBridgePackaged": true,
+    "browserWidths": [
+      320,
+      360,
+      413,
+      814
+    ],
+    "fullPagePipeline": "Identity -> InvestmentWorkspace -> Ledger -> PortfolioTotalSummary + broker holdings",
+    "syntheticDataOnly": true,
+    "checks": [
+      "global total exactly two rows without card",
+      "same total on IBKR, funds and Eastmoney pages",
+      "account cash and daily profit connected",
+      "five requested metrics removed from display",
+      "source-time labels removed from asset summaries",
+      "first Chinese title glyph inside safe text bounds",
+      "holdings white at both edges and below short list",
+      "last holding can scroll above bottom navigation",
+      "offline reconnect retains last authorized display",
+      "manual reconnect and foreground restore retain finance",
+      "late response from old owner cannot disrupt current owner",
+      "authoritative revocation still hides private assets",
+      "top native background follows rendered surface",
+      "five light skins with small upper-right relief and flat lower fade",
+      "continuous unclipped toolbar; homepage remains classic",
+      "asset card outline removed at shared source rule",
+      "Google cold boot and warm restore finish authorized local reads before provider I/O",
+      "total amount renders without approximate prefix; calculation/source metadata retained"
+    ],
+    "tests": [
+      "IdentityReconnect.browser.mjs",
+      "IbkrScreenshot.browser.mjs",
+      "PortfolioTotalSummary.browser.mjs",
+      "SystemSurface.browser.mjs",
+      "TypeScript noEmit"
+    ],
+    "installed": false,
+    "realDataImportedThisTurn": false,
+    "phoneAcceptance": false,
+    "canonicalScreenshot": null,
+    "currentPackageVerifiedAt": "2026-10-29T08:44:33.562264+00:00",
+    "currentApk": "$WINDOWS_WORKSPACE\\artifacts\\android\\南枫智投-Android-arm64-v8a-180c9bc2c4bd.apk",
+    "cloudRecoveryReceipt": "cloud-recovery-verification.json",
+    "priorVisualChecksReused": true,
+    "installedUtc": null,
+    "installationReceipt": "../eastmoney-assets/install/installation-verification.json",
+    "lastInstalledSha256": "5a0dcf89bdda6caf8ad3756db66746f274104e93f54735dd8d4d6f92801e6294",
+    "fiveLightSkinsReceipt": "five-light-skins-verification.json",
+    "wholeFeedbackComplete": false
+  }
+}

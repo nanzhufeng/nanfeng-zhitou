@@ -1,0 +1,14 @@
+Historical excerpt only; not a new run. Original SHA256: 530fc6ba61f8a8bd39c338e4d0a383e6332db90eeefeddf09c9b6fbe990366ab
+1: PASS offline Google identity reconnects automatically without clearing holdings, duplicate boot or finance reopen
+2: PASS manual reconnect and foreground return retain the authorized asset display
+3: PASS full Identity workspace shows one unclipped global total above each of the three asset pages
+4: PASS cancelled broker catalog read retains identity and successful holdings
+5: PASS late broker cancellation from a previous owner cannot restart or check the current owner
+6: PASS authoritative revocation hides assets on reconnect and foreground at 413px
+7: PASS authoritative revocation hides assets on reconnect and foreground at 814px
+8: PASS unified full asset page: flat total, cash/day, removed labels, edge-to-edge white and bottom clearance at 320px
+9: PASS unified full asset page: flat total, cash/day, removed labels, edge-to-edge white and bottom clearance at 360px
+10: PASS unified full asset page: flat total, cash/day, removed labels, edge-to-edge white and bottom clearance at 413px
+11: PASS unified full asset page: flat total, cash/day, removed labels, edge-to-edge white and bottom clearance at 814px
+12: PASS real personal/settings skin entry returns to the same asset data across skins
+13: PASS home keeps plain original surface while assets retain the selected skin

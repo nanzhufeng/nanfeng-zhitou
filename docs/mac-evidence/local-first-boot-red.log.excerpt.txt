@@ -1,0 +1,5 @@
+Historical excerpt only; not a new run. Original SHA256: 8897dbf3300f1036bc998d3ee55e62f3bfde418e86a25798331e9e54cc94cf28
+1164: test mobile_identity::contract::google_contract::mobile_google_cold_boot_restores_same_persisted_owner_without_picker_or_new_identity ... FAILED
+1170: thread '<unnamed>' (21840) panicked at apps\desktop-mobile\src-tauri\src\mobile_google_contract.rs:94:344:
+1174: thread 'mobile_identity::contract::google_contract::mobile_google_cold_boot_restores_same_persisted_owner_without_picker_or_new_identity' (46060) panicked at apps\desktop-mobile\src-tauri\src\mobile_google_contract.rs:97:21:
+1181: test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 308 filtered out; finished in 0.13s

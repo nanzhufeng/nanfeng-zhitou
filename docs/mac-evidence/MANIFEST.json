@@ -1,0 +1,77 @@
+[
+  {
+    "path": "docs/mac-evidence/candidate-package.json",
+    "sha256": "d6cc98d5235b3a6d9837fab5be074930931f17ff18c8a194737d1e857824aa4a",
+    "source": ".runtime/eastmoney-assets/package-verification.json"
+  },
+  {
+    "path": "docs/mac-evidence/last-installation.json",
+    "sha256": "03055e7725be6e9b177b6cdc2a7c7618c3ecfcd140bf172a09ec273504f43318",
+    "source": ".runtime/eastmoney-assets/install/installation-verification.json"
+  },
+  {
+    "path": "docs/mac-evidence/five-light-skins.json",
+    "sha256": "73755b292f70e0994fb616e7690f69c6096fcdc0b7839bdd2fd4b2031a7c2879",
+    "source": ".runtime/asset-feedback/five-light-skins-verification.json"
+  },
+  {
+    "path": "docs/mac-evidence/unified-feedback.json",
+    "sha256": "4579438e0516dee302176bc8fdb5c2068da939bfb4efc8fdec12afe51d2fc67c",
+    "source": ".runtime/asset-feedback/unified-feedback-verification.json"
+  },
+  {
+    "path": "docs/mac-evidence/local-first-boot-green.log.excerpt.txt",
+    "sha256": "6388693b7f3beb483979fe4251c3150b637d8e8b5f81894d4cb0ca75e874cfd9",
+    "source": ".runtime/asset-feedback/local-first-boot-green.log"
+  },
+  {
+    "path": "docs/mac-evidence/local-first-boot-red.log.excerpt.txt",
+    "sha256": "97a6801f56f3b2972e1a84aa8c268c6d5e439b5ea4217c339cc54779f8cb5c88",
+    "source": ".runtime/asset-feedback/local-first-boot-red.log"
+  },
+  {
+    "path": "docs/mac-evidence/local-first-warm-red.log.excerpt.txt",
+    "sha256": "c72a84e8b8a38344f6c1a39b45ebb2ee1396be0f674e4c2ab6eb0c56d405b2d0",
+    "source": ".runtime/asset-feedback/local-first-warm-red.log"
+  },
+  {
+    "path": "docs/mac-evidence/local-first-identity-contracts.log.excerpt.txt",
+    "sha256": "943c79f39ca1ae353410b45fc5f3bbebd7ac73dd198976c311593acef2e0cd1c",
+    "source": ".runtime/asset-feedback/local-first-identity-contracts.log"
+  },
+  {
+    "path": "docs/mac-evidence/identity-finance-failure.log.excerpt.txt",
+    "sha256": "8aa5c41ef787ba3d914a5b3e27d5e4df358d311a0acf1d74e6b108ef583e3ae9",
+    "source": ".runtime/asset-feedback/identity-finance-failure.log"
+  },
+  {
+    "path": "docs/mac-evidence/five-light-skins-full-page.log.excerpt.txt",
+    "sha256": "2f9c00c1d177543900c6da2489eb42c203ef0ec2b08553d1a7960d97deb163b9",
+    "source": ".runtime/asset-feedback/five-light-skins-full-page.log"
+  },
+  {
+    "path": "docs/mac-evidence/five-light-skin-picker.log.excerpt.txt",
+    "sha256": "c25f756c39b9217d5fae8ba02d269edb5df7439bf46318fef952fabe53f55563",
+    "source": ".runtime/asset-feedback/five-light-skin-picker.log"
+  },
+  {
+    "path": "docs/mac-evidence/total-no-prefix.log.excerpt.txt",
+    "sha256": "1c48233b4e943e88020578eaf9b824315e7c7df1d29b5e2574c7bac2318b2b5a",
+    "source": ".runtime/asset-feedback/total-no-prefix.log"
+  },
+  {
+    "path": "docs/mac-evidence/IdentityAssetStartup.browser.mjs.log.excerpt.txt",
+    "sha256": "247a2b3837c4fbaa906e6ca745d3fa745c84d52d733bf4cc0963fc7a7eeee350",
+    "source": ".runtime/asset-feedback/IdentityAssetStartup.browser.mjs.log"
+  },
+  {
+    "path": "docs/mac-evidence/FundLedgerRestore.browser.mjs.log.excerpt.txt",
+    "sha256": "f3f0b38fce9ea2177f270c33d4c6a8346898c87c1334d5a84f7b709fafd2ba18",
+    "source": ".runtime/asset-feedback/FundLedgerRestore.browser.mjs.log"
+  },
+  {
+    "path": "tests/fixtures/mac-handoff/display-fixture.json",
+    "sha256": "3194efa65ad5eafa3fede5fe0c6d376f39645dc6039fb8f85dbca6d9d5939015",
+    "source": ".runtime/ibkr-read/display-fixture.json"
+  }
+]

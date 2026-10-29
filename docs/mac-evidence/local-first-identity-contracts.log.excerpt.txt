@@ -1,0 +1,5 @@
+Historical excerpt only; not a new run. Original SHA256: 70dc8b552b1f053b893c14540885fc6e22661a8a818437952d9c4e36a4678391
+1164: test mobile_identity::contract::google_contract::mobile_google_avatar_cannot_expand_identity_protocol_or_accept_arbitrary_sources ... ok
+1165: test mobile_identity::contract::google_contract::remembered_google_display_never_grants_private_assets_or_changes_saved_data_scope ... ok
+1373: thread 'mobile_identity::contract::activity_cash_uses_original_confirm_receipt_cancel_and_readonly_comparison' (43320) has overflowed its stack
+1377:   process didn't exit successfully: `D:/CodexBuildCache/nanfeng-zhitou-target\debug\deps\nanfeng_zhitou_app-aa55960289902d0e.exe mobile_identity::contract` (exit code: 0xc00000fd, STATUS_STACK_OVERFLOW)

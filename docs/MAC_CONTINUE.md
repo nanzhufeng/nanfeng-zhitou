@@ -1,5 +1,6 @@
 # 南枫智投：Mac 接续入口（2026-10-29）
 
+补充证据与版本裁决见 [Mac 证据补充](mac-evidence/README.md)。其中区分最新候选与历史安装，并提供合成测试夹具及跨平台验证入口。
 这是 Windows 当前工作树的接续快照，包含已修改和新增源码，不是旧 HEAD 的源码导出。先读本文件和 `AGENTS.md`，再按需读 `docs/MASTER_CONTROL_PLAN.md`。旧 README、长交接和测试记录仅保留历史，不覆盖这里的当前状态。
 
 ## 在 Mac 打开
