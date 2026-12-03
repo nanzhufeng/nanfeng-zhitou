@@ -1,25 +1,31 @@
 /* Shared fund summary, in-flow toolbar, complete names and semantic table at all widths. */
 body .investment-workspace.workspace-product .fund-asset-workspace{gap:12px;min-width:0}
 body .investment-workspace.workspace-product .fund-asset-business{min-height:0;border-radius:0;padding:16px 12px;margin-bottom:0}
+/* Extend only the lower holdings surface through the ledger gutter. Keep
+   its text/table anchored at the same insets as before. */
+body .investment-workspace.workspace-product .workspace-ledger .fund-asset-workspace>.fund-asset-business:has(.fund-current-holdings){margin-inline:calc(-1 * var(--canvas-gap));padding-inline:calc(12px + var(--canvas-gap));max-width:none}
 body .investment-workspace.workspace-product .fund-current-summary{border:0;border-radius:0;box-shadow:none;background:transparent;padding:14px 0 4px;margin:0;min-height:0;height:auto}
 body .investment-workspace.workspace-product .fund-current-summary .confirmed-account-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0;text-align:center;align-items:start}
 body .investment-workspace.workspace-product .fund-current-summary .confirmed-account-values>div{display:flex;flex-direction:column;align-items:center;min-width:0}
-body .investment-workspace.workspace-product .fund-current-summary .confirmed-account-values strong{font-size:19px;line-height:1.4;font-weight:500}
+body .investment-workspace.workspace-product .fund-current-summary .confirmed-account-values strong{font-size:var(--asset-metric-size);line-height:1.3;font-weight:var(--asset-number-weight);font-variant-numeric:tabular-nums}
 body .investment-workspace.workspace-product .fund-current-summary .confirmed-account-values small{font-size:12px;line-height:1.5}
 body .investment-workspace.workspace-product .fund-current-summary .fund-profit-date{display:inline;margin-left:4px;font-size:11px}
 body .investment-workspace.workspace-product .fund-asset-workspace .confirmed-asset-actions{grid-template-columns:repeat(2,minmax(0,1fr));max-width:210px;gap:12px;margin-top:14px}
+body .investment-workspace.workspace-product .fund-asset-workspace .confirmed-asset-actions:has(.fund-refresh-action){grid-template-columns:repeat(3,minmax(0,1fr));max-width:315px;}
 body .investment-workspace.workspace-product .fund-asset-workspace .confirmed-asset-actions>button{min-height:60px;padding:8px 4px;font-size:12px}
-body .investment-workspace.workspace-product .fund-positive{color:#c83e3a!important}
-body .investment-workspace.workspace-product .fund-negative{color:#16805c!important}
-body .investment-workspace.workspace-product .fund-neutral{color:#777!important}
+body .investment-workspace.workspace-product .fund-positive{color:var(--asset-gain)!important}
+body .investment-workspace.workspace-product .fund-negative{color:var(--asset-loss)!important}
+body .investment-workspace.workspace-product .fund-neutral{color:var(--skin-foreground,#242424)!important}
 body .investment-workspace.workspace-product .fund-holdings-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 body .investment-workspace.workspace-product .fund-holdings-heading h2{font-size:18px;margin:0;line-height:1.4}
 body .investment-workspace.workspace-product .confirmed-fund-platform-tools{position:static;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;margin:0;min-width:0}
 body .investment-workspace.workspace-product .fund-asset-business .confirmed-fund-platform-tools>.fund-platform-filter{flex:none;width:112px;min-width:0}
-body .investment-workspace.workspace-product .confirmed-fund-platform-tools :is(button,select){width:auto;min-height:40px;padding:6px 10px;font-size:12px;border:0;border-radius:10px;background:#f3f3f3;color:#555}
-body .investment-workspace.workspace-product .fund-asset-business .fund-platform-filter :is(button,select){width:100%;padding:6px 10px}
+body .investment-workspace.workspace-product .confirmed-fund-platform-tools :is(button,select){width:auto;min-height:40px;padding:6px 10px;font-size:12px;border:0;border-radius:999px;background:var(--skin-control,#f3f3f3);color:var(--skin-foreground,#555)}
+body .investment-workspace.workspace-product .fund-asset-business .fund-platform-filter :is(button,select){width:100%;padding:6px 10px;background:transparent;box-shadow:none}
 body .investment-workspace.workspace-product .confirmed-fund-platform-tools>button{flex:none;width:auto}
-body .investment-workspace.workspace-product .confirmed-fund-platform-tools button::before{background:#f3f3f3}
+body .investment-workspace.workspace-product .confirmed-fund-platform-tools button::before{background:var(--skin-control,#f3f3f3)}
+body .investment-workspace.workspace-product .fund-asset-business .fund-platform-filter button::before{background:transparent;box-shadow:none}
+body .investment-workspace.workspace-product .fund-asset-business .fund-platform-filter :is(button,select):focus-visible{outline:2px solid #a9a9a9;outline-offset:2px}
 body .investment-workspace.workspace-product .confirmed-fund-platform-tools button>span:last-child{margin:0;color:inherit}
 body .investment-workspace.workspace-product .fund-refresh-action{display:inline-flex;align-items:center;gap:5px}
 body .investment-workspace.workspace-product .fund-refresh-action svg{width:16px;height:16px;color:#168579}
@@ -27,17 +33,17 @@ body .investment-workspace.workspace-product .fund-current-table{overflow-x:auto
 body .investment-workspace.workspace-product .fund-current-table table{display:table;table-layout:fixed;width:100%;min-width:320px;border-collapse:collapse}
 body .investment-workspace.workspace-product .fund-current-table col.fund-identity{width:42%}
 body .investment-workspace.workspace-product .fund-current-table col:not(.fund-identity){width:19.333%}
-body .investment-workspace.workspace-product .fund-current-table th{height:44px;padding:0 3px;font-size:11px;line-height:18px;font-weight:400;background:#fff}
+body .investment-workspace.workspace-product .fund-current-table th{height:44px;padding:0 3px;font-size:11px;line-height:18px;font-weight:400;background:var(--skin-surface,#fff)}
 body .investment-workspace.workspace-product .fund-current-table th button{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:44px;min-width:0;width:auto;padding:6px 0;border:0;border-radius:0;box-shadow:none;background:transparent;color:inherit;font-size:11px;font-weight:400;white-space:nowrap}
 body .investment-workspace.workspace-product .fund-current-table th button::before{background:transparent;border:0;box-shadow:none}
 body .investment-workspace.workspace-product .fund-current-table th button:focus-visible{outline:2px solid #a97536;outline-offset:-2px;border-radius:4px}
 body .investment-workspace.workspace-product .fund-current-table th[aria-sort]:not([aria-sort=none]) button{color:#b15914}
-body .investment-workspace.workspace-product .fund-current-table :is(td,tr:first-child td){padding:14px 4px!important;height:auto;min-height:68px;vertical-align:middle;font-size:16px;font-weight:500;background:#fff}
-body .investment-workspace.workspace-product .fund-current-table td strong{font-size:16px;line-height:1.4;font-weight:500;white-space:nowrap}
-body .investment-workspace.workspace-product .fund-current-table td small{display:block;margin-top:4px;font-size:11px;line-height:1.4;font-weight:400}
+body .investment-workspace.workspace-product .fund-current-table :is(td,tr:first-child td){padding:14px 4px!important;height:auto;min-height:68px;vertical-align:middle;font-size:16px;font-weight:500;background:var(--skin-surface,#fff)}
+body .investment-workspace.workspace-product .fund-current-table td strong{font-size:var(--asset-figure-size);line-height:1.45;font-weight:var(--asset-number-weight);font-variant-numeric:tabular-nums;white-space:nowrap}
+body .investment-workspace.workspace-product .fund-current-table td small{display:block;margin-top:3px;font-size:var(--asset-detail-size);line-height:18px;font-weight:var(--asset-number-weight);font-variant-numeric:tabular-nums}
 body .investment-workspace.workspace-product .fund-current-table .fund-holding-weight{color:#858585}
 body .investment-workspace.workspace-product .fund-current-table td:first-child{padding-right:12px!important}
-body .investment-workspace.workspace-product .fund-current-table td:first-child>button{width:100%;min-height:44px;padding:0;border:0;border-radius:4px;box-shadow:none;background:transparent;color:#242424;text-align:left}
+body .investment-workspace.workspace-product .fund-current-table td:first-child>button{width:100%;min-height:44px;padding:0;border:0;border-radius:4px;box-shadow:none;background:transparent;color:var(--skin-foreground,#242424);text-align:left}
 body .investment-workspace.workspace-product .fund-current-table td:first-child>button::before{background:transparent}
 body .investment-workspace.workspace-product .fund-current-holdings .fund-name{display:block;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;font-size:15px;line-height:1.5;font-weight:500}
 body .investment-workspace.workspace-product .fund-current-holdings .fund-channel{display:inline-flex;align-items:center;max-width:100%;padding:1px 5px;margin-top:5px;border-radius:4px;font-size:10px;line-height:16px;font-weight:400;background:#f0edf5;color:#67508c}
@@ -45,4 +51,20 @@ body .investment-workspace.workspace-product .fund-channel-alipay{background:#e9
 body .investment-workspace.workspace-product .fund-channel-ccb{background:#fff1e4!important;color:#9c5a16!important}
 body .investment-workspace.workspace-product .fund-channel-southern{background:#f1ebfb!important;color:#72519a!important}
 body .investment-workspace.workspace-product :is(.fund-channel-huaan,.fund-channel-direct){background:#e8f4f0!important;color:#277960!important}
-@media(max-width:600px){body .investment-workspace.workspace-product .fund-current-table td strong{font-size:15px}body .investment-workspace.workspace-product .fund-current-holdings .fund-name{font-size:14px}body .investment-workspace.workspace-product .confirmed-fund-platform-tools{justify-content:flex-start}body .investment-workspace.workspace-product .fund-holdings-heading{gap:8px}}
+@media(max-width:600px){body .investment-workspace.workspace-product .fund-current-table td strong{font-size:var(--asset-figure-size)}body .investment-workspace.workspace-product .fund-current-holdings .fund-name{font-size:14px}body .investment-workspace.workspace-product .confirmed-fund-platform-tools{justify-content:flex-start}body .investment-workspace.workspace-product .fund-holdings-heading{gap:8px}}
+
+/* Match the broker summary without changing fund precision or its three metrics. */
+body .investment-workspace.workspace-product .fund-asset-summary{padding:18px 16px 12px;}
+body .investment-workspace.workspace-product .fund-asset-summary .asset-total-heading h1{display:flex;align-items:center;min-height:36px;line-height:1.5;}
+body .investment-workspace.workspace-product .fund-asset-summary .asset-currency-title{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px;font-size:14px;font-weight:550;line-height:1.5;}
+body .investment-workspace.workspace-product .fund-asset-summary .asset-currency-title>span{display:inline-flex;white-space:nowrap;}
+body .investment-workspace.workspace-product .fund-asset-summary .asset-currency-title>span:last-child{font-size:13px;font-weight:500;color:var(--skin-muted,#666);}
+body .investment-workspace.workspace-product .fund-current-summary .confirmed-account-values>div:first-child{align-items:flex-start;text-align:left;}
+body .investment-workspace.workspace-product .fund-current-summary .confirmed-account-values>div:last-child{align-items:flex-end;text-align:right;}
+body .investment-workspace.workspace-product .fund-current-summary .confirmed-account-values strong{margin-top:5px;}
+body .investment-workspace.workspace-product .fund-current-summary .confirmed-account-values strong+small{margin-top:3px;font-size:var(--asset-detail-size);font-weight:var(--asset-number-weight);font-variant-numeric:tabular-nums;}
+
+body .investment-workspace.workspace-product .fund-current-table .fund-profit-date{display:block;margin-top:3px;font-size:11px;line-height:16px;color:var(--skin-muted,#666);font-variant-numeric:tabular-nums}
+
+body .investment-workspace.workspace-product .fund-asset-summary .asset-currency-title>span:first-child{color:var(--skin-foreground,#242424);}
+body .investment-workspace.workspace-product .fund-asset-workspace .fund-summary-reading>p{color:var(--skin-muted,#666);}

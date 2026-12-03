@@ -5,7 +5,7 @@ export type MaterialKind='original'|'evidence';
 export type MaterialAttachment={name:string;data:string;sha256:string};
 export type MaterialSnapshot={version:1;kind:MaterialKind;input:Record<string,any>;refs:Record<string,string>;retry_id:string|null;pending:{id:string;kind:MaterialKind;fingerprint:string}|null};
 type Receipt={revision:number;snapshot:MaterialSnapshot|null};
-export type MaterialCheckpoint={markPending:(payload:Record<string,any>)=>Promise<void>;clearConfirmed:()=>Promise<void>;clearUncommitted:()=>Promise<void>;verifySaved?:()=>Promise<void>};
+export type MaterialCheckpoint={markPending:(payload:Record<string,any>)=>Promise<void>;clearConfirmed:()=>Promise<void>;clearUncommitted:()=>Promise<void>;verifySaved?:()=>Promise<void>;discardUncommitted?:()=>Promise<void>};
 type Client={namespace:string;request:(scope:OriginalScope,kind:MaterialKind,expected?:number,snapshot?:MaterialSnapshot|null)=>Promise<Receipt>};
 export const OrdinaryResearchMaterialContext=createContext<Client|null>(null);
 const id=(v:any)=>typeof v==='string'&&/^[0-9a-f]{32}$/.test(v),digest=(v:any)=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v);
@@ -74,7 +74,7 @@ export function useOrdinaryMaterialDraft(scope:OriginalScope,kind:MaterialKind,i
    const receipt=await client.request(scope,kind,state.current.revision,snapshot);
    if(!live.current||epoch!==state.current.generation||issued!==latest.current.key)throw Error('材料写入回执已过期，未覆盖新输入。');
    state.current.revision=receipt.revision;state.current.last=JSON.stringify(receipt.snapshot);
-   if(!exact(receipt.snapshot,snapshot))throw Error('材料草稿未精确读回。');setNotice(snapshot?'本机普通编辑草稿已精确保存；尚未归档业务事实。':'普通编辑草稿已清除，正式研究保持。');
+   if(!exact(receipt.snapshot,snapshot))throw Error('材料草稿未精确读回。');setNotice('');
   });state.current.queue=operation.catch(()=>{});try{await operation}catch(error){if(live.current&&issued===latest.current.key){state.current.failure=true;setNotice('本机草稿保存失败，当前输入保留：'+String(error));}throw error}
  }
  useEffect(()=>{
@@ -116,6 +116,7 @@ export function useOrdinaryMaterialDraft(scope:OriginalScope,kind:MaterialKind,i
   const pending={id:payload.fact.id,kind,fingerprint:await materialFingerprint(payload.fact)};state.current.pending=pending;state.current.retryId=pending.id;
   await write({version:1,kind,input:latest.current.input,refs:latest.current.refs,retry_id:pending.id,pending});
  },clearConfirmed:async()=>{if(!client)return;await write(null);state.current.pending=null;state.current.retryId=null;},clearUncommitted:async()=>{if(!client)return;await write({version:1,kind,input:latest.current.input,refs:latest.current.refs,retry_id:state.current.retryId,pending:null});state.current.pending=null;}};
- async function discard(){if(state.current.pending){setNotice('保存状态待核对，请先按原ID核对。');return;}try{await checkpoint.clearConfirmed();restore(kind==='original'?{sourceKind:'archive',source:'',publishedUtc:'',text:'',attachment:null}:{sourceId:'',previousId:'',title:'',author:'',kind:'public_fact',start:0,end:0,locatorLabel:'',from:'',to:'',model:'',promptVersion:''})}catch{}}
+ checkpoint.discardUncommitted=async()=>{if(state.current.pending)throw Error('保存状态待核对，请先按原ID核对。');if(client&&!state.current.ready)throw Error('材料草稿尚未核实，未丢弃。');await checkpoint.clearConfirmed();restore(kind==='original'?{sourceKind:'archive',source:'',publishedUtc:'',text:'',attachment:null}:{sourceId:'',previousId:'',title:'',author:'',kind:'public_fact',start:0,end:0,locatorLabel:'',from:'',to:'',model:'',promptVersion:''});};
+ async function discard(){try{await checkpoint.discardUncommitted!()}catch(error){setNotice(String(error))}}
  return {enabled:Boolean(client),ready,notice,checkpoint,discard,factId:()=>state.current.retryId??crypto.randomUUID().replaceAll('-',''),reload:()=>setRetry(v=>v+1)};
 }

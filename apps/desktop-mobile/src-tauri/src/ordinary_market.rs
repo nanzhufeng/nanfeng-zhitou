@@ -39,10 +39,16 @@ pub(crate) fn dispatch(root: &std::path::Path, research_root: &std::path::Path, 
     Ok(json!({"market_insights":snapshot.insights,"market_insight_reviews":snapshot.reviews,"market_insight_original_links":snapshot.original_links,"ordinary_originals":originals}))
 }
 #[tauri::command]
-pub(crate) fn ordinary_market_action(app:tauri::AppHandle,state:tauri::State<'_,State>,research:tauri::State<'_,crate::ordinary_research::State>,request:Request) -> Result<Value,String> {
+pub(crate) async fn ordinary_market_action(app:tauri::AppHandle,request:Request) -> Result<Value,String> {
+    tauri::async_runtime::spawn_blocking(move || {
+    let state=app.state::<State>();
+    let research=app.state::<crate::ordinary_research::State>();
     let _guard=state.0.lock().map_err(|_|"普通观察会话不可用")?;
     let base=app.path().app_data_dir().map_err(|_|"普通观察目录不可用")?;
+    let runtime=research.0.lock().map_err(|_|"普通来源会话不可用")?;
     let now=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|_|"系统时间无效")?
         .as_millis().try_into().map_err(|_|"系统时间超限")?;
-    research.0.lock().map_err(|_|"普通来源会话不可用")?.market(&base,request,now)
+    let result=runtime.market(&base,request,now);
+    result
+    }).await.map_err(|_|"普通观察任务中断，请重新读取状态")?
 }

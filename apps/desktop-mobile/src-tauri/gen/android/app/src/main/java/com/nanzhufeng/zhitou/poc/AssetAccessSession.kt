@@ -1,25 +1,34 @@
 package com.nanzhufeng.zhitou.poc
 
-/** Native authorization only. Never persist it or accept a grant from the WebView. */
+/** Native authorization only. Persistence is accepted only from the native sealed store. */
 internal class AssetAccessSession(private val clock: () -> Long = { System.nanoTime() / 1_000_000 }) {
-    private var backgroundReuseMs = 30 * 60_000L
-    @Synchronized fun setAutoLockMinutes(minutes: Int) { require(minutes in setOf(30,60,120,240,480,720,1440)); backgroundReuseMs=minutes*60_000L }
+    private var validityMs = 30 * 60_000L
+    @Synchronized fun setAutoLockMinutes(minutes: Int) { require(minutes in setOf(30,60,120,240,480,720,1440)); validityMs=minutes*60_000L }
     private var generation = 0L
-    private var authorized = false
+    private var verifiedAt: Long? = null
     private var foreground = false
     private var pending: Long? = null
     private var scopeGeneration = 0L
-    private var pausedAt: Long? = null
-
     @Synchronized fun resume() {
-        val paused=pausedAt
-        if (paused != null && (clock()-paused !in 0..backgroundReuseMs)) revokeLease()
-        pausedAt=null;foreground=true
+        expire();foreground=true
     }
-    @Synchronized fun pause() { foreground=false;if(authorized) pausedAt=clock() }
-    @Synchronized fun reusable(): Boolean = authorized
-    @Synchronized fun lock() { revokeLease(); pending = null;pausedAt=null; scopeGeneration++ }
-    @Synchronized private fun revokeLease() { generation++; authorized = false }
+    @Synchronized fun pause() { foreground=false }
+    // Activity teardown is a distinct lifecycle seam from an explicit device lock.
+    @Synchronized fun detach() {
+        pause()
+        // A result owned by a destroyed Activity may never authorize its replacement.
+        if (pending != null) { pending=null;revokeLease() }
+    }
+    @Synchronized fun reusable(): Boolean { expire();return verifiedAt!=null }
+    @Synchronized fun verifiedAt(): Long? { expire();return verifiedAt }
+    @Synchronized fun remainingMs(): Long {expire();return verifiedAt?.let {validityMs-(clock()-it)} ?: 0L}
+    @Synchronized fun restoreSealed(issuedAt: Long): Boolean {
+        if(pending!=null || !foreground || issuedAt<0 || clock()<issuedAt || clock()-issuedAt>=validityMs) return false
+        verifiedAt=issuedAt;return true
+    }
+    @Synchronized fun lock() { revokeLease(); pending = null;scopeGeneration++ }
+    @Synchronized private fun revokeLease() { generation++; verifiedAt = null }
+    private fun expire() { val issued=verifiedAt;if(issued!=null && (clock()<issued || clock()-issued>=validityMs)) revokeLease() }
     @Synchronized fun begin(): Long? {
         if (!foreground || pending != null) return null
         revokeLease()
@@ -29,12 +38,13 @@ internal class AssetAccessSession(private val clock: () -> Long = { System.nanoT
     @Synchronized fun complete(request: Long, success: Boolean, deviceSecure: Boolean): Boolean {
         if (pending != request) return false
         pending = null
-        authorized = success && deviceSecure && foreground
-        return authorized
+        verifiedAt = if(success && deviceSecure && foreground) clock() else null
+        return verifiedAt!=null
     }
     @Synchronized fun lease(deviceSecure: Boolean, deviceLocked: Boolean): Long {
-        if (!deviceSecure || deviceLocked) lock()
-        return if (authorized && foreground) generation else -1L
+        if (!deviceSecure) lock()
+        expire()
+        return if (verifiedAt!=null && foreground && !deviceLocked) generation else -1L
     }
     @Synchronized fun generation(): Long = generation
     @Synchronized fun scopeGeneration(): Long = scopeGeneration

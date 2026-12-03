@@ -50,6 +50,15 @@ fn schema(cn:&Connection)->Result<Vec<Schema>,String>{
 fn template()->Result<Vec<Schema>,String>{schema(&Store::schema_reference()?)}
 fn without_tables(full:&[Schema],tables:&[&str])->Vec<Schema>{full.iter().filter(|v|!tables.contains(&v.table.as_str())).cloned().collect()}
 fn compatible_research_schema(actual:&[Schema],full:&[Schema],version:u32)->bool{
+ let attribution:Vec<_>=actual.iter().filter(|v|v.table=="ordinary_attribution_snapshots").collect();
+ if !attribution.is_empty()&&(version<7||attribution!=full.iter().filter(|v|v.table=="ordinary_attribution_snapshots").collect::<Vec<_>>()){return false}
+ let actual=without_tables(actual,&["ordinary_attribution_snapshots"]);
+ let full=without_tables(full,&["ordinary_attribution_snapshots"]);
+ let actual=actual.as_slice();let full=full.as_slice();
+
+ let revisions:Vec<_>=actual.iter().filter(|v|v.table=="research_question_revisions").collect();
+ if !revisions.is_empty()&&revisions!=full.iter().filter(|v|v.table=="research_question_revisions").collect::<Vec<_>>(){return false}
+ let actual=without_tables(actual,&["research_question_revisions"]);let full=without_tables(full,&["research_question_revisions"]);let actual=actual.as_slice();let full=full.as_slice();
  let ai:Vec<_>=actual.iter().filter(|v|v.table=="ai_workflow_facts").collect();
  if !ai.is_empty()&&ai!=full.iter().filter(|v|v.table=="ai_workflow_facts").collect::<Vec<_>>(){return false}
  // AI facts are optional: reads never add the table to older sources.
@@ -61,7 +70,7 @@ fn compatible_research_schema(actual:&[Schema],full:&[Schema],version:u32)->bool
  let prior=without_tables(&before_cash,&["ordinary_estimate_snapshots"]);
  let legacy=without_tables(&prior,&["investment_reviews"]);
  actual==prior||actual==legacy||version>=4&&actual==before_cash
-  ||matches!(version,5|6)&&(actual==full||actual==without_tables(full,&["ordinary_estimate_snapshots"]))
+  ||matches!(version,5|6|7)&&(actual==full||actual==without_tables(full,&["ordinary_estimate_snapshots"]))
 }
 fn audit(s:&mut Store,now:i64)->Result<Summary,String>{
  let integrity:String=s.cn.query_row("PRAGMA integrity_check",[],|r|r.get(0)).map_err(err)?;if integrity!="ok"{return Err("普通资料数据库完整性检查失败".into())}
@@ -77,6 +86,7 @@ fn audit(s:&mut Store,now:i64)->Result<Summary,String>{
  s.ordinary_review_history()?;
  s.ordinary_ai_view()?;
  s.estimate_snapshots()?;
+ s.attribution_snapshots()?;
  s.cash_snapshots()?;
   s.financial_supplements()?;
  let mut table_rows=BTreeMap::new();for item in schema(&s.cn)?.iter().filter(|v|v.kind=="table"){
@@ -95,7 +105,7 @@ fn package_path(parent:&Path,namespace:&str,id:&str)->Result<PathBuf,String>{if 
 fn parse(raw:&[u8],namespace:&str)->Result<Body,String>{
  if raw.is_empty()||raw.len()>MAX_PACKAGE{return Err("普通包超过64MiB或为空".into())}
  Store::owner_key(namespace)?;let packet:Envelope=serde_json::from_slice(raw).map_err(|_|"普通包格式无效")?;
- if !matches!((packet.body.version,packet.body.market.is_some(),packet.body.monitoring.is_some()),(1,false,false)|(2,true,false)|(3,true,true)|(4|5|6,false,false)|(4|5|6,true,false)|(4|5|6,true,true))||packet.body.namespace!=namespace||!nanfeng_core::identity::valid_id(&packet.body.id)||packet.body.created_ms<=0||packet.body.snapshots.len()>500{return Err("普通包版本、范围或标识不符".into())}
+ if !matches!((packet.body.version,packet.body.market.is_some(),packet.body.monitoring.is_some()),(1,false,false)|(2,true,false)|(3,true,true)|(4|5|6|7,false,false)|(4|5|6|7,true,false)|(4|5|6|7,true,true))||packet.body.namespace!=namespace||!nanfeng_core::identity::valid_id(&packet.body.id)||packet.body.created_ms<=0||packet.body.snapshots.len()>500{return Err("普通包版本、范围或标识不符".into())}
  if bytes_hash(&serde_json::to_vec(&packet.body).map_err(err)?)!=packet.sha256{return Err("普通包内容摘要不一致".into())}
  packet.body.watchlist.validate()?;let mut ids=BTreeSet::new();let mut size=0;
  for s in &packet.body.snapshots{s.security.validate()?;size+=s.raw.len();if s.raw.is_empty()||s.raw.len()>MAX_DATABASE||size>MAX_PACKAGE||!ids.insert(&s.security.id)||bytes_hash(&s.raw)!=s.sha256{return Err("普通包数据库重复、过大或字节摘要不符".into())}}
@@ -153,7 +163,7 @@ fn export_inner(root:&Path,market:Option<&Path>,monitoring:Option<&Path>,namespa
  watchlist.validate()?;if now<=0{return Err("普通备份时间无效".into())}let destination=package_path(packages,namespace,id)?;
  if destination.try_exists().map_err(err)?{return Err("已有普通备份，先读取原回执；不重复创建或覆盖".into())}
  std::fs::create_dir_all(packages).map_err(err)?;let stage=tempfile::Builder::new().prefix("ordinary-export-").tempdir_in(packages).map_err(err)?;
- let securities=Store::securities_readonly(root,namespace)?;let mut snapshots=Vec::new();let mut size=0;let mut estimates_included=false;let mut cash_included=false;let mut financial_included=false;let mut total=Summary{watchlist_entries:watchlist.entries.len(),..Default::default()};
+ let securities=Store::securities_readonly(root,namespace)?;let mut snapshots=Vec::new();let mut size=0;let mut estimates_included=false;let mut cash_included=false;let mut financial_included=false;let mut attribution_included=false;let mut total=Summary{watchlist_entries:watchlist.entries.len(),..Default::default()};
  for security in securities{
   let source=Store::open_readonly(root,namespace,&security)?;let expected=template()?;
   let pages:i64=source.cn.pragma_query_value(None,"page_count",|r|r.get(0)).map_err(err)?;let page_size:i64=source.cn.pragma_query_value(None,"page_size",|r|r.get(0)).map_err(err)?;
@@ -165,8 +175,8 @@ fn export_inner(root:&Path,market:Option<&Path>,monitoring:Option<&Path>,namespa
   // domain tables; the original source above remains open in read-only mode.
   let mut snapshot=Store::open(stage.path(),namespace,&security)?;
   snapshot.valuation_schema()?;snapshot.decision_schema()?;snapshot.ordinary_watch_schema()?;snapshot.ordinary_review_schema()?;
-  let summary=audit(&mut snapshot,now)?;estimates_included|=summary.table_rows.contains_key("ordinary_estimate_snapshots");cash_included|=summary.table_rows.contains_key("ordinary_cash_snapshots");financial_included|=summary.table_rows.contains_key("ordinary_financial_supplements");add(&mut total,summary);
-  let actual=schema(&snapshot.cn)?;if !compatible_research_schema(&actual,&expected,6){return Err("普通快照含未知结构".into())}drop(snapshot);
+  let summary=audit(&mut snapshot,now)?;estimates_included|=summary.table_rows.contains_key("ordinary_estimate_snapshots");cash_included|=summary.table_rows.contains_key("ordinary_cash_snapshots");attribution_included|=summary.table_rows.contains_key("ordinary_attribution_snapshots");financial_included|=summary.table_rows.contains_key("ordinary_financial_supplements");add(&mut total,summary);
+  let actual=schema(&snapshot.cn)?;if !compatible_research_schema(&actual,&expected,7){return Err("普通快照含未知结构".into())}drop(snapshot);
   let raw=bounded_read(&target,MAX_DATABASE)?;size+=raw.len();if size>MAX_PACKAGE{return Err("普通资料超过当前快照上限，原资料保留".into())}
   snapshots.push(Snapshot{security,sha256:bytes_hash(&raw),raw,schema_sha256:bytes_hash(&serde_json::to_vec(&actual).map_err(err)?)});
  }
@@ -183,7 +193,7 @@ fn export_inner(root:&Path,market:Option<&Path>,monitoring:Option<&Path>,namespa
   let(raw,schema_sha256)=if exists{let raw=bounded_read(&path,MAX_DATABASE)?;let cn=Connection::open_with_flags(&path,rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY).map_err(err)?;(raw,bytes_hash(&serde_json::to_vec(&schema(&cn)?).map_err(err)?))}else{(vec![],bytes_hash(&[]))};
   Some(MarketSnapshot{sha256:bytes_hash(&raw),raw,schema_sha256})
  }else{None};
- let body=Body{version:if financial_included{6}else if cash_included{5}else if estimates_included{4}else if monitoring.is_some(){3}else if market.is_some(){2}else{1},id:id.into(),namespace:namespace.into(),created_ms:now,watchlist:watchlist.clone(),snapshots,market,monitoring};
+ let body=Body{version:if attribution_included{7}else if financial_included{6}else if cash_included{5}else if estimates_included{4}else if monitoring.is_some(){3}else if market.is_some(){2}else{1},id:id.into(),namespace:namespace.into(),created_ms:now,watchlist:watchlist.clone(),snapshots,market,monitoring};
  if body.market.is_some(){total=staged_summary(stage.path(),&body,now)?;}
  let sha256=bytes_hash(&serde_json::to_vec(&body).map_err(err)?);
  let raw=serde_json::to_vec(&Envelope{body,sha256}).map_err(err)?;if raw.len()>MAX_PACKAGE{return Err("普通备份包超过64MiB，原资料保留".into())}
@@ -319,6 +329,7 @@ pub fn list(parent:&Path,namespace:&str,now:i64)->Result<Vec<Workspace>,String>{
   let mut s=Store::open(root,"guest",&security()).unwrap();let scope=s.scope.clone();
   s.save(&ResearchFact::Original(OriginalReport{id:"7".repeat(32),scope,canonical_source:SourceReference::Archive("original.txt".into()),published_ms:1,collected_ms:2,document:b"original-public-content".to_vec(),document_sha256:bytes_hash(b"original-public-content"),archive_extraction:None}),true,10).unwrap();
   s.research_question_save(&crate::research::questions::Draft{id:"b".repeat(32),scope:s.scope.clone(),body:"Question whose original source must survive".into(),source_fact_id:Some("7".repeat(32)),created_ms:11},true,11).unwrap();
+  s.research_question_revision_save(&crate::research::questions::Revision{id:"c".repeat(32),scope:s.scope.clone(),question_id:"b".repeat(32),previous_id:"b".repeat(32),body:"Revised sourced question".into(),answer:"Evidence remains incomplete".into(),action:"Read next source".into(),action_status:crate::research::questions::ActionStatus::Planned,reason:"Clarify source".into(),created_ms:11},true,11).unwrap();
   Watchlist{version:1,revision:5,entries:vec![WatchEntry{id:security().id,symbol:"SNAP".into(),name:security().name,venue:"US".into(),currency:"USD".into(),kind:"stock".into(),changed_ms:3}]}
  }
  #[test] fn ordinary_snapshot_is_complete_and_does_not_write_the_source(){

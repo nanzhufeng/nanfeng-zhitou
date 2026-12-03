@@ -1,0 +1,36 @@
+.workspace-entry-menu{min-width:0;}
+.workspace-entry-menu :is(.workspace-entry-origins,.workspace-entry-reading,.workspace-entry-page)[hidden]{display:none!important;}
+body .workspace-product .workspace-entry-list{display:flex;flex-direction:column;gap:0;margin:12px 0;padding:4px 16px;border:0;border-radius:18px;background:var(--surface,#fff);box-shadow:none;}
+body .workspace-product .workspace-entry-list>button{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:56px;margin:0;padding:12px 2px;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--workbench-text,#242424);text-align:left;font-size:15px;font-weight:500;}
+body .workspace-product .workspace-entry-list>button+button{border-top:1px solid rgba(127,127,127,.12);}
+body .workspace-product .workspace-entry-list>button::before{background:transparent;border:0;box-shadow:none;}
+.workspace-entry-list>button>.workspace-icon:first-child{width:22px;height:22px;flex:none;color:var(--ui-accent,#c45100);}
+.workspace-entry-list>button>span{flex:1;min-width:0;overflow-wrap:anywhere;}
+.workspace-entry-list>button>.workspace-icon:last-child{width:16px;height:16px;flex:none;color:#969696;}
+body .workspace-product .workspace-entry-list>button:focus-visible{outline:2px solid #a9a9a9;outline-offset:2px;border-radius:8px;}
+body .workspace-product .workspace-entry-page{margin:0;padding:0;min-width:0;border:0;background:transparent;box-shadow:none;}
+.workspace-entry-page>.workspace-page-heading{margin-bottom:16px;}
+
+.workspace-entry-index[hidden]{display:none!important}
+
+body .workspace-product details.workspace-entry-body{margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+.workspace-entry-body>summary[hidden]{display:none!important}
+
+.workspace-entry-menu[data-menu-active="true"]{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px));}
+
+/* Navigation icons follow the selected app theme; disclosure arrows stay neutral. */
+body .workspace-product[data-page] :is(.workspace-entry-list,.settings-index-items,.confirmed-security-rows,.personal-quick-links,.personal-center-rows,.notification-reminder-entries,.confirmed-asset-actions,.confirmed-fund-actions,.asset-primary-actions)>button>svg:first-child:not([data-icon="arrow"]),
+body .workspace-product[data-page] :is(.data-source-entry,.monitoring-metric-entry,.monitoring-task-entry)>svg:first-child,
+body .workspace-product[data-page] :is(.data-sync-surface,.monitoring-settings-surface)>header>svg,
+body .workspace-product[data-page] .monitoring-settings-surface>div>header>svg{color:var(--ui-accent,#c45100);}
+/* More pages use semantic groups and equal icon tiles, not settings rows. */
+body .investment-workspace.workspace-product nav.workspace-entry-grid{display:flex;flex-direction:column;gap:28px;margin:8px 0;padding:0 16px;border:0;border-radius:0;background:transparent;box-shadow:none!important;}
+body .workspace-product .workspace-menu-group{margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+.workspace-menu-group>h2{margin:0 0 14px;font-size:18px;line-height:1.4;font-weight:700;}
+.workspace-menu-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 8px;}
+body .investment-workspace.workspace-product .workspace-menu-tiles>button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;min-width:0;min-height:80px;margin:0;padding:10px 2px;border:0;border-radius:16px;background:transparent;box-shadow:none;color:inherit;}
+body .workspace-product .workspace-menu-tiles>button::before{background:transparent;box-shadow:none;border:0;border-radius:inherit;}
+body .workspace-product .workspace-menu-tiles>button>.workspace-icon{width:28px;height:28px;flex:none;color:var(--ui-accent,#c6540a);}
+.workspace-menu-tiles>button>span{font-size:13px;font-weight:500;line-height:1.45;text-align:center;overflow-wrap:anywhere;}
+body .workspace-product .workspace-menu-tiles>button:focus-visible{outline:2px solid var(--ui-accent,#c6540a);outline-offset:2px;}
+@media(min-width:700px){.workspace-menu-tiles{grid-template-columns:repeat(6,minmax(0,1fr));gap:20px 16px;}body .investment-workspace.workspace-product nav.workspace-entry-grid{padding-inline:24px;gap:32px;}}

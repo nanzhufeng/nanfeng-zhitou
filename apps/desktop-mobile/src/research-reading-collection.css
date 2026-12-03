@@ -1,13 +1,13 @@
 body .workspace-product .research-reading-collection {min-width:0;}
 body .workspace-product .research-reading-records {display:grid;gap:0;}
-body .workspace-product .research-reading-records > .research-reading-record {display:grid;grid-template-columns:20px minmax(0,1fr) 16px;align-items:center;gap:14px;width:100%;min-height:72px;margin:0;padding:14px 10px;border:0;border-bottom:1px solid #ededed;border-radius:10px;background:transparent;color:#242424;text-align:left;box-shadow:none;overflow:hidden;}
+body .workspace-product .research-reading-records > .research-reading-record {display:grid;grid-template-columns:20px minmax(0,1fr) 16px;align-items:center;gap:14px;width:100%;min-height:72px;margin:0;padding:14px 10px;border:0;border-bottom:1px solid var(--skin-divider,#ededed);border-radius:10px;background:transparent;color:var(--skin-foreground,#242424);text-align:left;box-shadow:none;overflow:hidden;}
 .research-reading-record > svg {width:18px;height:18px;color:#8562a8;}
-.research-reading-record > svg:last-child {width:16px;height:16px;color:#737373;}
+.research-reading-record > svg:last-child {width:16px;height:16px;color:var(--skin-muted,#737373);}
 .research-reading-record > span {display:grid;gap:4px;min-width:0;}
 .research-reading-record strong {font-size:14px;line-height:1.7;font-weight:600;overflow-wrap:anywhere;}
-.research-reading-record small {font-size:12px;line-height:1.7;font-weight:400;color:#737373;overflow-wrap:anywhere;}
-body .workspace-product .research-reading-records > .research-reading-record:is(:hover,:active) {background:#f1f1f1;}
-body .workspace-product .research-reading-records > .research-reading-record:focus-visible {outline:0;box-shadow:inset 0 0 0 2px #c4c4c4;}
+.research-reading-record small {font-size:12px;line-height:1.7;font-weight:400;color:var(--skin-muted,#737373);overflow-wrap:anywhere;}
+body .workspace-product .research-reading-records > .research-reading-record:is(:hover,:active) {background:var(--skin-control,#f1f1f1);}
+body .workspace-product .research-reading-records > .research-reading-record:focus-visible {outline:0;background:var(--skin-control,#f1f1f1);box-shadow:none;}
 .research-reading-record {-webkit-tap-highlight-color:transparent;}
 body .workspace-product .research-reading-record-detail > .workspace-section-heading {margin-bottom:20px;}
 @media(max-width:600px){body .workspace-product .research-reading-records > .research-reading-record {min-height:76px;padding:14px 8px;gap:10px;}}

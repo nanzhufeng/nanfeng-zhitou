@@ -222,7 +222,7 @@ impl<K: KeyRepository> Runtime<K> {
         let mut finance = None;
         let mut configuration=None;
         let mut private_task_draft=None;
-        let mut private_economic_pending=None;
+        let mut private_economic_pending=None;let mut private_valuation_draft=None;let mut private_question_draft=None;
         let mut private_task_draft_refs=None;
         let mut devices = Vec::new();
         let mut operation_error=None;
@@ -341,7 +341,7 @@ impl<K: KeyRepository> Runtime<K> {
                 if self.finance_workspace.is_some(){return Err("PRIVATE_DRAFT_READONLY_WORKSPACE".into())}
                 let profile=self.workspace.as_ref().ok_or("NOT_SIGNED_IN")?.profile();
                 let mut drafts=nanfeng_storage::private_task_drafts::TaskDrafts::open(&self.root,self.keys.clone(),profile)?;
-                if matches!(&*operation,nanfeng_storage::private_task_drafts::Request::ReadEconomicPending|nanfeng_storage::private_task_drafts::Request::SaveEconomicPending{..}){private_economic_pending=Some(drafts.request_economic(*operation)?)}else{private_task_draft=Some(drafts.request(*operation)?)}
+                if matches!(&*operation,nanfeng_storage::private_task_drafts::Request::ReadQuestion{..}|nanfeng_storage::private_task_drafts::Request::SaveQuestion{..}){private_question_draft=Some(drafts.request_question(*operation)?)}else if matches!(&*operation,nanfeng_storage::private_task_drafts::Request::ReadValuation{..}|nanfeng_storage::private_task_drafts::Request::SaveValuation{..}){private_valuation_draft=Some(drafts.request_valuation(*operation)?)}else if matches!(&*operation,nanfeng_storage::private_task_drafts::Request::ReadEconomicPending|nanfeng_storage::private_task_drafts::Request::SaveEconomicPending{..}){private_economic_pending=Some(drafts.request_economic(*operation)?)}else{private_task_draft=Some(drafts.request(*operation)?)}
                 Ok("本机加密编辑检查点已核对；未执行研究保存或AI调用。".into())
             }
             Request::SaveSample { .. } => Err("ANDROID_OPERATION_UNAVAILABLE".into()),
@@ -349,14 +349,22 @@ impl<K: KeyRepository> Runtime<K> {
                 self.authorize(&key, Some(&access_id), transport)?;
                 if matches!(operation.as_ref(),crate::ledger::Request::BrokerPositionRecoveredList{..})&&self.finance_workspace.is_none(){return Err("BROKER_POSITION_RECOVERED_READ_REQUIRED".into())}
                 if matches!(operation.as_ref(),crate::ledger::Request::BrokerNavRecoveredList{..})&&self.finance_workspace.is_none(){return Err("BROKER_NAV_RECOVERED_READ_REQUIRED".into())}
-                let broker_source=match operation.as_ref(){crate::ledger::Request::BrokerNavCompare{source,confirmed,..}|crate::ledger::Request::BrokerPositionCompare{source,confirmed,..}|crate::ledger::Request::BrokerMonthTradeArchive{source,confirmed,..}|crate::ledger::Request::BrokerMonthParsedRebuild{source,confirmed,..}|crate::ledger::Request::BrokerEconomicConfirm{source,confirmed,..}|crate::ledger::Request::BrokerDividendConfirm{source,confirmed,..}=>Some((source,*confirmed)),crate::ledger::Request::BrokerNavReceipt{source,..}|crate::ledger::Request::BrokerPositionCoverage{source,..}|crate::ledger::Request::BrokerPositionReceipt{source,..}|crate::ledger::Request::BrokerMonthStatementRead{source,..}|crate::ledger::Request::BrokerMonthParsedRead{source,..}|crate::ledger::Request::BrokerEconomicPreview{source,..}|crate::ledger::Request::BrokerEconomicCancel{source,..}|crate::ledger::Request::BrokerEconomicReceipt{source,..}|crate::ledger::Request::BrokerDividendPrepare{source,..}|crate::ledger::Request::BrokerDividendCancel{source,..}|crate::ledger::Request::BrokerDividendReceipt{source,..}=>Some((source,true)),crate::ledger::Request::BrokerCashOrderReviewFinish{source,publish,confirmed,..}=>Some((source,!*publish||*confirmed)),crate::ledger::Request::BrokerCashOrderReviewPrepare{source,..}|crate::ledger::Request::BrokerEconomicReviewedPreview{source,..}=>Some((source,true)),_=>None};
+                let broker_source=match operation.as_ref(){crate::ledger::Request::BrokerNavCompare{source,confirmed,..}|crate::ledger::Request::BrokerPositionCompare{source,confirmed,..}|crate::ledger::Request::BrokerMonthTradeArchive{source,confirmed,..}|crate::ledger::Request::BrokerMonthParsedRebuild{source,confirmed,..}|crate::ledger::Request::BrokerEconomicConfirm{source,confirmed,..}|crate::ledger::Request::BrokerDividendConfirm{source,confirmed,..}=>Some((source,*confirmed)),crate::ledger::Request::BrokerNavReceipt{source,..}|crate::ledger::Request::BrokerPositionCoverage{source,..}|crate::ledger::Request::BrokerPositionReceipt{source,..}|crate::ledger::Request::BrokerAccountAnalysis{source,..}|crate::ledger::Request::BrokerMonthStatementRead{source,..}|crate::ledger::Request::BrokerMonthParsedRead{source,..}|crate::ledger::Request::BrokerEconomicPreview{source,..}|crate::ledger::Request::BrokerEconomicCancel{source,..}|crate::ledger::Request::BrokerEconomicReceipt{source,..}|crate::ledger::Request::BrokerDividendPrepare{source,..}|crate::ledger::Request::BrokerDividendCancel{source,..}|crate::ledger::Request::BrokerDividendReceipt{source,..}=>Some((source,true)),crate::ledger::Request::BrokerCashOrderReviewFinish{source,publish,confirmed,..}=>Some((source,!*publish||*confirmed)),crate::ledger::Request::BrokerCashOrderReviewPrepare{source,..}|crate::ledger::Request::BrokerEconomicReviewedPreview{source,..}=>Some((source,true)),_=>None};
                 // The authenticated recovered ledger owns this immutable read.
                 // A live provider lease is neither available nor its authority.
                 let recovered_position_read=self.finance_workspace.is_some()&&matches!(operation.as_ref(),crate::ledger::Request::BrokerPositionReceipt{..}|crate::ledger::Request::BrokerNavReceipt{..});
                 if let Some((source,confirmed))=broker_source.filter(|_|!recovered_position_read){
                     if !confirmed{return Err("BROKER_MONTH_HUMAN_INTERPRETATION_REQUIRED".into())}
                     let current=self.broker_month_view(&key,&access_id).map_err(|e|format!("BROKER_MONTH_SOURCE_UNAVAILABLE:{e:?}"))?;
-                    if source!=&current.source{return Err("BROKER_MONTH_SOURCE_MISMATCH".into())}
+                    if source != &current.source {
+                        let error = "BROKER_MONTH_SOURCE_MISMATCH";
+                        if matches!(operation.as_ref(), crate::ledger::Request::BrokerAccountAnalysis { .. }
+                            | crate::ledger::Request::BrokerMonthStatementRead { .. }) {
+                            operation_error = Some(error.into());
+                            return Ok("报表来源已更新，请重新读取。".into());
+                        }
+                        return Err(error.into());
+                    }
                 }
                 if matches!(operation.as_ref(),crate::ledger::Request::Close) {
                     self.automation.stop()?;
@@ -374,7 +382,7 @@ impl<K: KeyRepository> Runtime<K> {
                     | crate::ledger::Request::Terminal { .. }
                     | crate::ledger::Request::MarketFile { .. }
                     | crate::ledger::Request::DatabaseHealth | crate::ledger::Request::SummaryScopeView
-                    | crate::ledger::Request::SummaryScopePrepare {..} | crate::ledger::Request::SummaryScopeFinish {..}
+                    | crate::ledger::Request::LedgerSecurityAccountAnalysis {..} | crate::ledger::Request::AssetClassificationRecord {..} | crate::ledger::Request::AssetClassificationReceipt {..} | crate::ledger::Request::FundCalendarObservationRecord {..} | crate::ledger::Request::FundCalendarObservationReceipt {..} | crate::ledger::Request::AccountPrincipalRecord {..} | crate::ledger::Request::AccountPrincipalHistory {..} | crate::ledger::Request::SummaryScopePrepare {..} | crate::ledger::Request::SummaryScopeFinish {..}
                     | crate::ledger::Request::Backup | crate::ledger::Request::BackupMaterials
                     | crate::ledger::Request::BackupPackages
                     | crate::ledger::Request::RevealRecovery {..}
@@ -382,7 +390,8 @@ impl<K: KeyRepository> Runtime<K> {
                     | crate::ledger::Request::RecoveryCancel | crate::ledger::Request::RecoveryList
                     | crate::ledger::Request::RecoveryOpen {..}
                     | crate::ledger::Request::SummaryRead { .. } | crate::ledger::Request::Preview {..}
-                    | crate::ledger::Request::SummaryHistory | crate::ledger::Request::PortfolioReturnHistory
+                    | crate::ledger::Request::SummaryHistory | crate::ledger::Request::SummaryFreeze {..}
+                    | crate::ledger::Request::PortfolioReturnHistory
                     | crate::ledger::Request::PortfolioReturnSources {..}
                     | crate::ledger::Request::PortfolioReturnPrepare {..} | crate::ledger::Request::PortfolioReturnFinish {..}
                     | crate::ledger::Request::PortfolioReturnHistoryPage {..}
@@ -395,7 +404,8 @@ impl<K: KeyRepository> Runtime<K> {
                     | crate::ledger::Request::BrokerPdfInspect {..} | crate::ledger::Request::BrokerPdfArchive {..}
                     | crate::ledger::Request::IbkrScreenshotRead{..} | crate::ledger::Request::IbkrScreenshotSave{..} | crate::ledger::Request::BrokerAssetSnapshotRead | crate::ledger::Request::BrokerAssetSnapshotSave {..}
                     | crate::ledger::Request::BrokerPdfView {..} | crate::ledger::Request::BrokerPdfRead {..}
-                    | crate::ledger::Request::BrokerMonthStatementRead {..} | crate::ledger::Request::BrokerMonthParsedRead {..} | crate::ledger::Request::BrokerMonthParsedRebuild {..}
+                    | crate::ledger::Request::BrokerActivityBind {..} | crate::ledger::Request::BrokerFlexDailyPreview {..} | crate::ledger::Request::BrokerFlexDailyArchive {..} | crate::ledger::Request::BrokerFlexDailyAnalysis {..} | crate::ledger::Request::BrokerFlexDailySources | crate::ledger::Request::BrokerDailyPreview {..} | crate::ledger::Request::BrokerDailyArchive {..} | crate::ledger::Request::BrokerDailyAnalysis {..} | crate::ledger::Request::BrokerDailySources | crate::ledger::Request::BrokerDailyRead {..} | crate::ledger::Request::BrokerActivitySources | crate::ledger::Request::BrokerActivityAnalysis {..}
+                    | crate::ledger::Request::FundLedgerAccountAnalysis {..} | crate::ledger::Request::FundAccountAnalysis {..} | crate::ledger::Request::BrokerAccountAnalysis {..} | crate::ledger::Request::BrokerMonthStatementRead {..} | crate::ledger::Request::BrokerMonthParsedRead {..} | crate::ledger::Request::BrokerMonthParsedRebuild {..}
                     | crate::ledger::Request::BrokerPositionCoverage{..}|crate::ledger::Request::BrokerNavCompare{..}|crate::ledger::Request::BrokerPositionCompare{..}|crate::ledger::Request::BrokerNavReceipt{..}|crate::ledger::Request::BrokerPositionReceipt{..}
                     | crate::ledger::Request::BrokerEconomicPreview{..}|crate::ledger::Request::BrokerEconomicConfirm{..}|crate::ledger::Request::BrokerEconomicCancel{..}|crate::ledger::Request::BrokerEconomicReceipt{..}
                     | crate::ledger::Request::BrokerDividendPrepare{..}|crate::ledger::Request::BrokerDividendConfirm{..}|crate::ledger::Request::BrokerDividendCancel{..}|crate::ledger::Request::BrokerDividendReceipt{..}
@@ -435,19 +445,30 @@ impl<K: KeyRepository> Runtime<K> {
                     | crate::ledger::Request::FundSettlementPrepare {..} | crate::ledger::Request::FundSettlementFinish {..}
                     | crate::ledger::Request::AiView | crate::ledger::Request::AiPrepare{..} | crate::ledger::Request::AiConfirm{..}
                     | crate::ledger::Request::AiSendPrepare{..} | crate::ledger::Request::AiSendConfirm{..} | crate::ledger::Request::AiSendCancel{..} | crate::ledger::Request::MarketInsightList
+                    | crate::ledger::Request::InvestmentReviewPrepare {..} | crate::ledger::Request::InvestmentReviewFinish {..}
                     | crate::ledger::Request::InvestmentReviewView | crate::ledger::Request::ReviewAlertView
                     | crate::ledger::Request::TypedDecisionView | crate::ledger::Request::DecisionAlertView
                     | crate::ledger::Request::TypedDecisionListings {..}
                     | crate::ledger::Request::TypedDecisionPrepare {..} | crate::ledger::Request::TypedDecisionFinish {..}
                     | crate::ledger::Request::ValuationView {..} | crate::ledger::Request::ValuationCandidate {..}
                     | crate::ledger::Request::ValuationPrepare {..} | crate::ledger::Request::ValuationFinish {..}
+                    | crate::ledger::Request::ValuationObservationPrepare {..} | crate::ledger::Request::ValuationObservationFinish {..}
+                    | crate::ledger::Request::ValuationPortfolioSource {..} | crate::ledger::Request::ValuationConcentrationInventory {..}
+                    | crate::ledger::Request::ValuationObservationFromSummaryPrepare {..}
+                    | crate::ledger::Request::ValuationObservationFromSummaryConcentrationPrepare {..}
                     | crate::ledger::Request::SellFollowupView | crate::ledger::Request::SellAlertView
                     | crate::ledger::Request::MeetingView {..} | crate::ledger::Request::MeetingAlertView
+                    | crate::ledger::Request::MeetingPlanPrepare {..} | crate::ledger::Request::MeetingPlanRevisionPrepare {..}
+                    | crate::ledger::Request::MeetingPlanCancelPrepare {..} | crate::ledger::Request::MeetingArchivePrepare {..} | crate::ledger::Request::MeetingFinish {..}
                     | crate::ledger::Request::WatchView | crate::ledger::Request::FundSettlementAlertView
                     | crate::ledger::Request::WatchSchedulerState | crate::ledger::Request::WatchSchedulerStopAll
                     | crate::ledger::Request::WatchScheduler {..} | crate::ledger::Request::WatchNotificationControl {..}
                     | crate::ledger::Request::TermDepositRead {..}
                     | crate::ledger::Request::ResearchView {..} | crate::ledger::Request::ResearchSave {..}
+                    | crate::ledger::Request::ResearchQuestionSave {..} | crate::ledger::Request::ResearchQuestionRevisionSave {..}
+                    | crate::ledger::Request::ArchiveTradeTablePreview {..}
+                    | crate::ledger::Request::ArchiveMappingTemplates | crate::ledger::Request::ArchiveMappingTemplateSave {..}
+                    | crate::ledger::Request::ArchiveTradeTableConfirm {..} | crate::ledger::Request::ArchiveTradeTableReceipt {..}
                     | crate::ledger::Request::ResearchCompare {..}
                     | crate::ledger::Request::ResearchPrepare {..} | crate::ledger::Request::ResearchFinish {..}
                     | crate::ledger::Request::Confirm {..} | crate::ledger::Request::Cancel {..}) {
@@ -467,15 +488,32 @@ impl<K: KeyRepository> Runtime<K> {
                 if let Some(response)=self.handle_ai(&operation,now)? {finance=Some(Box::new(response));return Ok("".into())}
                 let ledger=self.finance.as_mut().ok_or("NOT_SIGNED_IN")?;
                 self.investment.invalidate(&operation);
-                if matches!(&operation,crate::ledger::Request::ValuationPrepare {..}
+                if matches!(&operation,crate::ledger::Request::InvestmentReviewPrepare {..}
+                    |crate::ledger::Request::ValuationPrepare {..}
+                    |crate::ledger::Request::ValuationObservationPrepare {..}
+                    |crate::ledger::Request::ValuationObservationFromSummaryPrepare {..}
+                    |crate::ledger::Request::ValuationObservationFromSummaryConcentrationPrepare {..}
+                    |crate::ledger::Request::MeetingPlanPrepare {..}|crate::ledger::Request::MeetingPlanRevisionPrepare {..}|crate::ledger::Request::MeetingPlanCancelPrepare {..}|crate::ledger::Request::MeetingArchivePrepare {..}
                     |crate::ledger::Request::TypedDecisionPrepare {..}|crate::ledger::Request::PortfolioReturnPrepare{..}|crate::ledger::Request::CorporateSourcePrepare{..}|crate::ledger::Request::BrokerCashOrderReviewPrepare{..}|crate::ledger::Request::SummaryScopePrepare{..}) {
                     self.research_pending=None;
                     self.fund_pending=None;self.fund_order_pending=None;self.fund_settlement_pending=None;
                     ledger.discard_review_previews();
                 }
+                if matches!(&operation,crate::ledger::Request::InvestmentReviewPrepare {..}|crate::ledger::Request::InvestmentReviewFinish {..})
+                    && self.investment.handle_review(ledger,&mut finance,&operation,now)? {
+                    return Ok("复盘候选已按当前身份和本人确认处理。".into());
+                }
+                if matches!(&operation,crate::ledger::Request::MeetingPlanPrepare {..}|crate::ledger::Request::MeetingPlanRevisionPrepare {..}|crate::ledger::Request::MeetingPlanCancelPrepare {..}|crate::ledger::Request::MeetingArchivePrepare {..}|crate::ledger::Request::MeetingFinish {..})
+                    && self.investment.handle_meeting(ledger,&mut finance,&operation,now)? {
+                    return Ok("会议候选已按当前身份和本人确认处理。".into());
+                }
                 // Keep rich publication/decision frames off unrelated source paths.
                 if matches!(&operation,crate::ledger::Request::ValuationPrepare {..}
+                    |crate::ledger::Request::ValuationObservationPrepare {..}
+                    |crate::ledger::Request::ValuationObservationFromSummaryPrepare {..}
+                    |crate::ledger::Request::ValuationObservationFromSummaryConcentrationPrepare {..}
                     |crate::ledger::Request::ValuationFinish {..}
+                    |crate::ledger::Request::ValuationObservationFinish {..}
                     |crate::ledger::Request::TypedDecisionPrepare {..}
                     |crate::ledger::Request::PortfolioReturnPrepare{..}|crate::ledger::Request::PortfolioReturnFinish{..}
                     |crate::ledger::Request::TypedDecisionFinish {..}|crate::ledger::Request::CorporateSourcePrepare{..}|crate::ledger::Request::CorporateSourceFinish{..}|crate::ledger::Request::SummaryScopePrepare{..}|crate::ledger::Request::SummaryScopeFinish{..})
@@ -524,8 +562,33 @@ impl<K: KeyRepository> Runtime<K> {
                         &mut self.fund_settlement_pending,&mut finance,&operation,now)?;
                     return Ok("基金结算已按原现金入口处理。".into());
                 }
-                let mut response=crate::ledger::execute_context(self.finance.as_mut().ok_or("NOT_SIGNED_IN")?,
-                    operation, now, Some(&self.finance_root.join("backups").join(&key)), Some(self.keys.clone()))?;
+                use crate::ledger::Request as LedgerRequest;
+                let analysis_read = matches!(&operation,
+                    LedgerRequest::BrokerAccountAnalysis { .. }
+                    | LedgerRequest::BrokerMonthStatementRead { .. }
+                    | LedgerRequest::BrokerActivitySources
+                    | LedgerRequest::BrokerActivityAnalysis { .. }
+                    | LedgerRequest::BrokerDailySources
+                    | LedgerRequest::BrokerDailyRead { .. }
+                    | LedgerRequest::BrokerDailyAnalysis { .. }
+                    | LedgerRequest::BrokerFlexDailySources
+                    | LedgerRequest::BrokerFlexDailyAnalysis { .. }
+                    | LedgerRequest::BrokerAssetSnapshotRead
+                    | LedgerRequest::IbkrScreenshotRead { .. }
+                    | LedgerRequest::FundAccountAnalysis { .. }
+                    | LedgerRequest::FundLedgerAccountAnalysis { .. }
+                    | LedgerRequest::LedgerSecurityAccountAnalysis { .. });
+                let result = crate::ledger::execute_context(self.finance.as_mut().ok_or("NOT_SIGNED_IN")?,
+                    operation, now, Some(&self.finance_root.join("backups").join(&key)), Some(self.keys.clone()));
+                let mut response = match result {
+                    // The identity/grant and vault were accepted above. A source
+                    // failure belongs to this read and publishes no data.
+                    Err(error) if analysis_read => {
+                        operation_error = Some(error);
+                        return Ok("账户资料读取失败，请重试。".into());
+                    }
+                    other => other?,
+                };
                 if opening && self.finance_workspace.is_none() {
                     response.broker_display_bootstrap=self.finance.as_mut().ok_or("NOT_SIGNED_IN")?
                         .broker_month_display_bootstrap().ok().flatten();
@@ -567,7 +630,7 @@ impl<K: KeyRepository> Runtime<K> {
         Ok(Response { google_account, google_avatar:if google_account{self.google_avatar.clone()}else{None}, mode:self.mode.clone(), profile:self.workspace.as_ref().map(|w|w.profile().clone()),
             profiles:self.cache.profiles()?, sample:None,
             preferences:self.workspace.as_mut().map(|w|w.read_preferences()).transpose()?,
-            devices, message, error, access_id:self.access_id.clone(), finance,configuration,private_task_draft,private_task_draft_refs,private_economic_pending })
+            devices, message, error, access_id:self.access_id.clone(), finance,configuration,private_task_draft,private_task_draft_refs,private_economic_pending,private_valuation_draft,private_question_draft })
     }
     fn recovery(&mut self,key:&str,grant:&nanfeng_storage::identity_workspace::LocalGrant,
         operation:&crate::ledger::Request,now:i64)->Result<Option<crate::ledger::Response>,String> {

@@ -1,0 +1,62 @@
+/* The existing skin owner supplies one neutral palette. Layout and financial
+   semantics stay with their components; account analysis consumes its aa tokens. */
+body .investment-workspace.workspace-product[data-skin=dark]{
+ --skin-canvas:#1e1e1e;
+ color-scheme:dark;color:#f2f2f2;background-color:var(--skin-canvas);
+ --dark-surface:#383838;--dark-raised:#424242;--dark-control:#585858;--dark-ink:#f2f2f2;--dark-muted:#d0d0d0;
+ --skin-surface:#383838;--skin-danger:#efb2ae;--skin-foreground:#f2f2f2;--skin-muted:#d0d0d0;--skin-control:#585858;--skin-selected:#505050;--skin-divider:#484848;--skin-accent:color-mix(in srgb,var(--ui-accent,#d55b1c) 35%,white);
+ --nf-ink:#f2f2f2;--nf-muted:#d0d0d0;--nf-surface:#383838;--nf-background:#1e1e1e;--nf-accent-soft:#505050;
+ --form-field-background:#585858;--form-field-shadow:none;
+ --surface-elevation-shadow:0 4px 18px #0002;--bottom-navigation-elevation-shadow:0 4px 22px #0004;
+}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark]{
+ --chrome-canvas:var(--skin-canvas);--chrome-art:none;--settings-canvas:var(--skin-canvas);
+}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] :is(.personal-center-page,.confirmed-settings-page,.workspace-guest-page,.asset-visual-page,.asset-visual-backdrop){background:#1e1e1e;color:var(--dark-ink);}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] :is(.settings-index-items,.settings-detail-card,.preference-settings-card,.security-card,.app-skin-entry,.settings-theme-entry,.appearance-setting-surface,.appearance-currency-entry,.notification-settings-surface,.privacy-settings-surface,.ai-permission-surface,.data-sync-surface,.monitoring-settings-surface,.confirmed-asset-protection,.ordinary-backup-panel,.personal-identity-card,.personal-center-group,.workspace-entry-list,.workspace-locked-card,.guest-workspace-card){background:var(--dark-surface);color:var(--dark-ink);}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] :is(.settings-index-items>button,.personal-center-group>button,.appearance-settings-view button,.settings-theme-entry,.app-skin-entry,.workspace-page-heading h1,.workspace-content-heading h2,.workspace-section-heading h2){color:var(--dark-ink);}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] :is(.settings-index-group h2,.app-skin-entry small,.app-skin-entry>svg:last-child,.settings-theme-current,.settings-theme-entry>svg,.appearance-density-icon,.appearance-reset svg,.personal-center-group h2,.workspace-content-heading small){color:var(--dark-muted);}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .appearance-settings-view :is(.appearance-density-choices,.appearance-quote-choices)>button,
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .appearance-reset{background:var(--dark-control);}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .appearance-settings-view button[aria-pressed=true]{background:#505050;}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .appearance-market-legend>span:first-child{color:#f28e97!important;}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .appearance-market-legend>span:last-child{color:#7acbb3!important;}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .appearance-market-legend[data-up=green]>span:first-child{color:#7acbb3!important;}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .appearance-market-legend[data-up=green]>span:last-child{color:#f28e97!important;}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] :is(.investment-topbar button,.mobile-search-toggle){color:var(--dark-ink);}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .mobile-bottom-nav{background:#262626;color:var(--dark-muted);}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .mobile-bottom-nav button{color:var(--dark-muted);}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .mobile-bottom-nav button[aria-current=page]{background:#505050;color:var(--dark-ink);}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .workspace-form-layout :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea):not(:where(.broker-token-secret>input)){background:var(--dark-control);color:var(--dark-ink);box-shadow:none;}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .workspace-form-layout .workspace-form-actions>button{background:#505050;color:var(--dark-ink);}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .workspace-form-layout :is(input,textarea)::placeholder{color:var(--dark-muted);opacity:1;}
+body:has(.investment-workspace.workspace-product[data-skin=dark]) :is(.app-skin-dialog,.settings-theme-dialog){color-scheme:dark;background:#505050;color:#f2f2f2;}
+body:has(.investment-workspace.workspace-product[data-skin=dark]) :is(.app-skin-dialog>p,.app-skin-footer){color:#d0d0d0;}
+body:has(.investment-workspace.workspace-product[data-skin=dark]) .app-skin-footer button{background:#424242;color:#f2f2f2;}
+/* Shared navigation and headings must stay readable on the actual dark canvas. */
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] :is(.workspace-page-heading>button,.workspace-module-heading h1,.workspace-content-heading h2,.workspace-content-heading h3,.workspace-section-heading h2,.home-confirmed-page h2,.research-tools-heading h2){color:var(--dark-ink);}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] :is(.workspace-content-heading>svg,.workspace-content-heading-description,.workspace-page-heading>button:hover){color:var(--dark-muted);}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .appearance-settings-view .workspace-content-heading>svg{color:var(--dark-muted);}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark][data-page=overview]{--home-canvas:#1e1e1e;}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] :is(.home-market-values>div,.research-tool-card,.research-tool-filters,.home-todo-reminders){background:var(--dark-surface);border-color:transparent;color:var(--dark-ink);}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] :is(.research-tool-identity strong,.home-reminder-row){color:var(--dark-ink);}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] :is(.index-quote-name,.index-quote-empty,.research-tool-purpose,.research-tool-number,.research-tool-filters button,.research-tool-preview-title,.home-unavailable){color:var(--dark-muted);}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .research-tool-filters button[aria-pressed=true]{background:#505050;color:var(--dark-ink);}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .research-tool-card{--tool-tint:#2d2d2d;--tool-line:#484848;}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .research-tool-tags>span{background:#424242;border-color:transparent;color:var(--dark-muted);}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .research-tool-action{color:color-mix(in srgb,var(--tool-accent) 65%,white);}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] :is(.watchlist-empty-state p,.research-directory-empty p){color:var(--dark-muted);}
+/* Volatility owns its chart palette separately from the surrounding market page. */
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .volatility-panel{--vol-muted:#d0d0d0;--ui-text-secondary:#d0d0d0;color:var(--dark-ink);box-shadow:0 4px 18px #0002;}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] :is(.vol-quote,.vol-quote.vol-vxn,.vol-status,.vol-help-content,.vol-notice,.vol-statistics article){background:var(--dark-raised);border-color:transparent;color:var(--dark-ink);box-shadow:none;}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] :is(.vol-value,.vol-statistics article>strong){color:var(--dark-ink);}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] :is(.vol-quote header>span:last-child,.vol-statistics h3,.vol-statistics article>span,.vol-statistics article>small,.vol-rank,.vol-capability,.vol-controls,.vol-event-marker,.vol-help){color:var(--dark-muted);}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .vol-periods{background:#505050;box-shadow:none;}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .volatility-panel .vol-periods>button{color:var(--dark-muted)!important;}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .volatility-panel .vol-periods>button[aria-pressed=true]{background:#585858!important;color:var(--dark-ink)!important;}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .volatility-panel .vol-legend>button{color:var(--dark-muted);}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .volatility-panel .vol-controls>button{color:var(--dark-ink);border-color:#585858;}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .volatility-panel .is-positive{color:var(--quote-up-color,#f28e97);}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .volatility-panel .is-negative{color:var(--quote-down-color,#7acbb3);}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .volatility-panel button:not(:disabled):hover{background-color:#505050!important;}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .volatility-panel button:not(:disabled):active{background-color:#585858!important;}

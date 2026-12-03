@@ -48,9 +48,10 @@ test('same-account preview must preserve the cash and trade draft semantics', ()
 
 test('new account preview can carry its newly allocated account id', () => {
   const opening = { kind: 'account', label: '新账户', opening: '100', opening_ms: 1000, evidence: 'synthetic opening' };
-  assert.equal(ledgerPreviewAccountError(opening, preview(opening, { id: 'new-account', currency: 'USD' }), []), null);
-  assert.equal(ledgerPreviewAccountError({ ...opening, opening: '100.00' }, preview(opening, { id: 'new-account', currency: 'USD' }), []), null);
-  assert.match(ledgerPreviewAccountError(opening, preview({ ...opening, label: '其他账户' }, { id: 'new-account', currency: 'USD' }), []) ?? '', /预览.*不一致/);
+  const account = { id: 'preview-token', currency: 'USD', label: opening.label, opening: opening.opening, opening_ms: opening.opening_ms, evidence: opening.evidence };
+  assert.equal(ledgerPreviewAccountError(opening, preview(opening, account), [], null, [], 'USD'), null);
+  assert.equal(ledgerPreviewAccountError({ ...opening, opening: '100.00' }, preview(opening, account), [], null, [], 'USD'), null);
+  assert.match(ledgerPreviewAccountError(opening, preview({ ...opening, label: '其他账户' }, account), [], null, [], 'USD') ?? '', /预览.*不一致/);
 });
 
 test('a reversal preview retains its exact target and source', () => {

@@ -1,3 +1,4 @@
+import {WorkspaceIcon} from './WorkspaceIcon';
 import {useLayoutEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {appSkin,appSkins,skinStyle,skinSelectionTick,type AppSkinId} from './appSkins';
@@ -6,7 +7,7 @@ import './app-skins.css';
 
 export function AppSkinSetting({value,onChange}:{value?:AppSkinId;onChange:(id:AppSkinId)=>void}){
  const [open,setOpen]=useState(false),skin=appSkin(value);
- return <><button type="button" className="app-skin-entry" style={skinStyle(skin.id)} aria-label={`皮肤：${skin.name}`} aria-haspopup="dialog" onClick={()=>setOpen(true)}><span><small>皮肤</small><strong>{skin.name}</strong></span><span className="app-skin-thumbnail" aria-hidden="true"/><span aria-hidden="true">›</span></button>{open&&<AppSkinPicker value={skin.id} onChange={onChange} onClose={()=>setOpen(false)}/>}</>;
+ return <><button type="button" className="app-skin-entry" style={skinStyle(skin.id)} aria-label={`皮肤：${skin.name}`} aria-haspopup="dialog" onClick={()=>setOpen(true)}><span><small>皮肤</small><strong>{skin.name}</strong></span><span className="app-skin-thumbnail" aria-hidden="true"/><WorkspaceIcon name="arrow"/></button>{open&&<AppSkinPicker value={skin.id} onChange={onChange} onClose={()=>setOpen(false)}/>}</>;
 }
 function AppSkinPicker({value,onChange,onClose}:{value:AppSkinId;onChange:(id:AppSkinId)=>void;onClose:()=>void}){
  const root=useRef<HTMLDialogElement>(null),track=useRef<HTMLDivElement>(null),current=useRef(appSkins.findIndex(s=>s.id===value)),frame=useRef(0);

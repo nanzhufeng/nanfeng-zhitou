@@ -1,11 +1,18 @@
-.workspace-form-layout {--form-control-height:36px;--form-field-height:38px;--form-control-radius:10px;--form-field-gap:24px;min-width:0;}
+.workspace-form-layout {--form-control-height:36px;--form-field-height:38px;--form-control-radius:999px;--form-field-gap:24px;min-width:0;}
+/* All consumers, including older ungrouped forms, use the same field anatomy. */
+body .workspace-product .workspace-form-layout label:not(.workspace-list-query):has(> :is(input:not([type=checkbox],[type=radio],[type=range],[type=hidden]),textarea,select,.research-choice-trigger)) {display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:8px;min-width:0;max-width:100%;font-size:13px;line-height:20px;color:var(--skin-foreground,#242424);}
+body .workspace-product .workspace-form-layout > label:not(.workspace-list-query) {margin:16px 0;}
+body .workspace-product .workspace-form-layout label:not(.workspace-list-query) > :is(input,textarea,select):not([type=checkbox],[type=radio],[type=range],[type=hidden]) {display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;margin:0;padding:calc((var(--form-field-height,38px) - 20px)/2) 14px;border:0;background:var(--skin-control,#f1f1f1);color:var(--skin-foreground,#242424);font:inherit;font-size:14px;line-height:20px;text-align:start;box-shadow:none;}
+body .workspace-product .workspace-form-layout label:not(.workspace-list-query) > :is(input,select):not([type=checkbox],[type=radio],[type=range],[type=hidden]) {min-height:var(--form-field-height);border-radius:999px;}
+body .workspace-product .workspace-form-layout label > textarea {min-height:120px;border-radius:14px;resize:vertical;}
+body .workspace-product .workspace-form-layout label > .research-choice-trigger {width:100%;min-height:var(--form-field-height);border-radius:999px;}
 .workspace-form-layout .workspace-form-actions {display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-width:0;}
 body .workspace-product .workspace-form-layout .workspace-form-actions > button {max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box;}
-body .workspace-product .workspace-form-layout :is(button,input,textarea,select):focus-visible {outline:0;box-shadow:inset 0 0 0 2px #c4c4c4;}
+body .workspace-product .workspace-form-layout :is(button,input,textarea,select):focus-visible {outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--skin-accent,#c6540a) 18%,transparent);}
 body .workspace-product .workspace-form-layout :is(input,select):not([type=checkbox]):not([type=radio]) {min-height:var(--form-field-height);}
 body .workspace-product .workspace-form-layout textarea {min-height:96px;resize:vertical;}
 body .workspace-product .workspace-form-layout summary {min-height:var(--form-control-height);box-sizing:border-box;padding-block:calc((var(--form-control-height) - 20px)/2);line-height:20px;border-radius:var(--form-control-radius);cursor:pointer;overflow-wrap:anywhere;}
-body .workspace-product .workspace-form-layout summary:focus-visible {outline:0;box-shadow:inset 0 0 0 2px #c4c4c4;}
+body .workspace-product .workspace-form-layout summary:focus-visible {outline:0;background:var(--skin-selected,#eee);box-shadow:none;}
 body .workspace-product .workspace-form-layout label:has(>input[type=checkbox]) {display:flex;align-items:center;gap:8px;min-height:var(--form-control-height);box-sizing:border-box;}
 @media(max-width:600px){
  .workspace-form-layout {--form-control-height:44px;--form-field-height:44px;--form-field-gap:18px;}
@@ -19,12 +26,15 @@ body .workspace-product .workspace-form-layout input[type=checkbox] {box-sizing:
 /* Form actions own both foreground and surface; legacy ledger colors must not split them. */
 body .workspace-product .workspace-form-layout > button,
 body .workspace-product .workspace-form-layout fieldset > button,
-body .workspace-product .workspace-form-layout .workspace-form-actions > button {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--form-control-height);height:auto;max-width:100%;padding:9px 16px;margin:0;border:0;border-radius:var(--form-control-radius);background:#f1f1f1;color:#303030;font:inherit;font-size:14px;line-height:22px;font-weight:500;white-space:normal;overflow-wrap:anywhere;box-shadow:none;}
-body .workspace-product .workspace-form-layout button.form-primary {background:#fff1e6;color:#a74700;font-weight:600;}
-body .workspace-product .workspace-form-layout button.form-danger {background:#f7f7f7;color:#a33b36;}
+body .workspace-product .workspace-form-layout .workspace-form-actions > button {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--form-control-height);height:auto;max-width:100%;padding:9px 16px;margin:0;border:0;border-radius:var(--form-control-radius);background:var(--skin-control,#f1f1f1);color:var(--skin-foreground,#303030);font:inherit;font-size:14px;line-height:22px;font-weight:500;white-space:normal;overflow-wrap:anywhere;box-shadow:none;}
+body .workspace-product .workspace-form-layout button.form-primary {background:var(--skin-selected,#fff1e6);color:var(--skin-accent,#a74700);font-weight:600;}
+body .workspace-product .workspace-form-layout button.form-danger {background:var(--skin-control,#f7f7f7);color:var(--skin-danger,#a33b36);}
 body .workspace-product .workspace-form-layout > button:disabled,
 body .workspace-product .workspace-form-layout fieldset > button:disabled,
-body .workspace-product .workspace-form-layout .workspace-form-actions > button:disabled {background:#f3f3f3;color:#858585;opacity:1;cursor:default;}
+body .workspace-product .workspace-form-layout .workspace-form-actions > button:disabled {background:var(--skin-control,#f3f3f3);color:var(--skin-muted,#858585);opacity:1;cursor:default;}
 @media(hover:hover){body .workspace-product .workspace-form-layout > button:not(:disabled):hover,body .workspace-product .workspace-form-layout fieldset > button:not(:disabled):hover,body .workspace-product .workspace-form-layout .workspace-form-actions > button:not(:disabled):hover {filter:brightness(.97);}}
 body .workspace-product .workspace-form-layout label:has(>input[type=checkbox]) {align-items:flex-start;line-height:24px;}
 body .workspace-product .workspace-form-layout label > input[type=checkbox] {margin:3px 0 0;}
+
+/* Shared form hover keeps the same skin surface as its foreground. */
+@media(hover:hover){body .workspace-product .workspace-form-layout button:not(:disabled):hover {background:var(--skin-selected,#e9e9e9);}}

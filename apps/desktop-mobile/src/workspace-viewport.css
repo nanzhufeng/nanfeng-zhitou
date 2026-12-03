@@ -1,0 +1,13 @@
+/* One fixed horizontal viewport; wide tables and charts own their local scroll. */
+html,body,#root {min-width:0;max-width:100%;overflow-x:clip;overscroll-behavior-x:none;}
+body .investment-workspace.workspace-product {min-width:0;max-width:100%;overflow:clip;overscroll-behavior-x:none;}
+body .investment-workspace.workspace-product .investment-main {min-width:0;max-width:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior-x:none;}
+body .investment-workspace.workspace-product .workspace-domain-panel {min-width:0;max-width:100%;overflow-x:clip;}
+/* The inner asset reader is narrower than the window. It must not clip the
+   approved full-bleed holdings surface or the summary card's shadow. The outer
+   workspace and table scrollport still own their horizontal viewport bounds. */
+body .investment-workspace.workspace-product .workspace-ledger > .workspace-domain-panel:has(.asset-overview-content .confirmed-broker-page) {overflow:visible;}
+
+/* The fund holdings white surface also reaches the viewport edges; the
+   ledger panel must allow its paint outside the ledger content gutter. */
+body .investment-workspace.workspace-product .workspace-ledger > .workspace-domain-panel:has(.fund-asset-workspace .fund-current-holdings){overflow:visible;}

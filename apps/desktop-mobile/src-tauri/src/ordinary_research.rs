@@ -31,7 +31,7 @@ pub(crate) struct OverviewRequest {
     financial_query:Option<nanfeng_core::company_financials::FinancialQuery>,
 }
 #[derive(Default)]
-pub(crate) struct Runtime { backup:crate::ordinary_backup::Controller, review_pending:Option<Box<nanfeng_storage::research::reviews::ordinary::Preview>>, watch_pending:Option<Box<nanfeng_storage::identity_watch::Preview>>, decision_pending:Option<Box<nanfeng_storage::research::decisions::Preview>>, pending:Option<(nanfeng_core::research::ResearchScope,Preview)>, valuation_pending:Option<Box<nanfeng_storage::identity_valuation::Preview>>, observation_pending:Option<Box<nanfeng_storage::identity_valuation::ObservationPreview>> }
+pub(crate) struct Runtime { backup:crate::ordinary_backup::Controller, review_pending:Option<Box<nanfeng_storage::research::reviews::ordinary::Preview>>, watch_pending:Option<Box<nanfeng_storage::identity_watch::Preview>>, decision_pending:Option<Box<nanfeng_storage::research::decisions::Preview>>, pending:Option<(nanfeng_core::research::ResearchScope,Preview)>, valuation_pending:Option<Box<nanfeng_storage::identity_valuation::Preview>>, valuation_cancelled:Option<(std::path::PathBuf,String,nanfeng_core::research::ResearchScope,String)>, observation_pending:Option<Box<nanfeng_storage::identity_valuation::ObservationPreview>> }
 #[derive(Default)]
 pub(crate) struct State(pub(crate) Mutex<Runtime>);
 impl Runtime {
@@ -81,9 +81,16 @@ impl Runtime {
         crate::ordinary_market::dispatch(&market,&research,request,now)
     }
     // This path cannot replace the active backup or any pending publication slot.
+    fn overview_with_initialization(&self,root:&Path,request:OverviewRequest,now:i64,initialize_missing:bool)->Result<Value,String>{
+        if initialize_missing{
+            let (source,readonly)=self.backup.source(root,&request.namespace,true)?;
+            if !readonly{Store::initialize_missing(&source,&request.namespace,&request.security)?;}
+        }
+        self.overview(root,request,now)
+    }
     pub(crate) fn overview(&self,root:&Path,request:OverviewRequest,now:i64)->Result<Value,String>{
         let (root,readonly)=self.backup.source(root,&request.namespace,true)?;
-        let mut store=Store::open_readonly(&root,&request.namespace,&request.security)?;
+        let store=Store::open_readonly(&root,&request.namespace,&request.security)?;
         let given=&request.security;let stored=&store.security;
         if !same_security(given,stored) {
             return Err("普通概览证券完整声明不一致，原资料保留".into());
@@ -103,28 +110,26 @@ impl Runtime {
             "catalog":store.scope.catalog,"instrument":store.scope.entity,"listing":"",
             "symbol":stored.symbol,"name":stored.name,"venue":stored.venue,"currency":stored.currency,
             "timezone":"","from_ms":0,"revision":1}]});
-        let research=nanfeng_storage::identity_research::Selection{catalog:store.scope.catalog.clone(),
-            entity:store.scope.entity.clone(),thesis_id:"0".repeat(32),branch:"main".into()};
-        match store.view(&research,now) {
+        let views=store.read_overview(now)?;
+        match views.research {
             Ok(view)=>response["research_view"]=serde_json::to_value(view).map_err(|_|"普通概览研究回执无法生成")?,
             Err(_)=>response["research_error"]=json!("研究档案读取失败，不能据此判断没有研究。"),
         }
-        let selection=nanfeng_storage::identity_valuation::Selection{catalog:store.scope.catalog.clone(),entity:store.scope.entity.clone()};
-        match store.valuation_view(&selection,now) {
+        match views.valuation {
             Ok(view)=>response["valuation_view"]=serde_json::to_value(view).map_err(|_|"普通概览估值回执无法生成")?,
             Err(_)=>response["valuation_error"]=json!("估值与机会档案尚不可读取，结果保持未知。"),
         }
-        let estimates=store.estimate_snapshots();
+        let estimates=views.estimates;
         match &estimates {
             Ok(snapshots)=>response["estimate_view"]=json!({"scope":store.scope,"checked_ms":now,"snapshots":snapshots}),
             Err(_)=>response["estimate_error"]=json!("盈利预期来源读取失败，不能据此判断没有历史。"),
         }
-        let cash=store.cash_snapshots();
+        let cash=views.cash;
         match &cash{
             Ok(snapshots)=>response["cash_view"]=json!({"scope":store.scope,"checked_ms":now,"snapshots":snapshots}),
             Err(_)=>response["cash_error"]=json!("现金财报来源读取失败，不能据此判断没有资料。"),
         }
-        let financial=store.financial_supplements();
+        let financial=views.financial;
         match &financial{
             Ok(supplements)=>{response["financial_view"]=json!({"version":1,"scope":store.scope,"checked_ms":now,"supplements":supplements});response["financial_capture_allowed"]=json!(!readonly&&store.security.kind=="stock");},
             Err(_)=>response["financial_error"]=json!("补充财报读取失败，不能据此判断没有记录。"),
@@ -134,7 +139,13 @@ impl Runtime {
             let snapshots=cash.as_ref().map_err(|_|"现金财报来源无法核实，未计算现金质量")?;
             let outcome=nanfeng_core::cash_quality::calculate_cash_quality(snapshots,&query).map_err(|e|e.to_string())?;
             match nanfeng_core::cash_quality::read_cash_history(snapshots,&query){
-                Ok(history)=>response["cash_history"]=json!({"query":query,"history":history}),
+                Ok(history)=>{
+                    match financial.as_ref().map_err(Clone::clone).and_then(|points|nanfeng_core::company_financials::history::read_eps_history(snapshots,points,&query,&history)){
+                        Ok(eps)=>response["eps_history"]=json!({"query":query,"history":eps}),
+                        Err(_)=>response["eps_history_error"]=json!("披露每股盈利历史未能核对，现金历史保留。"),
+                    }
+                    response["cash_history"]=json!({"query":query,"history":history});
+                },
                 Err(_)=>response["cash_history_error"]=json!("历史财报口径无法核实，当前期间结果保留。"),
             }
             match nanfeng_core::cash_quality::growth::read_cash_growth(snapshots,&query){
@@ -147,7 +158,15 @@ impl Runtime {
             if store.security.kind!="stock"{return Err("基金不适用公司财报指标".into())}
             let parents=cash.as_ref().map_err(|_|"财报原始来源无法核对")?;
             match financial.as_ref().map_err(|_|"财报补充来源无法核对".to_string()).and_then(|points|nanfeng_core::company_financials::read_disclosed_financials(parents,points,&query)){
-                Ok(value)=>response["reported_financials"]=json!({"query":query,"result":value}),
+                Ok(value)=>{
+                    response["reported_financials"]=json!({"query":query,"result":value});
+                    if let Ok(points)=financial.as_ref(){
+                        match nanfeng_core::company_financials::history::read_financial_history(parents,points,&query){
+                            Ok(history)=>response["reported_financials"]["history"]=json!(history),
+                            Err(_)=>response["reported_financials"]["history_error"]=json!("财报历史未能核对"),
+                        }
+                    }
+                },
                 Err(_)=>response["reported_financials_error"]=json!("本次财报读取未能核对，原有同口径结果保留。"),
             }
         }
@@ -171,7 +190,7 @@ impl Runtime {
     }
     pub(crate) fn backup(&mut self,parent:&Path,request:crate::ordinary_backup::Request,now:i64)->Result<Value,String>{
         let changes=matches!(&request,crate::ordinary_backup::Request::Confirm{..}|crate::ordinary_backup::Request::Open{..});
-        if changes{self.review_pending=None;self.watch_pending=None;self.decision_pending=None;self.pending=None;self.valuation_pending=None;self.observation_pending=None;}
+        if changes{self.valuation_cancelled=None;self.review_pending=None;self.watch_pending=None;self.decision_pending=None;self.pending=None;self.valuation_pending=None;self.observation_pending=None;}
         self.backup.dispatch(parent,request,now)
     }
     pub(crate) fn dispatch(&mut self,root:&Path,request:Request,now:i64)->Result<Value,String> {
@@ -180,7 +199,7 @@ impl Runtime {
         }
         let read=matches!(&request.operation,crate::ledger::Request::AiView|crate::ledger::Request::Accounts|crate::ledger::Request::ResearchView{..}|crate::ledger::Request::ResearchCompare{..}|crate::ledger::Request::ValuationView{..}|crate::ledger::Request::TypedDecisionView|crate::ledger::Request::WatchView);
         let(root,readonly)=self.backup.source(root,&request.namespace,read)?;let root=root.as_path();
-        if !matches!(&request.operation,crate::ledger::Request::AiView|crate::ledger::Request::WatchView|crate::ledger::Request::WatchPrepare{..}|crate::ledger::Request::WatchConfirm{..}|crate::ledger::Request::TypedDecisionView|crate::ledger::Request::TypedDecisionPrepare{..}|crate::ledger::Request::TypedDecisionFinish{..}|crate::ledger::Request::Accounts|crate::ledger::Request::ResearchView{..}|crate::ledger::Request::ResearchCompare{..}|crate::ledger::Request::ResearchSave{..}|crate::ledger::Request::ResearchQuestionSave{..}|crate::ledger::Request::ResearchPrepare{..}|crate::ledger::Request::ResearchFinish{..}|crate::ledger::Request::ValuationView{..}|crate::ledger::Request::ValuationCandidate{..}|crate::ledger::Request::ValuationPrepare{..}|crate::ledger::Request::ValuationFinish{..}|crate::ledger::Request::ValuationObservationPrepare{..}|crate::ledger::Request::ValuationObservationFinish{..}) {return Err("此动作尚未接通普通研究；金融数据须走独立原生入口".into())}
+        if !matches!(&request.operation,crate::ledger::Request::AiView|crate::ledger::Request::WatchView|crate::ledger::Request::WatchPrepare{..}|crate::ledger::Request::WatchConfirm{..}|crate::ledger::Request::TypedDecisionView|crate::ledger::Request::TypedDecisionPrepare{..}|crate::ledger::Request::TypedDecisionFinish{..}|crate::ledger::Request::Accounts|crate::ledger::Request::ResearchView{..}|crate::ledger::Request::ResearchCompare{..}|crate::ledger::Request::ResearchSave{..}|crate::ledger::Request::ResearchQuestionSave{..}|crate::ledger::Request::ResearchQuestionRevisionSave{..}|crate::ledger::Request::ResearchPrepare{..}|crate::ledger::Request::ResearchFinish{..}|crate::ledger::Request::ValuationView{..}|crate::ledger::Request::ValuationCandidate{..}|crate::ledger::Request::ValuationPrepare{..}|crate::ledger::Request::ValuationFinish{..}|crate::ledger::Request::ValuationObservationPrepare{..}|crate::ledger::Request::ValuationObservationFinish{..}) {return Err("此动作尚未接通普通研究；金融数据须走独立原生入口".into())}
         if matches!(&request.operation,crate::ledger::Request::AiView) {
             let securities=if let Some(security)=request.security { vec![security] } else { Store::securities_readonly(root,&request.namespace)? };
             let mut tasks=vec![];let mut facts=vec![];let mut scopes=vec![];
@@ -208,11 +227,15 @@ impl Runtime {
             return Ok(json!({"ordinary_securities":if readonly{Store::securities_readonly(root,&request.namespace)?}else{Store::securities(root,&request.namespace)?}}));
         }
         let mut store=if readonly||matches!(&request.operation,crate::ledger::Request::WatchView){Store::open_readonly(root,&request.namespace,request.security.as_ref().unwrap())}else{Store::open(root,&request.namespace,request.security.as_ref().unwrap())}?;
+        // Catalog and other-company reads cannot consume an explicit pending preview.
+        // Mutations still invalidate foreign scopes, and finish rechecks the exact scope/token.
+        if !read {
         if self.pending.as_ref().is_some_and(|(scope,_)|scope!=&store.scope){self.pending=None}
         if self.valuation_pending.as_ref().is_some_and(|p|p.publication.frozen_candidate.scope!=store.scope){self.valuation_pending=None}
         if self.observation_pending.as_ref().is_some_and(|p|p.observation.scope!=store.scope){self.observation_pending=None}
         if self.decision_pending.as_ref().is_some_and(|p|p.owner!=store.scope.owner||p.draft.catalog!=store.scope.catalog||p.draft.instrument!=store.scope.entity){self.decision_pending=None}
         if self.watch_pending.as_ref().is_some_and(|p|p.scope!=store.scope){self.watch_pending=None}
+        }
         let mut response=json!({"securities":[{"editable":false,"kind":store.security.kind,"catalog":store.scope.catalog,"instrument":store.scope.entity,"listing":"","symbol":store.security.symbol,"name":store.security.name,"venue":store.security.venue,"currency":store.security.currency,"timezone":"","from_ms":0,"revision":1}]});
         match request.operation {
             crate::ledger::Request::WatchView=>response["watch_view"]=serde_json::to_value(store.ordinary_watch_view()?).map_err(|_|"普通跟踪读取无法生成")?,
@@ -239,6 +262,7 @@ impl Runtime {
                 response["research_comparison"]=serde_json::to_value(nanfeng_core::research::compare_branches(&left.report,&right.report).map_err(|e|e.to_string())?).map_err(|_|"普通研究比较回执无法生成")?;
             },
             crate::ledger::Request::ResearchSave{fact,authorized}=>store.save(&fact,authorized,now)?,
+            crate::ledger::Request::ResearchQuestionRevisionSave{draft,authorized}=>response["research_question_revision"]=serde_json::to_value(store.research_question_revision_save(&draft,authorized,now)?).map_err(|_|"普通研究问题修订回执无法生成")?,
             crate::ledger::Request::ResearchQuestionSave{draft,authorized}=>response["research_question"]=serde_json::to_value(store.research_question_save(&draft,authorized,now)?).map_err(|_|"普通研究问题回执无法生成")?,
             crate::ledger::Request::ResearchPrepare{candidate_id,reason}=>{
                 self.valuation_pending=None;self.observation_pending=None;self.decision_pending=None;
@@ -261,10 +285,16 @@ impl Runtime {
                 self.valuation_pending=Some(preview);
             },
             crate::ledger::Request::ValuationFinish{token,publish,confirmed}=>{
-                let preview=self.valuation_pending.take().ok_or("请重新预览普通估值发布")?;
-                if token!=preview.token{return Err("普通估值预览标识不一致".into())}
-                if publish{response["valuation_publication"]=serde_json::to_value(store.valuation_publish(&preview,confirmed,now)?).map_err(|_|"普通估值发布回执无法生成")?;}
-                else {response["valuation_cancelled_token"]=json!(token);}
+                let replay=!publish&&self.valuation_cancelled.as_ref().is_some_and(|(saved_root,namespace,scope,cancelled)|saved_root==root&&namespace==&request.namespace&&scope==&store.scope&&cancelled==&token);
+                if !replay {
+                    let current=self.valuation_pending.as_ref().ok_or("请重新预览普通估值发布")?;
+                    if current.publication.frozen_candidate.scope!=store.scope{return Err("普通估值预览公司或来源范围不一致".into())}
+                    let preview=self.valuation_pending.take().unwrap();
+                    if token!=preview.token{return Err("普通估值预览标识不一致".into())}
+                    if publish{response["valuation_publication"]=serde_json::to_value(store.valuation_publish(&preview,confirmed,now)?).map_err(|_|"普通估值发布回执无法生成")?;}
+                    else{self.valuation_cancelled=Some((root.to_path_buf(),request.namespace.clone(),store.scope.clone(),token.clone()));}
+                }
+                if !publish{response["valuation_cancelled_token"]=json!(token);}
             },
             crate::ledger::Request::ValuationObservationPrepare{observation}=>{
                 self.pending=None;self.valuation_pending=None;self.observation_pending=None;self.decision_pending=None;
@@ -313,36 +343,64 @@ impl Runtime {
     }
 }
 #[tauri::command]
-pub(crate) fn ordinary_estimate_capture(app:tauri::AppHandle,state:tauri::State<'_,State>,request:EstimateCaptureRequest)->Result<Value,String>{
+pub(crate) async fn ordinary_estimate_capture(app:tauri::AppHandle,request:EstimateCaptureRequest)->Result<Value,String>{
+    tauri::async_runtime::spawn_blocking(move || {
+    let state=app.state::<State>();
     let root=app.path().app_data_dir().map_err(|_|"普通研究目录不可用")?.join("ordinary-research");
+    let runtime=state.0.lock().map_err(|_|"普通研究会话不可用")?;
     let now=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|_|"系统时间无效")?.as_millis().try_into().map_err(|_|"系统时间超限")?;
-    state.0.lock().map_err(|_|"普通研究会话不可用")?.capture_estimate(&root,request,now)
+    let result=runtime.capture_estimate(&root,request,now);
+    result
+    }).await.map_err(|_|"普通研究任务中断，请重新读取状态")?
 }
 #[tauri::command]
-pub(crate) fn ordinary_research_action(app:tauri::AppHandle,state:tauri::State<'_,State>,request:Request)->Result<Value,String> {
+pub(crate) async fn ordinary_research_action(app:tauri::AppHandle,request:Request)->Result<Value,String> {
+    tauri::async_runtime::spawn_blocking(move || {
+    let state=app.state::<State>();
     let root=app.path().app_data_dir().map_err(|_|"普通研究目录不可用")?.join("ordinary-research");
+    let mut runtime=state.0.lock().map_err(|_|"普通研究会话不可用")?;
     let now=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|_|"系统时间无效")?.as_millis().try_into().map_err(|_|"系统时间超限")?;
-    state.0.lock().map_err(|_|"普通研究会话不可用")?.dispatch(&root,request,now)
-}
-
-#[tauri::command]
-pub(crate) fn ordinary_security_overview(app:tauri::AppHandle,state:tauri::State<'_,State>,request:OverviewRequest)->Result<Value,String> {
-    let root=app.path().app_data_dir().map_err(|_|"普通研究目录不可用")?.join("ordinary-research");
-    let now=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|_|"系统时间无效")?.as_millis().try_into().map_err(|_|"系统时间超限")?;
-    state.0.lock().map_err(|_|"普通研究会话不可用")?.overview(&root,request,now)
-}
-#[tauri::command]
-pub(crate) fn ordinary_cash_capture(app:tauri::AppHandle,state:tauri::State<'_,State>,request:CashCaptureRequest)->Result<Value,String>{
-    let root=app.path().app_data_dir().map_err(|_|"普通研究目录不可用")?.join("ordinary-research");
-    let now=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|_|"系统时间无效")?.as_millis().try_into().map_err(|_|"系统时间超限")?;
-    state.0.lock().map_err(|_|"普通研究会话不可用")?.capture_cash(&root,request,now)
+    let result=runtime.dispatch(&root,request,now);
+    result
+    }).await.map_err(|_|"普通研究任务中断，请重新读取状态")?
 }
 
 #[tauri::command]
-pub(crate) fn ordinary_financial_capture(app:tauri::AppHandle,state:tauri::State<'_,State>,request:FinancialCaptureRequest)->Result<Value,String>{
+pub(crate) async fn ordinary_security_overview(app:tauri::AppHandle,request:OverviewRequest,initialize_missing:Option<bool>,compact_documents:Option<bool>)->Result<Value,String> {
+    // Disk reads and the shared ordinary-data lock must never occupy Android's
+    // synchronous JavaScript bridge. Keep the original owner and validation.
+    tauri::async_runtime::spawn_blocking(move || {
+    let state=app.state::<State>();
     let root=app.path().app_data_dir().map_err(|_|"普通研究目录不可用")?.join("ordinary-research");
+    let runtime=state.0.lock().map_err(|_|"普通研究会话不可用")?;
     let now=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|_|"系统时间无效")?.as_millis().try_into().map_err(|_|"系统时间超限")?;
-    state.0.lock().map_err(|_|"普通研究会话不可用")?.capture_financial(&root,request,now)
+    let result=runtime.overview_with_initialization(&root,request,now,initialize_missing.unwrap_or(false))?;
+    drop(runtime);
+    if compact_documents.unwrap_or(false) { crate::ordinary_overview_transport::encode(result) } else { Ok(result) }
+    }).await.map_err(|_|"普通研究任务中断，请重新读取状态")?
+}
+#[tauri::command]
+pub(crate) async fn ordinary_cash_capture(app:tauri::AppHandle,request:CashCaptureRequest)->Result<Value,String>{
+    tauri::async_runtime::spawn_blocking(move || {
+    let state=app.state::<State>();
+    let root=app.path().app_data_dir().map_err(|_|"普通研究目录不可用")?.join("ordinary-research");
+    let runtime=state.0.lock().map_err(|_|"普通研究会话不可用")?;
+    let now=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|_|"系统时间无效")?.as_millis().try_into().map_err(|_|"系统时间超限")?;
+    let result=runtime.capture_cash(&root,request,now);
+    result
+    }).await.map_err(|_|"普通研究任务中断，请重新读取状态")?
+}
+
+#[tauri::command]
+pub(crate) async fn ordinary_financial_capture(app:tauri::AppHandle,request:FinancialCaptureRequest)->Result<Value,String>{
+    tauri::async_runtime::spawn_blocking(move || {
+    let state=app.state::<State>();
+    let root=app.path().app_data_dir().map_err(|_|"普通研究目录不可用")?.join("ordinary-research");
+    let runtime=state.0.lock().map_err(|_|"普通研究会话不可用")?;
+    let now=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|_|"系统时间无效")?.as_millis().try_into().map_err(|_|"系统时间超限")?;
+    let result=runtime.capture_financial(&root,request,now);
+    result
+    }).await.map_err(|_|"普通研究任务中断，请重新读取状态")?
 }
 
 #[cfg(test)]
@@ -359,8 +417,16 @@ mod cash_growth_contract;
 mod nonempty_recovery_contract;
 
 #[cfg(test)]
+#[path = "ordinary_eps_history_contract.rs"]
+mod eps_history_contract;
+
+#[cfg(test)]
 #[path = "ordinary_overview_contract.rs"]
 mod overview_contract;
+
+#[cfg(test)]
+#[path = "ordinary_research_workspace_contract.rs"]
+mod workspace_contract;
 
 #[cfg(test)]
 mod contract {
@@ -521,7 +587,16 @@ mod contract {
    let prepare=||F::ValuationPrepare{candidate_id:valuation.id.clone(),reason:"Human froze synthetic assumptions".into()};
    let preview=send(&mut reopened,root,prepare(),300063).unwrap();let token=preview["valuation_preview"]["token"].as_str().unwrap().to_string();
    super::overview_contract::assert_preview_slots_survive_cross_security_read(&reopened,root,300063);
-   send(&mut reopened,root,F::ValuationFinish{token,publish:false,confirmed:false},300064).unwrap();
+   send(&mut reopened,root,F::ValuationFinish{token:token.clone(),publish:false,confirmed:false},300064).unwrap();
+   let retry=send(&mut reopened,root,F::ValuationFinish{token:token.clone(),publish:false,confirmed:false},300064).unwrap();
+   assert_eq!(retry["valuation_cancelled_token"],token);
+   let other=tempfile::tempdir().unwrap();
+   assert!(send(&mut reopened,other.path(),F::ValuationFinish{token:token.clone(),publish:false,confirmed:false},300064).is_err());
+   assert!(send(&mut Runtime::default(),root,F::ValuationFinish{token:token.clone(),publish:false,confirmed:false},300064).is_err());
+   let newer=send(&mut reopened,root,prepare(),300064).unwrap()["valuation_preview"]["token"].as_str().unwrap().to_string();
+   send(&mut reopened,root,F::ValuationFinish{token:token.clone(),publish:false,confirmed:false},300064).unwrap();
+   assert_eq!(send(&mut reopened,root,F::ValuationFinish{token:newer.clone(),publish:false,confirmed:false},300064).unwrap()["valuation_cancelled_token"],newer);
+   assert!(send(&mut reopened,root,F::ValuationFinish{token:newer,publish:true,confirmed:true},300064).is_err());
    let canceled=send(&mut reopened,root,F::ValuationView{selection:valuation_selection.clone()},300065).unwrap();
    assert_eq!(canceled["valuation_view"]["facts"].as_array().unwrap().len(),1);
    let preview=send(&mut reopened,root,prepare(),300066).unwrap();let token=preview["valuation_preview"]["token"].as_str().unwrap().to_string();
@@ -694,3 +769,50 @@ mod contract {
 #[cfg(test)]
 #[path = "ordinary_financial_supplement_contract.rs"]
 mod financial_supplement_contract;
+
+#[cfg(test)]
+#[path = "ordinary_sec_replay_contract.rs"]
+mod sec_replay_contract;
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct AttributionRequest {
+    namespace:String,
+    security:Security,
+    snapshot:Option<nanfeng_core::valuation_attribution::Snapshot>,
+    query:Option<nanfeng_core::valuation_attribution::Query>,
+    #[serde(default)]
+    confirmed:bool,
+}
+impl Runtime {
+    pub(crate) fn attribution(&self,parent:&Path,request:AttributionRequest,now:i64)->Result<Value,String>{
+        let (root,readonly)=self.backup.source(parent,&request.namespace,true)?;
+        let check=Store::open_readonly(&root,&request.namespace,&request.security)?;
+        if !same_security(&check.security,&request.security){return Err("归因证券声明已变化".into())}
+        drop(check);
+        let mut store=if request.snapshot.is_some()&&!readonly {
+            Store::open(&root,&request.namespace,&request.security)?
+        }else{Store::open_readonly(&root,&request.namespace,&request.security)?};
+        if let Some(mut snapshot)=request.snapshot {
+            if readonly{return Err("恢复资料为只读".into())}
+            snapshot.recorded_ms=now;
+            store.attribution_save(&snapshot,request.confirmed,now)?;
+        }
+        let points=store.attribution_snapshots()?;
+        let result=if let Some(query)=request.query{
+            if query.known_ms>now{return Err("知识时点晚于当前时间".into())}
+            Some(nanfeng_core::valuation_attribution::calculate(&points,&query)?)
+        }else{None};
+        Ok(json!({"snapshots":points,"result":result,"security":store.security}))
+    }
+}
+#[tauri::command]
+pub(crate) async fn ordinary_valuation_attribution(app:tauri::AppHandle,request:AttributionRequest)->Result<Value,String>{
+    tauri::async_runtime::spawn_blocking(move||{
+        let root=app.path().app_data_dir().map_err(|e|e.to_string())?.join("ordinary-research");
+        let state=app.state::<State>();
+        let runtime=state.0.lock().map_err(|_|"普通研究会话不可用")?;
+        let now=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|e|e.to_string())?.as_millis().try_into().map_err(|_|"系统时间超限")?;
+        runtime.attribution(&root,request,now)
+    }).await.map_err(|_|"归因读取中断")?
+}

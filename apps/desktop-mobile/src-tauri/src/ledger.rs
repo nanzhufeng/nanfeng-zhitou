@@ -228,6 +228,16 @@ pub enum Request {
     },
     BrokerMonthParsedRead { raw_id:String, source:String },
     BrokerMonthStatementRead { raw_id:String, source:String },
+    BrokerAccountAnalysis { #[serde(default)]risk_reference:Option<nanfeng_core::account_analysis::risk::Reference>, raw_id:String, source:String, from_date:Option<String>, to_date:Option<String>, #[serde(default)] benchmark_histories:Vec<nanfeng_core::account_analysis::benchmarks::RawHistory> },
+    LedgerSecurityAccountAnalysis { summary:Box<nanfeng_storage::financial_summary::Report>,accounts:Vec<String>,from_date:Option<String>,to_date:Option<String>,#[serde(default)]benchmark_histories:Vec<nanfeng_core::account_analysis::benchmarks::RawHistory>,#[serde(default)]risk_reference:Option<nanfeng_core::account_analysis::risk::Reference> },
+    AssetClassificationReceipt { id:String,account:String,target:String,kind:String },
+    AssetClassificationRecord { observation:nanfeng_storage::account_analysis::classification::Observation,confirmed:bool },
+    FundCalendarObservationRecord { observation:nanfeng_storage::account_analysis::fund_calendar::Observation,confirmed:bool },
+    FundCalendarObservationReceipt { id:String,account:String,group_id:String },
+    AccountPrincipalRecord { id:String,scope_id:String,currency:String,history:nanfeng_core::account_analysis::principal::SourceHistory,evidence:String,confirmed:bool },
+    AccountPrincipalHistory { scope_id:String,currency:String },
+    FundLedgerAccountAnalysis { #[serde(default)]risk_reference:Option<nanfeng_core::account_analysis::risk::Reference>, #[serde(default)]nav_source:Option<nanfeng_storage::account_analysis::FundNavSource>, #[serde(default)]benchmark_histories:Vec<nanfeng_core::account_analysis::benchmarks::RawHistory>,summary:Box<nanfeng_storage::financial_summary::Report>,accounts:Vec<String>,from_date:Option<String>,to_date:Option<String> },
+    FundAccountAnalysis { #[serde(default)]risk_reference:Option<nanfeng_core::account_analysis::risk::Reference>, #[serde(default)]benchmark_histories:Vec<nanfeng_core::account_analysis::benchmarks::RawHistory>,accounts:Vec<String>, histories:std::collections::BTreeMap<String,nanfeng_core::account_analysis::funds::NavHistory>,from_date:Option<String>,to_date:Option<String> },
     BrokerPdfInspect {account:String,broker_account:String,period:String,name:String,raw:Vec<u8>},
     BrokerPdfArchive {source:String,sha256:String,account:String,broker_account:String,period:String,name:String,raw:Vec<u8>,confirmed:bool},
     BrokerAssetSnapshotRead,
@@ -236,6 +246,18 @@ pub enum Request {
     BrokerAssetSnapshotSave {snapshot:nanfeng_storage::broker_asset_snapshots::Snapshot,confirmed:bool},
     BrokerPdfView {account:String,broker_account:String,period:String},
     BrokerPdfRead {id:String},
+    BrokerActivityBind {source:String,id:String,sha256:String,confirmed:bool},
+    BrokerActivitySources,
+    BrokerDailyPreview {account:String,broker_account:String,name:String,raw:Vec<u8>},
+    BrokerFlexDailyPreview {account:String,broker_account:String,name:String,raw:Vec<u8>},
+    BrokerDailyArchive {source:String,sha256:String,account:String,broker_account:String,name:String,raw:Vec<u8>,confirmed:bool},
+    BrokerFlexDailyArchive {source:String,sha256:String,account:String,broker_account:String,name:String,raw:Vec<u8>,confirmed:bool},
+    BrokerDailyAnalysis {id:String,source:String,from_date:Option<String>,to_date:Option<String>,#[serde(default)]defer_archive:bool,#[serde(default)]benchmark_histories:Vec<nanfeng_core::account_analysis::benchmarks::RawHistory>,#[serde(default)]risk_reference:Option<nanfeng_core::account_analysis::risk::Reference>},
+    BrokerDailySources,
+    BrokerFlexDailySources,
+    BrokerFlexDailyAnalysis {id:String,source:String,pa_id:String,pa_source:String,from_date:Option<String>,to_date:Option<String>,#[serde(default)]benchmark_histories:Vec<nanfeng_core::account_analysis::benchmarks::RawHistory>,#[serde(default)]risk_reference:Option<nanfeng_core::account_analysis::risk::Reference>},
+    BrokerDailyRead {id:String},
+    BrokerActivityAnalysis { id:String,source:String,from_date:Option<String>,to_date:Option<String>,#[serde(default)]defer_archive:bool,#[serde(default)]benchmark_histories:Vec<nanfeng_core::account_analysis::benchmarks::RawHistory>,#[serde(default)]risk_reference:Option<nanfeng_core::account_analysis::risk::Reference> },
     BrokerMonthParsedRebuild { raw_id:String, source:String, confirmed:bool },
     BrokerPositionCompare {source:String,raw_id:String,stable_id:String,command_id:String,mapping:nanfeng_storage::broker_position_comparison::Mapping,confirmed:bool},
     BrokerPositionReceipt {source:String,raw_id:String,command_id:Option<String>},
@@ -487,6 +509,10 @@ pub enum Request {
     ResearchImageRead {
         scope: nanfeng_core::research::ResearchScope,
         candidate_id: String,
+    },
+    ResearchQuestionRevisionSave {
+        draft: nanfeng_storage::research::questions::Revision,
+        authorized: bool,
     },
     ResearchQuestionSave {
         draft: nanfeng_storage::research::questions::Draft,
@@ -960,8 +986,21 @@ pub struct ActivityCashMappingView {
 }
 #[derive(Default, Serialize)]
 pub struct Response {
+    #[serde(skip_serializing_if="Option::is_none")]pub(crate) ledger_security_account_analysis:Option<nanfeng_storage::account_analysis::securities_ledger::Report>,
+    #[serde(skip_serializing_if="Option::is_none")]pub(crate) asset_classification_receipt:Option<nanfeng_storage::account_analysis::classification::Receipt>,
+    #[serde(skip_serializing_if="Option::is_none")]pub(crate) asset_classification_id:Option<String>,
+    #[serde(skip_serializing_if="Option::is_none")]pub(crate) fund_calendar_observation_id:Option<String>,
+    #[serde(skip_serializing_if="Option::is_none")]pub(crate) fund_calendar_observation_receipt:Option<nanfeng_storage::account_analysis::fund_calendar::Receipt>,
+    #[serde(skip_serializing_if="Option::is_none")]pub(crate) account_principal_record:Option<nanfeng_storage::account_analysis::principal_store::Record>,
+    #[serde(skip_serializing_if="Option::is_none")]pub(crate) account_principal_history:Option<nanfeng_storage::account_analysis::principal_store::History>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) broker_account_analysis: Option<nanfeng_storage::account_analysis::BrokerAnalysis>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) fund_account_analysis: Option<nanfeng_storage::account_analysis::FundAnalysis>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) broker_display_bootstrap: Option<nanfeng_storage::broker_months::DisplayBootstrap>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) broker_archive_account: Option<nanfeng_storage::broker_months::ArchiveAccount>,
     pub(crate) fund_display_bootstrap: Option<Vec<nanfeng_storage::fund_display_bootstrap::Saved>>,
     pub(crate) ibkr_screenshot: Option<nanfeng_storage::ibkr_screenshot::Record>,
     pub(crate) broker_asset_snapshot: Option<nanfeng_storage::broker_asset_snapshots::Record>,
@@ -969,6 +1008,17 @@ pub struct Response {
     pub(crate) broker_pdf_archive: Option<nanfeng_storage::broker_pdf_archives::Archive>,
     pub(crate) broker_pdf_view: Option<nanfeng_storage::broker_pdf_archives::View>,
     pub(crate) broker_pdf_raw: Option<Vec<u8>>,
+    #[serde(skip_serializing_if="Option::is_none")]pub(crate) broker_activity_report:Option<nanfeng_core::broker_activity_pdf::Report>,
+    #[serde(skip_serializing_if="Option::is_none")]pub(crate) broker_activity_binding:Option<nanfeng_storage::broker_activity_sources::Binding>,
+    #[serde(skip_serializing_if="Option::is_none")]pub(crate) broker_daily_preview:Option<nanfeng_storage::broker_daily_sources::Preview>,
+    #[serde(skip_serializing_if="Option::is_none")]pub(crate) broker_flex_daily_preview:Option<nanfeng_storage::broker_flex_daily_sources::Preview>,
+    #[serde(skip_serializing_if="Option::is_none")]pub(crate) broker_daily_archive:Option<nanfeng_storage::broker_daily_sources::Archive>,
+    #[serde(skip_serializing_if="Option::is_none")]pub(crate) broker_flex_daily_archive:Option<nanfeng_storage::broker_flex_daily_sources::Archive>,
+    #[serde(skip_serializing_if="Option::is_none")]pub(crate) broker_daily_sources:Option<nanfeng_storage::broker_daily_sources::Sources>,
+    #[serde(skip_serializing_if="Option::is_none")]pub(crate) broker_flex_daily_sources:Option<nanfeng_storage::broker_flex_daily_sources::Sources>,
+    #[serde(skip_serializing_if="Option::is_none")]pub(crate) broker_daily_report:Option<nanfeng_core::broker_daily::Report>,
+    #[serde(skip_serializing_if="Option::is_none")]pub(crate) broker_activity_sources:Option<nanfeng_storage::broker_activity_sources::Sources>,
+    #[serde(skip_serializing_if="Option::is_none")]pub(crate) broker_activity_analysis:Option<nanfeng_storage::account_analysis::activity::Analysis>,
     pub(crate) broker_month_parsed: Option<nanfeng_storage::broker_months::ParsedMonth>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) broker_statement: Option<nanfeng_storage::broker_months::StatementRead>,
@@ -1021,6 +1071,7 @@ pub struct Response {
     pub(crate) valuation_cancelled_token: Option<String>,
     pub(crate) research_view: Option<Box<nanfeng_storage::identity_research::View>>,
     pub(crate) research_image_ocr: Option<nanfeng_core::research::ArchiveExtraction>,
+    pub(crate) research_question_revision: Option<nanfeng_storage::research::questions::Revision>,
     pub(crate) research_question: Option<nanfeng_storage::research::questions::Question>,
     pub(crate) research_comparison: Option<Box<nanfeng_core::research::BranchComparison>>,
     pub(crate) research_preview: Option<Box<nanfeng_storage::identity_research::Preview>>,
@@ -1380,6 +1431,9 @@ pub(crate) fn execute_context<K: nanfeng_storage::credentials::KeyRepository>(
             ledger.research_save(&fact, authorized, now)?;
         }
         Request::ResearchImageOcr { .. } | Request::ResearchPdfScan { .. } | Request::ResearchImageRead { .. } | Request::ResearchImageChoose { .. } | Request::ResearchPdfChoose { .. } => return Err("图像OCR须由当前身份研究候选入口执行".into()),
+        Request::ResearchQuestionRevisionSave { draft, authorized } => {
+            response.research_question_revision = Some(ledger.research_question_revision_save(&draft, authorized, now)?);
+        }
         Request::ResearchQuestionSave { draft, authorized } => {
             response.research_question = Some(ledger.research_question_save(&draft, authorized, now)?);
         }
@@ -1765,14 +1819,15 @@ pub(crate) fn execute_context<K: nanfeng_storage::credentials::KeyRepository>(
         }
         Request::FundProfitOrderSources { summary,group_id,offset } => { if summary.query.known_ms>now{return Err("基金来源知识时点超出当前读取时点".into());} response.fund_profit_order_sources=Some(Box::new(ledger.fund_profit_order_sources(&summary,&group_id,offset)?)); }
         Request::SummaryRead { mut query } => {
-            // Current user queries always use the safe cash basis; legacy is replay-only.
+            // Fresh ordinary reads bind sessions to the valuation instant. Old
+            // versioned reports and frozen snapshots retain their replay policy.
             if query.fund_scope.is_some() {
-                if query.valuation_policy != nanfeng_storage::financial_summary::ValuationPolicy::FundEntitlementsV4 {
+                if !query.valuation_policy.fund_entitlements() {
                     query.valuation_policy = nanfeng_storage::financial_summary::ValuationPolicy::FundAssetsV3;
                 }
             } else {
                 query.valuation_policy =
-                    nanfeng_storage::financial_summary::ValuationPolicy::TradeDateV2;
+                    nanfeng_storage::financial_summary::ValuationPolicy::TradeSessionInstantV6;
             }
             query.known_ms = now;
             let (assets, net) = ledger.net_worth_preview(&query)?;
@@ -1911,7 +1966,7 @@ pub(crate) fn execute_context<K: nanfeng_storage::credentials::KeyRepository>(
             response.file_receipt = ledger.file_receipt(&archived.id)?;
             response.file = Some(archived);
         }
-        Request::BrokerPdfInspect{account,broker_account,period,name,raw}=>{if root.is_none(){return Err("原身份PDF档案不可用".into())}response.broker_pdf_preview=Some(ledger.broker_pdf_preview(&account,&broker_account,&period,&name,&raw)?);}
+        Request::BrokerPdfInspect{account,broker_account,period,name,raw}=>{if root.is_none(){return Err("原身份PDF档案不可用".into())}response.broker_pdf_preview=Some(ledger.broker_pdf_preview(&account,&broker_account,&period,&name,&raw)?);response.broker_activity_report=nanfeng_core::broker_activity_pdf::inspect(&raw,&period).ok();}
         Request::BrokerPdfArchive{source,sha256,account,broker_account,period,name,raw,confirmed}=>{if root.is_none(){return Err("原身份PDF档案不可用".into())}response.broker_pdf_archive=Some(ledger.broker_pdf_archive(&source,&sha256,&account,&broker_account,&period,&name,&raw,confirmed,now)?);response.broker_pdf_view=Some(ledger.broker_pdf_archives(&account,&broker_account,&period)?);}
         Request::IbkrScreenshotRead{account}=>{if root.is_none(){return Err("请先解锁资产".into())}response.ibkr_screenshot=ledger.ibkr_screenshot_read(&account)?;}
         Request::IbkrScreenshotSave{snapshot,confirmed}=>{if root.is_none(){return Err("请先解锁资产".into())}response.ibkr_screenshot=Some(ledger.ibkr_screenshot_save(snapshot,confirmed,now)?);}
@@ -1919,6 +1974,18 @@ pub(crate) fn execute_context<K: nanfeng_storage::credentials::KeyRepository>(
         Request::BrokerAssetSnapshotSave{snapshot,confirmed}=>{if root.is_none(){return Err("请先解锁资产".into())}response.broker_asset_snapshot=Some(ledger.broker_asset_snapshot_save(snapshot,confirmed,now)?);}
         Request::BrokerPdfView{account,broker_account,period}=>{if root.is_none(){return Err("原身份PDF档案不可用".into())}response.broker_pdf_view=Some(ledger.broker_pdf_archives(&account,&broker_account,&period)?);}
         Request::BrokerPdfRead{id}=>{if root.is_none(){return Err("原身份PDF档案不可用".into())}response.broker_pdf_archive=Some(ledger.broker_pdf_record(&id)?);response.broker_pdf_raw=Some(ledger.broker_pdf_raw(&id)?.to_vec());}
+        Request::BrokerActivityBind{source,id,sha256,confirmed}=>{if root.is_none(){return Err("请先解锁资产".into())}response.broker_activity_binding=Some(ledger.broker_activity_bind(&source,&id,&sha256,confirmed,now)?);response.broker_activity_sources=Some(ledger.broker_activity_sources()?);}
+        Request::BrokerActivityAnalysis{id,source,from_date,to_date,benchmark_histories,risk_reference,defer_archive}=>{if root.is_none(){return Err("请先解锁资产".into())}let mut result=ledger.broker_activity_analysis_with_archive(&id,&source,from_date.as_deref(),to_date.as_deref(),&benchmark_histories,defer_archive)?;if let Some(reference)=risk_reference{if let Some(report)=result.risk.take(){result.risk=Some(nanfeng_core::account_analysis::risk::with_reference(report,reference));}}response.broker_activity_analysis=Some(result);}
+        Request::BrokerDailyPreview{account,broker_account,name,raw}=>{if root.is_none(){return Err("请先解锁资产".into())}response.broker_daily_preview=Some(ledger.broker_daily_preview(&account,&broker_account,&name,&raw)?);}
+        Request::BrokerFlexDailyPreview{account,broker_account,name,raw}=>{if root.is_none(){return Err("请先解锁资产".into())}response.broker_flex_daily_preview=Some(ledger.broker_flex_daily_preview(&account,&broker_account,&name,&raw)?);}
+        Request::BrokerDailyArchive{source,sha256,account,broker_account,name,raw,confirmed}=>{if root.is_none(){return Err("请先解锁资产".into())}response.broker_daily_archive=Some(ledger.broker_daily_archive(&source,&sha256,&account,&broker_account,&name,&raw,confirmed,now)?);response.broker_daily_sources=Some(ledger.broker_daily_sources()?);}
+        Request::BrokerFlexDailyArchive{source,sha256,account,broker_account,name,raw,confirmed}=>{if root.is_none(){return Err("请先解锁资产".into())}response.broker_flex_daily_archive=Some(ledger.broker_flex_daily_archive(&source,&sha256,&account,&broker_account,&name,&raw,confirmed,now)?);response.broker_flex_daily_sources=Some(ledger.broker_flex_daily_sources()?);}
+        Request::BrokerDailyAnalysis{id,source,from_date,to_date,benchmark_histories,risk_reference,defer_archive}=>{if root.is_none(){return Err("请先解锁资产".into())}let mut result=ledger.broker_daily_account_analysis_with_archive(&id,&source,from_date.as_deref(),to_date.as_deref(),&benchmark_histories,defer_archive)?;if let Some(reference)=risk_reference{if let Some(report)=result.risk.take(){result.risk=Some(nanfeng_core::account_analysis::risk::with_reference(report,reference));}}response.broker_activity_analysis=Some(result);}
+        Request::BrokerDailySources=>{if root.is_none(){return Err("请先解锁资产".into())}response.broker_daily_sources=Some(ledger.broker_daily_sources()?);}
+        Request::BrokerFlexDailyAnalysis{id,source,pa_id,pa_source,from_date,to_date,benchmark_histories,risk_reference}=>{if root.is_none(){return Err("请先解锁资产".into())}let mut result=ledger.broker_flex_daily_analysis(&id,&source,&pa_id,&pa_source,from_date.as_deref(),to_date.as_deref(),&benchmark_histories)?;if let Some(reference)=risk_reference{if let Some(report)=result.risk.take(){result.risk=Some(nanfeng_core::account_analysis::risk::with_reference(report,reference));}}response.broker_activity_analysis=Some(result);}
+        Request::BrokerFlexDailySources=>{if root.is_none(){return Err("请先解锁资产".into())}response.broker_flex_daily_sources=Some(ledger.broker_flex_daily_sources()?);}
+        Request::BrokerDailyRead{id}=>{if root.is_none(){return Err("请先解锁资产".into())}response.broker_daily_report=Some(ledger.broker_daily_report(&id)?);}
+        Request::BrokerActivitySources=>{if root.is_none(){return Err("请先解锁资产".into())}response.broker_activity_sources=Some(ledger.broker_activity_sources()?);}
         Request::BrokerPositionCompare{source:_,raw_id,stable_id,command_id,mapping,confirmed}=>{if root.is_none()||!confirmed{return Err("BROKER_POSITION_HUMAN_SCOPE_REQUIRED".into())}response.broker_position_comparison=Some(Box::new(ledger.broker_position_compare(&command_id,&raw_id,&stable_id,mapping,now)?));}
         Request::BrokerPositionReceipt{source:_,raw_id,command_id}=>{if root.is_none(){return Err("BROKER_POSITION_PRIVATE_SOURCE_REQUIRED".into())}response.broker_position_comparison=ledger.broker_position_receipt(&raw_id,command_id.as_deref())?.map(Box::new);}
         Request::BrokerPositionCoverage{source:_,raw_id,scope}=>{if root.is_none(){return Err("BROKER_POSITION_PRIVATE_SOURCE_REQUIRED".into())}response.broker_position_coverage=Some(Box::new(ledger.broker_position_coverage(&raw_id,scope,now)?));}
@@ -1930,6 +1997,16 @@ pub(crate) fn execute_context<K: nanfeng_storage::credentials::KeyRepository>(
             response.file=Some(archived);
         }
         Request::BrokerMonthParsedRead {raw_id,source:_} => {if root.is_none(){return Err("原身份来源解析不可用".into())}response.broker_month_parsed=ledger.broker_month_current_parsed(&raw_id)?;}
+        Request::BrokerAccountAnalysis {risk_reference,raw_id,source:_,from_date,to_date,benchmark_histories} => {if root.is_none(){return Err("请先解锁资产".into())}let result=ledger.broker_account_analysis_with_benchmarks(&raw_id,from_date.as_deref(),to_date.as_deref(),&benchmark_histories)?;response.broker_account_analysis=Some(result);if let (Some(reference),Some(analysis))=(risk_reference,response.broker_account_analysis.as_mut()){if let Some(report)=analysis.risk.take(){analysis.risk=Some(nanfeng_core::account_analysis::risk::with_reference(report,reference));}}}
+        Request::LedgerSecurityAccountAnalysis{summary,accounts,from_date,to_date,benchmark_histories,risk_reference}=>{if root.is_none(){return Err("请先解锁资产".into())}let end=chrono::DateTime::from_timestamp_millis(summary.query.at_ms+i64::from(summary.query.market_offset)*60000).ok_or("证券日期无效")?.format("%Y-%m-%d").to_string();let mut report=ledger.ledger_security_account_analysis_with_benchmarks(&summary,&accounts,from_date.as_deref().unwrap_or(""),to_date.as_deref().unwrap_or(&end),&benchmark_histories)?;if let Some(reference)=risk_reference{if let Some(risk)=report.risk.take(){report.risk=Some(nanfeng_core::account_analysis::risk::with_reference(risk,reference));}}response.ledger_security_account_analysis=Some(report);}
+        Request::AssetClassificationReceipt{id,account,target,kind}=>{if root.is_none(){return Err("请先解锁资产".into())}response.asset_classification_receipt=Some(ledger.asset_classification_receipt(&id,&account,&target,&kind)?);}
+        Request::AssetClassificationRecord{observation,confirmed}=>{if root.is_none(){return Err("请先解锁资产".into())}let id=observation.id.clone();ledger.record_asset_classification(observation,confirmed,now)?;response.asset_classification_id=Some(id);}
+        Request::FundCalendarObservationRecord{observation,confirmed}=>{if root.is_none(){return Err("请先解锁资产".into())}let id=observation.id.clone();ledger.record_fund_calendar_observation(observation,confirmed,now)?;response.fund_calendar_observation_id=Some(id);}
+        Request::FundCalendarObservationReceipt{id,account,group_id}=>{if root.is_none(){return Err("请先解锁资产".into())}response.fund_calendar_observation_receipt=Some(ledger.fund_calendar_observation_receipt(&id,&account,&group_id)?);}
+        Request::AccountPrincipalRecord{id,scope_id,currency,history,evidence,confirmed}=>{if root.is_none(){return Err("请先解锁资产".into())}response.account_principal_record=Some(ledger.record_account_principal(&id,&scope_id,&currency,history,&evidence,confirmed,now)?);}
+        Request::AccountPrincipalHistory{scope_id,currency}=>{if root.is_none(){return Err("请先解锁资产".into())}response.account_principal_history=Some(ledger.account_principal_history(&scope_id,&currency)?);}
+        Request::FundLedgerAccountAnalysis {risk_reference,nav_source,benchmark_histories,summary,accounts,from_date,to_date} => {if root.is_none(){return Err("请先解锁资产".into())}response.fund_account_analysis=Some(ledger.fund_ledger_account_analysis_at_nav_source(&summary,&accounts,from_date.as_deref(),to_date.as_deref(),&benchmark_histories,nav_source.as_ref())?);if let (Some(reference),Some(analysis))=(risk_reference,response.fund_account_analysis.as_mut()){if let Some(report)=analysis.risk.take(){analysis.risk=Some(nanfeng_core::account_analysis::risk::with_reference(report,reference));}}}
+        Request::FundAccountAnalysis {risk_reference,benchmark_histories,accounts,histories,from_date,to_date} => {if root.is_none(){return Err("请先解锁资产".into())}response.fund_account_analysis=Some(ledger.fund_account_analysis_with_benchmarks(&accounts,&histories,from_date.as_deref(),to_date.as_deref(),&benchmark_histories)?);if let (Some(reference),Some(analysis))=(risk_reference,response.fund_account_analysis.as_mut()){if let Some(report)=analysis.risk.take(){analysis.risk=Some(nanfeng_core::account_analysis::risk::with_reference(report,reference));}}}
         Request::BrokerMonthStatementRead {raw_id,source:_} => {if root.is_none(){return Err("原身份报表不可用".into())}response.broker_statement=Some(ledger.broker_month_display_read(&raw_id)?);}
         Request::BrokerMonthParsedRebuild {raw_id,source:_,confirmed} => {if root.is_none()||!confirmed{return Err("本人确认仅重建来源后才能继续".into())}response.broker_month_parsed=Some(ledger.broker_month_rebuild_parsed(&raw_id)?);}
         Request::BrokerEconomicPreview{raw_id,source:_,kind,stable_id,mapping}=>{if root.is_none(){return Err("原身份经济事件来源不可用".into())}response.broker_economic_preview=Some(Box::new(ledger.broker_economic_preview(&raw_id,kind,&stable_id,mapping,now)?));}
@@ -2376,7 +2453,11 @@ pub(crate) fn execute_context<K: nanfeng_storage::credentials::KeyRepository>(
             response.receipt = ledger.recent_receipt(now)?;
             response.snapshot = response.receipt.as_ref().and_then(|r| r.result.clone());
         }
-        Request::Accounts => (),
+        Request::Accounts => {
+            if root.is_some() {
+                response.broker_archive_account = ledger.broker_archive_account().ok().flatten();
+            }
+        }
         Request::OrdinaryReviewView | Request::OrdinaryReviewPrepare { .. } | Request::OrdinaryReviewFinish { .. } => return Err("公共复盘须走普通研究入口，不能读取私人金融库".into()),
         Request::Open { .. } | Request::Close => return Err("财务请求不允许自行解锁身份".into()),
     }

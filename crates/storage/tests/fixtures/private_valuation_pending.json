@@ -1,0 +1,124 @@
+{
+  "input": {
+    "basePublication": "",
+    "thesisId": "a8e610a24752a25db3de8d4f6e0cf1a0",
+    "financialEvidenceIds": [
+      "88888888888888888888888888888888"
+    ],
+    "model": "price_earnings",
+    "applicability": "normalized_positive_non_financial",
+    "applicabilityReason": "Synthetic normalized nonfinancial assumptions",
+    "currency": "USD",
+    "asOf": "2026-11-08T14:33:35",
+    "validUntil": "2026-11-09T14:33",
+    "values": [
+      "2",
+      "3",
+      "4"
+    ],
+    "multiples": [
+      "10",
+      "20",
+      "30"
+    ],
+    "annualFcff": [
+      "",
+      "",
+      ""
+    ],
+    "terminalGrowth": [
+      "",
+      "",
+      ""
+    ],
+    "discountRate": "",
+    "monetaryUnit": "units",
+    "shareUnit": "units",
+    "cash": "",
+    "debt": "",
+    "shares": "",
+    "dilution": "",
+    "idealMargin": "0.2",
+    "attractiveMargin": "0.4",
+    "assumptions": "Synthetic constant cash generation",
+    "risks": "Synthetic cost change",
+    "reason": "146 price_earnings initial"
+  },
+  "candidate": {
+    "id": "162c6ff8d1544024a498b32dfbb58e8f",
+    "scope": {
+      "catalog": "ddddddddddddddddddddddddddddddd1",
+      "entity": "01b4e7ac1d3f0f0a6705f866639688c9",
+      "owner": "22222222222222222222222222222222"
+    },
+    "valuation_id": "1133d005eaa442688806b95cfdffd7da",
+    "base_publication": null,
+    "thesis": {
+      "id": "a8e610a24752a25db3de8d4f6e0cf1a0",
+      "fingerprint": "3171f8a04b3960a6ff234752968577d4e0a286bd26d21885a03e1e72ed34fddb"
+    },
+    "financial_evidence": [
+      {
+        "evidence_id": "88888888888888888888888888888888",
+        "fingerprint": "0f9faf2644a0066d72e529818e0e7af231e032641b7afec8788a0a39dfe57415"
+      }
+    ],
+    "applicability": "normalized_positive_non_financial",
+    "applicability_reason": "Synthetic normalized nonfinancial assumptions",
+    "model": "price_earnings",
+    "currency": "USD",
+    "monetary_unit": null,
+    "share_unit": null,
+    "as_of_ms": 1794148415000,
+    "forecast_start_ms": 1794148415000,
+    "forecast_end_ms": 1825684415000,
+    "created_ms": 1794148415438,
+    "valid_until_ms": 1794234780000,
+    "scenarios": [
+      {
+        "fcff": null,
+        "multiple": null
+      },
+      {
+        "fcff": null,
+        "multiple": null
+      },
+      {
+        "fcff": null,
+        "multiple": null
+      }
+    ],
+    "per_share_scenarios": [
+      {
+        "value": "2",
+        "multiple": "10"
+      },
+      {
+        "value": "3",
+        "multiple": "20"
+      },
+      {
+        "value": "4",
+        "multiple": "30"
+      }
+    ],
+    "dcf": null,
+    "excess_cash": null,
+    "interest_bearing_debt": null,
+    "basic_shares": null,
+    "incremental_dilution": null,
+    "ideal_margin": "0.2",
+    "attractive_margin": "0.4",
+    "assumptions": [
+      "Synthetic constant cash generation"
+    ],
+    "risks": [
+      "Synthetic cost change"
+    ],
+    "author": {
+      "kind": "human",
+      "user_id": "22222222222222222222222222222222"
+    },
+    "reason": "146 price_earnings initial"
+  }
+}

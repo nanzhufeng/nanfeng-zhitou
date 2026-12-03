@@ -57,6 +57,15 @@ fn identity_research_question_reopens_with_exact_source_and_rejects_ambiguous_wr
         ledger.research_view(&selection, 42).unwrap().questions,
         vec![saved.clone()]
     );
+    let revision = nanfeng_storage::research::questions::Revision {
+        id: "dddddddddddddddddddddddddddddddd".into(), scope: scope.clone(), question_id: saved.id.clone(), previous_id: saved.id.clone(),
+        body: "修订后的现金回收问题".into(), answer: "本期证据仍不足".into(), action: "下一季核对".into(),
+        action_status: nanfeng_storage::research::questions::ActionStatus::Planned, reason: "澄清研究范围".into(), created_ms: 42,
+    };
+    assert!(ledger.research_question_revision_save(&revision, false, 42).is_err());
+    assert_eq!(ledger.research_question_revision_save(&revision, true, 42).unwrap(), revision);
+    assert_eq!(ledger.research_question_revision_save(&revision, true, 42).unwrap(), revision);
+    let mut saved = saved; saved.revisions.push(revision);
     drop(ledger);
     let grant = cache
         .save_verified(&owner, "reopen", &session(&owner))

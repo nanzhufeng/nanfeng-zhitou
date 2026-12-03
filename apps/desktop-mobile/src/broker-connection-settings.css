@@ -27,3 +27,23 @@ body .workspace-product .broker-report-settings > p {margin:10px 0 20px;}
 @media(max-width:600px){body .workspace-product .broker-settings-card {padding:18px 16px;border-radius:14px;}body .workspace-product .broker-connection-overview {padding:18px 16px;gap:12px;}body .workspace-product .broker-connection-overview > button {width:100%;min-height:44px;}body .workspace-product .broker-settings-card .workspace-form-actions {grid-template-columns:1fr;}body .workspace-product .broker-settings-card fieldset > button {width:100%;}}
 
 body .workspace-product .broker-settings-card .workspace-form-section > h4 {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+
+/* One capsule owns the key, editable value and visibility control. */
+body .workspace-product .broker-token-settings .broker-token-secret {display:flex;align-items:center;gap:8px;min-width:0;width:100%;min-height:48px;margin-top:8px;padding:0 2px 0 14px;border:0;border-radius:999px;background:var(--skin-control,#fff);color:var(--skin-foreground,#242424);box-sizing:border-box;}
+body .workspace-product .broker-token-settings .broker-token-secret > .workspace-icon {width:18px;height:18px;flex:0 0 18px;color:var(--skin-muted,#737373);}
+body .workspace-product .broker-token-settings .broker-settings-card .broker-token-secret > input {flex:1;width:0;min-width:0;min-height:44px;margin:0;padding:10px 0;border:0;border-radius:0;background:transparent;color:var(--skin-foreground,#242424);font:inherit;box-shadow:none;}
+body .workspace-product .broker-token-settings .broker-token-secret > button {display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;min-width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:999px;background:transparent;color:var(--skin-muted,#737373);box-shadow:none;}
+body .workspace-product .broker-token-settings .broker-token-secret > button .workspace-icon {width:20px;height:20px;}
+body .workspace-product .broker-token-settings .broker-token-secret:focus-within {background:var(--skin-selected,#e9e9e9);}
+body .workspace-product .broker-token-settings .broker-token-secret > :is(button,input):focus-visible {outline:0;box-shadow:none;}
+body .workspace-product .broker-token-settings .broker-token-secret > button:is(:hover,:active,[aria-pressed=true]) {background:var(--skin-control,#f0f0f0);color:var(--skin-foreground,#242424);}
+
+body .workspace-product .broker-token-settings > :is(.broker-connection-overview,.broker-settings-card) {background:var(--skin-surface,#f7f7f7);color:var(--skin-foreground,#242424);}
+body .workspace-product .broker-token-settings :is(p,small) {color:var(--skin-muted,#727272);}
+body .workspace-product .broker-token-settings .broker-status-copy h2,
+body .workspace-product .broker-token-settings .broker-settings-card h3,
+body .workspace-product .broker-token-settings .broker-settings-card .workspace-form-fields > label,
+body .workspace-product .broker-token-settings .broker-settings-card .broker-consent {color:var(--skin-foreground,#242424);}
+body .workspace-product .broker-token-settings .broker-settings-card .workspace-form-fields select {background:var(--skin-control,#eee);color:var(--skin-foreground,#242424);}
+body .workspace-product .broker-token-settings .broker-connection-overview > button {min-height:44px;border-radius:999px;background:var(--skin-control,#fff);color:var(--skin-foreground,#242424);}
+body .workspace-product .broker-token-settings .broker-status-icon {background:var(--skin-control,#fff);}

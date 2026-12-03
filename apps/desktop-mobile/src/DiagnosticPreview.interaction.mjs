@@ -31,7 +31,8 @@ test('about diagnostics opens locally with selectable readonly text and preserve
   const info = { platform: 'android', appVersion: '0.1.0', gitCommit: 'a'.repeat(40), buildEpochSeconds: '1790726400' };
   try {
     await act(async () => root.render(h(AboutPanel, { buildInfo: info, onBack: () => backs++ })));
-    assert.match(container.textContent, /Android 版 0.1.0/);
+    const rows=new Map([...container.querySelectorAll('.workspace-record-fields > div')].map(row=>[row.querySelector('dt')?.textContent,row.querySelector('dd')?.textContent]));
+    assert.equal(rows.get('平台'),'Android');assert.equal(rows.get('版本'),'0.1.0');
     const details = container.querySelector('[aria-label="本地诊断预览"]');
     assert.ok(details); assert.equal(details.open, false);
     details.open = true;

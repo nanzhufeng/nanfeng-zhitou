@@ -1,0 +1,805 @@
+{
+  "source": "thread151 actual mobile Runtime isolated synthetic receipt; no identity/OS-key/device acceptance",
+  "securities": [
+    {
+      "catalog": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee1",
+      "currency": "USD",
+      "editable": false,
+      "from_ms": 1,
+      "instrument": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee3",
+      "kind": "stock",
+      "listing": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee4",
+      "name": "SYN 演练证券（虚构）",
+      "revision": 1,
+      "symbol": "SYN",
+      "timezone": "Asia/Shanghai",
+      "venue": "XSYN"
+    },
+    {
+      "catalog": "ddddddddddddddddddddddddddddddd1",
+      "currency": "USD",
+      "editable": true,
+      "from_ms": 1000,
+      "instrument": "4acc140795d529a68754600d212c3f6a",
+      "kind": "stock",
+      "listing": "33c05e0f10c9e4bd2de978bfe2a9516c",
+      "name": "Synthetic second company",
+      "revision": 1,
+      "symbol": "SYNSECOND149",
+      "timezone": "America/New_York",
+      "venue": "XNAS"
+    },
+    {
+      "catalog": "ddddddddddddddddddddddddddddddd1",
+      "currency": "USD",
+      "editable": true,
+      "from_ms": 1000,
+      "instrument": "73dad89abc006effa6f04a3f67519f96",
+      "kind": "stock",
+      "listing": "91c46d5c1e2d59ad9ac5256e1dc29714",
+      "name": "Isolated synthetic research",
+      "revision": 1,
+      "symbol": "SYNRESEARCH",
+      "timezone": "America/New_York",
+      "venue": "XNAS"
+    }
+  ],
+  "valuation_view": {
+    "calculations": [
+      {
+        "calculation": {
+          "candidate_fingerprint": "7922ae1ae929634be47e8545dfcbd3f100a8d6c0c957cf974bb5d8a74b280ef9",
+          "formula_version": "fcff-forward-multiple-v1",
+          "source_fingerprint": "07e66a96421592896da5643f6ab6e516fa0ce169922851483aa0a2f600e781c9",
+          "status": {
+            "details": {
+              "attractive_price": "4.44",
+              "currency": "USD",
+              "diluted_shares": "10",
+              "fair_range": [
+                "7.4",
+                "15.4"
+              ],
+              "ideal_range": [
+                "5.92",
+                "12.32"
+              ],
+              "model": "fcff_forward_multiple",
+              "net_cash": "10",
+              "scenarios": [
+                "7.4",
+                "11",
+                "15.4"
+              ],
+              "sensitivity": [
+                [
+                  "7.4",
+                  "9",
+                  "10.6"
+                ],
+                [
+                  "9",
+                  "11",
+                  "13"
+                ],
+                [
+                  "10.6",
+                  "13",
+                  "15.4"
+                ]
+              ]
+            },
+            "status": "computed"
+          }
+        },
+        "candidate_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    ],
+    "evidence_fingerprints": {
+      "88888888888888888888888888888888": "3c17333e25e7772a92b62fd3b8f729e05f9ffcad52b7c03518457d511a7260f6"
+    },
+    "facts": [
+      {
+        "kind": "candidate",
+        "value": {
+          "applicability": "normalized_positive_non_financial",
+          "applicability_reason": "synthetic",
+          "as_of_ms": 1794151751577,
+          "assumptions": [
+            "synthetic"
+          ],
+          "attractive_margin": "0.4",
+          "author": {
+            "kind": "human",
+            "user_id": "22222222222222222222222222222222"
+          },
+          "base_publication": null,
+          "basic_shares": "10",
+          "created_ms": 1794151751577,
+          "currency": "USD",
+          "dcf": null,
+          "excess_cash": "20",
+          "financial_evidence": [
+            {
+              "evidence_id": "88888888888888888888888888888888",
+              "fingerprint": "3c17333e25e7772a92b62fd3b8f729e05f9ffcad52b7c03518457d511a7260f6"
+            }
+          ],
+          "forecast_end_ms": 1825687751577,
+          "forecast_start_ms": 1794151751577,
+          "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "ideal_margin": "0.2",
+          "incremental_dilution": "0",
+          "interest_bearing_debt": "10",
+          "model": "fcff_forward_multiple",
+          "monetary_unit": "units",
+          "per_share_scenarios": null,
+          "reason": "synthetic",
+          "risks": [
+            "synthetic"
+          ],
+          "scenarios": [
+            {
+              "fcff": "8",
+              "multiple": "8"
+            },
+            {
+              "fcff": "10",
+              "multiple": "10"
+            },
+            {
+              "fcff": "12",
+              "multiple": "12"
+            }
+          ],
+          "scope": {
+            "catalog": "ddddddddddddddddddddddddddddddd1",
+            "entity": "73dad89abc006effa6f04a3f67519f96",
+            "owner": "22222222222222222222222222222222"
+          },
+          "share_unit": "units",
+          "thesis": {
+            "fingerprint": "2a1ffcdcd2bf75dfbcd6fa1575dfc0a607f72a0da42431342439e6548924c1c0",
+            "id": "f77b9e5c9e6b296f92eed49da1fb03b1"
+          },
+          "valid_until_ms": 1794155351577,
+          "valuation_id": "cccccccccccccccccccccccccccccccc"
+        }
+      },
+      {
+        "kind": "publication",
+        "value": {
+          "calculation": {
+            "candidate_fingerprint": "7922ae1ae929634be47e8545dfcbd3f100a8d6c0c957cf974bb5d8a74b280ef9",
+            "formula_version": "fcff-forward-multiple-v1",
+            "source_fingerprint": "07e66a96421592896da5643f6ab6e516fa0ce169922851483aa0a2f600e781c9",
+            "status": {
+              "details": {
+                "attractive_price": "4.44",
+                "currency": "USD",
+                "diluted_shares": "10",
+                "fair_range": [
+                  "7.4",
+                  "15.4"
+                ],
+                "ideal_range": [
+                  "5.92",
+                  "12.32"
+                ],
+                "model": "fcff_forward_multiple",
+                "net_cash": "10",
+                "scenarios": [
+                  "7.4",
+                  "11",
+                  "15.4"
+                ],
+                "sensitivity": [
+                  [
+                    "7.4",
+                    "9",
+                    "10.6"
+                  ],
+                  [
+                    "9",
+                    "11",
+                    "13"
+                  ],
+                  [
+                    "10.6",
+                    "13",
+                    "15.4"
+                  ]
+                ]
+              },
+              "status": "computed"
+            }
+          },
+          "confirmed_by": "22222222222222222222222222222222",
+          "confirmed_ms": 1794151751593,
+          "frozen_candidate": {
+            "applicability": "normalized_positive_non_financial",
+            "applicability_reason": "synthetic",
+            "as_of_ms": 1794151751577,
+            "assumptions": [
+              "synthetic"
+            ],
+            "attractive_margin": "0.4",
+            "author": {
+              "kind": "human",
+              "user_id": "22222222222222222222222222222222"
+            },
+            "base_publication": null,
+            "basic_shares": "10",
+            "created_ms": 1794151751577,
+            "currency": "USD",
+            "dcf": null,
+            "excess_cash": "20",
+            "financial_evidence": [
+              {
+                "evidence_id": "88888888888888888888888888888888",
+                "fingerprint": "3c17333e25e7772a92b62fd3b8f729e05f9ffcad52b7c03518457d511a7260f6"
+              }
+            ],
+            "forecast_end_ms": 1825687751577,
+            "forecast_start_ms": 1794151751577,
+            "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "ideal_margin": "0.2",
+            "incremental_dilution": "0",
+            "interest_bearing_debt": "10",
+            "model": "fcff_forward_multiple",
+            "monetary_unit": "units",
+            "per_share_scenarios": null,
+            "reason": "synthetic",
+            "risks": [
+              "synthetic"
+            ],
+            "scenarios": [
+              {
+                "fcff": "8",
+                "multiple": "8"
+              },
+              {
+                "fcff": "10",
+                "multiple": "10"
+              },
+              {
+                "fcff": "12",
+                "multiple": "12"
+              }
+            ],
+            "scope": {
+              "catalog": "ddddddddddddddddddddddddddddddd1",
+              "entity": "73dad89abc006effa6f04a3f67519f96",
+              "owner": "22222222222222222222222222222222"
+            },
+            "share_unit": "units",
+            "thesis": {
+              "fingerprint": "2a1ffcdcd2bf75dfbcd6fa1575dfc0a607f72a0da42431342439e6548924c1c0",
+              "id": "f77b9e5c9e6b296f92eed49da1fb03b1"
+            },
+            "valid_until_ms": 1794155351577,
+            "valuation_id": "cccccccccccccccccccccccccccccccc"
+          },
+          "id": "bb87407eac18916549df0bba24509350",
+          "reason": "reviewed",
+          "research_count": 4,
+          "review_fingerprint": "55c72aa658ea008f1a831ad11a03c79463d65028f6891f6eccb069a5a22e9bd6",
+          "version": 1
+        }
+      },
+      {
+        "kind": "observation",
+        "value": {
+          "assessment_reason": "150 isolated unknown conditions",
+          "concentration_limit": null,
+          "concentration_value": null,
+          "cooldown_elapsed": null,
+          "currency": "USD",
+          "evidence_quality": "unknown",
+          "id": "a9bc2d253ce34677aa8addc918864060",
+          "investable_cash": null,
+          "latest_financials_processed": null,
+          "liquidity_capacity": null,
+          "minimum_cash_reserve": null,
+          "observed_ms": 1794151751773,
+          "order_budget": null,
+          "portfolio_value": null,
+          "position_limit": null,
+          "position_value": null,
+          "price": null,
+          "price_evidence": null,
+          "recorded_by": "22222222222222222222222222222222",
+          "recorded_ms": 1794151751773,
+          "scope": {
+            "catalog": "ddddddddddddddddddddddddddddddd1",
+            "entity": "73dad89abc006effa6f04a3f67519f96",
+            "owner": "22222222222222222222222222222222"
+          },
+          "thesis_health": "unknown",
+          "valid_until_ms": 1794155351773,
+          "valuation": {
+            "fingerprint": "da502a0ac9647f071b72d049d3c367c9ed844156f1c079b615e7c59939a563bc",
+            "id": "bb87407eac18916549df0bba24509350"
+          }
+        }
+      }
+    ],
+    "price_comparisons": [
+      {
+        "observation_id": "a9bc2d253ce34677aa8addc918864060",
+        "observed_ms": 1794151751773,
+        "price_evidence": null,
+        "report_fingerprint": "9972b2bdd2ed16370eb3d31be1634ebd56094e444a2e022bd47e05439142f662",
+        "status": {
+          "details": "sourced_price_required",
+          "status": "unavailable"
+        },
+        "valuation": {
+          "fingerprint": "da502a0ac9647f071b72d049d3c367c9ed844156f1c079b615e7c59939a563bc",
+          "id": "bb87407eac18916549df0bba24509350"
+        },
+        "version": "valuation-price-comparison-v1"
+      }
+    ],
+    "publication_fingerprints": {
+      "bb87407eac18916549df0bba24509350": "da502a0ac9647f071b72d049d3c367c9ed844156f1c079b615e7c59939a563bc"
+    },
+    "reports": [
+      {
+        "blocks_execution_record": false,
+        "calculation": {
+          "candidate_fingerprint": "7922ae1ae929634be47e8545dfcbd3f100a8d6c0c957cf974bb5d8a74b280ef9",
+          "formula_version": "fcff-forward-multiple-v1",
+          "source_fingerprint": "07e66a96421592896da5643f6ab6e516fa0ce169922851483aa0a2f600e781c9",
+          "status": {
+            "details": {
+              "attractive_price": "4.44",
+              "currency": "USD",
+              "diluted_shares": "10",
+              "fair_range": [
+                "7.4",
+                "15.4"
+              ],
+              "ideal_range": [
+                "5.92",
+                "12.32"
+              ],
+              "model": "fcff_forward_multiple",
+              "net_cash": "10",
+              "scenarios": [
+                "7.4",
+                "11",
+                "15.4"
+              ],
+              "sensitivity": [
+                [
+                  "7.4",
+                  "9",
+                  "10.6"
+                ],
+                [
+                  "9",
+                  "11",
+                  "13"
+                ],
+                [
+                  "10.6",
+                  "13",
+                  "15.4"
+                ]
+              ]
+            },
+            "status": "computed"
+          }
+        },
+        "gates": [
+          {
+            "name": "price",
+            "reason": "price <= published ideal upper bound; positive sourced price in same currency",
+            "state": "unknown"
+          },
+          {
+            "name": "freshness",
+            "reason": "observation and valuation must both be within explicit validity windows",
+            "state": "pass"
+          },
+          {
+            "name": "thesis",
+            "reason": "human assessment of frozen thesis invalidation conditions",
+            "state": "unknown"
+          },
+          {
+            "name": "evidence",
+            "reason": "human quality assessment of declared evidence, not automatic truth verification",
+            "state": "unknown"
+          },
+          {
+            "name": "financials",
+            "reason": "latest financial statements reviewed",
+            "state": "unknown"
+          },
+          {
+            "name": "cooldown",
+            "reason": "user-declared cooling-off rule",
+            "state": "unknown"
+          },
+          {
+            "name": "cash",
+            "reason": "investable cash minus fee-inclusive order budget >= reserve",
+            "state": "unknown"
+          },
+          {
+            "name": "liquidity",
+            "reason": "order budget <= declared executable liquidity capacity",
+            "state": "unknown"
+          },
+          {
+            "name": "position",
+            "reason": "current and post-order position <= portfolio value * position limit",
+            "state": "unknown"
+          },
+          {
+            "name": "concentration",
+            "reason": "current and post-order group exposure <= portfolio value * concentration limit",
+            "state": "unknown"
+          },
+          {
+            "name": "version_review",
+            "reason": "new evidence, thesis publication, valuation version, or observation requires renewed review",
+            "state": "fail"
+          }
+        ],
+        "input_fingerprint": "9972b2bdd2ed16370eb3d31be1634ebd56094e444a2e022bd47e05439142f662",
+        "observation": {
+          "assessment_reason": "150 isolated unknown conditions",
+          "concentration_limit": null,
+          "concentration_value": null,
+          "cooldown_elapsed": null,
+          "currency": "USD",
+          "evidence_quality": "unknown",
+          "id": "a9bc2d253ce34677aa8addc918864060",
+          "investable_cash": null,
+          "latest_financials_processed": null,
+          "liquidity_capacity": null,
+          "minimum_cash_reserve": null,
+          "observed_ms": 1794151751773,
+          "order_budget": null,
+          "portfolio_value": null,
+          "position_limit": null,
+          "position_value": null,
+          "price": null,
+          "price_evidence": null,
+          "recorded_by": "22222222222222222222222222222222",
+          "recorded_ms": 1794151751773,
+          "scope": {
+            "catalog": "ddddddddddddddddddddddddddddddd1",
+            "entity": "73dad89abc006effa6f04a3f67519f96",
+            "owner": "22222222222222222222222222222222"
+          },
+          "thesis_health": "unknown",
+          "valid_until_ms": 1794155351773,
+          "valuation": {
+            "fingerprint": "da502a0ac9647f071b72d049d3c367c9ed844156f1c079b615e7c59939a563bc",
+            "id": "bb87407eac18916549df0bba24509350"
+          }
+        },
+        "request": {
+          "as_of_ms": 1794151751836,
+          "observation_id": "a9bc2d253ce34677aa8addc918864060",
+          "scope": {
+            "catalog": "ddddddddddddddddddddddddddddddd1",
+            "entity": "73dad89abc006effa6f04a3f67519f96",
+            "owner": "22222222222222222222222222222222"
+          }
+        },
+        "status": "review",
+        "thesis": {
+          "fingerprint": "2a1ffcdcd2bf75dfbcd6fa1575dfc0a607f72a0da42431342439e6548924c1c0",
+          "id": "f77b9e5c9e6b296f92eed49da1fb03b1"
+        },
+        "valuation": {
+          "fingerprint": "da502a0ac9647f071b72d049d3c367c9ed844156f1c079b615e7c59939a563bc",
+          "id": "bb87407eac18916549df0bba24509350"
+        },
+        "version": "fcff-forward-multiple-v1"
+      }
+    ],
+    "research": [
+      {
+        "fact": {
+          "canonical_source": {
+            "archive": "isolated synthetic source"
+          },
+          "collected_ms": 2,
+          "document": [
+            115,
+            121,
+            110,
+            116,
+            104,
+            101,
+            116,
+            105,
+            99
+          ],
+          "document_sha256": "b3cc0475bb78a5026098858e9889acf666d31062d513d303314eca31d36e72f2",
+          "id": "77777777777777777777777777777777",
+          "published_ms": 1,
+          "scope": {
+            "catalog": "ddddddddddddddddddddddddddddddd1",
+            "entity": "73dad89abc006effa6f04a3f67519f96",
+            "owner": "22222222222222222222222222222222"
+          }
+        },
+        "kind": "original"
+      },
+      {
+        "fact": {
+          "applicable_from_ms": 1,
+          "applicable_to_ms": null,
+          "author": "Isolated contract",
+          "collected_ms": 3,
+          "document": [
+            115,
+            121,
+            110,
+            116,
+            104,
+            101,
+            116,
+            105,
+            99
+          ],
+          "document_sha256": "b3cc0475bb78a5026098858e9889acf666d31062d513d303314eca31d36e72f2",
+          "extraction": "manual",
+          "id": "88888888888888888888888888888888",
+          "kind": "public_fact",
+          "locator": {
+            "byte_end": 9,
+            "byte_start": 0,
+            "label": "whole source"
+          },
+          "model": null,
+          "original_report_id": "77777777777777777777777777777777",
+          "published_ms": 1,
+          "scope": {
+            "catalog": "ddddddddddddddddddddddddddddddd1",
+            "entity": "73dad89abc006effa6f04a3f67519f96",
+            "owner": "22222222222222222222222222222222"
+          },
+          "source": {
+            "archive": "isolated synthetic source"
+          },
+          "supersedes": null,
+          "title": "Synthetic revenue statement"
+        },
+        "kind": "evidence"
+      },
+      {
+        "fact": {
+          "assumptions": [
+            "same scope"
+          ],
+          "author": {
+            "kind": "human",
+            "user_id": "22222222222222222222222222222222"
+          },
+          "base_publication": null,
+          "body": "Evidence remains a synthetic contract source.",
+          "branch": "main",
+          "catalysts": [
+            "report"
+          ],
+          "created_ms": 4,
+          "evidence": [
+            {
+              "anchor": {
+                "evidence_id": "88888888888888888888888888888888",
+                "fingerprint": "3c17333e25e7772a92b62fd3b8f729e05f9ffcad52b7c03518457d511a7260f6"
+              },
+              "stance": "support"
+            }
+          ],
+          "id": "99999999999999999999999999999999",
+          "invalidation_conditions": [
+            "loss"
+          ],
+          "monitoring_metrics": [
+            "income"
+          ],
+          "risks": [
+            "cost"
+          ],
+          "scope": {
+            "catalog": "ddddddddddddddddddddddddddddddd1",
+            "entity": "73dad89abc006effa6f04a3f67519f96",
+            "owner": "22222222222222222222222222222222"
+          },
+          "thesis_id": "66666666666666666666666666666666",
+          "time_horizon": "year",
+          "title": "Human synthetic research",
+          "value_drivers": [
+            "growth"
+          ]
+        },
+        "kind": "candidate"
+      },
+      {
+        "fact": {
+          "candidate_fingerprint": "2f256026520c52b5b3d9d3b7dfe7bdc78ccfd229eff842d4affd97bc8b75447c",
+          "confirmed_by": "22222222222222222222222222222222",
+          "confirmed_ms": 1794151751558,
+          "evidence_set_fingerprint": "a8d03196365ea0f0ce2a5d28b04d289dd9e3abc6da6a88c4cfae6d4005ee8b1b",
+          "frozen_candidate": {
+            "assumptions": [
+              "same scope"
+            ],
+            "author": {
+              "kind": "human",
+              "user_id": "22222222222222222222222222222222"
+            },
+            "base_publication": null,
+            "body": "Evidence remains a synthetic contract source.",
+            "branch": "main",
+            "catalysts": [
+              "report"
+            ],
+            "created_ms": 4,
+            "evidence": [
+              {
+                "anchor": {
+                  "evidence_id": "88888888888888888888888888888888",
+                  "fingerprint": "3c17333e25e7772a92b62fd3b8f729e05f9ffcad52b7c03518457d511a7260f6"
+                },
+                "stance": "support"
+              }
+            ],
+            "id": "99999999999999999999999999999999",
+            "invalidation_conditions": [
+              "loss"
+            ],
+            "monitoring_metrics": [
+              "income"
+            ],
+            "risks": [
+              "cost"
+            ],
+            "scope": {
+              "catalog": "ddddddddddddddddddddddddddddddd1",
+              "entity": "73dad89abc006effa6f04a3f67519f96",
+              "owner": "22222222222222222222222222222222"
+            },
+            "thesis_id": "66666666666666666666666666666666",
+            "time_horizon": "year",
+            "title": "Human synthetic research",
+            "value_drivers": [
+              "growth"
+            ]
+          },
+          "id": "f77b9e5c9e6b296f92eed49da1fb03b1",
+          "reason": "Human reviewed synthetic source",
+          "review_fingerprint": "f137e91b1adc3ab33577da99c21db4b2dfd658aa7db81c7bab4d3dc51eac37ff",
+          "version": 1
+        },
+        "kind": "publication"
+      },
+      {
+        "fact": {
+          "assumptions": [
+            "same scope"
+          ],
+          "author": {
+            "kind": "human",
+            "user_id": "22222222222222222222222222222222"
+          },
+          "base_publication": "f77b9e5c9e6b296f92eed49da1fb03b1",
+          "body": "Evidence remains a synthetic contract source.",
+          "branch": "main",
+          "catalysts": [
+            "report"
+          ],
+          "created_ms": 1794151751708,
+          "evidence": [
+            {
+              "anchor": {
+                "evidence_id": "88888888888888888888888888888888",
+                "fingerprint": "3c17333e25e7772a92b62fd3b8f729e05f9ffcad52b7c03518457d511a7260f6"
+              },
+              "stance": "support"
+            }
+          ],
+          "id": "7bc696d1f8fe4b6b8cd7c02230e76d94",
+          "invalidation_conditions": [
+            "loss"
+          ],
+          "monitoring_metrics": [
+            "income"
+          ],
+          "risks": [
+            "cost"
+          ],
+          "scope": {
+            "catalog": "ddddddddddddddddddddddddddddddd1",
+            "entity": "73dad89abc006effa6f04a3f67519f96",
+            "owner": "22222222222222222222222222222222"
+          },
+          "thesis_id": "66666666666666666666666666666666",
+          "time_horizon": "year",
+          "title": "Synthetic revised research v2",
+          "value_drivers": [
+            "growth"
+          ]
+        },
+        "kind": "candidate"
+      },
+      {
+        "fact": {
+          "candidate_fingerprint": "d931d508dac7137869496b2b5fa68887891c6aa38833424492329e4af2848928",
+          "confirmed_by": "22222222222222222222222222222222",
+          "confirmed_ms": 1794151751724,
+          "evidence_set_fingerprint": "a8d03196365ea0f0ce2a5d28b04d289dd9e3abc6da6a88c4cfae6d4005ee8b1b",
+          "frozen_candidate": {
+            "assumptions": [
+              "same scope"
+            ],
+            "author": {
+              "kind": "human",
+              "user_id": "22222222222222222222222222222222"
+            },
+            "base_publication": "f77b9e5c9e6b296f92eed49da1fb03b1",
+            "body": "Evidence remains a synthetic contract source.",
+            "branch": "main",
+            "catalysts": [
+              "report"
+            ],
+            "created_ms": 1794151751708,
+            "evidence": [
+              {
+                "anchor": {
+                  "evidence_id": "88888888888888888888888888888888",
+                  "fingerprint": "3c17333e25e7772a92b62fd3b8f729e05f9ffcad52b7c03518457d511a7260f6"
+                },
+                "stance": "support"
+              }
+            ],
+            "id": "7bc696d1f8fe4b6b8cd7c02230e76d94",
+            "invalidation_conditions": [
+              "loss"
+            ],
+            "monitoring_metrics": [
+              "income"
+            ],
+            "risks": [
+              "cost"
+            ],
+            "scope": {
+              "catalog": "ddddddddddddddddddddddddddddddd1",
+              "entity": "73dad89abc006effa6f04a3f67519f96",
+              "owner": "22222222222222222222222222222222"
+            },
+            "thesis_id": "66666666666666666666666666666666",
+            "time_horizon": "year",
+            "title": "Synthetic revised research v2",
+            "value_drivers": [
+              "growth"
+            ]
+          },
+          "id": "7fbdb2e2542228c8bf1b131501c31c25",
+          "reason": "Synthetic explicit revision",
+          "review_fingerprint": "2c6fcd98671ac6b0bb3567e451b62e2b43c110747bca9b053b39cc156bb8192f",
+          "version": 2
+        },
+        "kind": "publication"
+      }
+    ],
+    "scope": {
+      "catalog": "ddddddddddddddddddddddddddddddd1",
+      "entity": "73dad89abc006effa6f04a3f67519f96",
+      "owner": "22222222222222222222222222222222"
+    },
+    "thesis_fingerprints": {
+      "7fbdb2e2542228c8bf1b131501c31c25": "ec2b48a95302a8e6006fbebfa1ec8c051e44a940a01a1e2e6751da15ea286892",
+      "f77b9e5c9e6b296f92eed49da1fb03b1": "2a1ffcdcd2bf75dfbcd6fa1575dfc0a607f72a0da42431342439e6548924c1c0"
+    }
+  }
+}

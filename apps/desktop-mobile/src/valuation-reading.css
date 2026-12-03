@@ -1,13 +1,13 @@
 .valuation-results, .valuation-reading-card, .valuation-edit-section { min-width: 0; overflow-wrap: anywhere; }
 .valuation-results { display: grid; gap: 14px; margin: 18px 0; }
 .valuation-results > h3, .valuation-results > p { margin: 0; }
-.workspace-product .valuation-reading-card, .workspace-product .valuation-edit-section { padding: 16px; background: #fff; border: 0; border-radius: 16px; box-shadow: 0 2px 8px #25282d08; }
+.workspace-product .valuation-reading-card, .workspace-product .valuation-edit-section { padding: 16px; background: var(--skin-surface,#fff); border: 0; border-radius: 16px; box-shadow: 0 2px 8px #25282d08; }
 .valuation-reading-card summary, .valuation-edit-section > summary { min-height: 48px; align-content: center; cursor: pointer; border-radius: 10px; }
-.valuation-reading-card summary:focus-visible, .valuation-edit-section > summary:focus-visible { outline: none; background: #fff1e6; box-shadow: inset 0 0 0 2px #f5bd96; }
+.valuation-reading-card summary:focus-visible, .valuation-edit-section > summary:focus-visible { outline: none; background:var(--skin-control,#fff1e6);box-shadow:none; }
 .valuation-reading-card pre { max-width: 100%; }
 .valuation-reading-card .ledger-table { max-width: 100%; }
 .workspace-product .opportunity-report { padding: 0; border: 0; background: transparent; box-shadow: none; }
-.workspace-product .opportunity-restrictions { padding: 12px; border: 0; border-radius: 12px; background: #faf7f3; }
+.workspace-product .opportunity-restrictions { padding: 12px; border: 0; border-radius: 12px; background: var(--skin-surface,#faf7f3); }
 .workspace-product .opportunity-restrictions li { display: block; padding: 0; border: 0; }
 .opportunity-restrictions ul { margin: 0; padding-inline-start: 20px; }
 .opportunity-restrictions li + li { margin-top: 12px; }
@@ -23,3 +23,6 @@
 }
 
 body .workspace-product .valuation-frozen-sources > .valuation-frozen-reference {margin:20px 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+
+.workspace-product .valuation-version-comparison .ledger-table { max-width:100%; }
+.workspace-product .valuation-version-comparison th, .workspace-product .valuation-version-comparison td { white-space:normal; overflow-wrap:anywhere; vertical-align:top; min-width:140px; max-width:360px; }

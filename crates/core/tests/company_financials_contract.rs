@@ -33,3 +33,29 @@ fn cumulative_eps_and_independent_quarter_eps_remain_separate_source_values(){
  let mut quarter=cumulative.clone();quarter.id="9".repeat(32);quarter.period.kind=PeriodKind::IndependentQuarter;quarter.period.start="2024-07-01".into();let b=point(11,&quarter,None,1740000000010,"0.7");
  let mut q=query(&cumulative,1740000000030);q.kind=PeriodKind::YearToDate;assert_eq!(read_disclosed_financials(&[cumulative.clone(),quarter.clone()],&[a.clone(),b.clone()],&q).unwrap().supplement,Some(a.clone()));q.kind=PeriodKind::IndependentQuarter;assert_eq!(read_disclosed_financials(&[cumulative,quarter],&[a,b.clone()],&q).unwrap().supplement,Some(b));
 }
+
+#[test]
+fn gross_margin_uses_same_source_and_preserves_negative_profit_and_corrections(){
+ use nanfeng_core::company_financials::gross_margin::*;
+ let mut p=parent();p.revenue=Some("1023670".parse().unwrap());
+ let mut a=point(10,&p,None,1740000000010,"1");a.draft.values.insert(FinancialField::CostOfRevenue,"616136".parse().unwrap());
+ let r=read_disclosed_financials(&[p.clone()],&[a.clone()],&query(&p,1740000000015)).unwrap().gross_margin.unwrap();
+ assert_eq!(r.percent.unwrap().to_string(),"39.81107193");assert_eq!(r.basis,Some(GrossMarginBasis::RevenueLessCost));
+ let mut b=a.clone();b.draft.id=format!("{:032x}",11);b.draft.previous_id=Some(a.draft.id.clone());b.recorded_ms=1740000000020;b.draft.values.insert(FinancialField::CostOfRevenue,"2047340".parse().unwrap());
+ let rows=[a,b];assert_eq!(read_disclosed_financials(&[p.clone()],&rows,&query(&p,1740000000015)).unwrap().gross_margin.unwrap(),r);
+ assert_eq!(read_disclosed_financials(&[p.clone()],&rows,&query(&p,1740000000030)).unwrap().gross_margin.unwrap().percent.unwrap().to_string(),"-100");
+ for scale in [UnitScale::Units,UnitScale::Thousands,UnitScale::Billions]{p.amount_scale=scale;assert_eq!(read_disclosed_financials(&[p.clone()],&rows,&query(&p,1740000000015)).unwrap().gross_margin.unwrap(),r);}
+}
+#[test]
+fn gross_margin_missing_nonpositive_conflict_and_disclosed_basis_are_explicit(){
+ use nanfeng_core::company_financials::gross_margin::*;
+ let mut p=parent();let mut a=point(10,&p,None,1740000000010,"1");
+ let read=|p:&CashSnapshot,a:&FinancialSupplement|read_disclosed_financials(&[p.clone()],&[a.clone()],&query(p,1740000000030)).unwrap().gross_margin.unwrap();
+ assert_eq!(read(&p,&a).status,GrossMarginStatus::Missing);
+ for revenue in ["0","-1"]{p.revenue=Some(revenue.parse().unwrap());assert_eq!(read(&p,&a).status,GrossMarginStatus::NonPositiveRevenue);}
+ p.revenue=Some("100".parse().unwrap());assert_eq!(read(&p,&a).status,GrossMarginStatus::Missing);
+ a.draft.values.insert(FinancialField::GrossProfit,"25".parse().unwrap());let r=read(&p,&a);assert_eq!(r.basis,Some(GrossMarginBasis::DisclosedProfit));assert_eq!(r.percent.unwrap().to_string(),"25");
+ a.draft.values.insert(FinancialField::CostOfRevenue,"75".parse().unwrap());assert_eq!(read(&p,&a),r);
+ a.draft.values.insert(FinancialField::CostOfRevenue,"76".parse().unwrap());assert_eq!(read(&p,&a).status,GrossMarginStatus::ConflictingProfit);
+ a.draft.values.insert(FinancialField::CostOfRevenue,"-1".parse().unwrap());assert_eq!(read(&p,&a).status,GrossMarginStatus::InvalidCost);
+}

@@ -227,7 +227,23 @@ pub fn resolve(
     if query.utc_offset_minutes != derived_offset {
         return Err(MarketSessionError::Invalid);
     }
-    resolve_for_date(observations, query, market_date)
+    resolve_for_date(observations, query, market_date, false)
+}
+
+/// Source state effective at the sampled instant; legacy `resolve` remains replay-only.
+pub fn resolve_at_instant(
+    observations: &[MarketSessionObservation],
+    query: MarketSessionQuery<'_>,
+) -> Result<MarketSessionResolution, MarketSessionError> {
+    if !(0..=MAX_TIME_MS).contains(&query.as_of)
+        || query.listing_revision == 0
+        || !text(query.timezone, 128)
+    {
+        return Err(MarketSessionError::Invalid);
+    }
+    let (market_date, offset) = iana_market_date_at(query.instant_ms, query.timezone)?;
+    if offset != query.utc_offset_minutes { return Err(MarketSessionError::Invalid); }
+    resolve_for_date(observations, query, market_date, true)
 }
 
 /// Replays an already-frozen local date/offset without applying a later tzdb bundle.
@@ -242,13 +258,14 @@ pub fn resolve_frozen(
         return Err(MarketSessionError::Invalid);
     }
     let market_date = market_date_at(query.instant_ms, query.utc_offset_minutes)?;
-    resolve_for_date(observations, query, market_date)
+    resolve_for_date(observations, query, market_date, false)
 }
 
 fn resolve_for_date(
     observations: &[MarketSessionObservation],
     query: MarketSessionQuery<'_>,
     market_date: String,
+    at_instant: bool,
 ) -> Result<MarketSessionResolution, MarketSessionError> {
     let candidates: Vec<_> = observations
         .iter()
@@ -258,7 +275,11 @@ fn resolve_for_date(
                 && o.listing == query.listing
                 && o.listing_revision == query.listing_revision
                 && o.timezone == query.timezone
-                && o.utc_offset_minutes == query.utc_offset_minutes
+                && if at_instant {
+                    o.effective_ms <= query.instant_ms && o.validate().is_ok()
+                } else {
+                    o.utc_offset_minutes == query.utc_offset_minutes
+                }
                 && o.market_date == market_date
                 && o.recorded_ms <= query.as_of
         })

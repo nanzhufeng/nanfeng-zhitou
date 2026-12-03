@@ -68,12 +68,12 @@ test('locked native assets do not mount sensitive aliases; ordinary watchlist re
 test('locked AI settings do not expose cached personal permission or enable its save action', {timeout:10000}, async()=>fixture(async({host,root})=>{
   let writes=0;
   await act(async()=>root.render(h(InvestmentWorkspace,{...props,sampleEnabled:true,preferences:{revision:9,feature_review:{},hide_financial_data:false,report_currency:null,ai_execution_enabled:true},onSavePreferences:async()=>{writes++;throw Error('must not save while locked')}})));await drain();
-  await openSettings(host);await group(host,'AI服务与模型');
+  await openSettings(host);await group(host,'AI与服务');
   let panel=host.querySelector('[aria-label="AI使用许可"]');assert.ok(panel);
-  assert.ok(!panel.textContent.includes('候选动作已允许'));assert.equal(panel.querySelector('button'),null);assert.equal(writes,0);
-  await protect(host,'验证系统资产访问');await group(host,'AI服务与模型');panel=host.querySelector('[aria-label="AI使用许可"]');
+  assert.ok(!panel.textContent.includes('候选动作已允许'));assert.equal(panel.querySelector('[role="switch"]')?.disabled,true);assert.equal(panel.querySelector('[role="switch"]')?.getAttribute('aria-checked'),'false');assert.equal(writes,0);
+  await protect(host,'验证系统资产访问');await group(host,'AI与服务');panel=host.querySelector('[aria-label="AI使用许可"]');
   assert.equal(panel.querySelector('[role="switch"]')?.getAttribute('aria-checked'),'true');
-  await protect(host,'锁定私人资料');await group(host,'AI服务与模型');panel=host.querySelector('[aria-label="AI使用许可"]');assert.equal(panel.querySelector('button'),null);assert.equal(writes,0);
+  await protect(host,'锁定私人资料');await group(host,'AI与服务');panel=host.querySelector('[aria-label="AI使用许可"]');assert.equal(panel.querySelector('[role="switch"]')?.disabled,true);assert.equal(panel.querySelector('[role="switch"]')?.getAttribute('aria-checked'),'false');assert.equal(writes,0);
 }));
 test('ordinary research remains visible with native assets locked and never mounts private ledger', {timeout:10000}, async()=>fixture(async({host,calls})=>{
   await press(host.querySelector('.mobile-bottom-nav [aria-label="研究"]'));
@@ -141,28 +141,35 @@ test('malformed native asset receipts cannot authorize an insecure or unknown de
  assert.throws(()=>validateAssetAccessStatus({...locked(),deviceSecure:false,unlocked:true}));
  assert.throws(()=>validateAssetAccessStatus({...locked(),generation:1}));
  assert.throws(()=>validateAssetAccessStatus({...locked(),scopeGeneration:null}));
+ for(const remainingMs of [-1,NaN,Infinity,86_400_001,0.5])assert.throws(()=>validateAssetAccessStatus({...locked(),remainingMs}));
  assert.equal(validateAssetAccessStatus(locked()).unlocked,false);
 });
 
-for(const route of ['portfolio','funds'])test(`restoring ${route} waits for explicit unlock and focus never authenticates`,async()=>fixture(async({host,calls})=>{
- assert.equal(calls.filter(c=>c==='unlock').length,0);
- assert.equal(host.querySelector('[data-sensitive]'),null);
- assert.match(host.textContent,/解锁资产/);
- await act(async()=>window.dispatchEvent(new window.Event('blur')));
+test('the native fixed deadline hides foreground assets before a new system verification completes', {timeout:10000}, async()=>fixture(async({host,calls,setStatus,defer})=>{
+ await press(host.querySelector('.mobile-bottom-nav [aria-label="资产"]'));await drain();
+ assert.ok(host.querySelector('[data-sensitive]'));
+ defer(()=>new Promise(()=>{}));setStatus({...locked('2'),remainingMs:0});
+ await act(async()=>{await new Promise(resolve=>window.setTimeout(resolve,1100));});await drain();
+ assert.equal(host.querySelector('[data-sensitive]'),null,'foreground expiry must hide cached private content');
+ assert.ok(calls.filter(action=>action==='unlock').length<=1,'expiry must not duplicate native verification');
+},{...locked(),unlocked:true,reason:'authenticated',remainingMs:1000}));
+
+for(const route of ['portfolio','funds'])test(`restoring ${route} uses one native unlock and a short focus return never duplicates it`,async()=>fixture(async({host,calls})=>{
+ assert.equal(calls.filter(c=>c==='unlock').length,1,'restored asset entry invokes the required native verification exactly once');
+ assert.ok(host.querySelector('[data-sensitive]'));
+ await act(async()=>window.dispatchEvent(new window.Event('blur')));assert.equal(host.querySelector('[data-sensitive]'),null);
  await act(async()=>window.dispatchEvent(new window.Event('focus')));await drain();
- assert.equal(calls.filter(c=>c==='unlock').length,0);
- await press(host.querySelector('.asset-entry-gate button'));await drain();
  assert.equal(calls.filter(c=>c==='unlock').length,1);assert.ok(host.querySelector('[data-sensitive]'));
 },locked(),route));
 
-test('clicking assets while already unlocked leaves no pending prompt after lease expiry',async()=>fixture(async({host,calls,setStatus})=>{
+test('returning to assets after lease expiry verifies once and leaves no pending prompt on home',async()=>fixture(async({host,calls,setStatus})=>{
  await press(host.querySelector('.mobile-bottom-nav [aria-label="资产"]'));await drain();
  assert.ok(host.querySelector('[data-sensitive]'));assert.equal(calls.filter(c=>c==='unlock').length,0);
- setStatus(locked('2'));await act(async()=>window.dispatchEvent(new window.Event('blur')));
+ setStatus(locked('2'));await act(async()=>window.dispatchEvent(new window.Event('blur')));assert.equal(host.querySelector('[data-sensitive]'),null);
  await act(async()=>window.dispatchEvent(new window.Event('focus')));await drain();
- assert.equal(calls.filter(c=>c==='unlock').length,0);assert.match(host.textContent,/解锁资产/);
+ assert.equal(calls.filter(c=>c==='unlock').length,1,'expired lease is reverified by the native gate before assets return');assert.ok(host.querySelector('[data-sensitive]'));
  await press(host.querySelector('.mobile-bottom-nav [aria-label="首页"]'));await drain();
- assert.ok(host.querySelector('.mobile-home'));assert.equal(calls.filter(c=>c==='unlock').length,0);
+ assert.ok(host.querySelector('.mobile-home'));assert.equal(calls.filter(c=>c==='unlock').length,1);
 },{...locked(),unlocked:true,reason:'authenticated'}));
 
 test('late status after leaving assets cannot prompt on home',async()=>fixture(async({host,calls,deferStatus})=>{
@@ -174,3 +181,12 @@ test('late status after leaving assets cannot prompt on home',async()=>fixture(a
  await act(async()=>finishStatus(locked()));await drain();
  assert.equal(calls.filter(c=>c==='unlock').length,0);assert.ok(host.querySelector('.mobile-home'));assert.equal(host.querySelector('.asset-entry-gate'),null);
 }));
+
+test('an old account AI permission save cannot set the replacement account switch', {timeout:10000}, async()=>fixture(async({host,root})=>{
+ let finish;const preferences={revision:4,feature_review:{},hide_financial_data:false,report_currency:null,ai_execution_enabled:false};
+ await act(async()=>root.render(h(InvestmentWorkspace,{...props,preferences,onSavePreferences:()=>new Promise(resolve=>{finish=resolve})})));await drain();
+ await openSettings(host);await group(host,'AI与服务');await press(host.querySelector('[aria-label="允许 AI 分析"]'));assert.ok(finish);
+ await act(async()=>root.render(h(InvestmentWorkspace,{...props,profile:{...props.profile,username:'bob'},preferences:{...preferences,revision:1},onSavePreferences:async value=>({...value,revision:2})})));await drain();
+ await act(async()=>finish({...preferences,ai_execution_enabled:true,revision:5}));await drain();
+ await openSettings(host);await group(host,'AI与服务');const toggle=host.querySelector('[aria-label="允许 AI 分析"]');assert.equal(toggle.getAttribute('aria-checked'),'false');
+}, {...locked(),unlocked:true,reason:'authenticated'}));

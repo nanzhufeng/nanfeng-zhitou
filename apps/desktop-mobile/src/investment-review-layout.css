@@ -1,39 +1,39 @@
-body .workspace-product .ledger-shell :is(.investment-review-workspace,.meeting-review-workflow,.meeting-calendar-workspace) {min-width:0;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#242424;}
-body .workspace-product .investment-review-workspace > summary {box-sizing:border-box;min-height:36px;padding:8px 10px;border:0;border-radius:10px;background:#f1f1f1;color:#737373;font-size:12px;line-height:20px;}
+body .workspace-product .ledger-shell :is(.investment-review-workspace,.meeting-review-workflow,.meeting-calendar-workspace) {min-width:0;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--skin-foreground,#242424);}
+body .workspace-product .investment-review-workspace > summary {box-sizing:border-box;min-height:36px;padding:8px 10px;border:0;border-radius:10px;background:var(--skin-selected,#f1f1f1);color:var(--skin-muted,#737373);font-size:12px;line-height:20px;}
 body .workspace-product :is(.investment-review-workspace,.meeting-review-workflow,.meeting-calendar-workspace) [hidden] {display:none!important;}
 body .workspace-product .investment-review-editor {display:block;min-width:0;margin:24px 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
-body .workspace-product .investment-review-editor > legend {padding:0;margin-bottom:0;font-size:15px;line-height:22px;font-weight:600;color:#242424;}
+body .workspace-product .investment-review-editor > legend {padding:0;margin-bottom:0;font-size:15px;line-height:22px;font-weight:600;color:var(--skin-foreground,#242424);}
 body .workspace-product .investment-review-workspace .review-wide {grid-column:1/-1;}
 body .workspace-product .investment-review-action {grid-column:1/-1;min-width:0;border-bottom:1px solid #e9e9e9;}
 body .workspace-product .investment-review-action .workspace-form-section {margin:0 0 20px;}
 body .workspace-product :is(.investment-review-workspace,.meeting-review-workflow,.meeting-calendar-workspace) :is(.workspace-form-actions,.investment-review-disclosure) {grid-column:1/-1;}
-body .workspace-product :is(.investment-review-workspace,.meeting-review-workflow,.meeting-calendar-workspace) button {box-sizing:border-box;min-height:var(--form-control-height,36px);padding:8px 14px;border:0;border-radius:10px;background:#f1f1f1;color:#242424;font-size:14px;font-weight:400;line-height:20px;box-shadow:none;}
-body .workspace-product :is(.investment-review-workspace,.meeting-review-workflow,.meeting-calendar-workspace) button:disabled {color:#929292;}
-body .workspace-product :is(.investment-review-workspace,.meeting-review-workflow,.meeting-calendar-workspace) p {font-size:12px;line-height:1.7;color:#737373;overflow-wrap:anywhere;}
+body .workspace-product :is(.investment-review-workspace,.meeting-review-workflow,.meeting-calendar-workspace) button {box-sizing:border-box;min-height:var(--form-control-height,36px);padding:8px 14px;border:0;border-radius:10px;background:var(--skin-selected,#f1f1f1);color:var(--skin-foreground,#242424);font-size:14px;font-weight:400;line-height:20px;box-shadow:none;}
+body .workspace-product :is(.investment-review-workspace,.meeting-review-workflow,.meeting-calendar-workspace) button:disabled {color:var(--skin-muted,#929292);}
+body .workspace-product :is(.investment-review-workspace,.meeting-review-workflow,.meeting-calendar-workspace) p {font-size:12px;line-height:1.7;color:var(--skin-muted,#737373);overflow-wrap:anywhere;}
 body .workspace-product .ledger-shell :is(.investment-review-history,.investment-review-sources,.meeting-workflow-section,.meeting-frozen-return,.meeting-workflow-exit,.meeting-calendar-section) {min-width:0;margin:24px 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
 body .workspace-product :is(.investment-review-workspace,.meeting-review-workflow,.meeting-calendar-workspace) .investment-review-disclosure {min-width:0;margin:16px 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
-body .workspace-product :is(.investment-review-workspace,.meeting-review-workflow,.meeting-calendar-workspace) .investment-review-disclosure > summary {box-sizing:border-box;min-height:36px;padding:8px 10px;border:0;border-radius:10px;background:#f1f1f1;color:#737373;font-size:12px;line-height:20px;}
+body .workspace-product :is(.investment-review-workspace,.meeting-review-workflow,.meeting-calendar-workspace) .investment-review-disclosure > summary {box-sizing:border-box;min-height:36px;padding:8px 10px;border:0;border-radius:10px;background:var(--skin-selected,#f1f1f1);color:var(--skin-muted,#737373);font-size:12px;line-height:20px;}
 .investment-review-disclosure > label {display:grid;gap:8px;margin-top:16px;font-size:14px;line-height:22px;min-width:0;}
 .investment-review-disclosure > label:has(>input[type=checkbox]) {display:flex;align-items:center;min-height:36px;}
-.investment-review-disclosure pre {max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;color:#737373;font-size:12px;line-height:1.7;}
+.investment-review-disclosure pre {max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--skin-muted,#737373);font-size:12px;line-height:1.7;}
 body .workspace-product .meeting-review-workflow .meeting-workflow-policy {display:block;min-width:0;margin:24px 0;padding:0;border:0;border-radius:0;background:transparent;}
 body .workspace-product .meeting-review-workflow .meeting-workflow-policy > legend {font-size:15px;line-height:22px;font-weight:600;}
-.meeting-review-steps {display:flex;flex-wrap:wrap;gap:10px 20px;margin:20px 0;padding:0;list-style:none;font-size:12px;line-height:22px;color:#737373;}
-.meeting-review-steps [aria-current=step] {color:#242424;font-weight:600;}
+.meeting-review-steps {display:flex;flex-wrap:wrap;gap:10px 20px;margin:20px 0;padding:0;list-style:none;font-size:12px;line-height:22px;color:var(--skin-muted,#737373);}
+.meeting-review-steps [aria-current=step] {color:var(--skin-foreground,#242424);font-weight:600;}
 @media(max-width:600px){body .workspace-product .investment-review-workspace > summary,body .workspace-product :is(.investment-review-workspace,.meeting-review-workflow,.meeting-calendar-workspace) .investment-review-disclosure > summary {min-height:44px;padding-block:12px;}.investment-review-disclosure > label:has(>input[type=checkbox]) {min-height:44px;}}
 
-body .workspace-product .meeting-calendar-workspace > summary {box-sizing:border-box;min-height:var(--form-control-height,36px);padding:8px 10px;border:0;border-radius:10px;background:#f1f1f1;color:#737373;font-size:12px;line-height:20px;}
+body .workspace-product .meeting-calendar-workspace > summary {box-sizing:border-box;min-height:var(--form-control-height,36px);padding:8px 10px;border:0;border-radius:10px;background:var(--skin-selected,#f1f1f1);color:var(--skin-muted,#737373);font-size:12px;line-height:20px;}
 body .workspace-product .meeting-calendar-workspace .meeting-calendar-form {display:block;min-width:0;margin:24px 0;padding:0;border:0;border-radius:0;background:transparent;}
 .meeting-calendar-form > legend {position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
 body .workspace-product .meeting-calendar-workspace .meeting-calendar-section > details {min-width:0;margin:16px 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
-body .workspace-product .meeting-calendar-workspace .meeting-calendar-section > details > summary {box-sizing:border-box;min-height:var(--form-control-height,36px);padding:8px 10px;border:0;border-radius:10px;background:#f1f1f1;color:#737373;font-size:12px;line-height:20px;}
-body .workspace-product .meeting-calendar-workspace .research-choice-trigger {width:100%;min-height:var(--form-field-height,38px);background:#f1f1f1;}
+body .workspace-product .meeting-calendar-workspace .meeting-calendar-section > details > summary {box-sizing:border-box;min-height:var(--form-control-height,36px);padding:8px 10px;border:0;border-radius:10px;background:var(--skin-selected,#f1f1f1);color:var(--skin-muted,#737373);font-size:12px;line-height:20px;}
+body .workspace-product .meeting-calendar-workspace .research-choice-trigger {width:100%;min-height:var(--form-field-height,38px);background:var(--skin-selected,#f1f1f1);}
 .meeting-calendar-workspace > label {display:grid;gap:8px;margin:20px 0;font-size:14px;line-height:22px;}
 
-body .workspace-product .ledger-shell .meeting-calendar-workspace {display:block;padding:var(--surface-pad,16px);border:0;border-radius:var(--surface-radius,16px);background:#fff;box-shadow:none;}
+body .workspace-product .ledger-shell .meeting-calendar-workspace {display:block;padding:var(--surface-pad,16px);border:0;border-radius:var(--surface-radius,16px);background:var(--skin-surface,#fff);box-shadow:none;}
 body .workspace-product .meeting-review-steps > li {margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
 body .workspace-product .investment-review-editor .workspace-form-fields > .investment-review-disclosure {margin:0;}
-body .workspace-product .investment-review-editor .workspace-form-fields > small {grid-column:1/-1;font-size:12px;line-height:1.7;color:#737373;}
+body .workspace-product .investment-review-editor .workspace-form-fields > small {grid-column:1/-1;font-size:12px;line-height:1.7;color:var(--skin-muted,#737373);}
 
 body .workspace-product .meeting-calendar-workspace:has(> .meeting-review-workflow) > summary {display:none;}
 
@@ -43,3 +43,10 @@ body .workspace-product .meeting-calendar-workspace > p[role=status] {min-height
 
 body .workspace-product .meeting-calendar-workspace .meeting-frozen-source {min-width:0;margin:20px 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
 body .workspace-product .meeting-calendar-workspace .meeting-period-reading > .workspace-record-body {padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+
+body .workspace-product .investment-review-editor-disclosure {min-width:0;margin:20px 0;}
+body .workspace-product .investment-review-editor-disclosure > summary {min-height:var(--form-control-height,36px);box-sizing:border-box;padding:10px 12px;border:0;border-radius:16px;background:var(--skin-selected,#f1f1f1);font-size:14px;line-height:1.6;color:inherit;}
+body .workspace-product .investment-review-history :is(h3,summary) {color:var(--skin-foreground,#242424);line-height:1.6;overflow-wrap:anywhere;}
+
+body .workspace-product .meeting-calendar-workspace .meeting-archive-history :is(h3,summary,h4) {color:var(--skin-foreground,#242424);line-height:1.6;overflow-wrap:anywhere;}
+body .workspace-product .meeting-calendar-workspace .meeting-archive-body > p {font-size:14px;line-height:1.8;color:var(--skin-foreground,#242424);white-space:pre-wrap;}

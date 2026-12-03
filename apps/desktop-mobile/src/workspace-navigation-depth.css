@@ -1,0 +1,9 @@
+/* Independent pages own their header. Retained parent components stay mounted.
+   A fund summary that owns the active analysis dialog must remain visible. */
+body .investment-workspace.workspace-product[data-workspace-depth="detail"] :is(.investment-topbar,.portfolio-total-summary,.fund-asset-summary:not(:has(.asset-visual-backdrop))){display:none!important;}
+body .investment-workspace.workspace-product[data-workspace-depth="detail"] .investment-main{background:var(--settings-canvas,#fff)!important;background-image:none!important;padding-top:0;}
+body .investment-workspace.workspace-product[data-workspace-depth="detail"] :is(.workspace-entry-menu,.asset-more-page,.fund-asset-workspace){background:transparent;}
+body .investment-workspace.workspace-product[data-workspace-depth="detail"] .workspace-entry-menu[data-menu-active="true"]{padding-bottom:24px;}
+
+/* The independent page canvas already owns the native status inset. */
+body .investment-workspace.workspace-product[data-workspace-depth="detail"] .security-search-add > form{padding-top:4px;min-height:48px;}

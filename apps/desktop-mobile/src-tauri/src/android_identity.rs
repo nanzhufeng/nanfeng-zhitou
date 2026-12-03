@@ -210,6 +210,31 @@ pub async fn identity_service_status(app:tauri::AppHandle)->ServiceStatus {
 #[tauri::command]
 pub async fn identity_action(app:tauri::AppHandle,state:tauri::State<'_,IdentityState>,request:Request)
     ->Result<Response,String> {
+    let revoke=matches!(&request,Request::Logout|Request::Revoke{..}|Request::ResetPassword{..});
+    let replacing=matches!(&request,Request::GoogleLogin|Request::Login{..}|Request::Offline{..}) && {
+        let session=state.session.lock().map_err(|_|"IDENTITY_UNAVAILABLE")?;
+        session.resume.is_some() || session.runtime.as_ref().and_then(|runtime|runtime.resume_identity()).is_some()
+    };
+    if replacing {
+        crate::android_asset_access::asset_access_action(app.clone(),crate::android_asset_access::Request::Lock).await?;
+        let mut session=state.session.lock().map_err(|_|"IDENTITY_UNAVAILABLE")?;
+        session.suspend();session.resume=None;session.automation_receipt=None;
+    }
+    if revoke {
+        // Persist revocation before a provider can time out or the process can die.
+        // Retain the current foreground lease just long enough for the original logout/revoke flow.
+        crate::android_asset_access::asset_access_action(app.clone(),crate::android_asset_access::Request::ForgetWindow).await?;
+    }
+    let result=identity_action_inner(app.clone(),state,request).await;
+    let denied=result.as_ref().is_ok_and(|response|response.revokes_asset_window());
+    if revoke || denied {
+        crate::android_asset_access::asset_access_action(app,crate::android_asset_access::Request::Lock).await?;
+    }
+    result
+}
+
+async fn identity_action_inner(app:tauri::AppHandle,state:tauri::State<'_,IdentityState>,request:Request)
+    ->Result<Response,String> {
     if matches!(&request,Request::Logout){
         crate::android_asset_access::asset_access_action(app.clone(),crate::android_asset_access::Request::SetEntryActive{active:false}).await?;
         state.invalidated.fetch_add(1,Ordering::SeqCst);
@@ -299,10 +324,33 @@ pub async fn identity_action(app:tauri::AppHandle,state:tauri::State<'_,Identity
 }
 
 // Public market GET does not acquire the identity or asset session.
-pub(crate) fn public_market_get(app:&tauri::AppHandle,url:&str)->Result<String,String>{
+pub(crate) fn public_background(app:&tauri::AppHandle,action:&str)->Result<Value,String>{
+ if !["state","enable","disable"].contains(&action){return Err("后台任务操作无效。".into())}
+ app.state::<TransportHandle>().0.run_mobile_plugin("publicBackground",json!({"action":action}))
+  .map_err(|_|"公开行情后台任务暂不可用，请重新读取；停止结果未确认前请在系统设置中核对应用后台权限。".into())
+}
+pub(crate) fn public_market_get(app:&tauri::AppHandle,url:&str)->Result<(String,u64),String>{
  let handle=app.state::<TransportHandle>().0.clone();
- let value=handle.run_mobile_plugin::<serde_json::Value>("publicMarket",serde_json::json!({"url":url})).map_err(|_|"行情连接失败，请检查网络后重试。")?;
+ let value=handle.run_mobile_plugin::<serde_json::Value>("publicMarket",serde_json::json!({"url":url})).map_err(|error|{
+  use tauri::plugin::mobile::PluginInvokeError;
+  match error {
+   PluginInvokeError::InvokeRejected(reply)=>match reply.message.as_deref(){
+    Some("MARKET_DNS_UNAVAILABLE")=>"行情域名解析失败，请检查网络或DNS后重试。",
+    Some("MARKET_TLS_UNAVAILABLE")=>"行情安全连接失败，请检查设备时间或网络代理后重试。",
+    Some("MARKET_REQUEST_TIMEOUT")=>"行情连接超时，上次报价保留，请稍后重试。",
+    Some("MARKET_INVALID_REQUEST")=>"行情原生请求无法解析，请更新应用后重试。",
+    Some("MARKET_INVALID_RESPONSE")=>"行情来源响应无法核实，上次报价保留。",
+    Some("MARKET_NETWORK_UNAVAILABLE")=>"行情网络连接不可用，请检查网络后重试。",
+    Some("MARKET_TRANSPORT_UNAVAILABLE")=>"行情传输暂不可用，请重新进入应用后重试。",
+    _=>"行情原生服务未接受请求，请重新进入应用后重试。",
+   },
+   PluginInvokeError::UnreachableWebview=>"行情页面尚未就绪，请重新进入应用后重试。",
+   _=>"行情原生连接未就绪，请重新进入应用后重试。",
+  }.to_string()
+ })?;
  let status=value.get("status").and_then(serde_json::Value::as_u64).unwrap_or(0);
  if status!=200{return Err(if (100..=599).contains(&status){format!("行情服务暂不可用（HTTP {status}），请稍后重试。")}else{"行情连接响应无效，请重试。".into()})}
- value.get("body").and_then(serde_json::Value::as_str).filter(|s|!s.is_empty()&&s.len()<=1_048_576).map(str::to_owned).ok_or_else(||"行情响应无效。".into())
+ let body=value.get("body").and_then(serde_json::Value::as_str).filter(|s|!s.is_empty()&&s.len()<=1_048_576).ok_or("行情响应无效。")?;
+ let fetched=value.get("fetchedMs").and_then(Value::as_u64).filter(|v|*v>0).ok_or("行情采集时间缺失。")?;
+ Ok((body.to_owned(),fetched))
 }

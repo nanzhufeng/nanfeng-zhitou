@@ -1,0 +1,44 @@
+{
+  "ordinary_securities": [
+    {
+      "currency": "HKD",
+      "id": "HK:9988.HK:HKD:stock",
+      "kind": "stock",
+      "name": "阿里巴巴-W",
+      "symbol": "9988.HK",
+      "venue": "HK"
+    },
+    {
+      "currency": "USD",
+      "id": "US:MSFT:USD:stock",
+      "kind": "stock",
+      "name": "微软",
+      "symbol": "MSFT",
+      "venue": "US"
+    },
+    {
+      "currency": "USD",
+      "id": "US:ZQ56A:USD:stock",
+      "kind": "stock",
+      "name": "版本验收甲（合成）",
+      "symbol": "ZQ56A",
+      "venue": "US"
+    },
+    {
+      "currency": "USD",
+      "id": "US:ZQ56B:USD:stock",
+      "kind": "stock",
+      "name": "版本验收乙（合成）",
+      "symbol": "ZQ56B",
+      "venue": "US"
+    },
+    {
+      "currency": "USD",
+      "id": "US:ZQ59A:USD:stock",
+      "kind": "stock",
+      "name": "手动流程验收（合成）",
+      "symbol": "ZQ59A",
+      "venue": "US"
+    }
+  ]
+}

@@ -337,18 +337,18 @@ pub(crate) fn evaluate_with_positions(
     nav_max_age: i64,
     cash: &BTreeMap<String, i64>,
 ) -> Result<(Evaluation,BTreeMap<String,PerformancePosition>), String> {
-    evaluate_details(db,owner,scope_id,prefix,at,known,nav_max_age,cash,None).map(|(e,p,_)|(e,p))
+    evaluate_details(db,owner,scope_id,prefix,at,known,nav_max_age,cash,false).map(|(e,p,_)|(e,p))
 }
-pub(crate) fn order_sources(
+pub(crate) fn order_source_book(
     db:&EncryptedDatabase,owner:&str,scope_id:&str,prefix:&Prefix,at:i64,known:i64,
-    nav_max_age:i64,cash:&BTreeMap<String,i64>,group:&str,
-)->Result<Vec<crate::fund_performance::OrderSource>,String>{
-    evaluate_details(db,owner,scope_id,prefix,at,known,nav_max_age,cash,Some(group))?.2.ok_or_else(||"该基金不在本次统计范围".into())
+    nav_max_age:i64,cash:&BTreeMap<String,i64>,
+)->Result<BTreeMap<String,Vec<crate::fund_performance::OrderSource>>,String>{
+    Ok(evaluate_details(db,owner,scope_id,prefix,at,known,nav_max_age,cash,true)?.2)
 }
 fn evaluate_details(
     db:&EncryptedDatabase,owner:&str,scope_id:&str,prefix:&Prefix,at:i64,known:i64,
-    nav_max_age:i64,cash:&BTreeMap<String,i64>,source_group:Option<&str>,
-) -> Result<(Evaluation,BTreeMap<String,PerformancePosition>,Option<Vec<crate::fund_performance::OrderSource>>), String> {
+    nav_max_age:i64,cash:&BTreeMap<String,i64>,include_sources:bool,
+) -> Result<(Evaluation,BTreeMap<String,PerformancePosition>,BTreeMap<String,Vec<crate::fund_performance::OrderSource>>), String> {
     db.read(|cn| {
         Ok((|| {
             use nanfeng_core::{
@@ -434,17 +434,17 @@ fn evaluate_details(
                 .into_iter()
                 .filter(|r| r.recorded_ms <= known)
                 .collect::<Vec<_>>();
-            let mut rows = vec![];let mut positions=BTreeMap::new();let mut source_rows=None;
+            let mut rows = vec![];let mut positions=BTreeMap::new();let mut source_rows=BTreeMap::new();
             for g in &scope.groups {
-                if source_group==Some(g.id.as_str()){
+                if include_sources{
                     let mut sources=orders.iter().filter(|o|o.account==g.account&&o.catalog==g.catalog&&o.fund==g.fund).map(|o|{
                         let mut confirmations=confirmations.iter().filter(|c|c.order_id==o.id).cloned().collect::<Vec<_>>();
                         confirmations.sort_by(|a,b|(a.confirmation_date_ms,&a.id).cmp(&(b.confirmation_date_ms,&b.id)));
                         let lifecycle=match states.get(&o.id).ok_or("基金订单时点状态缺失")?{OrderLifecycle::Pending=>"pending",OrderLifecycle::Confirmed=>"confirmed",OrderLifecycle::Terminated(_)=>"terminated"};
-                        Ok(crate::fund_performance::OrderSource{order:o.clone(),confirmations,lifecycle:lifecycle.into()})
+                        Ok(crate::fund_performance::OrderSource{order:o.clone(),confirmations,terminations:terms.iter().filter(|t|t.order_id==o.id).cloned().collect(),lifecycle:lifecycle.into()})
                     }).collect::<Result<Vec<_>,String>>()?;
                     sources.sort_by(|a,b|(a.order.order_date_ms,&a.order.id).cmp(&(b.order.order_date_ms,&b.order.id)));
-                    source_rows=Some(sources);
+                    source_rows.insert(g.id.clone(),sources);
                 }
                 let relevant = all_statements
                     .iter()

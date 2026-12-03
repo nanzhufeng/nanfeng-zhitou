@@ -22,7 +22,7 @@ test('settled imported receipt keeps the same token when confirmation response i
   const deposit='b'.repeat(32),funding='c'.repeat(32),receipt='d'.repeat(32),token='e'.repeat(32),file='f'.repeat(32);
   const opened=Date.UTC(2026,8,2,12),settled=Date.UTC(2026,8,10,12);
   const before={terms:{id:deposit,principal:'100',opened_ms:String(opened),maturity_ms:String(Date.UTC(2026,8,9)),funding_cash_root:funding,evidence:{source:'synthetic',natural_key:'original'}},funding_revisions:[],maturity_revisions:[],settled_cash_corrections:[],settlement_revisions:[],settlement:{id:'1'.repeat(32),settled_ms:String(settled),interest:'3',tax:'1',penalty:'0',receipt_cash_root:receipt,evidence:{source:'synthetic',natural_key:'settlement'}},projection:{status:'closed_matured',outstanding_principal:'0',actual_interest:'3',net_interest:'2'},funding_cash:{id:funding,amount:'-100',effective_ms:String(opened)},receipt_cash:{id:receipt,amount:'102',effective_ms:String(settled)}};
-  const after={...before,terms:{...before.terms,principal:'120',funding_cash_root:'2'.repeat(32)},settlement:{...before.settlement,receipt_cash_root:'3'.repeat(32)},funding_cash:{...before.funding_cash,amount:'-120'},receipt_cash:{...before.receipt_cash,amount:'122'}};
+  const after={...before,settled_cash_corrections:[{id:token,previous_revision:before.settlement.id,previous_principal:'100',previous_opened_ms:String(opened),previous_funding_cash_root:funding,previous_settled_ms:String(settled),previous_receipt_cash_root:receipt,principal:'120',opened_ms:String(opened),funding_cash_root:'2'.repeat(32),settled_ms:String(settled),receipt_cash_root:'3'.repeat(32),recorded_ms:String(settled),evidence:{source:'synthetic',natural_key:'correction'}}],terms:{...before.terms,principal:'120',funding_cash_root:'2'.repeat(32)},settlement:{...before.settlement,receipt_cash_root:'3'.repeat(32)},funding_cash:{...before.funding_cash,amount:'-120'},receipt_cash:{...before.receipt_cash,amount:'122'}};
   const snapshot={account,cash_events:[],reversible_cash_ids:[funding],view:{cash:'1002'}};
   const source=(line,amount)=>({file_id:file,raw_sha256:'4'.repeat(64),source_line:line,source_account:'U_SYN',settlement_date:'2026-09-10',amount,currency:'USD',effective_ms:settled,offset_minutes:0,possible_duplicate_events:[]});
   const calls=[];
@@ -31,7 +31,7 @@ test('settled imported receipt keeps the same token when confirmation response i
     if(operation.action==='term_deposit_imported_settlement_correction_preview')return {term_imported_settlement_correction_preview:{token,before,after,cash_before:snapshot,cash_after:snapshot,funding_source:null,receipt_source:source(11,'122'),original_funding_source:null,original_receipt_source:source(10,'102')}};
     if(operation.action==='term_deposit_imported_settlement_correction_confirm'){
       if(calls.filter(call=>call.action===operation.action).length===1)throw Error('synthetic response lost');
-      return {term_imported_settlement_correction_confirmation:{already_confirmed:true,view:after},term_deposits:[after],snapshot};
+      return {term_imported_settlement_correction_confirmation:{already_confirmed:true,view:after,snapshot},term_deposits:[after],snapshot};
     }
     throw Error(`unexpected ${operation.action}`);
   };
@@ -77,7 +77,7 @@ test('imported funding correction reviews an exact archived replacement row befo
     if(operation.action==='term_deposit_imported_funding_preview')return {term_imported_funding_preview:{token:'e'.repeat(32),before,after,cash_before:snapshot,cash_after:{...snapshot,view:{cash:'880'}},
       source:{file_id:'f'.repeat(32),raw_sha256:'1'.repeat(64),source_line:9,source_account:'U_SYN',settlement_date:'2026-09-02',amount:'-120',currency:'USD',possible_duplicate_events:[]},
       original_source:{event_id:oldRoot,file_id:'f'.repeat(32),raw_sha256:'1'.repeat(64),source_line:8,source_account:'U_SYN',settlement_date:'2026-09-01',amount:'-100',currency:'USD',recorded_ms:String(opened)}}};
-    if(operation.action==='term_deposit_imported_funding_confirm')return {term_imported_funding_confirmation:{already_confirmed:false,view:after},term_deposits:[after],snapshot:{...snapshot,view:{cash:'880'}}};
+    if(operation.action==='term_deposit_imported_funding_confirm')return {term_imported_funding_confirmation:{already_confirmed:false,view:after,snapshot},term_deposits:[after],snapshot:{...snapshot,view:{cash:'880'}}};
     throw Error(`unexpected ${operation.action}`);
   };
   const set=async(label,value,eventType='input')=>act(async()=>{const input=host.querySelector(`[aria-label="${label}"]`);assert.ok(input,label);
@@ -124,7 +124,7 @@ test('manual funding correction previews original and replacement before one con
     calls.push(operation);
     if (operation.action === 'term_deposit_read') return { term_deposits: [before], snapshot };
     if (operation.action === 'term_deposit_funding_preview') return { term_funding_preview: { token: 'e'.repeat(32), before, after, cash_before: snapshot, cash_after: { ...snapshot, view: { cash: '880' } } } };
-    if (operation.action === 'term_deposit_funding_confirm') return { term_funding_confirmation: { already_confirmed: false, view: after }, term_deposits: [after], snapshot: { ...snapshot, view: { cash: '880' } } };
+    if (operation.action === 'term_deposit_funding_confirm') return { term_funding_confirmation: { already_confirmed: false, view: after, snapshot }, term_deposits: [after], snapshot: { ...snapshot, view: { cash: '880' } } };
     throw Error(`unexpected operation ${operation.action}`);
   };
   const set = async (input, value, eventType = 'input') => act(async () => {
@@ -183,7 +183,7 @@ test('settled manual correction reviews both UTC cash roots before one confirmat
     calls.push(operation);
     if (operation.action === 'term_deposit_read') return { term_deposits: [before], snapshot };
     if (operation.action === 'term_deposit_settlement_correction_preview') return { term_settlement_correction_preview: { token: 'e'.repeat(32), before, after, cash_before: snapshot, cash_after: { ...snapshot, view: { cash: '1002' } } } };
-    if (operation.action === 'term_deposit_settlement_correction_confirm') return { term_settlement_correction_confirmation: { already_confirmed: false, view: after }, term_deposits: [after], snapshot };
+    if (operation.action === 'term_deposit_settlement_correction_confirm') return { term_settlement_correction_confirmation: { already_confirmed: false, view: after, snapshot }, term_deposits: [after], snapshot };
     throw Error(`unexpected operation ${operation.action}`);
   };
   const set = async (input, value, eventType = 'input') => act(async () => {

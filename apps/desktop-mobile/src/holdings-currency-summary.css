@@ -1,0 +1,10 @@
+body .workspace-product .holdings-currency-summary{display:flex;align-items:center;gap:8px;margin:12px 0 16px;padding:0;min-height:24px;line-height:1.4;}
+body .workspace-product .holdings-currency-summary>img{display:block;width:24px;height:16px;object-fit:cover;flex:none;border-radius:2px;}
+body .workspace-product .holdings-currency-summary>strong{font-size:16px;font-weight:700;line-height:1.4;font-variant-numeric:tabular-nums;color:inherit;}
+
+body .workspace-product .holdings-currency-summary {flex-wrap:wrap;column-gap:8px;row-gap:8px;}
+body .workspace-product .holdings-summary-profit {margin-left:auto;font-size:18px;line-height:26px;font-weight:650;font-variant-numeric:tabular-nums;color:#737373;}
+body .workspace-product .holdings-summary-profit.is-gain {color:#d85c61;}
+body .workspace-product .holdings-summary-profit.is-loss {color:#258b7b;}
+body .workspace-product[data-up=green] .holdings-summary-profit.is-gain {color:#258b7b;}
+body .workspace-product[data-up=green] .holdings-summary-profit.is-loss {color:#d85c61;}

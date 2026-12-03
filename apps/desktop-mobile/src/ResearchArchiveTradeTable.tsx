@@ -48,10 +48,10 @@ export function ResearchArchiveTradeTable({view,request,disabled,onDraftChange}:
  const [missing,setMissing]=useState<MissingField[]>([]),[manual,setManual]=useState<ManualEvidence[]>([]);
  const [omitted,setOmitted]=useState<OmittedDraft[]>([]);
  const [regionError,setRegionError]=useState('');
- const generation=useRef(0),alive=useRef(true);
+ const generation=useRef(0),alive=useRef(true),inFlight=useRef(false);
  const sourceArea=useRef<HTMLTextAreaElement>(null),selections=useRef<Record<string,{start:number;end:number}>>({});
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;generation.current++}},[]);
- useEffect(()=>{generation.current++;selections.current={};setId('');setSourceId('');setInstitution('');setVersion('');setLines('');setColumns(fields);setMarked('');setPreview(null);setCorrections([]);setChecked([]);setBusy(false);setSaved('');setSavedAudit(null);setUncertain(false);setStale(true);setError('');setRules([]);setRuleId('');setRuleStatus('');setTemplateUncertain(false);pendingRule.current=null;},[view.scope.owner,view.scope.catalog,view.scope.entity]);
+ useEffect(()=>{generation.current++;inFlight.current=false;selections.current={};setId('');setSourceId('');setInstitution('');setVersion('');setLines('');setColumns(fields);setMarked('');setPreview(null);setCorrections([]);setChecked([]);setBusy(false);setSaved('');setSavedAudit(null);setUncertain(false);setStale(true);setError('');setRules([]);setRuleId('');setRuleStatus('');setTemplateUncertain(false);pendingRule.current=null;},[view.scope.owner,view.scope.catalog,view.scope.entity]);
  const original=originals.find(f=>f.fact.id===id)?.fact;
  const frozenText=original?String(original.archive_extraction?.text??new TextDecoder().decode(Uint8Array.from(original.document))):'';
  const extraction=original?.archive_extraction;
@@ -63,7 +63,7 @@ export function ResearchArchiveTradeTable({view,request,disabled,onDraftChange}:
  function edit(){generation.current++;setStale(true);setChecked([]);setSaved('');setSavedAudit(null);setError('');setRuleStatus('')}
  const locked=disabled||busy||uncertain||templateUncertain;
  async function loadRules(){
-  if(disabled||busy||uncertain)return;const ticket=++generation.current;setBusy(true);setError('');
+  if(disabled||busy||inFlight.current||uncertain)return;const ticket=++generation.current;inFlight.current=true;setBusy(true);setError('');
   try{const response=await request({action:'archive_mapping_templates'}) as LedgerResponse&{archive_mapping_templates?:ArchiveMappingRule[]};
    if(!alive.current||ticket!==generation.current)return;const list=response.archive_mapping_templates;
    if(!Array.isArray(list)||list.length>128||list.some(r=>!validRule(r,view.scope.owner))||new Set(list.map(r=>r.id)).size!==list.length||new Set(list.map(r=>JSON.stringify([r.source_id,r.version]))).size!==list.length)throw new Error('模板列表身份或版本回执无法核对。');
@@ -72,18 +72,18 @@ export function ResearchArchiveTradeTable({view,request,disabled,onDraftChange}:
     if(matched&&!ruleMatches(matched,pendingRule.current))throw new Error('该模板版本已保存不同列规则；请核对版本。');
     setRuleStatus(matched?'精确回读：本人列规则模板已保存；当前原件仍须逐字段核对。':'精确回读：本版本尚未保存，可以再次明确保存。');setTemplateUncertain(false);pendingRule.current=null;
    }else setRuleStatus(`已读取${list.length}个本人模板版本；原件实例须重新核对。`);
-  }catch(e){if(alive.current&&ticket===generation.current)setError(String(e))}finally{if(alive.current&&ticket===generation.current)setBusy(false)}
+  }catch(e){if(alive.current&&ticket===generation.current)setError(String(e))}finally{if(alive.current&&ticket===generation.current){inFlight.current=false;setBusy(false)}}
  }
  function reuseRule(){if(locked)return;const r=rules.find(v=>v.id===ruleId);if(!r||!validRule(r,view.scope.owner))return;
   edit();selections.current={};setSourceId(r.source_id);setInstitution(r.institution);setVersion(r.version);setColumns([...r.columns]);setLines('');setMarked('');setPreview(null);setCorrections([]);setMissing([]);setManual([]);setOmitted([]);setRegionError('');
   setRuleStatus('已复用列规则；新原件的范围、字段、区域、值和理由须重新建立、预览及核对。');
  }
- async function saveRule(){if(locked||stale||!preview||preview.rows.some(r=>r.issues.length))return;const p=preview,ticket=++generation.current;setBusy(true);setError('');pendingRule.current=p.template;
+ async function saveRule(){if(locked||inFlight.current||stale||!preview||preview.rows.some(r=>r.issues.length))return;const p=preview,ticket=++generation.current;inFlight.current=true;setBusy(true);setError('');pendingRule.current=p.template;
   try{const response=await request({action:'archive_mapping_template_save',original_id:p.original_id,template:p.template,corrections:p.corrections,expected_preview:p.fingerprint}) as LedgerResponse&{archive_mapping_template?:ArchiveMappingRule};
    if(!alive.current||ticket!==generation.current)return;const r=response.archive_mapping_template;
    if(!r||!validRule(r,view.scope.owner)||!ruleMatches(r,p.template))throw new Error('模板保存回执无法核对。');
    setRules(current=>[...current.filter(v=>v.id!==r.id),r]);setRuleId(r.id);pendingRule.current=null;setRuleStatus('本人列规则模板已保存，最初样本证据保留；当前原件仍须逐字段核对，尚未保存来源或入账。');
-  }catch(e){if(alive.current&&ticket===generation.current){setTemplateUncertain(true);setError(String(e)+' 请读取本人已保存模板精确核对结果，勿重复保存。')}}finally{if(alive.current&&ticket===generation.current)setBusy(false)}
+  }catch(e){if(alive.current&&ticket===generation.current){setTemplateUncertain(true);setError(String(e)+' 请读取本人已保存模板精确核对结果，勿重复保存。')}}finally{if(alive.current&&ticket===generation.current){inFlight.current=false;setBusy(false)}}
  }
  function useSelection(field:string){
   if(locked||!sourceArea.current)return;
@@ -110,7 +110,7 @@ export function ResearchArchiveTradeTable({view,request,disabled,onDraftChange}:
   }setMarked(markedRows.join('\n'));
  }
  async function parse(){
-  if(locked||!original)return;
+  if(locked||inFlight.current||!original)return;
   if(Object.keys(selections.current).length&&!marked&&!missing.length&&!omitted.length){setError('请先完成全部13字段的原文选择。');return}
   let groups:RowRange[];try{groups=rowRanges(lines)}catch(e){setError(String(e));return}const selected=groups.map(r=>r.line),multiline=groups.some(r=>r.end_line>r.line);
   if(!institution.trim()||!version.trim()||!selected.length||selected.length>64||selected.some((v,i)=>!Number.isSafeInteger(v)||v<1||(i>0&&v<=selected[i-1]))||new Set(columns).size!==13){setError('请填写模板名称、版本及递增原文行号，并确保13列唯一。');return}
@@ -129,31 +129,31 @@ export function ResearchArchiveTradeTable({view,request,disabled,onDraftChange}:
   if(regionError&&manual.length){setError(regionError);return}
   if(manual.some(m=>!m.value.trim()||!m.reason.trim())){setError('已选手工区域须填写本人值及理由。');return}
   const encoder=new TextEncoder(),omittedText=omitted.map(v=>({line:v.line,byte_start:encoder.encode(frozenText.slice(0,v.start)).length,byte_end:encoder.encode(frozenText.slice(0,v.end)).length,raw:v.raw,page:v.page,reason:v.reason}));
-  const template={source_id:sourceId.trim(),institution:institution.trim(),version:version.trim(),columns,lines:selected,...(spans.length?{spans}:{}),...(multiline?{row_ranges:groups}:{}),...(missing.length?{missing_fields:missing}:{}),...(manual.length?{manual_evidence:manual}:{}),...(omittedText.length?{omitted_text:omittedText}:{})};const ticket=++generation.current;setBusy(true);setError('');setChecked([]);setStale(true);
+  const template={source_id:sourceId.trim(),institution:institution.trim(),version:version.trim(),columns,lines:selected,...(spans.length?{spans}:{}),...(multiline?{row_ranges:groups}:{}),...(missing.length?{missing_fields:missing}:{}),...(manual.length?{manual_evidence:manual}:{}),...(omittedText.length?{omitted_text:omittedText}:{})};const ticket=++generation.current;inFlight.current=true;setBusy(true);setError('');setChecked([]);setStale(true);
   try{const r=await request({action:'archive_trade_table_preview',original_id:id,template,corrections}) as LedgerResponse&{archive_trade_table_preview?:ArchiveTablePreview};
    if(!alive.current||ticket!==generation.current)return;
    const p=r.archive_trade_table_preview;
    if(!p||p.original_id!==id||p.original_sha256!==original.document_sha256||p.parser_version!==(original.archive_extraction?.parser_version??'utf8-original-v1')||!sameTemplate(p.template,template)||!sameCorrections(p.corrections,corrections)||!(/^[a-f0-9]{64}$/.test(p.fingerprint))||p.rows.length!==selected.length||p.rows.some((row,i)=>row.line!==selected[i]||(!row.issues.length&&row.cells.length!==13)||row.cells.length>13||new Set(row.cells.map(c=>c.field)).size!==row.cells.length||row.cells.some(c=>!fields.includes(c.field))))throw new Error('字段预览与当前原件、模板或修正不匹配。');
    setPreview(p);setStale(false);
-  }catch(e){if(alive.current&&ticket===generation.current)setError(String(e))}finally{if(alive.current&&ticket===generation.current)setBusy(false)}
+  }catch(e){if(alive.current&&ticket===generation.current)setError(String(e))}finally{if(alive.current&&ticket===generation.current){inFlight.current=false;setBusy(false)}}
  }
  function correct(line:number,field:string,value:string,reason?:string){edit();setCorrections(current=>{const prior=current.find(c=>c.line===line&&c.field===field);return [...current.filter(c=>c.line!==line||c.field!==field),{line,field,value,reason:reason??prior?.reason??''}].sort((a,b)=>a.line-b.line||a.field.localeCompare(b.field))})}
  const keys=preview?[...preview.rows.flatMap(row=>row.cells.flatMap(cell=>[row.line+':'+cell.field,...(cell.page_fragments??[]).map(p=>fragmentKey(row.line,cell.field,p))])),...(preview.template.omitted_text??[]).map(v=>`${v.line}:omitted:${v.byte_start}:${v.byte_end}`)]:[];
  const ready=Boolean(preview&&!stale&&!preview.rows.some(r=>r.issues.length||r.cells.length!==13)&&keys.length&&checked.length===keys.length&&keys.every(key=>checked.includes(key)));
- async function recover(){if(busy||disabled||!uncertain||!preview)return;const p=preview,ticket=++generation.current;setBusy(true);setError('');
+ async function recover(){if(busy||inFlight.current||disabled||!uncertain||!preview)return;const p=preview,ticket=++generation.current;inFlight.current=true;setBusy(true);setError('');
   try{const r=await request({action:'archive_trade_table_receipt',confirmation:{original_id:p.original_id,original_sha256:p.original_sha256,scope:view.scope,template:p.template,corrections:p.corrections,expected_preview:p.fingerprint,checked}}) as LedgerResponse&{archive_trade_table_preview?:ArchiveTablePreview;archive_trade_table_absent?:boolean;file?:{id:string;raw_sha256:string;parser:string;archive_table?:ArchiveTablePreview;archive_table_confirmation?:ArchiveTableConfirmationAudit}};
    if(!alive.current||ticket!==generation.current)return;
    if(!samePreview(r.archive_trade_table_preview,p))throw new Error('精确候选回读不匹配。');
    if(r.file?.id&&r.file.raw_sha256===p.original_sha256&&r.file.parser==='nanfeng-reviewed-archive-trade-table-v1'&&samePreview(r.file.archive_table,p)&&validAudit(r.file.archive_table_confirmation,p,view.scope.owner)&&r.archive_trade_table_absent===false){setSaved(r.file.id);setSavedAudit(r.file.archive_table_confirmation!);setUncertain(false);setChecked([])}
    else if(!r.file&&r.archive_trade_table_absent===true){setUncertain(false);setError('精确回读确认当前派生来源尚未保存；保留当前字段核对，可再次明确保存。')}
    else throw new Error('来源保存结果仍无法核对。');
-  }catch(e){if(alive.current&&ticket===generation.current)setError(String(e))}finally{if(alive.current&&ticket===generation.current)setBusy(false)}
+  }catch(e){if(alive.current&&ticket===generation.current)setError(String(e))}finally{if(alive.current&&ticket===generation.current){inFlight.current=false;setBusy(false)}}
  }
- async function confirm(){if(locked||!ready||!preview||!original)return;const p=preview,ticket=++generation.current;setBusy(true);setError('');
+ async function confirm(){if(locked||inFlight.current||!ready||!preview||!original)return;const p=preview,ticket=++generation.current;inFlight.current=true;setBusy(true);setError('');
   try{const r=await request({action:'archive_trade_table_confirm',confirmation:{original_id:p.original_id,original_sha256:p.original_sha256,scope:view.scope,template:p.template,corrections:p.corrections,expected_preview:p.fingerprint,checked}}) as LedgerResponse&{file?:{id:string;raw_sha256:string;parser:string;archive_table?:ArchiveTablePreview;archive_table_confirmation?:ArchiveTableConfirmationAudit}};
    if(!alive.current||ticket!==generation.current)return;
    if(!r.file?.id||r.file.raw_sha256!==p.original_sha256||r.file.parser!=='nanfeng-reviewed-archive-trade-table-v1'||!samePreview(r.file.archive_table,p)||!validAudit(r.file.archive_table_confirmation,p,view.scope.owner))throw new Error('来源保存回执无法核对。');setSaved(r.file.id);setSavedAudit(r.file.archive_table_confirmation!);setChecked([]);
-  }catch(e){if(alive.current&&ticket===generation.current){setUncertain(true);setError(String(e)+' 请到投资终端已保存来源读取结果，勿重复确认。')}}finally{if(alive.current&&ticket===generation.current)setBusy(false)}
+  }catch(e){if(alive.current&&ticket===generation.current){setUncertain(true);setError(String(e)+' 请到投资终端已保存来源读取结果，勿重复确认。')}}finally{if(alive.current&&ticket===generation.current){inFlight.current=false;setBusy(false)}}
  }
  return <details aria-label="归档成交表字段映射"><WorkspaceDisclosureSummary>归档成交表字段映射与核对</WorkspaceDisclosureSummary><p>使用已保存原文，保留原件；本人命名模板仅是列映射，不代表机构官方适配。每笔13字段、至多64笔；本人可声明连续原文行范围并选择完整字段，每笔至多64个原文行，可跨PDF页。字段自身跨页时保留完整冻结原文及逐真页片段，本人须填写核对值和理由，并逐片段审阅；不自动去换行或拼接。片段须连续覆盖非空真页，页间仅允许冻结空白分隔。非连续字段间的页头或正文须逐段声明“未作字段原文”、填写理由并审阅，原字与真页完整留档；不得静默漏字或将页头猜作字段。跨页缺失字段由本人在成交范围覆盖的可见冻结真页选区，保持两侧已定位字段的页序；不推断缺失字形所在页。不猜测缺列、千分位或金额舍入。</p><label>原报告<select aria-label="表行原报告" value={id} disabled={locked} onChange={e=>{edit();selections.current={};setId(e.target.value);setMarked('');setPreview(null);setCorrections([])}}><option value="">选择精确已归档原件</option>{originals.map(f=><option key={f.fact.id} value={f.fact.id}>{f.fact.id}</option>)}</select></label>
  <label>本人声明来源标识<input aria-label="表行声明来源标识" value={sourceId} maxLength={128} disabled={locked} onChange={e=>{edit();setSourceId(e.target.value)}}/></label><p>同一来源账户跨原件、模板版本沿用此标识；原始交易编号须在该来源账户内唯一，改变证券映射不会生成新交易身份。不同来源分开；此声明未经机构核验，来源变更可能产生近似重复，仍需人工审阅。</p>

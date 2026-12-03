@@ -49,13 +49,17 @@ export function WatchResearchRoots({job,view,onRead,busy=false}:{job:V;view:Valu
  return <section aria-label="观察冻结研究根"><h4>冻结研究原报告根</h4>{!roots.length?<p>此观察任务未冻结原报告根；不能从当前研究、机会或提醒推断创建时资料。</p>:<><p>任务创建时冻结 {roots.length} 个原报告 ID；当前读取只按同一证券范围和这些精确 ID 核对，不改写任务、运行或提醒。</p>{onRead&&<button type="button" disabled={busy} onClick={onRead}>读取当前任务证券的研究根</button>}{busy?<p role="status">正在读取当前任务证券的研究根。</p>:!sameScope?<p role="status">尚未读取该任务证券范围内的研究根；不能用其他证券、当前机会或空值代替。</p>:<>{originals.map(item=><details key={String(item.fact.id)}><summary>当前同 ID 原报告 · {String(item.fact.id)}</summary><ResearchDocumentPreview kind="original" fact={item.fact}/><details><summary>冻结根与当前原报告字段</summary><Json v={item.fact}/></details></details>)}{missing.length>0?<p role="status">当前读取未找到冻结原报告根：{missing.join('、')}。这些根保持为历史引用，不会改用相近报告。</p>:<p>当前读取已找到全部冻结原报告根；这不证明原报告内容、外部来源或后续机会仍然有效。</p>}</>}</>}</section>
 }
 
-export function WatchNotificationAction({notification,job,report,view,onRead,busy=false}:{notification:V;job:V;report?:V;view:ValuationView|null;onRead?:()=>void;busy?:boolean}){
+export function WatchNotificationAction({notification,job,report,view,onRead,busy=false,compact=false}:{notification:V;job:V;report?:V;view:ValuationView|null;onRead?:()=>void;busy?:boolean;compact?:boolean}){
  const action=notification.action as V|undefined,kind=typeof action?.kind==='string'?action.kind:'',target=typeof action?.id==='string'?action.id:'';
  const frozenOpportunity=typeof job.opportunity_observation==='string'?job.opportunity_observation:'';
  const matchesFrozenOpportunity=kind==='review_opportunity'&&!!target&&target===frozenOpportunity;
  const matchesResearchEntity=kind==='open_research'&&!!target&&target===job.scope?.entity;
  const sameScope=!!view&&view.scope.catalog===job.scope?.catalog&&view.scope.entity===job.scope?.entity;
  const opportunity=kind==='review_opportunity'&&sameScope?view.reports.find(item=>item.observation?.id===target):null;
+ if(compact){
+  const issue=!['inspect_job','open_research','review_opportunity'].includes(kind)?'提醒动作目标不可识别。':kind==='open_research'&&!matchesResearchEntity?'提醒研究实体与任务范围不一致。':kind==='review_opportunity'&&!matchesFrozenOpportunity?'提醒机会目标与任务冻结观察不一致。':kind==='inspect_job'&&target!==job.id?'提醒指向另一任务。':sourceActionIntegrityIssue(notification,job,report);
+  return <section aria-label={`提醒动作 ${notification.id}`}><h4>研究来源</h4>{issue?<><p role="status">原提醒来源无法核实，暂不能读取。</p><details><summary>来源问题</summary><p>{issue}</p></details></>:kind==='inspect_job'?<p>此提醒对应的任务与运行记录可在上方来源中查看。</p>:<>{onRead&&<button type="button" disabled={busy} onClick={onRead}>{kind==='open_research'?'读取当前任务证券的研究根':'读取当前提醒对应机会'}</button>}{sameScope&&kind==='review_opportunity'&&!opportunity&&<p role="status">当前资料中没有原机会记录，保留原提醒。</p>}</>}</section>;
+ }
  if(kind==='open_research'&&!matchesResearchEntity)return <section aria-label={`提醒动作 ${notification.id}`}><h5>提醒来源与审阅动作</h5><p role="status">提醒研究实体与观察任务证券范围不一致；不能读取当前任务或其他证券的研究根作为提醒来源。</p></section>;
  if(kind==='inspect_job'&&target!==job.id)return <section aria-label={`提醒动作 ${notification.id}`}><h5>提醒来源与审阅动作</h5><p role="status">提醒指向另一任务 ID；当前没有该任务的详情，不能猜测或替换。</p></section>;
  const sourceIssue=['inspect_job','open_research','review_opportunity'].includes(kind)?sourceActionIntegrityIssue(notification,job,report):null;

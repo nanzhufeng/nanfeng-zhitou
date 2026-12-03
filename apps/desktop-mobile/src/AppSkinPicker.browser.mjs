@@ -22,7 +22,8 @@ try{
   assert.equal(await page.getByRole('button',{name:'皮肤：素瓷'}).evaluate(el=>el===document.activeElement),true,'focus returns to setting');
   await page.reload();await page.getByRole('button',{name:'皮肤：素瓷'}).click();
   assert.equal(await page.getByRole('option',{selected:true}).innerText(),'素瓷\n珍珠白 · 微浮雕\n✓');
-  await wheel.press('End');await page.waitForFunction(()=>document.querySelector('main').dataset.skin==='classic');
+  await wheel.press('End');await page.waitForFunction(()=>document.querySelector('main').dataset.skin==='dark');
+  await wheel.press('ArrowUp');await page.waitForFunction(()=>document.querySelector('main').dataset.skin==='classic');
   const dialog=await page.getByRole('dialog').boundingBox();assert.ok(dialog.x>=0&&dialog.x+dialog.width<=width&&dialog.y>=0&&dialog.y+dialog.height<=947,'dialog remains within viewport');
   await page.mouse.click(2,2);assert.equal(await page.getByRole('dialog').count(),0,'outside dismisses without a cancel selection row');
   await page.getByRole('button',{name:'皮肤：原版浅色'}).click();await page.evaluate(()=>window.dispatchEvent(new CustomEvent('nanfeng:android-back',{cancelable:true})));await page.getByRole('dialog').waitFor({state:'detached'});

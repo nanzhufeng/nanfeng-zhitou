@@ -92,3 +92,17 @@ fn ai_settings_old_workspace_migrates_empty_and_unknown_version_is_not_overwritt
     assert_eq!(a.read_ai_service_settings().unwrap_err(),"AI_SETTINGS_VERSION_UNSUPPORTED");
     assert_eq!(a.save_ai_service_settings(0,vec![]).unwrap_err(),"AI_SETTINGS_VERSION_UNSUPPORTED");
 }
+
+#[test]
+fn current_and_historical_service_bindings_preserve_provider_model_ids_on_reopen() {
+    let root=tempfile::tempdir().unwrap();let keys=Arc::new(TestKeys::default());let p=profile("11111111111111111111111111111111");
+    let mut cache=IdentityCache::open(&root.path().join("cache"),keys.clone()).unwrap();cache.save_verified(&p,"fixture",&session(&p)).unwrap();
+    let private=root.path().join("private");std::fs::create_dir(&private).unwrap();
+    let mut a=PrivateWorkspace::open(&private,keys.clone(),cache.offline(&p.key()).unwrap()).unwrap();
+    let mut old=service(&p.user_id);old.provider.model_id=Some("my-preserved-custom-model".into());
+    let before=a.save_ai_service_settings(0,vec![old.clone()]).unwrap();drop(a);
+    let mut a=PrivateWorkspace::open(&private,keys.clone(),cache.offline(&p.key()).unwrap()).unwrap();assert_eq!(a.read_ai_service_settings().unwrap(),before);
+    let mut current=old.clone();current.display_model=DisplayModel::DeepSeekV4Pro0813;current.provider.model_id=Some("deepseek/deepseek-v4-pro-0813".into());
+    let saved=a.save_ai_service_settings(before.revision,vec![current.clone()]).unwrap();assert_eq!(current.credential,old.credential);drop(a);
+    let mut a=PrivateWorkspace::open(&private,keys,cache.offline(&p.key()).unwrap()).unwrap();assert_eq!(a.read_ai_service_settings().unwrap(),saved);
+}

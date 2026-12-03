@@ -23,7 +23,7 @@ export function WatchlistManagementPage({view,layout,visibleIds,blocked,busy,err
  }
  const move=(id:string,delta:number)=>{const compatible=rows.filter(row=>effective.pinned.includes(row.id)===effective.pinned.includes(id)),index=compatible.findIndex(e=>e.id===id),target=compatible[index+delta];if(target)void onSave({type:'move',id,target:target.id})};
  const dialogTitle=dialog?.type==='create'?'新建分组':dialog?.type==='rename'?'重命名分组':dialog?.type==='delete-group'?'删除分组':dialog?.type==='assign'?'修改分组':'删除自选';
- return <section data-navigation-depth="detail" ref={root} className="watchlist-management-page" aria-label="自选管理">
+ return <section data-navigation-depth="detail" ref={root} data-viewport-surface="page" className="watchlist-management-page" aria-label="自选管理">
   <header><button type="button" aria-label="返回自选" disabled={busy} onClick={onClose}><ManagementIcon kind="back"/></button><h2>管理</h2><button type="button" disabled={busy} onClick={onClose}>完成</button></header>
   <nav aria-label="管理方式">{['编辑自选','管理分组'].map(value=><button key={value} type="button" aria-pressed={tab===value} onClick={()=>setTab(value)}>{value}</button>)}</nav>
   {error&&<div className="management-error" role="alert">{error}<button type="button" disabled={busy} onClick={onRefresh}>重试</button></div>}

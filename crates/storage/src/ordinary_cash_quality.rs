@@ -61,8 +61,11 @@ impl Store{
   source(&self.facts()?,&point,&self.scope)
  }
  pub fn cash_snapshots(&self)->Result<Vec<CashSnapshot>,String>{
+  self.cash_snapshots_with_facts(None)
+ }
+ pub(crate) fn cash_snapshots_with_facts(&self,snapshot:Option<&Result<Vec<nanfeng_core::research::ResearchFact>,String>>)->Result<Vec<CashSnapshot>,String>{
   Self::check_schema(&self.cn,false)?;if !table_state(&self.cn)?{return Ok(vec![])}
-  let result=decode(&self.cn,None)?;let facts=self.facts()?;
+  let result=decode(&self.cn,None)?;let facts=self.read_facts(snapshot)?;
   for p in &result{if self.security.kind!="stock"{return Err("基金不适用公司现金质量".into())}source(&facts,p,&self.scope)?;}
   Ok(result)
  }

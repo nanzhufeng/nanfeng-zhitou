@@ -1,7 +1,11 @@
 package com.nanzhufeng.zhitou.poc
 
 import android.app.Activity
+import android.content.ClipData
 import android.content.Intent
+import android.graphics.BitmapFactory
+import android.util.Base64
+import android.webkit.WebView
 import android.os.SystemClock
 import android.os.Handler
 import android.os.Looper
@@ -9,6 +13,7 @@ import android.provider.OpenableColumns
 import android.provider.DocumentsContract
 import androidx.activity.result.ActivityResult
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
 import app.tauri.annotation.ActivityCallback
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
@@ -18,6 +23,7 @@ import app.tauri.plugin.JSArray
 import app.tauri.plugin.JSObject
 import app.tauri.plugin.Plugin
 import java.util.UUID
+import java.io.File
 import java.io.ByteArrayOutputStream
 
 @InvokeArg
@@ -29,6 +35,65 @@ class PdfPageArgs { var owner: String="";var documentBase64:String="";var page:I
 
 @TauriPlugin
 class FinancialFilePlugin(private val activity: Activity) : Plugin(activity) {
+    private val shareDirectory = File(activity.cacheDir, "account-shares")
+    private val shareTtl = 10 * 60 * 1000L
+
+    @InvokeArg
+    class AccountShareArgs { var png: String = "" }
+
+    override fun load(webView: WebView) {
+        val expireBefore = System.currentTimeMillis() - shareTtl
+        shareDirectory.listFiles()?.filter {
+            it.isFile && shareName.matches(it.name) && it.lastModified() < expireBefore
+        }?.forEach { it.delete() }
+    }
+
+    @Command
+    fun shareAccountImage(invoke: Invoke) {
+        val epoch = AssetAccessController.leaseEpoch(activity)
+        if (epoch < 0) { invoke.reject("ASSET_ACCESS_LOCKED"); return }
+        val png = try { invoke.parseArgs(AccountShareArgs::class.java).png }
+            catch (_: Exception) { invoke.reject("invalid_share_image"); return }
+        if (png.length > 1_500_000 || !png.startsWith("iVBORw0KGgo")) {
+            invoke.reject("invalid_share_image"); return
+        }
+        var staged: File? = null
+        try {
+            val bytes = Base64.decode(png, Base64.DEFAULT)
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+            if (bounds.outMimeType != "image/png" || bounds.outWidth !in 1..1600 || bounds.outHeight !in 1..2000) {
+                invoke.reject("invalid_share_image"); return
+            }
+            if (!shareDirectory.isDirectory && !shareDirectory.mkdirs()) throw IllegalStateException()
+            val file = File(shareDirectory, "nf-account-${UUID.randomUUID()}.png")
+            staged = file
+            file.writeBytes(bytes)
+            val uri = FileProvider.getUriForFile(activity, "${activity.packageName}.fileprovider", file)
+            val send = Intent(Intent.ACTION_SEND).apply {
+                type = "image/png"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                clipData = ClipData.newRawUri("南枫智投账户分析", uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            activity.runOnUiThread {
+                try {
+                    if (AssetAccessController.leaseEpoch(activity) != epoch) throw SecurityException()
+                    activity.startActivity(Intent.createChooser(send, "分享账户分析图"))
+                    main.postDelayed({ file.delete() }, shareTtl)
+                    invoke.resolve(JSObject().put("status", "chooser_opened"))
+                } catch (_: Exception) {
+                    file.delete()
+                    invoke.reject("share_image_unavailable")
+                }
+            }
+        } catch (_: Exception) {
+            staged?.delete()
+            invoke.reject("share_image_unavailable")
+        }
+    }
+
+    private val shareName = Regex("nf-account-[0-9a-f-]{36}\\.png")
     private val pdfRenderer=BrokerPdfRenderer(activity)
     @Command fun pdfPage(invoke:Invoke) {
         val value=try {invoke.parseArgs(PdfPageArgs::class.java)}catch(_:Exception){invoke.reject("PDF_VIEW_UNAVAILABLE");return}

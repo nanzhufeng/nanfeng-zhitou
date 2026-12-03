@@ -1,9 +1,18 @@
+import {cashDisplayScale} from './cashAmountPresentation';
+import {convertAmountExact} from './brokerDisplayNumbers';
 import './financial-history.css';
 export type FinancialPlotPoint={date:string;gapBefore:boolean;values:(string|null)[]};
 export type FinancialPlotSeries={label:string;tone:'teal'|'purple'|'gray'};
 const colors={teal:'#187d70',purple:'#8761ad',gray:'#777'};
 const number=(v:string|null)=>v!==null&&/^-?\d+(\.\d+)?$/.test(v)&&Number.isFinite(Number(v))?Number(v):null;
-export const financialTick=(v:number)=>Math.abs(v)>=1e6||Math.abs(v)<0.0001?v.toExponential(2):v.toLocaleString('zh-CN',{maximumFractionDigits:4});
+// Tick labels only: coordinates and source titles retain their unscaled values.
+export function financialTick(v:number){
+ if(v===0)return '0';
+ if(Math.abs(v)<0.0001)return v.toExponential(2);
+ const decimal=v.toLocaleString('en-US',{useGrouping:false,maximumSignificantDigits:21});
+ const scale=cashDisplayScale([decimal]),value=convertAmountExact(decimal,scale.rate);
+ return Number(value).toLocaleString('zh-CN',{useGrouping:false,maximumFractionDigits:scale.unit?1:4})+scale.unit;
+}
 /** Coordinates only. All financial values and missing states come from the checked core receipt. */
 export function FinancialHistoryPlot({points,series,from,to,unit,label,mode='line'}:{points:readonly FinancialPlotPoint[];series:readonly FinancialPlotSeries[];from:string;to:string;unit:string;label:string;mode?:'line'|'bar'}){
  const numbers=points.flatMap(p=>p.values.map(number).filter((n):n is number=>n!==null));

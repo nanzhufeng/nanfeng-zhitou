@@ -60,3 +60,12 @@ fn ordinary_overview_missing_or_changed_declaration_never_initializes_store(){
     assert!(runtime.overview(root,OverviewRequest{financial_query:None,cash_query:None,estimate_query:None,namespace:"account:other".into(),security:security()},10).is_err());
     assert_eq!(files(root),before);
 }
+
+#[test]
+fn explicit_initialization_does_not_change_default_readonly_or_existing_archive_bytes(){
+ let temp=tempfile::tempdir().unwrap();let root=temp.path();let runtime=Runtime::default();
+ let request=||OverviewRequest{financial_query:None,cash_query:None,estimate_query:None,namespace:"guest".into(),security:security()};
+ assert!(runtime.overview_with_initialization(root,request(),10,false).is_err());assert!(files(root).is_empty());
+ let result=runtime.overview_with_initialization(root,request(),10,true).unwrap();assert_eq!(result["research_view"]["facts"],json!([]));assert_eq!(result["cash_view"]["snapshots"],json!([]));assert_eq!(result["financial_view"]["supplements"],json!([]));assert_eq!(result["cash_capture_allowed"],true);assert_eq!(result["financial_capture_allowed"],true);
+ let before=files(root);runtime.overview_with_initialization(root,request(),11,true).unwrap();assert_eq!(files(root),before);runtime.overview(root,request(),12).unwrap();assert_eq!(files(root),before);
+}

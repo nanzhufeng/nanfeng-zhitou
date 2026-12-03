@@ -193,3 +193,20 @@ if(process.env.NANFENG_ARCHIVE_TABLE_ACTUAL_SNAPSHOTS)test('actual rendered PNG/
   }finally{await act(async()=>root.unmount());container.remove()}
  }
 });
+
+
+test('one synchronous event burst cannot submit an archive source twice',async()=>{
+ const scope={owner:'a'.repeat(32),catalog:'b'.repeat(32),entity:'c'.repeat(32)},id='d'.repeat(32),sha='e'.repeat(64);
+ const fields=['reference','symbol','venue','currency','side','quantity','price','fee','tax','trade_utc','settlement_utc','description','gross'];
+ const view={scope,facts:[{kind:'original',fact:{id,scope,document:[97],document_sha256:sha}}],questions:[],report:{}};
+ let preview,settle;const calls=[];
+ const request=async op=>{calls.push(op);if(op.action==='archive_trade_table_preview'){preview={original_id:id,original_sha256:sha,parser_version:'utf8-original-v1',template:op.template,corrections:[],rows:[{line:1,issues:[],cells:fields.map((field,i)=>({field,raw:'v'+i,value:'v'+i,byte_start:i,byte_end:i+1,page:null,regions:[]}))}],fingerprint:'f'.repeat(64)};return {archive_trade_table_preview:preview}}
+ if(op.action==='archive_trade_table_confirm')return await new Promise(resolve=>{settle=resolve});throw Error('unexpected action')};
+ const container=document.createElement('div');document.body.append(container);const root=createRoot(container),button=t=>[...container.querySelectorAll('button')].find(b=>b.textContent===t);
+ try{await act(async()=>root.render(createElement(ResearchArchiveTradeTable,{view,request,disabled:false})));
+ for(const [label,value] of [['表行原报告',id],['表行声明来源标识','source'],['表行模板名称','manual'],['表行模板版本','v1'],['表行原文行号','1']])await change(container,label,value);
+ await act(async()=>button('解析并校验当前字段').click());for(const field of fields)await act(async()=>container.querySelector(`[aria-label="核对行1 ${field}"]`).click());
+ await act(async()=>{button('保存已核对派生来源').click();button('保存已核对派生来源').click()});
+ assert.equal(calls.filter(c=>c.action==='archive_trade_table_confirm').length,1,'one confirmation must own the pending result');
+ }finally{if(settle)await act(async()=>settle({}));await act(async()=>root.unmount());container.remove()}
+});

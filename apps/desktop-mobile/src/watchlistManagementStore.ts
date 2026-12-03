@@ -1,6 +1,6 @@
 import {readOrdinaryWatchlist,type OrdinaryWatchlist} from './ordinaryWatchlistStore';
 export type WatchlistManagement={version:1;revision:number;order:string[];pinned:string[];groups:{id:string;name:string}[];members:Record<string,string[]>;anchors:Record<string,number>};
-export type WatchlistManagementAction={type:'pin';id:string}|{type:'move';id:string;target:string}|{type:'group-create';id:string;name:string}|{type:'group-rename';id:string;name:string}|{type:'group-delete';id:string}|{type:'group-move';id:string;target:string}|{type:'assign';ids:string[];groups:string[]};
+export type WatchlistManagementAction={type:'quick-edit';id:string;pinned:boolean;groups:string[]}|{type:'pin';id:string}|{type:'move';id:string;target:string}|{type:'group-create';id:string;name:string}|{type:'group-rename';id:string;name:string}|{type:'group-delete';id:string}|{type:'group-move';id:string;target:string}|{type:'assign';ids:string[];groups:string[]};
 export const watchlistManagementKey=(scope:string)=>`nanfeng.watchlist-management.v1:${encodeURIComponent(scope)}`;
 const empty=():WatchlistManagement=>({version:1,revision:0,order:[],pinned:[],groups:[],members:{},anchors:{}});
 const unique=(v:unknown,max=500):v is string[]=>Array.isArray(v)&&v.length<=max&&v.every(x=>typeof x==='string'&&x.length>0&&x.length<=128)&&new Set(v).size===v.length;
@@ -27,6 +27,12 @@ export function writeWatchlistManagement(storage:Pick<Storage,'getItem'|'setItem
  const next=currentWatchlistManagement(saved,view),has=(id:string)=>next.order.includes(id),group=(id:string)=>next.groups.some(g=>g.id===id);
  const move=(items:string[],id:string,target:string)=>{if(!items.includes(id)||!items.includes(target))throw Error('排序对象已变化。');const from=items.indexOf(id),to=items.indexOf(target);items.splice(from,1);items.splice(to,0,id);};
  if(action.type==='pin'){if(!has(action.id))throw Error('证券已移出自选。');const wasPinned=next.pinned.includes(action.id);next.pinned=wasPinned?next.pinned.filter(id=>id!==action.id):[action.id,...next.pinned];if(!wasPinned)next.order=[action.id,...next.order.filter(id=>id!==action.id)];}
+ else if(action.type==='quick-edit'){
+  if(!has(action.id))throw Error('证券已移出自选。');
+  if(typeof action.pinned!=='boolean'||!unique(action.groups,50)||action.groups.some(id=>!group(id)))throw Error('分组已变化，请重新核对。');
+  const wasPinned=next.pinned.includes(action.id);next.pinned=action.pinned?wasPinned?next.pinned:[action.id,...next.pinned]:next.pinned.filter(id=>id!==action.id);
+  if(action.pinned&&!wasPinned)next.order=[action.id,...next.order.filter(id=>id!==action.id)];next.members[action.id]=[...action.groups];
+ }
  else if(action.type==='move'){if(next.pinned.includes(action.id)!==next.pinned.includes(action.target))throw Error('请先统一置顶状态再排序。');move(next.order,action.id,action.target);}
  else if(action.type==='assign'){if(!unique(action.ids)||!action.ids.length||action.ids.some(id=>!has(id))||!unique(action.groups,50)||action.groups.some(id=>!group(id)))throw Error('分组或证券已变化。');for(const id of action.ids)next.members[id]=[...action.groups];}
  else if(action.type==='group-create')next.groups=[...next.groups,{id:action.id,name:action.name.trim()}];

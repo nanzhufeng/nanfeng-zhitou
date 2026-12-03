@@ -1,6 +1,9 @@
 //! Source-bound reported fields. No inferred EPS, currency conversion or statement summation.
 use crate::{cash_quality::{validate_cash_snapshot,CashSnapshot},decimal::DecimalValue,identity::valid_id,research::ResearchScope};
 use serde::{Deserialize,Serialize};
+pub mod history;
+pub mod gross_margin;
+pub mod operating_margin;
 use std::collections::{BTreeMap,BTreeSet};
 
 #[derive(Clone,Copy,Debug,PartialEq,Eq,PartialOrd,Ord,Serialize,Deserialize)]
@@ -66,14 +69,14 @@ pub struct FinancialQuery {pub series:crate::cash_quality::CashSeries,pub kind:c
 pub enum FinancialReadStatus {Available,NoSource,SourceConflict,SourceUnavailable,NoSupplement}
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct FinancialRead {pub algorithm:String,pub status:FinancialReadStatus,pub snapshot:Option<CashSnapshot>,pub supplement:Option<FinancialSupplement>}
+pub struct FinancialRead {pub algorithm:String,pub status:FinancialReadStatus,pub snapshot:Option<CashSnapshot>,pub supplement:Option<FinancialSupplement>,#[serde(default,skip_serializing_if="Option::is_none")] pub gross_margin:Option<gross_margin::GrossMargin>,#[serde(default,skip_serializing_if="Option::is_none")] pub operating_margin:Option<operating_margin::OperatingMargin>}
 
 pub fn read_disclosed_financials(parents:&[CashSnapshot],points:&[FinancialSupplement],q:&FinancialQuery)->Result<FinancialRead,String>{
  use crate::cash_quality::SourceQuality;
  let periods=crate::cash_quality::eligible_cash_periods(parents,&q.series,q.kind,&q.period_end,q.as_of_ms,q.known_ms).map_err(|e|e.to_string())?;
  for p in points{let parent=parents.iter().find(|v|v.id==p.draft.cash_snapshot_id).ok_or("补充财报未绑定可核对的原财报快照")?;validate_supplement(p,parent)?;}
  validate_supplement_chain(points)?;
- let mut out=FinancialRead{algorithm:"company-financials-v1".into(),status:FinancialReadStatus::NoSource,snapshot:None,supplement:None};
+ let mut out=FinancialRead{algorithm:"company-financials-v1".into(),status:FinancialReadStatus::NoSource,snapshot:None,supplement:None,gross_margin:None,operating_margin:None};
  let Some(candidates)=periods.get(q.period_end.as_str())else{return Ok(out)};
  if candidates.len()!=1{out.status=FinancialReadStatus::SourceConflict;return Ok(out)}
  let parent=candidates[0];out.snapshot=Some(parent.clone());
@@ -83,5 +86,5 @@ pub fn read_disclosed_financials(parents:&[CashSnapshot],points:&[FinancialSuppl
  let previous:BTreeSet<_>=known.iter().filter_map(|p|p.draft.previous_id.as_deref()).collect();
  let latest:Vec<_>=known.into_iter().filter(|p|!previous.contains(p.draft.id.as_str())).collect();
  if latest.len()!=1{return Err("知识时点对应的补充财报版本不唯一".into())}
- out.status=FinancialReadStatus::Available;out.supplement=Some(latest[0].clone());Ok(out)
+ out.status=FinancialReadStatus::Available;out.supplement=Some(latest[0].clone());out.gross_margin=Some(gross_margin::read_gross_margin(parent,latest[0]));out.operating_margin=Some(operating_margin::read_operating_margin(parent,latest[0]));Ok(out)
 }

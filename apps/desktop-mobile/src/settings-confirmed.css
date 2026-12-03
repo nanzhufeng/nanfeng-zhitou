@@ -1,20 +1,20 @@
-body .workspace-product .confirmed-settings-page {min-width:0;max-width:none;box-sizing:border-box;padding:0 clamp(16px,2.6vw,34px) max(28px,env(safe-area-inset-bottom));margin:0;border:0;border-radius:0;background:#f7f7f7;font-family:var(--app-font-family);}
-.confirmed-settings-page .settings-detail-heading button svg {width:22px;height:22px;transform:rotate(180deg);}
-body .workspace-product .confirmed-settings-page .settings-index {display:block;padding:0;margin:0;border:0;background:transparent;}
-body .workspace-product .confirmed-settings-page .settings-index-group {display:block;margin-bottom:var(--section-gap);padding:clamp(8px,.92vw,12px) clamp(18px,2.07vw,27px) 0 clamp(14px,1.61vw,21px);border:0;border-radius:18px;background:#fff;box-shadow:none;}
-body .workspace-product .confirmed-settings-page .settings-index-group h2 {font-size:clamp(13px,1.3vw,17px);line-height:1.4;margin:0 0 8px;color:#737373;font-weight:700;}
-body .workspace-product .confirmed-settings-page .settings-index-group > button {position:relative;display:flex;align-items:center;gap:clamp(12px,1.38vw,18px);width:calc(100% - 6px);min-height:clamp(52px,5.05vw,66px);padding:0;margin:0 0 0 6px;border:0;border-radius:10px;background:transparent;color:#242424;text-align:left;font-size:clamp(15px,1.45vw,19px);line-height:1.4;font-weight:400;box-shadow:none;}
-.confirmed-settings-page .settings-index-group > button + button::before {content:"";position:absolute;left:clamp(30px,2.99vw,39px);right:2px;top:0;height:1px;background:#e9e9e9;}
-.confirmed-settings-page .settings-index-group > button > svg:first-child {width:22px;height:22px;flex-shrink:0;color:#167b70;}
-.confirmed-settings-page .settings-index-group > button:nth-of-type(2) > svg:first-child {color:#78539e;}
-.confirmed-settings-page .settings-index-group > button:nth-of-type(3) > svg:first-child {color:#a77520;}
-.confirmed-settings-page .settings-index-group > button > svg:last-child {width:14px;height:14px;flex-shrink:0;margin-left:auto;color:#737373;}
-.confirmed-settings-page .settings-index-group > button > small {font-size:clamp(12px,1.225vw,16px);line-height:1.4;font-weight:400;color:#737373;margin-left:auto;margin-right:10px;}
-.confirmed-settings-page .settings-index-group > button > small + svg {margin-left:0;}
-.confirmed-settings-page .settings-index-group:nth-child(2) > button:nth-of-type(2) > svg:first-child {color:#a77520;}
-.confirmed-settings-page .settings-index-group:nth-child(2) > button:nth-of-type(3) > svg:first-child {color:#78539e;}
-.confirmed-settings-page .settings-index-group:nth-child(3) > button:first-of-type > svg:first-child {color:#78539e;}
-.confirmed-settings-page .settings-index-group:nth-child(3) > button:nth-of-type(2) > svg:first-child {color:#167b70;}
+/* Settings own one neutral canvas and shared geometry across all child modules. */
+body .investment-workspace.workspace-product[data-page=settings] {--settings-canvas:#f5f5f5;--surface-radius:22px;--surface-pad:20px;--canvas-gap:20px;--section-gap:24px;--form-field-background:#fff;--form-field-radius:14px;--form-field-shadow:inset 0 0 0 1px #e8e8e8;--form-control-height:48px;--form-field-height:48px;--form-control-radius:999px;background:var(--settings-canvas);}
+body .investment-workspace.workspace-product[data-page=settings] .investment-main {background:var(--settings-canvas);}
+body .workspace-product .confirmed-settings-page {min-width:0;max-width:none;box-sizing:border-box;padding:0 clamp(16px,2.6vw,34px) max(28px,env(safe-area-inset-bottom));margin:0;border:0;border-radius:0;background:var(--settings-canvas,#f5f5f5);font-family:var(--app-font-family);}
+body .workspace-product .confirmed-settings-page .workspace-form-layout {--form-control-height:48px;--form-field-height:48px;--form-control-radius:999px;--form-field-gap:20px;}
+body .workspace-product .confirmed-settings-page .settings-index {display:grid;gap:24px;padding:0;margin:0;border:0;background:transparent;}
+body .workspace-product .confirmed-settings-page .settings-index-group {display:block;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+body .workspace-product .confirmed-settings-page .settings-index-group h2 {font-size:13px;line-height:20px;margin:0 16px 8px;color:var(--skin-muted,#737373);font-weight:600;}
+.settings-index-items {overflow:hidden;border-radius:var(--surface-radius,22px);background:#fff;box-shadow:0 2px 12px #00000003;}
+body .workspace-product .confirmed-settings-page .settings-index-items > button {position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:66px;padding:14px 16px;margin:0;border:0;border-radius:0;background:transparent;color:#242424;text-align:left;font-size:16px;line-height:24px;font-weight:500;box-shadow:none;}
+.settings-index-items > button + button::before {content:"";position:absolute;left:62px;right:16px;top:0;height:.5px;background:#ececec;}
+.settings-index-items > button > svg:first-child {width:22px;height:22px;padding:5px;box-sizing:content-box;flex-shrink:0;color:#167b70;}
+.settings-index-items > button:is([data-settings-entry=appearance],[data-settings-entry=data],[data-settings-entry=ai]) > svg:first-child {color:#78539e;}
+.settings-index-items > button:is([data-settings-entry=notifications],[data-settings-entry=monitoring]) > svg:first-child {color:#a77520;}
+.settings-index-items > button > svg:last-child {width:16px;height:16px;flex-shrink:0;margin-left:auto;color:#8b8b8b;}
+.settings-index-items > button > svg:last-child path:first-child {display:none;}
+@media(hover:hover){body .workspace-product .confirmed-settings-page .settings-index-items > button:hover {background:#f5f5f5;}}
 body .workspace-product .confirmed-settings-page #settings-security {padding:0;margin:0;border:0;border-radius:0;background:transparent;}
 body .workspace-product .confirmed-settings-page .confirmed-asset-protection {margin:0;padding:clamp(12px,1.23vw,16px) clamp(18px,2.07vw,27px) clamp(14px,1.53vw,20px) clamp(14px,1.61vw,21px);border:0;border-radius:18px;background:#fff;box-shadow:none;}
 body .workspace-product .confirmed-settings-page .confirmed-asset-protection h2 {font-size:clamp(16px,1.53vw,20px);line-height:1.4;margin:0;color:#242424;font-weight:700;}
@@ -33,9 +33,6 @@ body .workspace-product .confirmed-settings-page button:focus-visible {outline:0
 body .workspace-product .confirmed-settings-page button:active {background:#e7e7e7;}
 .confirmed-security-access-detail {margin-top:24px;}
 @media(max-width:600px){
- body .workspace-product .confirmed-settings-page .settings-index-group {padding:14px 18px 4px;margin-bottom:var(--section-gap);border-radius:16px;}
- body .workspace-product .confirmed-settings-page .settings-index-group h2 {font-size:15px;}
- body .workspace-product .confirmed-settings-page .settings-index-group > button {min-height:56px;width:100%;margin:0;font-size:17px;}
  .confirmed-settings-page .settings-index-group > button > small {font-size:13px;margin-right:0;}
  body .workspace-product .confirmed-settings-page .confirmed-asset-protection {padding:16px 18px 12px;border-radius:16px;}
  body .workspace-product .confirmed-settings-page .confirmed-asset-protection h2 {font-size:18px;}
@@ -60,6 +57,6 @@ body .workspace-product .confirmed-settings-page button:active {background:#e7e7
 }
 
 /* A settings group is a placement host; its child modules own their surfaces. */
-body .workspace-product .confirmed-settings-page > section:not(.preference-settings-card):not(.settings-detail-card) {margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;min-width:0;}
+body .workspace-product .confirmed-settings-page > section:is(:not([class]),.settings-group,.monitoring-settings-mount,.privacy-settings-mount,.ai-settings-mount) {margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;min-width:0;}
 
 .confirmed-settings-page :is(.settings-index-group > button,.confirmed-security-rows > button) > svg:last-child path:first-child {display:none;}

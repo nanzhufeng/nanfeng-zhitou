@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { after, test } from 'node:test';
+import { after, afterEach, test } from 'node:test';
 import { Window } from 'happy-dom';
 import { createServer } from 'vite';
 
@@ -7,15 +7,25 @@ const window = new Window({ url: 'http://fixture.local.invalid', settings: {
   enableJavaScriptEvaluation: false, disableJavaScriptFileLoading: true,
   disableCSSFileLoading: true, enableImageFileLoading: false,
 } });
-for (const name of ['window', 'document', 'HTMLElement', 'HTMLInputElement', 'HTMLSelectElement', 'Event', 'MouseEvent', 'Node']) {
+for (const name of ['window', 'document', 'HTMLElement', 'HTMLInputElement', 'HTMLSelectElement', 'Event', 'MouseEvent', 'Node', 'MutationObserver']) {
   globalThis[name] = name === 'window' ? window : window[name];
 }
 globalThis.requestAnimationFrame = window.requestAnimationFrame.bind(window);
 globalThis.cancelAnimationFrame = window.cancelAnimationFrame.bind(window);
+globalThis.getComputedStyle = window.getComputedStyle.bind(window);
+Object.defineProperty(globalThis, 'localStorage', {configurable:true, value:window.localStorage});
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const { createElement: h, act } = await import('react');
-const { createRoot } = await import('react-dom/client');
-const server = await createServer({ server: { middlewareMode: true, watch: null }, appType: 'custom' });
+const { createRoot: reactCreateRoot } = await import('react-dom/client');
+const mountedRoots = new Set();
+function createRoot(host) {
+  const root = reactCreateRoot(host), unmount = root.unmount.bind(root);
+  mountedRoots.add(root);
+  root.unmount = () => { mountedRoots.delete(root); unmount(); };
+  return root;
+}
+afterEach(async () => { await act(async () => { for (const root of mountedRoots) root.unmount(); }); document.body.replaceChildren(); });
+const server = await createServer({ server: { middlewareMode: true, watch: null, hmr:false }, appType: 'custom' });
 const { Identity } = await server.ssrLoadModule('/src/Identity.tsx');
 after(async () => { await server.close(); await window.happyDOM.close(); });
 
@@ -34,11 +44,21 @@ function withBlankEconomicCheckpoint(bridge){
   return result;
  }};
 }
-function buttonIn(root,text){const button=[...root.querySelectorAll('button')].find(b=>b.textContent.trim()===text||b.querySelector('span')?.textContent.trim()===text);assert.ok(button,`Missing current entry: ${text}`);assert.equal(button.disabled,false,`Disabled entry: ${text}`);return button;}
+function buttonIn(root,text){const button=[...root.querySelectorAll('button')].find(b=>b.textContent.trim()===text||b.querySelector('strong')?.textContent.trim()===text||b.querySelector('span')?.textContent.trim()===text);assert.ok(button,`Missing current entry: ${text}`);assert.equal(button.disabled,false,`Disabled entry: ${text}`);return button;}
+async function openPersonalCenter(host){
+ if(!host.querySelector('.mobile-avatar')){
+  const assets=host.querySelector('.mobile-bottom-nav button[aria-label="资产"]');
+  assert.ok(assets,'the public shell must expose the asset entry');
+  await act(async()=>{assets.click();await new Promise(resolve=>setTimeout(resolve,30));});
+ }
+ const avatar=host.querySelector('button[aria-label="打开个人中心"]');
+ assert.ok(avatar,'personal settings are reached from the asset page');
+ await act(async()=>avatar.click());
+}
 async function enterPrivateWorkspace(host){
- await act(async()=>host.querySelector('.mobile-avatar').click());
- await act(async()=>buttonIn(host.querySelector('.personal-center-page'),'全部功能').click());
- await act(async()=>{buttonIn(host.querySelector('.personal-center-page'),'投资终端').click();await new Promise(resolve=>setTimeout(resolve,30));});
+ const assets=host.querySelector('.mobile-bottom-nav button[aria-label="资产"]');
+ assert.ok(assets,'the current public entry to finance is the asset tab');
+ await act(async()=>{assets.click();await new Promise(resolve=>setTimeout(resolve,30));});
 }
 async function chooseFixtureAccount(host,id){
  const select=host.querySelector('select[aria-label="当前账户"]');assert.ok(select);
@@ -51,7 +71,7 @@ async function openDepositManagement(host){
  if(!details.open)await act(async()=>{details.querySelector('summary').click();await new Promise(resolve=>setTimeout(resolve,20));});
 }
 async function openSessionSettings(host){
- await act(async()=>host.querySelector('.mobile-avatar').click());
+ await openPersonalCenter(host);
  if(host.querySelector('.investment-workspace.is-guest')){
   await act(async()=>host.querySelector('.personal-center-page .personal-identity-card').click());return;
  }
@@ -341,7 +361,9 @@ test('a completed native logout with a lost reply stays signed out after local r
     await act(async () => { reread.click(); await new Promise(resolve => setTimeout(resolve, 10)); });
     assert.ok(host.querySelector('.investment-workspace.is-guest'));
     assert.equal(host.querySelector('.workspace-ledger'), null);
-    assert.match(host.textContent, /本机身份已注销/);
+    await openSessionSettings(host);
+    assert.ok(host.querySelector('form input[autocomplete="username"]'), 'signed-out account page offers the public login form');
+    assert.doesNotMatch(host.textContent, /已注销验收/, 'the previous private account is no longer displayed');
     assert.equal([...host.querySelectorAll('button')].some(button => button.textContent.includes('重新读取本机身份状态')), false);
   } finally { await act(async () => root.unmount()); host.remove(); }
 });
@@ -566,7 +588,8 @@ test('a different identity cannot inherit the previous ledger draft', async () =
     await act(async () => { [...host.querySelectorAll('button')].find(button => button.textContent.includes('检查当前会话'))?.click();
       await new Promise(resolve => setTimeout(resolve, 20)); });
     assert.equal(checks, 2);
-    assert.match(host.textContent, /乙身份/);
+    await openPersonalCenter(host);
+    assert.match(host.querySelector('.personal-center-page')?.textContent ?? '', /乙身份/);
     await act(async () => host.querySelector('button[aria-label="投资终端"]')?.click());
     assert.equal(host.querySelector('.ledger-entry-card form input[maxlength="100"]')?.value, '');
     assert.ok(financeGrants.includes('grant-next'));
@@ -1102,7 +1125,8 @@ test('a network-error recheck retains the draft but cannot reopen protected fina
       await new Promise(resolve => setTimeout(resolve, 10)); });
     assert.ok(host.querySelector('.investment-workspace:not(.is-guest)'), 'a network error must not revoke the current identity');
     await act(async () => host.querySelector('button[aria-label="投资终端"]')?.click());
-    assert.equal(host.querySelector('.ledger-entry-card form input[maxlength="100"]')?.value, '待保存的网络草稿');
+    assert.equal(Boolean(host.querySelector('.workspace-ledger')), false, 'an unsuccessful session check must remove the cached private ledger');
+    assert.equal(Boolean(host.querySelector('.ledger-entry-card form input[maxlength="100"]')), false, 'the draft stays only in recovery memory until the identity is verified');
     assert.match(host.querySelector('[aria-label="当前身份状态"]')?.textContent ?? '', /状态待核验/);
     const before = financeCalls;
     await act(async () => { host.querySelector('button[aria-label="市场观察台"]')?.click();
@@ -1212,11 +1236,15 @@ test('offline entry remains visibly unverified and offers an online recheck', as
   const root = createRoot(host);
   await act(async () => { root.render(h(Identity, { bridge:withBlankEconomicCheckpoint(bridge) })); await new Promise(resolve => setTimeout(resolve, 40)); });
   assert.match(host.querySelector('[aria-label="当前身份状态"]')?.textContent ?? '', /离线.*未核验撤销/);
+  assert.equal(host.querySelector('[aria-label="当前身份状态"]').hidden, true, 'normal result pages do not display account diagnostics');
+  await openPersonalCenter(host);
+  await act(async()=>host.querySelector('.personal-center-page .personal-identity-card').click());
+  assert.equal(host.querySelector('[aria-label="当前身份状态"]').hidden, false, 'the existing account page retains actionable session diagnostics');
   const recheck = [...host.querySelectorAll('button')].find(button => button.textContent.includes('重新验证在线会话'));
   assert.ok(recheck);
   await act(async () => { recheck.click(); await new Promise(resolve => setTimeout(resolve, 10)); });
   assert.deepEqual(calls, ['check']);
-  assert.match(host.querySelector('[aria-label="当前身份状态"]')?.textContent ?? '', /在线.*已验证/);
+  assert.equal(host.querySelector('[aria-label="当前身份状态"]'), null, 'successful recheck removes the actionable offline warning');
   await act(async () => { root.unmount(); }); host.remove();
 });
 
@@ -1320,15 +1348,19 @@ test('signed-in AI permission stays enabled when a disable receipt omits the cho
   try {
     await act(async () => { root.render(h(Identity, { bridge:withBlankEconomicCheckpoint(bridge) })); await new Promise(resolve => setTimeout(resolve, 40)); });
     await openSessionSettings(host);
+    await act(async()=>host.querySelector('.investment-settings').click());
+    const aiEntry=host.querySelector('[data-settings-entry="ai"]');
+    assert.ok(aiEntry, 'AI settings have their own current group entry');
+    await act(async()=>aiEntry.click());
     const card = host.querySelector('[aria-label="AI 服务与模型"]');
     const clickChoice = async () => act(async () => {
-      [...card.querySelectorAll('button')].find(button => button.textContent.includes('关闭 AI 候选动作'))?.click();
+      card.querySelector('[role="switch"][aria-label="允许 AI 分析"]').click();
       await new Promise(resolve => setTimeout(resolve, 10));
     });
     await clickChoice();
     assert.equal(requests[0]?.expected_revision, 4);
     assert.equal(requests[0]?.ai_execution_enabled, false);
-    assert.match(card.textContent, /候选动作已允许/);
+    assert.equal(card.querySelector('[role="switch"]').getAttribute('aria-checked'), 'true');
     assert.match(card.querySelector('[role="alert"]')?.textContent ?? '', /回执|未确认|重读/);
     assert.doesNotMatch(card.querySelector('[role="status"]')?.textContent ?? '', /已关闭/);
 
@@ -1336,14 +1368,14 @@ test('signed-in AI permission stays enabled when a disable receipt omits the cho
     returned = { ...preferences, revision: 6, ai_execution_enabled: false };
     await clickChoice();
     assert.equal(requests[1]?.expected_revision, 4);
-    assert.match(card.textContent, /候选动作已允许/);
+    assert.equal(card.querySelector('[role="switch"]').getAttribute('aria-checked'), 'true');
     assert.doesNotMatch(card.querySelector('[role="status"]')?.textContent ?? '', /已关闭/);
 
     saveError = null;
     returned = { ...preferences, revision: 5, ai_execution_enabled: false };
     await clickChoice();
     assert.equal(requests[2]?.expected_revision, 4);
-    assert.match(card.querySelector('[role="status"]')?.textContent ?? '', /AI 动作已关闭/);
+    assert.equal(card.querySelector('[role="switch"]').getAttribute('aria-checked'), 'false', 'only the verified native choice changes AI permission');
   } finally { await act(async () => root.unmount()); host.remove(); }
 });
 
@@ -1370,8 +1402,8 @@ for(const broken of ['missing','foreign'])test(`an ${broken} automatic account r
   assert.match(host.textContent,/账户账本回包.*不一致/);
   await chooseFixtureAccount(host,account.id);const selected=reads;
   valid=true;await act(async()=>{buttonIn(host,'刷新账本').click();await new Promise(resolve=>setTimeout(resolve,30));});
-  assert.equal(reads,selected+1);assert.match(host.textContent,/已重新计算/);assert.doesNotMatch(host.textContent,/账户账本回包.*不一致/);
+  assert.equal(reads,selected+1);assert.equal(host.querySelector('select[aria-label="当前账户"]')?.value,account.id,'retry retains the selected account');assert.doesNotMatch(host.textContent,/账户账本回包.*不一致/);
   await act(async()=>{await new Promise(resolve=>setTimeout(resolve,60));});assert.equal(reads,selected+1);
-  assert.ok(operations.every(action=>['open','fund_view','read'].includes(action)),'retry must not write financial records');
+  assert.ok(operations.every(action=>['open','fund_view','read','summary_scope_view','portfolio_return_history_page','summary_read','term_deposit_read'].includes(action)),'retry must not write financial records: '+operations.join(','));
  }finally{await act(async()=>root.unmount());host.remove();}
 });

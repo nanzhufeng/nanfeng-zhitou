@@ -41,3 +41,23 @@ test('historical frozen citation remains searchable without claiming current sou
  assert.deepEqual(index.studies[0].evidenceIds,[id(1),id(2)],'historical citations remain explicit after a newer publication');
  assert.equal(filterResearchStudies(index.studies,'','url:https://example.test/old').length,1);
 });
+
+
+test('published title owns the study index while newer candidates and separate branches remain available',async()=>{
+ const {buildResearchStudyIndex,filterResearchStudies}=await server.ssrLoadModule('/src/researchStudyIndex.ts');
+ const id=n=>n.toString(16).padStart(32,'0');
+ const candidate=(title,created_ms,branch='main')=>({kind:'candidate',fact:{id:id(created_ms),thesis_id:id(1),branch,title,created_ms,evidence:[]}});
+ const publication=(version,title,confirmed_ms)=>({kind:'publication',fact:{id:id(version+1000),version,confirmed_ms,frozen_candidate:candidate(title,confirmed_ms).fact}});
+ const facts=[candidate('Third version — not published',300),publication(2,'Second published version',200),publication(1,'First published version',100),candidate('Independent draft branch',400,'alternative')];
+ const before=JSON.stringify(facts);
+ for(const entries of [facts,[...facts].reverse()]){
+  const index=buildResearchStudyIndex(entries);
+  assert.equal(index.studies.find(s=>s.branch==='main').title,'Second published version');
+  assert.equal(index.studies.find(s=>s.branch==='main').modifiedMs,200);
+  assert.equal(index.studies.find(s=>s.branch==='alternative').title,'Independent draft branch');
+  assert.equal(filterResearchStudies(index.studies,'Second published','').length,1);
+ }
+ const sameTime=[publication(2,'Second published version',200),publication(1,'First published version',200),candidate('Third version — not published',300)];
+ for(const entries of [sameTime,[...sameTime].reverse()])assert.equal(buildResearchStudyIndex(entries).studies[0].title,'Second published version','formal version breaks an equal timestamp tie');
+ assert.equal(JSON.stringify(facts),before,'index must never rewrite frozen publications or candidates');
+});

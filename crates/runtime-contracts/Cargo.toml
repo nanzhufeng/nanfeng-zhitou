@@ -44,6 +44,7 @@ zeroize = "1.9"
 base64 = "=0.22.1"
 sha2 = "0.10"
 dirs = "=6.0.0"
+url = "2.5"
 uuid = { version = "1", features = ["v4"] }
 chrono = { version = "=0.4.45", default-features = false, features = ["clock"], optional = true }
 
@@ -57,3 +58,13 @@ windows = { version = "0.61.3", optional = true, features = ["Data_Xml_Dom", "UI
 default = ["windows-app"]
 windows-app = ["dep:tempfile", "dep:reqwest", "dep:chrono", "dep:windows", "dep:windows-core", "windows/Win32_Security_Cryptography", "windows/Win32_System_WinRT", "windows/Media_Ocr", "windows/Globalization", "windows/Graphics_Imaging", "windows/Storage_Streams", "windows/Data_Pdf"]
 foundation-probe = ["windows-app", "dep:windows", "dep:windows-core"]
+
+[[bin]]
+name = "mobile-account-analysis-contract"
+path = "../../apps/desktop-mobile/src-tauri/src/bin/mobile-account-analysis-contract.rs"
+required-features = ["foundation-probe"]
+
+[[bin]]
+name = "ordinary-recovery-contract"
+path = "../../apps/desktop-mobile/src-tauri/src/bin/ordinary-recovery-contract.rs"
+required-features = ["foundation-probe"]

@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import {writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {createServer} from 'vite';
-const require=createRequire('C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/package.json'),{chromium}=require('playwright');
+const require=createRequire(process.env.PLAYWRIGHT_PACKAGE??'/Users/nanzhufeng/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/package.json'),{chromium}=require('playwright');
 const entry=`import React,{useState} from 'react';import {createRoot} from 'react-dom/client';import {ResearchSelect} from '/src/ResearchSelect.tsx';import '/src/styles.css';const h=React.createElement;
 function App(){const [count,setCount]=useState(2),[value,setValue]=useState('0');window.loadOptions=()=>setCount(24);window.selection=value;return h('div',{className:'investment-workspace workspace-product'},h('main',{className:'investment-main',style:{height:'100dvh',overflow:'auto'}},h('div',{style:{height:190,flexShrink:0}}),h('div',{style:{flexShrink:0,margin:'0 24px',width:'min(300px,calc(100% - 48px))'}},h(ResearchSelect,{label:'研究范围',value,onValueChange:setValue},Array.from({length:count},(_,i)=>h('option',{key:i,value:String(i)},i===23?'最后一个研究范围':'研究范围 '+(i+1))))),h('div',{style:{height:1400,flexShrink:0}})))};createRoot(document.getElementById('root')).render(h(App));`;
 const server=await createServer({server:{host:'127.0.0.1',port:0,watch:null,hmr:false},plugins:[{name:'select-layout',configureServer(s){s.middlewares.use(async(req,res,next)=>{if(req.url!=='/select-layout')return next();res.setHeader('Content-Type','text/html; charset=utf-8');res.end(await s.transformIndexHtml(req.url,'<!doctype html><html lang="zh-CN"><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div><script type="module" src="/@select-layout.js"></script></body></html>'));});},resolveId(id){if(id==='/@select-layout.js')return '\0select-layout.js'},load(id){if(id==='\0select-layout.js')return entry}}]});
 let browser;const receipts=[],errors=[];
 try{
- await server.listen();browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+ await server.listen();browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
  for(const [screen,width,height] of [['inner',842,641],['outer',412,732],['short',412,480]]){
   const page=await browser.newPage({viewport:{width,height}});page.on('pageerror',e=>errors.push(e.message));await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/select-layout`);
   const trigger=page.getByRole('button',{name:'研究范围',exact:true});await trigger.click();const dialog=page.getByRole('dialog',{name:'研究范围选项'});await dialog.waitFor();

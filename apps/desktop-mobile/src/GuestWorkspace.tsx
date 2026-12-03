@@ -1,3 +1,4 @@
+import {WorkspaceModuleHeading} from './WorkspaceModuleHeading';
 import {AssetEntryGate} from './AssetEntryGate';
 import type { WorkspaceView } from './workspaceNavigation';
 import { MobileHome } from './MobileHome';
@@ -30,6 +31,7 @@ export function GuestWorkspace({ view, onNavigate,onRequireAccess }: { view: Bus
   if(view==='holdings'){
     const requireAccess=()=>onRequireAccess?onRequireAccess():onNavigate?.('settings');
     return <div className="guest-workspace terminal-workspace terminal-locked" aria-label="访客模块工作区">
+      <WorkspaceModuleHeading title="投资终端"/>
       <section className="terminal-surface" aria-label="账户与持仓"><WorkspaceContentHeading title="账户与持仓" description="账户原币、证券持仓、成交和行情在此核对。"/><AssetAccessNotice onRequireAccess={requireAccess}/></section>
       <section className="terminal-surface" aria-label="来源与对账"><WorkspaceContentHeading title="来源与对账" description="文件归档、人工确认和当前账本分别核对。"/><p className="terminal-note">验证后可读取原持仓与业务记录。</p></section>
     </div>;

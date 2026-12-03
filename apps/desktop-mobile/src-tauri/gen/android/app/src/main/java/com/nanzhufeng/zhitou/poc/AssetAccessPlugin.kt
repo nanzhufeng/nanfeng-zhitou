@@ -44,6 +44,7 @@ class AssetAccessPlugin(private val activity: Activity) : Plugin(activity) {
         put("autoLockMinutes", AssetAccessController.autoLockMinutes(activity))
         put("deviceSecure", keyguard.isDeviceSecure)
         put("unlocked", AssetAccessController.leaseEpoch(activity) >= 0)
+        put("remainingMs", AssetAccessController.session.remainingMs())
         put("generation", AssetAccessController.session.generation().toString())
         put("scopeGeneration", AssetAccessController.session.scopeGeneration().toString())
         put("authenticating", request != null)
@@ -60,7 +61,7 @@ class AssetAccessPlugin(private val activity: Activity) : Plugin(activity) {
         AssetAccessController.cancelAuthentication = null
         main.removeCallbacks(timeout)
         signal?.cancel(); signal = null
-        val granted = AssetAccessController.session.complete(ticket, success, keyguard.isDeviceSecure)
+        val granted = AssetAccessController.completeAuthentication(activity,ticket,success && !keyguard.isDeviceLocked,keyguard.isDeviceSecure)
         lastReason = (if (wasAutomatic) "native_auto_" else "") + if (granted) "authenticated" else reason
         invoke?.resolve(report())
     }
@@ -72,8 +73,12 @@ class AssetAccessPlugin(private val activity: Activity) : Plugin(activity) {
     } }
     @Command fun status(invoke: Invoke) { main.post { invoke.resolve(report()) } }
     @Command fun lock(invoke: Invoke) { main.post {
-        AssetAccessController.lock(activity)
-        invoke.resolve(report())
+        try {AssetAccessController.lock(activity);invoke.resolve(report())}
+        catch (_:Exception) {invoke.reject("asset_lock_not_saved")}
+    } }
+    @Command fun forgetWindow(invoke: Invoke) { main.post {
+        try {AssetAccessController.forgetWindow(activity);invoke.resolve(report())}
+        catch (_:Exception) {invoke.reject("asset_lock_not_saved")}
     } }
     @Command fun acknowledge(invoke: Invoke) { main.post {
         val generation = try { invoke.parseArgs(AssetPresentationArgs::class.java).generation.toLong() }
@@ -107,11 +112,13 @@ class AssetAccessPlugin(private val activity: Activity) : Plugin(activity) {
     private fun beginUnlock(invoke: Invoke?) {
         if (AssetAccessController.leaseEpoch(activity) >= 0) { invoke?.resolve(report("authenticated")); return }
         if (!keyguard.isDeviceSecure) { invoke?.resolve(report("device_not_secure")); return }
+        if (keyguard.isDeviceLocked) {invoke?.resolve(report("device_locked"));return}
         val ticket = AssetAccessController.session.begin()
         if (ticket == null) { invoke?.resolve(report("not_foreground")); return }
         automatic = invoke == null; attemptedResume = true
         current = invoke; request = ticket
         AssetAccessController.cancelAuthentication = { finish(false, "cancelled") }
+        if (!AssetAccessController.prepareAuthentication(activity)) {finish(false,"secure_window_unavailable");return}
         main.postDelayed(timeout, 120_000)
         try {
             if (Build.VERSION.SDK_INT >= 30) {

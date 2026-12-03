@@ -38,6 +38,19 @@ pub enum Role {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum DisplayModel {
+    #[serde(rename = "DeepSeek V4.1 Flash 1017")]
+    DeepSeekV41Flash1017,
+    #[serde(rename = "DeepSeek V4 Pro 0813")]
+    DeepSeekV4Pro0813,
+    #[serde(rename = "GPT-6.1 Sol")]
+    Gpt61Sol,
+    #[serde(rename = "Claude Opus 5.5")]
+    ClaudeOpus55,
+    #[serde(rename = "Claude Fable 5.1")]
+    ClaudeFable51,
+    #[serde(rename = "Grok 4.7")]
+    Grok47,
+    // Historical identities keep their original serialized bytes and provider bindings.
     #[serde(rename = "DeepSeek V4 Flash")]
     DeepSeekV4Flash,
     #[serde(rename = "DeepSeek V4 Pro")]
@@ -50,6 +63,23 @@ pub enum DisplayModel {
     ClaudeFable5,
     #[serde(rename = "Grok 4.1 Fast")]
     Grok41Fast,
+}
+
+impl DisplayModel {
+    /// Only compare role compatibility; never rewrite a persisted model or provider ID.
+    pub fn same_catalog_family(self, other: Self) -> bool {
+        fn family(model: DisplayModel) -> u8 {
+            match model {
+                DisplayModel::DeepSeekV4Flash | DisplayModel::DeepSeekV41Flash1017 => 0,
+                DisplayModel::DeepSeekV4Pro | DisplayModel::DeepSeekV4Pro0813 => 1,
+                DisplayModel::Gpt56Sol | DisplayModel::Gpt61Sol => 2,
+                DisplayModel::ClaudeOpus5 | DisplayModel::ClaudeOpus55 => 3,
+                DisplayModel::ClaudeFable5 | DisplayModel::ClaudeFable51 => 4,
+                DisplayModel::Grok41Fast | DisplayModel::Grok47 => 5,
+            }
+        }
+        family(self) == family(other)
+    }
 }
 
 /// The local snapshot of the provider selection at task creation. Values remain empty until a
@@ -196,12 +226,12 @@ fn stage(role: Role, display_model: DisplayModel) -> Stage {
 }
 
 pub fn preparation_stage() -> Stage {
-    stage(Role::BackgroundEvidence, DisplayModel::DeepSeekV4Flash)
+    stage(Role::BackgroundEvidence, DisplayModel::DeepSeekV41Flash1017)
 }
 
 fn same_stage_semantics(actual: &Stage, expected: &Stage) -> bool {
     actual.role == expected.role
-        && actual.display_model == expected.display_model
+        && actual.display_model.same_catalog_family(expected.display_model)
         && actual.may_produce_investment_conclusion == expected.may_produce_investment_conclusion
 }
 
@@ -209,26 +239,26 @@ fn same_stage_semantics(actual: &Stage, expected: &Stage) -> bool {
 pub fn route(mode: Mode, risks: &[Risk]) -> Result<Vec<Stage>, RouteError> {
     let mode = effective_mode(mode, risks)?;
     Ok(match mode {
-        Mode::AutoQuick => vec![stage(Role::Preliminary, DisplayModel::DeepSeekV4Pro)],
+        Mode::AutoQuick => vec![stage(Role::Preliminary, DisplayModel::DeepSeekV4Pro0813)],
         Mode::AutoStandard => vec![
-            stage(Role::Preliminary, DisplayModel::DeepSeekV4Pro),
-            stage(Role::CoreJudgment, DisplayModel::Gpt56Sol),
+            stage(Role::Preliminary, DisplayModel::DeepSeekV4Pro0813),
+            stage(Role::CoreJudgment, DisplayModel::Gpt61Sol),
         ],
         Mode::AutoDeep => vec![
-            stage(Role::CoreJudgment, DisplayModel::Gpt56Sol),
-            stage(Role::IndependentReview, DisplayModel::ClaudeOpus5),
+            stage(Role::CoreJudgment, DisplayModel::Gpt61Sol),
+            stage(Role::IndependentReview, DisplayModel::ClaudeOpus55),
         ],
-        Mode::ManualQuick => vec![stage(Role::Preliminary, DisplayModel::DeepSeekV4Pro)],
-        Mode::ManualStandard => vec![stage(Role::CoreJudgment, DisplayModel::Gpt56Sol)],
+        Mode::ManualQuick => vec![stage(Role::Preliminary, DisplayModel::DeepSeekV4Pro0813)],
+        Mode::ManualStandard => vec![stage(Role::CoreJudgment, DisplayModel::Gpt61Sol)],
         Mode::ManualDeep => vec![
-            stage(Role::CoreJudgment, DisplayModel::Gpt56Sol),
-            stage(Role::IndependentReview, DisplayModel::ClaudeOpus5),
+            stage(Role::CoreJudgment, DisplayModel::Gpt61Sol),
+            stage(Role::IndependentReview, DisplayModel::ClaudeOpus55),
         ],
         Mode::ManualExtreme => vec![
-            stage(Role::IndependentReview, DisplayModel::ClaudeOpus5),
-            stage(Role::ExtremeReview, DisplayModel::ClaudeFable5),
+            stage(Role::IndependentReview, DisplayModel::ClaudeOpus55),
+            stage(Role::ExtremeReview, DisplayModel::ClaudeFable51),
         ],
-        Mode::RealtimeSentiment => vec![stage(Role::EvidenceOnly, DisplayModel::Grok41Fast)],
+        Mode::RealtimeSentiment => vec![stage(Role::EvidenceOnly, DisplayModel::Grok47)],
     })
 }
 
@@ -266,6 +296,32 @@ mod tests {
     use super::*;
 
     #[test]
+    fn historical_frozen_plan_keeps_original_model_and_provider_bytes() {
+        let mut plan=FrozenPlan::new("mc17-v1".into(),Mode::ManualDeep,vec![],1,"p1".into(),"s1".into(),"privacy1".into(),"budget1".into(),"price1".into()).unwrap();
+        plan.preparation_stage.display_model=DisplayModel::DeepSeekV4Flash;
+        plan.stages[0].display_model=DisplayModel::Gpt56Sol;
+        plan.stages[0].provider.provider_model_id=Some("openai/gpt-5.6-sol".into());
+        plan.stages[1].display_model=DisplayModel::ClaudeOpus5;
+        let bytes=serde_json::to_string(&plan).unwrap();
+        let restored:FrozenPlan=serde_json::from_str(&bytes).unwrap();
+        restored.validate().unwrap();
+        assert_eq!(serde_json::to_string(&restored).unwrap(),bytes);
+        let mut wrong=restored;wrong.stages[0].display_model=DisplayModel::ClaudeOpus55;
+        assert!(wrong.validate().is_err());
+    }
+
+    #[test]
+    fn latest_catalog_routes_have_current_official_model_names() {
+        let models = [preparation_stage(), route(Mode::ManualQuick, &[]).unwrap()[0].clone(),
+            route(Mode::ManualStandard, &[]).unwrap()[0].clone(),
+            route(Mode::ManualExtreme, &[]).unwrap()[0].clone(),
+            route(Mode::ManualExtreme, &[]).unwrap()[1].clone(),
+            route(Mode::RealtimeSentiment, &[]).unwrap()[0].clone()];
+        let actual: Vec<String> = models.iter().map(|s|serde_json::to_value(s.display_model).unwrap().as_str().unwrap().to_string()).collect();
+        assert_eq!(actual, ["DeepSeek V4.1 Flash 1017", "DeepSeek V4 Pro 0813", "GPT-6.1 Sol", "Claude Opus 5.5", "Claude Fable 5.1", "Grok 4.7"]);
+    }
+
+    #[test]
     fn high_risk_auto_tasks_upgrade_to_fixed_deep_chain() {
         let plan = FrozenPlan::new(
             "policy-v1".into(),
@@ -284,7 +340,7 @@ mod tests {
         assert_eq!(plan.preparation_stage.role, Role::BackgroundEvidence);
         assert_eq!(
             plan.preparation_stage.display_model,
-            DisplayModel::DeepSeekV4Flash
+            DisplayModel::DeepSeekV41Flash1017
         );
         assert!(!plan.preparation_stage.may_produce_investment_conclusion);
         assert_eq!(
@@ -292,7 +348,7 @@ mod tests {
                 .iter()
                 .map(|stage| stage.display_model)
                 .collect::<Vec<_>>(),
-            vec![DisplayModel::Gpt56Sol, DisplayModel::ClaudeOpus5]
+            vec![DisplayModel::Gpt61Sol, DisplayModel::ClaudeOpus55]
         );
     }
 
@@ -338,7 +394,7 @@ mod tests {
             route(Mode::AutoDeep, &[Risk::MaterialChange])
                 .unwrap()
                 .iter()
-                .all(|stage| stage.display_model != DisplayModel::ClaudeFable5)
+                .all(|stage| stage.display_model != DisplayModel::ClaudeFable51)
         );
     }
 }

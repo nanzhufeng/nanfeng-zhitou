@@ -1,3 +1,4 @@
+import {readOrdinaryOverview} from './ordinaryOverviewTransport';
 import {useEffect,useRef,useState} from 'react';
 import {invoke} from '@tauri-apps/api/core';
 import type {OrdinarySecurity} from './ordinaryWatchlistStore';
@@ -19,6 +20,6 @@ export function useEarningsCapture(namespace:string,entry:OrdinarySecurity,data:
   checkedEstimateCapture(namespace,entry,data,draft,response);
   if(valid(key)){update({stage:'saved',message:'已保存并核对同一条快照。'});onSaved();}
  }catch{if(valid(key))update({stage:'unknown',message:'保存结果尚未核实。请先读取结果；重试会沿用同一记录。'});}finally{pending.current=false;if(alive.current)setBusy(false)}}
- async function lookup(){if(pending.current||!active||!value.draft||value.stage!=='unknown')return;pending.current=true;setBusy(true);try{const reply=await invoke('ordinary_security_overview',{request:{namespace,security:ordinarySecurityDeclaration(entry)}}),checked=checkedOrdinaryOverview(namespace,entry,reply);if(!checked.estimates)throw Error();const point=checked.estimates.snapshots.find(p=>p.id===value.draft!.id);if(!point){if(valid(key))update({message:'尚未读到同一记录，可重试已确认的原内容。'});return;}if(!sameEstimateCapture(point,value.draft))throw Error();if(valid(key)){update({stage:'saved',message:'已读回并核对同一条快照。'});onSaved();}}catch{if(valid(key))update({message:'保存结果仍无法核对，已确认内容保留。'});}finally{pending.current=false;if(alive.current)setBusy(false)}}
+ async function lookup(){if(pending.current||!active||!value.draft||value.stage!=='unknown')return;pending.current=true;setBusy(true);try{const reply=await readOrdinaryOverview({request:{namespace,security:ordinarySecurityDeclaration(entry)}}),checked=checkedOrdinaryOverview(namespace,entry,reply);if(!checked.estimates)throw Error();const point=checked.estimates.snapshots.find(p=>p.id===value.draft!.id);if(!point){if(valid(key))update({message:'尚未读到同一记录，可重试已确认的原内容。'});return;}if(!sameEstimateCapture(point,value.draft))throw Error();if(valid(key)){update({stage:'saved',message:'已读回并核对同一条快照。'});onSaved();}}catch{if(valid(key))update({message:'保存结果仍无法核对，已确认内容保留。'});}finally{pending.current=false;if(alive.current)setBusy(false)}}
  return {...value,busy,setFields,prepare,save,lookup,setConfirmed:(confirmed:boolean)=>update({confirmed}),cancel:()=>{if(!pending.current&&value.stage==='preview')update({draft:null,stage:'edit',confirmed:false,message:''})},next:()=>{if(!pending.current&&value.stage==='saved')setState(fresh())}};
 }

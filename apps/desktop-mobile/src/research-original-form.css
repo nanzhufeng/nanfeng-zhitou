@@ -1,0 +1,18 @@
+body .workspace-product .research-original-form{min-width:0;color:var(--skin-foreground,#242424);}
+body .workspace-product .research-original-form .research-original-intro{margin:12px 0 16px;font-size:13px;line-height:22px;color:var(--skin-muted,#707070);}
+body .workspace-product .research-original-form .research-original-help{margin:0 0 16px;font-size:12px;line-height:21px;color:var(--skin-muted,#737373);}
+body .workspace-product .research-original-form fieldset{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;min-width:0;margin:0;padding:0;border:0;}
+body .workspace-product .research-original-form fieldset>legend{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+body .workspace-product .research-original-form fieldset>label{margin:0;}
+body .workspace-product .research-original-form label>.research-choice-trigger{min-height:var(--form-field-height,44px);padding:10px 14px;border:0;border-radius:999px;background:var(--skin-control,#f1f1f1);color:var(--skin-foreground,#242424);}
+body .workspace-product .research-original-import{min-width:0;margin:0;padding:16px;border:0;border-radius:16px;background:var(--skin-surface,#fff);}
+body .workspace-product .research-original-import h4{margin:0 0 12px;font-size:14px;line-height:22px;font-weight:600;}
+body .workspace-product .research-original-file-hint{margin:10px 0 0;font-size:12px;line-height:20px;color:var(--skin-muted,#737373);}
+body .workspace-product .research-original-form input[type=file]{height:auto;min-height:44px;padding:8px 0;border:0;border-radius:0;background:transparent;font-size:12px;line-height:22px;color:var(--skin-muted,#707070);}
+body .workspace-product .research-original-form input[type=file]::file-selector-button{min-height:36px;max-width:100%;margin:0 10px 0 0;padding:7px 14px;border:0;border-radius:999px;background:var(--skin-control,#efefef);color:var(--skin-foreground,#242424);font:inherit;}
+body .workspace-product .research-original-form .research-original-options{margin:12px 0 0;font-size:13px;line-height:22px;}
+body .workspace-product .research-original-options>label{margin:16px 0;}
+body .workspace-product .research-original-options small{display:block;margin:10px 0;font-size:12px;line-height:21px;color:var(--skin-muted,#737373);overflow-wrap:anywhere;}
+body .workspace-product .research-original-form textarea[aria-label="原报告正文"]{min-height:160px;height:180px;max-height:50vh;font-size:14px;line-height:24px;}
+body .workspace-product .research-original-form fieldset>.workspace-form-actions{margin:2px 0 0;}
+body .workspace-product .research-original-form .workspace-form-actions>button{color:var(--skin-foreground,#242424);background:var(--skin-control,#efefef);}

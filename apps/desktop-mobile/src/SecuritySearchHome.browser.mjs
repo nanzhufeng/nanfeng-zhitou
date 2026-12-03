@@ -19,6 +19,22 @@ try{
   const input=page.getByRole('searchbox',{name:'搜索证券名称或代码'}),chips=page.locator('.security-search-history li');await page.locator('.security-discovery-item small').filter({hasText:'381.6'}).waitFor();assert.equal(await chips.count(),11);assert.equal(await page.getByRole('button',{name:/删除搜索记录/}).count(),0,'no deletion controls before long press');assert.equal(await page.locator('.mobile-bottom-nav').isVisible(),false);
   const dimensions=await page.locator('.security-search-add').evaluate(e=>{const rect=s=>{const b=e.querySelector(s).getBoundingClientRect();return{x:b.x,y:b.y,width:b.width,height:b.height}};return{form:rect('form'),field:rect('.security-search-field'),heading:rect('.security-search-history h3'),firstChip:rect('.history-term'),grid:rect('.security-discovery-grid'),background:getComputedStyle(e).backgroundColor,fieldBorder:getComputedStyle(e.querySelector('.security-search-field')).borderWidth,columns:getComputedStyle(e.querySelector('.security-discovery-grid')).gridTemplateColumns}});assert.equal(dimensions.field.height,32);assert.equal(dimensions.fieldBorder,'0px');assert.ok(dimensions.field.x>=12&&dimensions.field.x<=20);assert.equal(dimensions.background,'rgb(247, 248, 252)');assert.ok(dimensions.columns.split(' ').length===2);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await page.evaluate(()=>document.activeElement.blur());await page.screenshot({path:output+screen+'-home.png'});
+  // Android edge-to-edge exposes the native overlap through one shared CSS inset.
+  // Search hides the usual topbar, so its own controls must consume that inset.
+  for(const inset of [28,40,0]){
+   await page.evaluate(top=>document.documentElement.style.setProperty('--native-header-top',top+'px'),inset);
+   const field=await input.boundingBox(),cancel=await page.getByRole('button',{name:'返回自选',exact:true}).boundingBox();
+   await page.screenshot({path:output+screen+'-inset-'+inset+'.png'});
+   assert.ok(field.y>=inset+4,`search input overlaps status bar: y=${field.y}, inset=${inset}`);
+   assert.ok(cancel.y>=inset+4,`cancel overlaps status bar: y=${cancel.y}, inset=${inset}`);
+   assert.equal(Math.round(await page.locator('.security-search-add>form').evaluate(e=>e.getBoundingClientRect().height)),48+inset,'consume native inset exactly once');
+   await input.fill('谷歌');await page.setViewportSize({width,height:Math.round(height*.62)});
+   assert.equal(await input.inputValue(),'谷歌');assert.ok((await input.boundingBox()).y>=inset+4,'resized keyboard viewport keeps input below status bar');
+   await page.setViewportSize({width:width===413?814:413,height});
+   assert.equal(await input.inputValue(),'谷歌');assert.ok((await input.boundingBox()).y>=inset+4,'folding keeps the active query and top inset');
+   await page.setViewportSize({width,height});await input.fill('');await page.locator('.security-search-history').waitFor();
+  }
+
   const before=await page.evaluate(()=>localStorage.getItem('nanfeng.security-search-history.v1:search-home-a'));
   await page.getByRole('button',{name:'收起',exact:true}).click();assert.equal(await page.getByRole('button',{name:'展开',exact:true}).getAttribute('aria-expanded'),'false');assert.ok(await page.locator('.security-search-history ul').evaluate(e=>e.clientHeight-parseFloat(getComputedStyle(e).paddingTop)===33&&e.clientHeight<e.scrollHeight),'collapsed history preserves exactly its first row');const collapsed=await chips.evaluateAll(items=>items.map(e=>({inert:e.inert,top:e.offsetTop})));assert.ok(collapsed.some(e=>e.inert),'off-row chips cannot receive keyboard focus');await page.screenshot({path:output+screen+'-collapsed.png'});await page.getByRole('button',{name:'展开',exact:true}).click();
   // Genuine CDP touch long press: all chips enter delete mode; no search or write.

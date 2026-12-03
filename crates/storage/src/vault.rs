@@ -11,9 +11,27 @@ fn metadata_table(connection:&Connection,name:&str,expected:&str)->Result<(),Vau
         .query_map([name],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?,r.get::<_,Option<String>>(2)?)))?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     if rows.len()!=1 || rows[0].0!="table" || rows[0].1!=name || rows[0].2.as_deref()!=Some(expected){
+        schema_diagnostic(&format!("metadata table={} expected_sha256={:x} observed_sha256={:x} rows={}", name, Sha256::digest(expected.as_bytes()), Sha256::digest(rows.first().and_then(|r|r.2.as_deref()).unwrap_or("").as_bytes()), rows.len()));
         return Err(VaultError::MigrationMismatch)
     }
     Ok(())
+}
+
+// Only schema identifiers, counts and digests: never keys, paths, account IDs or row data.
+fn schema_diagnostic(message: &str) {
+    #[cfg(target_os = "android")]
+    {
+        #[link(name = "log")]
+        unsafe extern "C" {
+            fn __android_log_write(priority: libc::c_int, tag: *const libc::c_char, text: *const libc::c_char) -> libc::c_int;
+        }
+        if let Ok(message) = std::ffi::CString::new(message) {
+            // SAFETY: both NUL-terminated strings remain alive for the synchronous call.
+            unsafe { __android_log_write(6, c"NfVaultSchema".as_ptr(), message.as_ptr()); }
+        }
+    }
+    #[cfg(not(target_os = "android"))]
+    eprintln!("NfVaultSchema: {message}");
 }
 
 #[derive(thiserror::Error, Debug)]
@@ -394,6 +412,7 @@ fn checked_migrations(
         .enumerate()
         .any(|(index, item)| item.version as usize != index + 1 || item.name.is_empty())
     {
+        schema_diagnostic("invalid compiled migration catalog");
         return Err(VaultError::MigrationMismatch);
     }
     let mut statement = connection
@@ -408,14 +427,19 @@ fn checked_migrations(
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     if applied.len() > catalog.len() {
+        schema_diagnostic(&format!("catalog ahead applied={} compiled={}", applied.len(), catalog.len()));
         return Err(VaultError::MigrationMismatch);
     }
     for (index, (version, name, checksum)) in applied.iter().enumerate() {
         let expected = &catalog[index];
+        let expected_checksum = format!("{:x}", Sha256::digest(expected.sql.as_bytes()));
         if *version != expected.version
             || name != expected.name
-            || *checksum != format!("{:x}", Sha256::digest(expected.sql.as_bytes()))
+            || (*checksum != expected_checksum
+                && !crate::migration_checksum_compat::matches_released_variant(&expected_checksum, checksum))
         {
+            let recorded = if checksum.len() == 64 && checksum.bytes().all(|b| b.is_ascii_hexdigit()) { checksum.as_str() } else { "invalid-digest" };
+            schema_diagnostic(&format!("migration version={} expected_version={} name_matches={} expected_sha256={} recorded_sha256={}", version, expected.version, name == expected.name, expected_checksum, recorded));
             return Err(VaultError::MigrationMismatch);
         }
     }

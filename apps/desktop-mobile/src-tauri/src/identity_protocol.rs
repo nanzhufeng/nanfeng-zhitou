@@ -1,4 +1,6 @@
 //! Shared identity IPC; no renderer-supplied financial owner.
+#[path="asset_window_revocation.rs"]
+mod asset_window_revocation;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use nanfeng_storage::identity_workspace::{Profile, SavedProfile};
@@ -82,18 +84,25 @@ pub struct Response {
     #[serde(skip_serializing_if="Option::is_none")]
     pub(crate) private_task_draft:Option<nanfeng_storage::private_task_drafts::Receipt>,
     #[serde(skip_serializing_if="Option::is_none")]
+    pub(crate) private_question_draft:Option<nanfeng_storage::private_task_drafts::QuestionReceipt>,
+    pub(crate) private_valuation_draft:Option<nanfeng_storage::private_task_drafts::ValuationReceipt>,
     pub(crate) private_economic_pending:Option<nanfeng_storage::private_task_drafts::EconomicPendingReceipt>,
     #[serde(skip_serializing_if="Option::is_none")]
     pub(crate) private_task_draft_refs:Option<Vec<nanfeng_storage::private_task_drafts::DraftRef>>,
 }
 
 impl Response {
+    pub(crate) fn revokes_asset_window(&self) -> bool {
+        asset_window_revocation::required(&self.mode,self.error.as_deref())
+    }
     /// Restore display identity only. Private data and financial grants remain independently locked.
     pub(crate) fn remembered_google(profile:Option<Profile>,avatar:Option<String>,error:Option<String>)->Self {
         let remembered=profile.is_some();
         Self {google_account:remembered,google_avatar:if remembered{avatar}else{None},
             mode:if remembered{"remembered"}else{"locked"}.into(),profile,profiles:Vec::new(),sample:None,
             preferences:None,devices:Vec::new(),message:String::new(),error,access_id:String::new(),finance:None,
-            configuration:None,private_task_draft:None,private_economic_pending:None,private_task_draft_refs:None}
+            configuration:None,private_task_draft:None,private_question_draft:None,private_valuation_draft:None,private_economic_pending:None,private_task_draft_refs:None}
     }
 }
+
+

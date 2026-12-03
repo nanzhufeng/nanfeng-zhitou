@@ -3,6 +3,7 @@ type Unit = "units" | "thousands" | "millions";
 export type ValuationDisplayCandidate = {
   id?:string; model?:ValuationModel; currency?:string|null; monetary_unit?:Unit|null;
   applicability?:string; applicability_reason?:string; as_of_ms?:number;
+  forecast_start_ms?:number; forecast_end_ms?:number;
   scenarios?:{fcff:string|null;multiple:string|null}[];
   per_share_scenarios?:{value:string|null;multiple:string|null}[]|null;
   dcf?:{discount_rate:string|null;scenarios:{annual_fcff:string[];terminal_growth:string|null}[]}|null;
@@ -63,4 +64,11 @@ export function sensitivityAxes(candidate:ValuationDisplayCandidate|undefined):S
     };
   }
   return null;
+}
+
+/** The forecast interval is a frozen input, not an inferred company fiscal year. */
+export function valuationForecastPeriod(candidate:ValuationDisplayCandidate|undefined):{start:string;end:string}|null {
+  const start=candidate?.forecast_start_ms,end=candidate?.forecast_end_ms;
+  if(typeof start!=="number"||typeof end!=="number"||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||Math.abs(start)>8.64e15||Math.abs(end)>8.64e15||end<=start)return null;
+  return {start:new Date(start).toISOString(),end:new Date(end).toISOString()};
 }

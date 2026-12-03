@@ -1,3 +1,5 @@
+import {LedgerAccountAnalysis} from './AccountAnalysisWorkspace';
+import {FundAccountAnalysis} from './AccountAnalysisWorkspace';
 import {AssetSourceContext} from './AssetSourceContext';
 import {BrokerAssetWorkspace} from './BrokerAssetWorkspace';
 import { useContext, useEffect, useRef, useState } from 'react';
@@ -10,7 +12,8 @@ import {useMobileBack} from './mobileBack';
 import {WorkspaceIcon} from './WorkspaceIcon';
 import {WorkspacePageHeading} from './WorkspacePageHeading';
 import {WorkspaceSectionTabs} from './WorkspaceSectionTabs';
-import {useAnchoredDisclosure} from './useAnchoredDisclosure';
+import {useAssetMore} from './AssetMoreContext';
+import {WorkspaceEntryMenu,WorkspaceMenuAction} from './WorkspaceEntryMenu';
 import './workspace-form-layout.css';
 
 const analysisSections = ['收益情况', '资产情况', '个股盈亏', '风险分析'] as const;
@@ -56,18 +59,19 @@ export function AssetOverview({ accounts, currency, assets, netAssets, liabiliti
   onOpenAccount?: (id:string)=>void;
   onOpenTerminal?: (id:string)=>void;
 }) {
-  const assetSource=useContext(AssetSourceContext);
+  const assetSource=useContext(AssetSourceContext),sharedMore=useAssetMore();
   const [visuals, setVisuals] = useState(()=>({owner,open:readAnalysisPage(owner)==='analysis'}));
+  const restoreAnalysis=useRef(visuals.open);
   const [requestedSection,setRequestedSection] = useState<typeof analysisSections[number]|null>(null);
   const mountedOwner=useRef(owner);
   useEffect(()=>{if(mountedOwner.current!==owner){mountedOwner.current=owner;setVisuals({owner,open:false});if(more.current)more.current.open=false;setMoreOpen(false);}},[owner]);
   const more = useRef<HTMLDetailsElement>(null);
   const [moreOpen,setMoreOpen]=useState(false);
-  const closeMore=()=>{if(more.current)more.current.open=false;setMoreOpen(false)};
-  useAnchoredDisclosure(more,moreOpen,closeMore,!assetSource);
+  const closeMore=()=>{sharedMore?.close();setMoreOpen(false)};
   useMobileBack(!assetSource&&moreOpen,closeMore,60);
   const analysisOrigin=useRef<{owner:string|undefined;scroller:HTMLElement|null;scroll:number;focus:HTMLElement|null}|null>(null);
   function showAnalysis(open:boolean,section?:typeof analysisSections[number]){
+    restoreAnalysis.current=false;
     if(open){const scroller=more.current?.closest<HTMLElement>('.investment-main')??null;analysisOrigin.current={owner,scroller,scroll:scroller?.scrollTop??0,focus:more.current?.querySelector<HTMLElement>('summary')??(document.activeElement instanceof HTMLElement?document.activeElement:null)};}
     setRequestedSection(section??null);
     if(section)writeAnalysisSelection(owner,{...readAnalysisSelection(owner),section});
@@ -76,16 +80,12 @@ export function AssetOverview({ accounts, currency, assets, netAssets, liabiliti
     if(!open){const origin=analysisOrigin.current;window.requestAnimationFrame(()=>{if(!origin||origin.owner!==owner)return;if(origin.scroller?.isConnected)origin.scroller.scrollTop=origin.scroll;if(origin.focus?.isConnected)origin.focus.focus({preventScroll:true});});}
   }
   const analysisOpen=visuals.open&&visuals.owner===owner;
-  return <><div className="asset-overview-content" inert={analysisOpen}>{assetSource?<BrokerAssetWorkspace accounts={accounts} source={assetSource} owner={owner} current={current} request={request} assets={assets} currency={currency} more={more} onAnalysis={section=>showAnalysis(true,section)} onOpenAccount={onOpenAccount} onOpenTerminal={onOpenTerminal}/>:<><div className="asset-reading-layout"><section className="asset-overview asset-reading-overview" aria-label="资产数据概览">
+  return <><div className="asset-overview-content" inert={analysisOpen}>{assetSource?<BrokerAssetWorkspace accounts={accounts} source={assetSource} owner={owner} current={current} request={request} assets={assets} currency={currency} more={more} onAnalysis={section=>showAnalysis(true,section)} onOpenAccount={onOpenAccount} onOpenTerminal={onOpenTerminal}/>:<WorkspaceEntryMenu enabled={!sharedMore} active={moreOpen} scope={owner??"overview"} onBack={closeMore} backLabel="返回资产">{([['收益情况','收益分析','trend'],['资产情况','配置分析','asset'],['风险分析','风险分析','shield']] as const).map(([section,label,icon])=><WorkspaceMenuAction key={section} label={label} icon={icon} onOpen={()=>showAnalysis(true,section)}/>)}<div className="asset-reading-layout"><section className="asset-overview asset-reading-overview" aria-label="资产数据概览">
     <header><h2>资产概览</h2><span>{current?'当前读模型 · 所选范围':'来源尚未读取'}</span></header>
     <div className="asset-primary-number"><span>范围资产估算 {currency ? `(${currency})` : ''}</span><strong>{assets ?? (current ? '未核验' : '未读取')}</strong></div>
     <dl className="asset-number-grid"><div><dt>范围净资产</dt><dd>{netAssets ?? '未核验'}</dd></div><div><dt>已核对负债</dt><dd>{liabilities ?? '未核验'}</dd></div></dl>
     <p>{sourceStatus}。范围估算不是完整个人总资产；未读取或缺来源不按零处理。</p>
-    <details ref={more} className="asset-more-actions" onToggle={event=>setMoreOpen(event.currentTarget.open)}><summary><WorkspaceIcon name="more"/><span>更多</span></summary><nav aria-label="资产更多">
-      <button type="button" onClick={()=>showAnalysis(true,'收益情况')}>收益分析</button>
-      <button type="button" onClick={()=>showAnalysis(true,'资产情况')}>配置分析</button>
-      <button type="button" onClick={()=>showAnalysis(true,'风险分析')}>风险分析</button>
-    </nav></details>
+    <button type="button" className="asset-more-trigger" onClick={event=>sharedMore?sharedMore.open(event.currentTarget):setMoreOpen(true)}><WorkspaceIcon name="more"/><span>更多</span></button>
   </section><section className="asset-account-overview" aria-label="资产账户与币种">
     <header><h2>账户与币种</h2>{current&&<span>{current.rows.length} 个账本账户</span>}</header>
     <p>所选范围按账户原币分别展示；报告币 {currency ?? '未读取'}。缺少行情或汇率时保留未知。</p>
@@ -96,14 +96,18 @@ export function AssetOverview({ accounts, currency, assets, netAssets, liabiliti
       {row.issues?.length>0&&<p className="asset-source-gap">来源缺口：{row.issues.join('；')}</p>}
       {onOpenAccount&&<button type="button" className="secondary" aria-label={`查看${row.label}账户与来源`} onClick={()=>onOpenAccount(row.account)}>查看账户与来源</button>}
     </article>)}</div> : <p>所选范围没有账本账户；基金范围另在汇总来源中核对。</p> : <p role="status">尚未取得当前范围的账户读模型，未读取不等于余额为零。</p>}
-  </section></div>{current&&<AssetPositionsPanel key={`positions:${owner}:${revision}:${current.fingerprint}`} current={current} request={request}/>}</>}</div>
-  {analysisOpen&&<AssetVisualizations initialSection={requestedSection} owner={owner} key={`analysis:${owner}:${revision}`} current={current} request={request} onBack={() => showAnalysis(false)} />}</>;
+  </section></div>{current&&<AssetPositionsPanel key={`positions:${owner}:${revision}:${current.fingerprint}`} current={current} request={request}/>}</WorkspaceEntryMenu>}</div>
+  {analysisOpen&&<AssetVisualizations initialSection={requestedSection} resumeReading={restoreAnalysis.current} owner={owner} key={`analysis:${owner}:${revision}`} current={current} request={request} onBack={() => showAnalysis(false)} />}</>;
 }
 
-export function AssetVisualizations({ onBack, current, request,owner,initialSection }: { onBack: () => void; current?:CurrencyReport|null; request?:(r:Record<string,unknown>)=>Promise<LedgerResponse>;owner?:string;initialSection?:typeof analysisSections[number]|null }) {
-  useMobileBack(true, onBack, 100);
+export function AssetVisualizations({ onBack, current, request,owner,initialSection,masked=false,resumeReading=false }: { onBack: () => void; current?:CurrencyReport|null; request?:(r:Record<string,unknown>)=>Promise<LedgerResponse>;owner?:string;initialSection?:typeof analysisSections[number]|null;masked?:boolean;resumeReading?:boolean }) {
+  // The shared analysis owns its detail/share stack and unsaved-draft guard.
+  useMobileBack(!current?.fund_portfolio?.scope.groups.length&&!current?.rows.length, onBack, 100);
   const [selection,setSelection]=useState(()=>({...readAnalysisSelection(owner),...(initialSection?{section:initialSection}:{})}));
   const {section,period}=selection;
+  const priorFingerprint = useRef(current?.fingerprint);
+  const refreshingAnalysis = priorFingerprint.current != null && priorFingerprint.current !== current?.fingerprint;
+  useEffect(() => { priorFingerprint.current = current?.fingerprint; }, [current?.fingerprint]);
   function choose(next:AnalysisSelection){setSelection(next);writeAnalysisSelection(owner,next);}
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -116,7 +120,16 @@ export function AssetVisualizations({ onBack, current, request,owner,initialSect
       else previous.focus({preventScroll:true});
     };
   }, []);
-  return <div className="asset-visual-backdrop"><section ref={ref} className="asset-visual-page workspace-form-layout" role="dialog" aria-modal="true" aria-label="资产分析" onKeyDown={event => {
+  if(current?.fund_portfolio?.scope.groups.length){
+    const groups=current.fund_portfolio.scope.groups;
+    const accounts=[...new Map(groups.map(g=>[g.account,{id:g.account,label:g.label}])).values()];
+    return <div className="asset-visual-backdrop"><section ref={ref} className="asset-visual-page workspace-form-layout" role="dialog" aria-modal="true" aria-label="账户分析"><FundAccountAnalysis key={(owner??'')+current.fingerprint} scope={owner??'fund-ledger'} account={accounts.map(a=>a.id).sort().join(':')} accounts={accounts} ledgerSummary={current} initialTab={initialSection==='风险分析'?'资产情况':initialSection??undefined} resumeReading={resumeReading||refreshingAnalysis} request={request} masked={masked} onBack={onBack}/></section></div>;
+  }
+  if(current?.rows.length){
+    const accounts=current.rows.map(r=>({id:r.account,label:r.label}));
+    return <div className="asset-visual-backdrop"><section ref={ref} className="asset-visual-page workspace-form-layout" role="dialog" aria-modal="true" aria-label="账户分析"><LedgerAccountAnalysis key={(owner??'')+current.fingerprint} scope={owner??'security-ledger'} account={accounts.map(a=>a.id).sort().join(':')} accounts={accounts} ledgerSummary={current} initialTab={initialSection==='风险分析'?'资产情况':initialSection??undefined} resumeReading={resumeReading||refreshingAnalysis} request={request} masked={false} onBack={onBack}/></section></div>;
+  }
+  return <div className="asset-visual-backdrop"><section ref={ref} data-viewport-surface="page" className="asset-visual-page workspace-form-layout" role="dialog" aria-modal="true" aria-label="资产分析" onKeyDown={event => {
     if (event.key === 'Escape') { event.preventDefault(); onBack(); }
     if (event.key !== 'Tab') return;
     const controls = Array.from(ref.current?.querySelectorAll<HTMLElement>('button:not(:disabled), summary, a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]') ?? [])

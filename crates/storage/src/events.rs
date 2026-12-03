@@ -1020,6 +1020,12 @@ fn audit_snapshot(cn: &Connection) -> Result<CashStoreAudit, JournalError> {
                 .1,
         );
     }
+    let classification_installed:bool=cn.query_row("SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE type='table' AND name='asset_classification_evidence')",[],|r|r.get(0))?;
+    if classification_installed{let facts=crate::account_analysis::classification::audit_facts(cn).map_err(|_|JournalError::Corrupt)?;if facts.0>0{fingerprint_item(&mut digest,&facts.1);}}
+    let calendar_installed:bool=cn.query_row("SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE type='table' AND name='fund_calendar_evidence')",[],|r|r.get(0))?;
+    if calendar_installed {let facts=crate::account_analysis::fund_calendar::audit_facts(cn).map_err(|_|JournalError::Corrupt)?;if facts.0>0{fingerprint_item(&mut digest,&facts.1);}}
+    let principal_installed:bool=cn.query_row("SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE type='table' AND name='account_principal_histories')",[],|r|r.get(0))?;
+    if principal_installed {let principal=crate::account_analysis::principal_store::audit_facts(cn).map_err(|_|JournalError::Corrupt)?;if principal.0>0{fingerprint_item(&mut digest,&principal.1);}}
     if fund_nav_installed {
         fingerprint_item(&mut digest, &fund_nav.as_ref().expect("fund nav").1);
     }

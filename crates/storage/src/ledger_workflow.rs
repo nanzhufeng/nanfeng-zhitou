@@ -401,6 +401,14 @@ pub fn financial_migrations() -> Vec<Migration<'static>> {
     schema.push(Migration {version:71,name:"identity encrypted monthly broker schedule",sql:crate::broker_auto::SCHEMA});
     schema.push(Migration {version:72,name:"identity broker screenshot asset records",sql:crate::broker_asset_snapshots::SCHEMA});
     schema.push(Migration {version:73,name:"identity verified broker display cache",sql:crate::broker_months::DISPLAY_SCHEMA});
+    schema.push(Migration {version:74,name:"identity immutable independent official fund NAV observations",sql:crate::fund_nav::SCHEMA});
+    schema.push(Migration {version:75,name:"identity confirmed scope principal histories",sql:crate::account_analysis::principal_store::SCHEMA});
+    schema.push(Migration {version:76,name:"identity immutable explicit fund calendar evidence",sql:crate::account_analysis::fund_calendar::SCHEMA});
+    schema.push(Migration {version:77,name:"identity immutable account asset classifications",sql:crate::account_analysis::classification::SCHEMA});
+    schema.push(Migration {version:78,name:"identity explicit immutable monthly PDF account bindings",sql:crate::broker_activity_sources::SCHEMA});
+    schema.push(Migration {version:79,name:"identity explicit immutable PortfolioAnalyst daily sources",sql:crate::broker_daily_sources::SCHEMA});
+    schema.push(Migration {version:80,name:"identity explicit immutable multiday Flex evidence",sql:crate::broker_flex_daily_sources::SCHEMA});
+    schema.push(Migration {version:81,name:"identity append-only research question revisions",sql:crate::research::questions::REVISION_SCHEMA});
     schema
 }
 

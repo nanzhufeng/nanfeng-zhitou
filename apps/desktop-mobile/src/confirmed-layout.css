@@ -18,7 +18,7 @@ body .investment-workspace.workspace-product {
 }
 body .workspace-product .investment-sidebar { display:none; }
 body .workspace-product .investment-main { height:100%; width:100%; overflow-anchor:none; scrollbar-gutter:stable; background:#f7f7f7; padding:0 0 108px; box-sizing:border-box; }
-body .workspace-product .investment-topbar {
+body .workspace-product .investment-topbar:not([data-topbar-kind]) {
   display:grid; grid-template-columns:36px minmax(100px,1fr) minmax(230px,38%) minmax(0,1fr) 36px;
   align-items:center; gap:10px; min-height:64px; height:64px;
   padding:12px var(--canvas-gap); background:#f7f7f7; border:0; box-sizing:border-box;
@@ -104,7 +104,7 @@ body .workspace-product .mobile-bottom-nav {
 }
 body .workspace-product .mobile-bottom-nav button { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:4px; padding:5px; min-height:46px; border:0; border-radius:999px; background:transparent; color:#242424; font-size:11px; font-weight:400; }
 body .workspace-product .mobile-bottom-nav button .workspace-icon { width:21px; height:21px; }
-body .workspace-product .mobile-bottom-nav button[aria-current=page] { color:var(--ui-accent,#d55b1c); background:#e7e7e7; }
+body .workspace-product .mobile-bottom-nav button[aria-current=page] { color:var(--skin-accent,var(--ui-accent,#d55b1c)); background:#e7e7e7; }
 body .workspace-product .settings-page { padding:0 var(--canvas-gap) 24px; }
 body .workspace-product[data-page=settings] .investment-topbar { display:none; }
 body .workspace-product[data-page=settings] .mobile-bottom-nav { display:none; }
@@ -160,7 +160,7 @@ body .workspace-product .indicator-summary-grid { gap:24px; }
 body .workspace-product .capsule-tabs button { font-weight:400; }
 @media(max-width:600px) {
   body .investment-workspace.workspace-product { --page-title-size:18px; }
-  body .workspace-product .investment-topbar { grid-template-columns:34px minmax(0,1fr) 34px 34px; gap:8px; height:64px; }
+  body .workspace-product .investment-topbar:not([data-topbar-kind]) { grid-template-columns:34px minmax(0,1fr) 34px 34px; gap:8px; height:64px; }
   body .workspace-product .mobile-brand strong { font-size:18px; }
   body .workspace-product .mobile-search-toggle { display:grid; place-items:center; grid-column:3; min-width:34px; width:34px; min-height:34px; padding:5px; border:0; border-radius:50%; background:transparent; color:#242424; }
   body .workspace-product .topbar-meta { grid-column:4; }

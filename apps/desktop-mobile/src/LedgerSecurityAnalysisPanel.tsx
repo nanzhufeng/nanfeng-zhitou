@@ -1,0 +1,23 @@
+import {useEffect,useRef,useState} from 'react';
+import type {CurrencyReport} from './CurrencySummaryPanel';
+import {analysisStart,type AnalysisPeriod} from './assetAnalysisRead';
+import type {SecurityProfit,FundAnalysis} from './accountAnalysis';
+import {assetMoney} from './assetMoney';
+export type LedgerSecurityValuation={account:string;catalog:string;instrument:string;symbol:string;name:string;currency:string;quantity:string|null;book_cost:string|null;value:string|null;realized:string|null;unrealized:string|null;source:string;issues:string[]};
+export type LedgerSecurityReport=Omit<FundAnalysis,'version'> & {version:'ledger-security-analysis-v1';accounts:string[];from_ms:number;to_ms:number;rows:SecurityProfit[];history:{at_ms:number;summary_fingerprint:string;positions:LedgerSecurityValuation[]}[];issues:string[]};
+export function LedgerSecurityAnalysisPanel({current,request,period,section}:{current:CurrencyReport;request:(r:Record<string,unknown>)=>Promise<unknown>;period:AnalysisPeriod;section:string}){
+ const [result,setResult]=useState<{key:string;value:LedgerSecurityReport}|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[revision,setRevision]=useState(0),[selected,setSelected]=useState<number|null>(null);
+ const accounts=current.rows.map(r=>r.account).sort(),offset=current.query.market_offset*60000,to=new Date(current.query.at_ms+offset).toISOString().slice(0,10),from=period==='全部'?null:new Date(analysisStart(period,current.query.at_ms+offset)).toISOString().slice(0,10);
+ const key=JSON.stringify([current.fingerprint,accounts,from,to]);const read=useRef(request);read.current=request;const value=result?.key===key?result.value:null;
+ useEffect(()=>{let active=true;setBusy(true);setError('');void read.current({action:'ledger_security_account_analysis',summary:current,accounts,from_date:from,to_date:to}).then(reply=>{if(!active)return;const v=(reply as {ledger_security_account_analysis?:LedgerSecurityReport})?.ledger_security_account_analysis;if(v?.version!=='ledger-security-analysis-v1'||JSON.stringify([...v.accounts].sort())!==JSON.stringify(accounts)||!Array.isArray(v.history)||v.history.some(p=>p.positions.some(r=>!accounts.includes(r.account))))throw Error('证券分析范围不一致');setResult({key,value:v});setSelected(null)}).catch(()=>{if(active)setError('证券历史读取失败，请核对原估值来源后重试。')}).finally(()=>{if(active)setBusy(false)});return()=>{active=false}},[key,revision]);
+ const point=value?.history.find(p=>p.at_ms===selected)??value?.history.at(-1),date=(at:number)=>new Date(at+offset).toISOString().slice(0,10),show=(v:string|null|undefined)=>v==null?'—':assetMoney(v);
+ return <section className="analysis-card" aria-label="正式证券历史分析" aria-busy={busy}><h3>{section==='个股盈亏'?'证券净收益与原始记录':'证券持仓与历史估值'}</h3>{error&&<p role="alert">{error}</p>}{error&&<button type="button" onClick={()=>setRevision(v=>v+1)}>重试</button>}{value&&<>
+ {section==='个股盈亏'?value.rows.map(row=><details key={row.conid}><summary>{row.name} · {row.symbol}{row.closed?' · 已清仓':''}</summary><dl><div><dt>已实现价差</dt><dd>{show(row.realized)} {row.currency}</dd></div><div><dt>未实现价差变化</dt><dd>{show(row.unrealized_change)} {row.currency}</dd></div><div><dt>费用／税款</dt><dd>{show(row.fees)}／{show(row.taxes)} {row.currency}</dd></div><div><dt>期间净收益</dt><dd>{show(row.profit)} {row.currency}</dd></div></dl>{row.issues.map((i,n)=><p key={n}>{i.startsWith('security_')?'对应日期的证券或价格来源尚未完整，请核对原记录。':i}</p>)}<details><summary>交易来源</summary>{row.records.map((r,n)=><p key={n}>{String(r.source.date_time_text??'')} · {String(r.source.side??'')} · {String(r.source.quantity??'')} · {String(r.source.price??'')}</p>)}</details></details>):<><label>来源日期<select aria-label="正式证券历史日期" value={point?.at_ms??''} onChange={e=>setSelected(Number(e.target.value))}>{value.history.map(p=><option key={p.at_ms} value={p.at_ms}>{date(p.at_ms)}</option>)}</select></label>{point?.positions.map(row=><article className="analysis-allocation-row" key={row.account+row.catalog+row.instrument}><div><strong>{row.name} · {row.symbol}</strong><span>{show(row.value)} <small>{row.currency}</small></span></div><dl><div><dt>数量</dt><dd>{row.quantity??'—'}</dd></div><div><dt>持仓成本</dt><dd>{show(row.book_cost)}</dd></div></dl>{row.issues.map((i,n)=><p key={n}>{i}</p>)}</article>)}</>}
+ {!value.rows.length&&<p>所选范围尚无证券交易来源。</p>}{value.issues.map((i,n)=><p key={n}>{i}</p>)}
+ </>}</section>
+}
+
+export function LedgerSecurityHistoryDisclosure(props:Parameters<typeof LedgerSecurityAnalysisPanel>[0]){
+ const [expanded,setExpanded]=useState(false);
+ return <details onToggle={e=>setExpanded(e.currentTarget.open)}><summary>证券持仓与历史估值</summary>{expanded&&<LedgerSecurityAnalysisPanel {...props}/>}</details>;
+}

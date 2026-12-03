@@ -7,3 +7,45 @@
 /* Anchor filters below the separate refresh row. */
 .fund-snapshot-refresh + .confirmed-fund-holdings {position:relative;}
 .fund-snapshot-refresh + .confirmed-fund-holdings > .confirmed-fund-platform-tools {top:0;right:0;}
+
+/* A snapshot is a vertical workflow. Only fields within one semantic group share columns. */
+body .workspace-product .fund-snapshot-import {--form-control-radius:999px;min-width:0;}
+body .workspace-product .fund-snapshot-import > .fund-snapshot-fields {display:flex;flex-direction:column;gap:20px;padding:0;border:0;margin:16px 0;min-width:0;}
+body .workspace-product .fund-snapshot-import .fund-calibration-row {display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:18px;min-width:0;margin:0;background:#f8f8f8;border-radius:18px;}
+body .workspace-product .fund-snapshot-import .fund-calibration-row > :is(h3,dl,.workspace-form-actions) {grid-column:1/-1;}
+body .workspace-product .fund-snapshot-import .fund-calibration-row h3 {margin:0;font-size:15px;line-height:24px;overflow-wrap:anywhere;}
+body .workspace-product .fund-snapshot-import .fund-calibration-row dl {display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin:0;}
+body .workspace-product .fund-snapshot-import .fund-calibration-row dt {color:#737373;font-size:13px;}
+body .workspace-product .fund-snapshot-import .fund-calibration-row dd {margin:4px 0 0;font-size:16px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+body .workspace-product .fund-snapshot-import .fund-calibration-preview {min-width:0;}
+body .workspace-product .fund-snapshot-import figure {margin:12px 0;overflow-wrap:anywhere;}
+body .workspace-product .fund-snapshot-import .workspace-page-heading {margin-top:0;}
+@media(min-width:601px){
+ body .workspace-product .fund-snapshot-import .fund-calibration-row {grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;padding:20px;}
+ body .workspace-product .fund-snapshot-import .fund-calibration-row dl {grid-template-columns:repeat(3,minmax(0,1fr));}
+}
+
+body .workspace-product .principal-history-fields {display:block;}
+body .workspace-product .principal-history-fields > :is(label,p,button) {margin-top:12px;}
+body .workspace-product .principal-history-fields label {display:grid;gap:6px;}
+body .workspace-product .principal-history-fields label:has(input[type="checkbox"]) {display:flex;align-items:center;}
+body .workspace-product .principal-flow-row {display:grid;gap:12px;margin-top:16px;}
+
+.scope-principal-form fieldset {border:0;padding:0;margin:0;}
+
+.scope-principal-form fieldset {display:grid;gap:14px;min-width:0;}
+.scope-principal-form fieldset>label {display:grid;gap:7px;}
+.scope-principal-form fieldset>label:has(input[type="checkbox"]) {display:flex;align-items:flex-start;gap:9px;}
+.scope-principal-form :is(input:not([type="checkbox"]),select) {width:100%;min-width:0;box-sizing:border-box;border-radius:999px;}
+.scope-principal-form button {justify-self:start;border-radius:999px;}
+.scope-principal-history {display:grid;gap:12px;min-width:0;}
+.scope-principal-history details {padding:12px 0;overflow-wrap:anywhere;}
+.scope-principal-history dl>div {display:flex;justify-content:space-between;gap:12px;}
+.scope-principal-history dd {margin:0;}
+/* Principal source review stays within the existing low-frequency scope surface. */
+body .workspace-product details.scope-principal-form,
+body .workspace-product .scope-principal-form .scope-principal-history details {border:0;box-shadow:none;background:transparent;}
+body .workspace-product .scope-principal-form button {border-radius:999px!important;min-height:40px;padding:9px 17px;border:0;}
+body .workspace-product .scope-principal-form :is(input:not([type="checkbox"]),select) {border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:999px;min-height:42px;padding:9px 14px;background:var(--ui-surface,#fff);color:inherit;}
+body .workspace-product .scope-principal-form :is(button,input,select,summary):focus-visible {outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--ui-accent,#287a68) 12%,transparent);}
+body .workspace-product[data-skin=dark] .scope-principal-form :is(input:not([type="checkbox"]),select) {background:#333;color:#eee;}

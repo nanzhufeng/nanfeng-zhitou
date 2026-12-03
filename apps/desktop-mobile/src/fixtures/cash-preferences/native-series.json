@@ -1,0 +1,78 @@
+{
+  "source": ".runtime/account-analysis-implementation-20261105/thread79/native-restarted.json",
+  "sha256": "4d19f9f8d8dfc1836c7f063d0b365e5319b075838bf0300678132f6bf15a68cd",
+  "snapshots": [
+    {
+      "amount_scale": "units",
+      "cash_capex": null,
+      "diluted_shares": "19235000000",
+      "document_sha256": "675c196cb509bf29d77a84572f06652d2710f70220ec1d0300e4f15d53012c53",
+      "id": "7d7bb1e8f5adda88353e60f53abc9dd6",
+      "net_income": "103592000000",
+      "observed_ms": 1793990443076,
+      "operating": "76213000000",
+      "period": {
+        "end": "2026-03-31",
+        "fiscal_year": "期末2026-03-31",
+        "kind": "annual",
+        "start": "2025-04-01"
+      },
+      "published_ms": 1779278195000,
+      "quality": "available",
+      "recorded_ms": 1793990443236,
+      "revenue": "1023670000000",
+      "series": {
+        "accounting_basis": "US GAAP consolidated",
+        "currency": "CNY",
+        "fiscal_definition": "reported annual interval; March year end",
+        "income_comparable": false,
+        "provider": "SEC EDGAR · CIK0001577552",
+        "scope": {
+          "catalog": "afa61b732a54524506a1608696e78b88",
+          "entity": "14ca537b755086587dbaed89b29d9ec8",
+          "owner": "22052773bd7b9169fbf5ec331a3555f2"
+        },
+        "share_basis": "reported diluted weighted-average ordinary shares; HK09988 ordinary listing; no ADS or FX conversion"
+      },
+      "share_compensation": null,
+      "share_scale": "units",
+      "source_record": "cec4983d86299793eddd0a16cbdc980b"
+    },
+    {
+      "amount_scale": "units",
+      "cash_capex": "67678000000",
+      "diluted_shares": "19324000000",
+      "document_sha256": "e12a8508845c899f18b2049246470c5da2515fe8212fa16c9a449392e2cfabba",
+      "id": "5c5df20f391821cba41f226584dde1ca",
+      "net_income": "10444000000",
+      "observed_ms": 1794017515742,
+      "operating": "22945000000",
+      "period": {
+        "end": "2026-06-30",
+        "fiscal_year": "FY2027 Q1",
+        "kind": "independent_quarter",
+        "start": "2026-04-01"
+      },
+      "published_ms": 1787241600000,
+      "quality": "available",
+      "recorded_ms": 1794017542457,
+      "revenue": "268953000000",
+      "series": {
+        "accounting_basis": "US GAAP unaudited consolidated",
+        "currency": "CNY",
+        "fiscal_definition": "April 1–March 31; independent April–June quarter",
+        "income_comparable": true,
+        "provider": "Alibaba Group official quarterly PDF",
+        "scope": {
+          "catalog": "afa61b732a54524506a1608696e78b88",
+          "entity": "14ca537b755086587dbaed89b29d9ec8",
+          "owner": "22052773bd7b9169fbf5ec331a3555f2"
+        },
+        "share_basis": "diluted weighted-average ordinary shares; HK09988; 8 ordinary per ADS; no conversion"
+      },
+      "share_compensation": null,
+      "share_scale": "units",
+      "source_record": "537d3be486528294182ade414e1ae7b0"
+    }
+  ]
+}

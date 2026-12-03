@@ -17,7 +17,7 @@ test('fund drafts aggregate independently, survive hidden pages, guard profile r
  const c=document.createElement('div');document.body.append(c);const root=createRoot(c),states=new Map();let writes=0;
  const register=(id,state)=>{if(state)states.set(id,state);else states.delete(id)};
  const dirty=()=>[...states.values()].some(s=>s.dirty);
- const request=async o=>{if(o.action==='fund_view')return {fund_view:emptyFund};if(o.action==='fund_orders_view')return {fund_orders_view:{rows:[],facts:[]}};writes++;throw new Error('unexpected request '+o.action)};
+ const request=async o=>{if(o.action==='fund_view')return {fund_view:emptyFund};if(o.action==='fund_orders_view')return {fund_orders_view:{at_ms:1767657600000,rows:[],facts:[]}};writes++;throw new Error('unexpected request '+o.action)};
  const forms=['FundPanel','FundOpeningPanel','FundOrderPanel','FundSettlementPanel','FundOverlapPanel'];
  const render=active=>act(async()=>root.render(h(modules.JournalDraftState.JournalDraftContext.Provider,{value:register},h(modules.WorkspacePanel.WorkspacePanel,{active},...forms.map(name=>h(modules[name][name],{key:name,readonly:false,request,accounts:[],securities:[]}))))));
  try{
@@ -38,7 +38,7 @@ test('order recovery rejects conflicting candidate id, accepts reordered object 
  const request=async o=>{
   if(o.action==='fund_view')return {fund_view:{...emptyFund,files:[source]}};
   if(o.action==='fund_order_prepare'){prepared={id:'candidate',prepared_ms:100,draft:o.draft,order:{id:'order',currency:'CNY',source_fingerprint:'fp'},anchor:{statement:{id:'statement',profile_id:'profile'}}};return {fund_order_preview:{kind:'candidate',value:prepared}}}
-  if(o.action==='fund_orders_view'){const candidate=prepared&&{...prepared,draft:wrong?{...prepared.draft,reason:'wrong'}:Object.fromEntries(Object.entries(prepared.draft).reverse())};return {fund_orders_view:{rows:stored?[{candidate,confirmation:null,lifecycle:{state:'pending'},projection:{state:'unknown'},reconciliation:{result:{unknown:{reason:'projection_not_ready'}}}}]:[],facts:[]}}}
+  if(o.action==='fund_orders_view'){const candidate=prepared&&{...prepared,draft:wrong?{...prepared.draft,reason:'wrong'}:Object.fromEntries(Object.entries(prepared.draft).reverse())};return {fund_orders_view:{at_ms:1767657600000,rows:stored?[{candidate,confirmation:null,lifecycle:{state:'pending'},projection:{state:'unknown'},reconciliation:{result:{unknown:{reason:'projection_not_ready'}}}}]:[],facts:[]}}}
   if(o.action==='fund_order_finish'){writes++;stored=true;throw new Error('lost order response')}
   throw new Error('unexpected '+o.action);
  };
@@ -107,9 +107,9 @@ test('opening candidate uses exact readback and final confirmation clears only i
  const confirmation={id:'confirmation-1',prepared_ms:130,file:{id:'confirmation-file',order_id:candidate.id,raw_sha256:'b'.repeat(64),wire:{shares:'10',value:'20',nav:'2',confirmation_ms:100,nav_ms:90,disclosure_ms:110},issues:[],raw:[]},projection:{state:'ready',projection:{confirmed_shares:'10',book_cost:'20'}}};
  const request=async o=>{
   if(o.action==='fund_view')return {fund_view:fund};
-  if(o.action==='fund_orders_view')return {fund_orders_view:{rows:candidateSaved?[{candidate:wrong?{...candidate,draft:{...candidate.draft,amount:'999'}}:candidate,confirmation:confirmationSaved?confirmation:null,lifecycle:{state:'pending'},projection:{state:'unknown'}}]:[],facts:[]}};
+  if(o.action==='fund_orders_view')return {fund_orders_view:{at_ms:1767657600000,rows:candidateSaved?[{candidate:wrong?{...candidate,draft:{...candidate.draft,amount:'999'}}:candidate,confirmation:confirmationSaved?confirmation:null,lifecycle:{state:'pending'},projection:{state:'unknown'}}]:[],facts:[]}};
   if(o.action==='fund_order_prepare')return {fund_order_preview:{kind:'candidate',value:candidate}};
-  if(o.action==='fund_order_finish'){writes++;if(o.token===candidate.id){candidateSaved=true;throw new Error('lost candidate response')}confirmationSaved=true;return {fund_orders_view:{rows:[],facts:[]}}}
+  if(o.action==='fund_order_finish'){writes++;if(o.token===candidate.id){candidateSaved=true;throw new Error('lost candidate response')}confirmationSaved=true;return {fund_orders_view:{at_ms:1767657600000,rows:[],facts:[]}}}
   if(o.action==='fund_confirmation_archive')return {fund_confirmation_file:confirmation.file};
   if(o.action==='fund_confirmation_prepare')return {fund_order_preview:{kind:'confirmation',value:confirmation}};
   throw new Error('unexpected '+o.action);

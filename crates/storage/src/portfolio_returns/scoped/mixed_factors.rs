@@ -27,7 +27,7 @@ pub(super) fn validate_coverage(db:&EncryptedDatabase,owner:&str, report:&Report
     if c.owner!=owner || c.scope_id!=scope.scope.id || c.source_fingerprint!=report.sources.fingerprint
         || c.from_ms!=q.from_ms || c.to_ms!=q.summary.at_ms || c.known_ms!=q.summary.known_ms
         || c.declared_ms<q.summary.known_ms || c.declared_ms>now || !c.complete_period_declared
-        || c.source_refs!=if q.summary.valuation_policy==summary::ValuationPolicy::FundEntitlementsV4{independent_refs(db,owner,report)?}else{coverage_refs(report)} || c.evidence.trim().is_empty() || c.evidence.len()>2048 {
+        || c.source_refs!=if q.summary.valuation_policy.fund_entitlements(){independent_refs(db,owner,report)?}else{coverage_refs(report)} || c.evidence.trim().is_empty() || c.evidence.len()>2048 {
         return Err("mixed_period_coverage_invalid".into());
     }
     Ok(())
@@ -139,7 +139,7 @@ fn calculate_parts(db:&EncryptedDatabase,f:&Frozen,fund_expected:Option<D>)->m::
             attach_capital(db,f,&receipts,&mut items,false)?;
         }
         if capital_general {attach_capital(db,f,&receipts,&mut items,true)?;}
-        if q.summary.valuation_policy==summary::ValuationPolicy::FundEntitlementsV4{attach_independent(db,f,&facts,&mut items)?;}else{attach_reinvestment(db,f,&facts,&mut items)?;}
+        if q.summary.valuation_policy.fund_entitlements(){attach_independent(db,f,&facts,&mut items)?;}else{attach_reinvestment(db,f,&facts,&mut items)?;}
         Ok(items)
     };
     let issue=match collect(){Ok(items)=>{if items.iter().filter_map(|i|i.distribution.as_ref()).flat_map(|i|&i.originals).any(|p|p.publication.cost_events.is_some()){result.version="frozen-fund-cash-factors-v7".into();}else if items.iter().any(|i|i.distribution.is_some()){result.version="frozen-fund-cash-factors-v6".into();}else if items.iter().flat_map(|i|&i.reinvestment_legs).any(|l|l.reinvestment_at_ms.is_some()){result.version="frozen-fund-cash-factors-v5".into();}else if items.iter().flat_map(|i|&i.reinvestment_legs).any(|l|l.fee!="0".parse::<D>().unwrap() || l.tax!="0".parse::<D>().unwrap()){result.version="frozen-fund-cash-factors-v4".into();}else if items.iter().any(|i|!i.reinvestment_legs.is_empty()){result.version="frozen-fund-cash-factors-v3".into();}else if items.iter().any(|i|!i.capital_legs.is_empty()){result.version="frozen-fund-cash-factors-v2".into();}result.items=items;None},Err(e)=>Some(e)};

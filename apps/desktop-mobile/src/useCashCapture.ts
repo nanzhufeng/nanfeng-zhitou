@@ -1,3 +1,4 @@
+import {readOrdinaryOverview} from './ordinaryOverviewTransport';
 import {useEffect,useRef,useState} from 'react';
 import {invoke} from '@tauri-apps/api/core';
 import type {OrdinarySecurity} from './ordinaryWatchlistStore';
@@ -34,7 +35,7 @@ export function useCashCapture(namespace:string,entry:OrdinarySecurity,data:Ordi
  }
  async function lookup(){if(value.stage!=='unknown'||!value.draft||!begin())return;try{
   const checkedDraft=await buildCashCapture(data,value.fields,Date.now(),false);if(checkedDraft.id!==value.draft.id)throw Error();
-  const response=await invoke('ordinary_security_overview',{request:{namespace,security:ordinarySecurityDeclaration(entry)}}),checked=checkedOrdinaryOverview(namespace,entry,response);if(!checked.cash)throw Error();const point=checked.cash.snapshots.find(p=>p.id===value.draft!.id);
+  const response=await readOrdinaryOverview({request:{namespace,security:ordinarySecurityDeclaration(entry)}}),checked=checkedOrdinaryOverview(namespace,entry,response);if(!checked.cash)throw Error();const point=checked.cash.snapshots.find(p=>p.id===value.draft!.id);
   if(!point){commit({...value,message:'尚未读到同一记录，可重试已确认的原内容。'});return;}
   if(!sameCashCapture(point,value.draft))throw Error();commit({...value,stage:'saved',message:'已读回并核对同一条财报快照。'});if(alive.current&&current.current.key===key)onSaved();
  }catch{commit({...value,message:'结果仍无法核对，原确认内容保留。'});}finally{end();}}

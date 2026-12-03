@@ -1,9 +1,10 @@
+import {validateTermCorrectionReceipt} from './termCorrectionReceipt';
 import {WorkspaceDateTimeField} from './WorkspaceDateTimeField';
 import {WorkspaceFormSection} from "./WorkspaceFormSection";
 import {WorkspaceFormActions} from "./WorkspaceFormActions";
 import {WorkspaceRecordFields} from "./WorkspaceRecordFields";
 import "./term-deposit-layout.css";
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import type {Account,LedgerResponse,Snapshot} from "./Ledger";
 import {utcInputMillis} from "./reportingUtc";
 
@@ -79,7 +80,7 @@ export function DepositReconciliationCard({row,currency,targeted=false}:{row:Dep
   </article>;
 }
 
-export function TermDepositPanel({account,readonly,active,request,onDraftChange,onRecoveryDraftChange,restoreRecoveryDraft,onRecoveryDraftRestored,target}:{account:Account;readonly:boolean;active?:boolean;request:(value:Record<string,unknown>)=>Promise<LedgerResponse>;onDraftChange?:(dirty:boolean)=>void;onRecoveryDraftChange?:(draft:TermRecoveryDraft|null)=>void;restoreRecoveryDraft?:TermRecoveryDraft|null;onRecoveryDraftRestored?:(restored:boolean)=>void;target?:{accountId:string;id:string;revision:number}|null}){
+export function TermDepositPanel({account,readonly,active,request,onProtectionChange,onDraftChange,onRecoveryDraftChange,restoreRecoveryDraft,onRecoveryDraftRestored,target}:{account:Account;readonly:boolean;active?:boolean;request:(value:Record<string,unknown>,validateResponse?:(value:LedgerResponse)=>void)=>Promise<LedgerResponse>;onProtectionChange?:(value:boolean)=>void;onDraftChange?:(dirty:boolean)=>void;onRecoveryDraftChange?:(draft:TermRecoveryDraft|null)=>void;restoreRecoveryDraft?:TermRecoveryDraft|null;onRecoveryDraftRestored?:(restored:boolean)=>void;target?:{accountId:string;id:string;revision:number}|null}){
   const [rows,setRows]=useState<DepositView[]>([]),[snapshot,setSnapshot]=useState<Snapshot|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState("");
   const [funding,setFunding]=useState(""),[maturity,setMaturity]=useState(""),[openEvidence,setOpenEvidence]=useState(""),[openConfirmed,setOpenConfirmed]=useState(false);
   const [deposit,setDeposit]=useState(""),[receipt,setReceipt]=useState(""),[kind,setKind]=useState<"matured"|"early_withdrawal">("matured");
@@ -93,6 +94,11 @@ export function TermDepositPanel({account,readonly,active,request,onDraftChange,
   const [settledReceiptFile,setSettledReceiptFile]=useState(""),[settledReceiptLine,setSettledReceiptLine]=useState(""),[settledReceiptOffset,setSettledReceiptOffset]=useState("0"),[settledReceiptMapping,setSettledReceiptMapping]=useState("");
   const [importSettledFundingOrder,setImportSettledFundingOrder]=useState("1"),[importSettledReceiptOrder,setImportSettledReceiptOrder]=useState("1");
   const [interest,setInterest]=useState("0"),[tax,setTax]=useState("0"),[penalty,setPenalty]=useState("0"),[settleEvidence,setSettleEvidence]=useState(""),[settleConfirmed,setSettleConfirmed]=useState(false);
+  // Native prepares in other workflows discard these correction tokens.
+  // Keep the original owner while confirmation is in flight or uncertain.
+  const mutatingRequest=useRef(false);
+  useLayoutEffect(()=>()=>onProtectionChange?.(false),[]);
+  useLayoutEffect(()=>{onProtectionChange?.(busy&&mutatingRequest.current||Boolean(fundingPreview||importPreview||settledPreview||importSettledPreview))});
   const restorationHandled=useRef(false);
   const reportedDraft=useRef<TermRecoveryDraft|null>(null);
   const draftDirty=Boolean(funding||maturity||openEvidence||openConfirmed||deposit||receipt||kind!=="matured"||interest!=="0"||tax!=="0"||penalty!=="0"||settleEvidence||settleConfirmed||revisionDeposit||revisionMaturity||revisionEvidence||revisionConfirmed||allocationDeposit||allocationInterest||allocationTax||allocationPenalty||allocationEvidence||allocationConfirmed||fundingDeposit||correctedPrincipal||correctedOpened||correctionEvidence||fundingPreview||importedDeposit||importFile||importLine||importOpened||importMapping||importEvidence||importPreview||settledDeposit||settledPrincipal||settledOpened||settledClosed||settledEvidence||settledPreview||importSettledDeposit||importSettledPreview);
@@ -162,9 +168,27 @@ export function TermDepositPanel({account,readonly,active,request,onDraftChange,
   },[restoreRecoveryDraft,snapshot,rows,readonly,account.id,account.currency,onRecoveryDraftRestored]);
   async function call(operation:Record<string,unknown>){
     if(busy)return;
+    const previewOwner=fundingPreview?'term_deposit_funding':importPreview?'term_deposit_imported_funding':settledPreview?'term_deposit_settlement_correction':importSettledPreview?'term_deposit_imported_settlement_correction':null;
+    if(previewOwner&&operation.action!=='term_deposit_read'&&operation.action!==previewOwner+'_confirm'&&operation.action!==previewOwner+'_cancel'){
+      setError('请先完成或取消当前定存更正预览；确认结果未确定时请按原令牌核对回执。');
+      return;
+    }
+    mutatingRequest.current=operation.action!=="term_deposit_read";
+    if(mutatingRequest.current)onProtectionChange?.(true);
     setBusy(true);setError("");
     try{
-      const result=await request(operation) as Response;
+      const validateResponse=(response:LedgerResponse)=>{
+      const result=response as Response;
+      // Confirmations must prove the original immutable correction before any
+      // returned rows are applied or the protected preview can be released.
+      const correction=operation.action==='term_deposit_funding_confirm'&&fundingPreview?{preview:fundingPreview,receipt:result.term_funding_confirmation,history:'funding_revisions' as const}:
+        operation.action==='term_deposit_imported_funding_confirm'&&importPreview?{preview:importPreview,receipt:result.term_imported_funding_confirmation,history:'funding_revisions' as const}:
+        operation.action==='term_deposit_settlement_correction_confirm'&&settledPreview?{preview:settledPreview,receipt:result.term_settlement_correction_confirmation,history:'settled_cash_corrections' as const}:
+        operation.action==='term_deposit_imported_settlement_correction_confirm'&&importSettledPreview?{preview:importSettledPreview,receipt:result.term_imported_settlement_correction_confirmation,history:'settled_cash_corrections' as const}:null;
+      if(correction)validateTermCorrectionReceipt(correction.preview,correction.receipt,result.term_deposits,result.snapshot,correction.history);
+      };
+      const result=await request(operation,validateResponse) as Response;
+      validateResponse(result);
       if(operation.action==="term_deposit_read"&&reportedDraft.current){
         const draft=reportedDraft.current;
         const currentCash=activeCash(result.snapshot??null);

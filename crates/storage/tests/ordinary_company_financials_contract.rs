@@ -42,3 +42,61 @@ fn supplement_backup_roundtrip_keeps_original_cash_and_readonly_authority(){
  let raw=std::fs::read(package.package_path).unwrap();let json:serde_json::Value=serde_json::from_slice(&raw).unwrap();assert_eq!(json["body"]["version"],6);let target=temp.path().join("restored");let(pending,preview)=ordinary_backup::prepare(&target,"guest",&raw,NOW+3).unwrap();let workspace=pending.confirm(&preview.token,"guest").unwrap();let(_,restored)=ordinary_backup::open(&target,"guest",&workspace.id,NOW+4).unwrap();
  let mut read=Store::open_readonly(&restored,"guest",&security()).unwrap();assert_eq!(read.cash_snapshots().unwrap(),vec![p]);assert_eq!(read.financial_supplements().unwrap(),vec![saved]);assert!(read.capture_financial_supplement(&d,true,NOW+5).is_err());assert_eq!(hash(&root),before);
 }
+
+fn check_overview_matches_independent_reads(read:&mut Store,now:i64) {
+ use nanfeng_storage::{identity_research,identity_valuation};
+ let expected_research=read.view(&identity_research::Selection{catalog:read.scope.catalog.clone(),entity:read.scope.entity.clone(),thesis_id:"0".repeat(32),branch:"main".into()},now);
+ let expected_valuation=read.valuation_view(&identity_valuation::Selection{catalog:read.scope.catalog.clone(),entity:read.scope.entity.clone()},now);
+ let expected_cash=read.cash_snapshots();let expected_estimates=read.estimate_snapshots();let expected_financial=read.financial_supplements();
+ let actual=read.read_overview(now).unwrap();
+ assert_eq!(serde_json::to_value(actual.research).unwrap(),serde_json::to_value(expected_research).unwrap());
+ assert_eq!(serde_json::to_value(actual.valuation).unwrap(),serde_json::to_value(expected_valuation).unwrap());
+ assert_eq!(actual.cash,expected_cash);assert_eq!(actual.estimates,expected_estimates);assert_eq!(actual.financial,expected_financial);
+}
+
+#[test]
+fn overview_snapshot_keeps_full_results_and_refreshes_after_later_revision() {
+ let t=tempfile::tempdir().unwrap();let(mut writer,parent)=populated(t.path());let first=draft(&writer,&parent);
+ writer.capture_financial_supplement(&first,true,NOW+1).unwrap();
+ assert!(writer.read_overview(NOW+1).is_err());
+ let mut read=Store::open_readonly(t.path(),"guest",&security()).unwrap();let before=hash(t.path());
+ check_overview_matches_independent_reads(&mut read,NOW+2);
+ let original=read.read_overview(NOW+2).unwrap();assert_eq!(original.cash.unwrap(),vec![parent]);
+ assert_eq!(original.financial.unwrap()[0].draft.values[&FinancialField::DilutedEps].to_string(),"1.2");assert_eq!(hash(t.path()),before);
+ let mut correction=first.clone();correction.previous_id=Some(first.id.clone());correction.values.insert(FinancialField::DilutedEps,"1.15".parse().unwrap());correction.id=supplement_id(&correction).unwrap();
+ writer.capture_financial_supplement(&correction,true,NOW+3).unwrap();let after=hash(t.path());
+ let fresh=read.read_overview(NOW+4).unwrap();assert_eq!(fresh.financial.as_ref().unwrap().len(),2);assert_eq!(fresh.financial.unwrap()[1].draft,correction);
+ check_overview_matches_independent_reads(&mut read,NOW+4);assert_eq!(hash(t.path()),after);
+ assert!(Store::open_readonly(t.path(),"another-owner",&security()).is_err());
+}
+
+fn corrupt_payload(root:&std::path::Path,table:&str,trigger_name:&str,column:&str) {
+ let p=std::fs::read_dir(root).unwrap().next().unwrap().unwrap().path();let cn=rusqlite::Connection::open(p).unwrap();
+ let trigger:String=cn.query_row("SELECT sql FROM sqlite_schema WHERE name=?1",[trigger_name],|r|r.get(0)).unwrap();
+ cn.execute_batch(&format!("DROP TRIGGER {trigger_name};UPDATE {table} SET {column}=x'7b7d';")).unwrap();cn.execute_batch(&trigger).unwrap();
+}
+
+#[test]
+fn overview_bad_cash_does_not_hide_valid_research_and_never_reuses_previous_cash() {
+ let t=tempfile::tempdir().unwrap();let(mut writer,parent)=populated(t.path());writer.capture_financial_supplement(&draft(&writer,&parent),true,NOW+1).unwrap();drop(writer);
+ let mut read=Store::open_readonly(t.path(),"guest",&security()).unwrap();assert_eq!(read.read_overview(NOW+2).unwrap().cash.unwrap().len(),1);
+ corrupt_payload(t.path(),"ordinary_cash_snapshots","ordinary_cash_no_update","snapshot_json");let before=hash(t.path());
+ let bad=read.read_overview(NOW+3).unwrap();assert!(bad.research.is_ok());assert!(bad.valuation.is_ok());assert!(bad.cash.is_err());assert!(bad.financial.is_err());
+ check_overview_matches_independent_reads(&mut read,NOW+3);assert_eq!(hash(t.path()),before);
+}
+
+#[test]
+fn overview_rechecks_original_bytes_and_preserves_absent_estimate_result() {
+ let t=tempfile::tempdir().unwrap();let(mut writer,parent)=populated(t.path());writer.capture_financial_supplement(&draft(&writer,&parent),true,NOW+1).unwrap();drop(writer);
+ let mut read=Store::open_readonly(t.path(),"guest",&security()).unwrap();assert!(read.read_overview(NOW+2).unwrap().research.is_ok());
+ corrupt_payload(t.path(),"research_facts","research_facts_no_update","fact_json");let before=hash(t.path());
+ let bad=read.read_overview(NOW+3).unwrap();assert!(bad.research.is_err());assert!(bad.valuation.is_err());assert!(bad.cash.is_err());assert!(bad.financial.is_err());assert_eq!(bad.estimates.unwrap().len(),0);
+ check_overview_matches_independent_reads(&mut read,NOW+3);assert_eq!(hash(t.path()),before);
+}
+
+#[test]
+fn overview_legacy_empty_archive_stays_byte_pure() {
+ let t=tempfile::tempdir().unwrap();drop(Store::open(t.path(),"guest",&security()).unwrap());let before=hash(t.path());
+ let mut read=Store::open_readonly(t.path(),"guest",&security()).unwrap();check_overview_matches_independent_reads(&mut read,NOW);
+ let value=read.read_overview(NOW).unwrap();assert!(value.research.unwrap().facts.is_empty());assert!(value.cash.unwrap().is_empty());assert!(value.financial.unwrap().is_empty());assert_eq!(hash(t.path()),before);
+}

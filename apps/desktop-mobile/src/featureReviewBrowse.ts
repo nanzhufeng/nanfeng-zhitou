@@ -4,6 +4,17 @@ export type FeatureReviewModule=typeof workspaceNavigation[number]['id'];
 type FeatureId=typeof featureReviewCatalog[number]['id'];
 // Stable feature IDs keep encrypted decisions intact; categories only organize this public catalog.
 export const featureReviewModuleById={
+ broker_flex_security_history:'portfolio',
+ broker_flex_daily_sources:'portfolio',broker_daily_sources: 'portfolio',
+  account_analysis:'portfolio',
+  account_analysis_image_share:'portfolio',
+ public_market_background:'market',
+ asset_platform_visibility:'portfolio',
+ settings_information_architecture:'settings',
+ asset_metrics_collapse:'portfolio',
+ asset_market_revaluation:'portfolio',
+ holdings_cumulative_total:'portfolio',
+ extended_market_quotes:'market',
  app_header_skin:'settings',
  asset_auto_lock_duration:'settings',fund_screenshot_calibration:'funds',
   workspace_ui:'settings',
@@ -27,6 +38,7 @@ export const featureReviewModuleById={
  mobile_research_evidence_publication:'research',
  system_asset_access:'settings',
  android_identity_read:'settings',
+ watchlist_quick_edit:'market',
  securities_watchlist:'market',
  mobile_fold_navigation:'overview',
  asset_visualization_separation:'portfolio',

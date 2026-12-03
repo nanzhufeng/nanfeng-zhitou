@@ -292,9 +292,11 @@ fn check_cash(journal: &Journal, request: &ActionRequest, receipt: &Receipt,
     Ok(())
 }
 
-pub(crate) fn mark_booked(db: &EncryptedDatabase, request: &ActionRequest, prefix: &FinancialPrefix, report: &mut ActionReport) -> Result<()> {
-    let (Some(bindings), Some(cash_end)) = (prefix.dividend_bindings, prefix.dividend_cash) else { return Ok(()); };
-    if report.dividends.is_empty() { return Ok(()); }
+/// Verified cash associations at precisely the caller's frozen financial prefix.
+/// Shared by valuation and analysis; a later association cannot repair an old read.
+pub(crate) fn booked_receipts_at(db: &EncryptedDatabase, request: &ActionRequest, prefix: &FinancialPrefix, report: &ActionReport) -> Result<Vec<(Receipt, nanfeng_core::action_application::DividendEntitlement)>> {
+    let (Some(bindings), Some(cash_end)) = (prefix.dividend_bindings, prefix.dividend_cash) else { return Ok(vec![]); };
+    if report.dividends.is_empty() { return Ok(vec![]); }
     db.read_domain(|cn| {
         let current = FinancialPrefix::capture(cn).map_err(err)?;
         if bindings < 0 || cash_end < 0 || current.dividend_bindings.is_none_or(|n| bindings > n)
@@ -302,6 +304,7 @@ pub(crate) fn mark_booked(db: &EncryptedDatabase, request: &ActionRequest, prefi
         let all = events::source_bindings(cn).map_err(err)?;
         let journal = events::load(cn, &request.scope.context).map_err(err)?;
         let journal = Journal::from_records(request.scope.context.clone(), journal.records().iter().filter(|r| r.seq <= cash_end).cloned().collect()).map_err(err)?;
+        let mut paid = Vec::new();
         for binding in all.iter().filter(|b| b.source == SOURCE && b.context == request.scope.context && b.recorded_ms <= request.known_ms) {
             let row: i64 = cn.query_row("SELECT rowid FROM cash_source_bindings WHERE owner=?1 AND account=?2 AND source=?3 AND natural_key=?4",
                 rusqlite::params![binding.context.owner, binding.context.account, SOURCE, binding.natural_key], |r| r.get(0)).map_err(err)?;
@@ -312,13 +315,20 @@ pub(crate) fn mark_booked(db: &EncryptedDatabase, request: &ActionRequest, prefi
                 || receipt.recorded_ms < receipt.request.known_ms || receipt.request.business_ms > receipt.recorded_ms {
                 return Err("dividend_receipt_binding_invalid".into());
             }
-            if let Some(entitlement) = report.dividends.iter_mut().find(|e| e.application_id == receipt.application_id) {
+            if let Some(entitlement) = report.dividends.iter().find(|e| e.application_id == receipt.application_id) {
                 // due is time-dependent; the immutable entitlement identity is not.
-                let mut original = entitlement.clone(); original.due = receipt.request.business_ms >= original.payable_ms;
+                let mut original = entitlement.clone(); original.cash_booked = false; original.due = receipt.request.business_ms >= original.payable_ms;
                 if fingerprint(&original) != receipt.entitlement_fingerprint { return Err("dividend_receipt_entitlement_invalid".into()); }
-                if check_cash(&journal, request, &receipt, entitlement).is_ok() { entitlement.cash_booked = true; }
+                if check_cash(&journal, request, &receipt, entitlement).is_ok() { paid.push((receipt,entitlement.clone())); }
             }
         }
-        Ok(())
+        Ok(paid)
     })
+}
+
+pub(crate) fn mark_booked(db: &EncryptedDatabase, request: &ActionRequest, prefix: &FinancialPrefix, report: &mut ActionReport) -> Result<()> {
+    for (receipt, _) in booked_receipts_at(db, request, prefix, report)? {
+        if let Some(entitlement) = report.dividends.iter_mut().find(|e|e.application_id==receipt.application_id) { entitlement.cash_booked=true; }
+    }
+    Ok(())
 }

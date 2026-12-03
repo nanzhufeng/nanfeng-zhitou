@@ -24,6 +24,7 @@ import java.util.concurrent.Executors
     var probe: Boolean = false
     var ids: List<String> = emptyList()
 }
+@InvokeArg class PublicBackgroundArgs { var action: String = "state" }
 
 @TauriPlugin
 class IdentityTransportPlugin(activity: Activity) : Plugin(activity) {
@@ -116,7 +117,11 @@ class IdentityTransportPlugin(activity: Activity) : Plugin(activity) {
     }
     @Command fun publicMarket(invoke: Invoke) {
         val args=try{invoke.parseArgs(PublicMarketArgs::class.java)}catch(_:Exception){invoke.reject("MARKET_INVALID_REQUEST");return}
-        marketWorker.execute {try{invoke.resolve(PublicMarketHttp.get(args))}catch(_:Exception){invoke.reject("MARKET_NETWORK_UNAVAILABLE")}}
+        marketWorker.execute {try{invoke.resolve(PublicMarketBackground.fresh(host,args.url) ?: PublicMarketHttp.get(args).apply { put("fetchedMs",System.currentTimeMillis()) })}catch(error:Exception){invoke.reject(PublicMarketHttp.errorCode(error))}}
+    }
+    @Command fun publicBackground(invoke: Invoke) {
+        val args=try{invoke.parseArgs(PublicBackgroundArgs::class.java)}catch(_:Exception){invoke.reject("MARKET_INVALID_REQUEST");return}
+        marketWorker.execute {try{invoke.resolve(PublicMarketBackground.command(host,args.action))}catch(_:Exception){invoke.reject("PUBLIC_BACKGROUND_UNAVAILABLE")}}
     }
     private val marketWorker=Executors.newFixedThreadPool(3)
     private val aiWorker=Executors.newFixedThreadPool(2)

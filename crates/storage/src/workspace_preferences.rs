@@ -111,7 +111,15 @@ pub(crate) fn validate(choices: &BTreeMap<String, FeatureReviewChoice>) -> Resul
         "accounts_import", "ibkr_activity_inventory", "funds", "term_deposits", "portfolio_returns", "research", "valuation",
         "opportunities", "journal", "market", "alerts", "ai", "sync",
         "backup_recovery", "identity_runtime", "about", "privacy", "workspace_exit_guard", "engineering",
-        "securities_watchlist",
+        "securities_watchlist", "watchlist_quick_edit", "holdings_cumulative_total", "extended_market_quotes",
+        "workspace_ui", "settings_information_architecture", "app_header_skin",
+        "mobile_private_m1", "mobile_fold_configuration", "mobile_private_task_checkpoint",
+        "approved_asset_research_navigation", "fund_screenshot_calibration", "asset_market_revaluation",
+        "asset_metrics_collapse", "asset_platform_visibility", "asset_auto_lock_duration",
+        "ibkr_manual_activity_pdf", "ibkr_month_parsed_source", "ibkr_token_private_store",
+        "ibkr_standard_source_audit", "pil_security_source_attribution", "market_volatility_history",
+        "ordinary_ai_history", "ordinary_estimate_capture", "ordinary_cash_capture",
+        "ordinary_review_meeting", "mobile_ordinary_watch_location",
     ];
     if choices.keys().any(|key| !FEATURES.contains(&key.as_str())) {
         return Err("功能审阅包含当前版本不认识的功能，请更新软件后再保存。".into());

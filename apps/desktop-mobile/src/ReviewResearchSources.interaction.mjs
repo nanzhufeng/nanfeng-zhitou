@@ -46,7 +46,7 @@ test('review preview passes its frozen research citation through the normal jour
   const root = createRoot(host);
   const report = { draft: { query: { from_ms: 100, summary: {
     at_ms: 2000, known_ms: 2000, currency: 'USD', fund_scope: { id: 'scope-1' },
-  } } }, sources: { opening: { total: '100' }, closing: { total: '101' } },
+  } } }, sources: { opening: { total: '100' }, closing: { total: '101' }, flows: [], issues: [], fingerprint: 'synthetic-review-return-source' },
     result: { money_pnl: '1', external_total: '0', twr: { status: 'unavailable' },
       xirr: { status: { status: 'unavailable' } }, issues: [] } };
   const frozenReturn = { id: 'return-1', created_ms: 2100, report };

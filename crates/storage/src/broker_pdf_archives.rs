@@ -17,9 +17,9 @@ impl<K:KeyRepository> Ledger<K>{
  fn pdf_scope(&mut self,account:&str,broker:&str,period:&str,name:&str)->Result<(),String>{
   self.broker_month_source_identity()?;
   if !nanfeng_core::identity::valid_id(account)||!broker_pdf::valid_account(broker)||nanfeng_core::broker_flex_month::month_dates(period).is_err()||name.len()>200||name.contains(['\0','/','\\'])||!name.to_lowercase().ends_with(".pdf"){return Err(bad())}
-  if !self.accounts()?.iter().any(|a|a.id==account){return Err("BROKER_PDF_ACCOUNT_UNAVAILABLE".into())}Ok(())
+  if !self.broker_archive_account_available(account,broker)?{return Err("BROKER_PDF_ACCOUNT_UNAVAILABLE".into())}Ok(())
  }
- fn pdf_stamp(&self)->String{nanfeng_core::research::bytes_hash(format!("broker-pdf-archive-v1:{}:{}",self.owner,self.vault.source_identity()).as_bytes())}
+ pub(crate) fn pdf_stamp(&self)->String{nanfeng_core::research::bytes_hash(format!("broker-pdf-archive-v1:{}:{}",self.owner,self.vault.source_identity()).as_bytes())}
  pub fn broker_pdf_preview(&mut self,account:&str,broker:&str,period:&str,name:&str,raw:&[u8])->Result<Preview,String>{
   self.pdf_scope(account,broker,period,name)?;let inspection=broker_pdf::inspect(raw,broker,period)?;
   Ok(Preview{source:self.pdf_stamp(),sha256:inspection.sha256.clone(),matched:inspection.classification==Classification::Matched,authenticity_verified:false,inspection})
@@ -53,7 +53,7 @@ impl<K:KeyRepository> Ledger<K>{
  pub fn broker_pdf_record(&mut self,id:&str)->Result<Archive,String>{self.pdf_metadata(id)?.ok_or_else(||"BROKER_PDF_UNAVAILABLE".into())}
  pub fn broker_pdf_archives(&mut self,account:&str,broker:&str,period:&str)->Result<View,String>{
   if !nanfeng_core::identity::valid_id(account)||!broker_pdf::valid_account(broker)||nanfeng_core::broker_flex_month::month_dates(period).is_err(){return Err(bad())}
-  if !self.accounts()?.iter().any(|a|a.id==account){return Err("BROKER_PDF_ACCOUNT_UNAVAILABLE".into())}
+  if !self.broker_archive_account_available(account,broker)?{return Err("BROKER_PDF_ACCOUNT_UNAVAILABLE".into())}
   let ids:Vec<String>=self.vault.database().read(|db|{let mut q=db.prepare("SELECT id FROM broker_pdf_archives WHERE owner=?1 AND account=?2 AND broker_account=?3 AND period=?4 ORDER BY version DESC LIMIT 101")?;q.query_map(params![self.owner,account,broker,period],|r|r.get(0))?.collect()}).map_err(|_|"BROKER_PDF_READ_UNAVAILABLE")?;
   let has_more=ids.len()>100;let mut archives=Vec::new();for id in ids.into_iter().take(100){archives.push(self.pdf_metadata(&id)?.ok_or_else(bad)?)}
   let pdf=archives.iter().any(|a|a.matched);

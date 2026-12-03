@@ -1,0 +1,588 @@
+/* The account detail reuses the asset skin artwork and fades into its reading canvas. */
+body .investment-workspace.workspace-product[data-chrome-layout]:is([data-page=portfolio],[data-page=funds]):has(.account-analysis[data-navigation-depth=detail]:not(.account-share-shell)){
+ --chrome-canvas:#f7f8f7;
+ --analysis-page-tint:color-mix(in srgb,var(--ui-accent,#a36532) 14%,var(--skin-top,#f7f7f7));
+ --analysis-page-art:linear-gradient(180deg,transparent 0%,transparent 24%,var(--chrome-canvas) 100%),var(--skin-art,none),linear-gradient(var(--analysis-page-tint),var(--analysis-page-tint));
+ --chrome-art:var(--analysis-page-art);
+ --chrome-art-height:calc(380px + var(--workspace-safe-top,0px));
+}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark]:is([data-page=portfolio],[data-page=funds]):has(.account-analysis[data-navigation-depth=detail]:not(.account-share-shell)){
+ --chrome-canvas:#1e1e1e;
+ --analysis-page-tint:#303030;
+}
+body .investment-workspace.workspace-product[data-chrome-layout] .asset-visual-backdrop:has(.account-analysis[data-navigation-depth=detail]:not(.account-share-shell)){background:var(--chrome-canvas);color:inherit}
+body .investment-workspace.workspace-product[data-chrome-layout] .asset-visual-page:has(.account-analysis[data-navigation-depth=detail]:not(.account-share-shell)){background-color:var(--chrome-canvas);background-image:var(--analysis-page-art);background-size:100% var(--chrome-art-height);background-position:top;background-repeat:no-repeat;color:inherit}
+/* Account analysis owns one geometry and semantic palette across both account entrances. */
+body .investment-workspace.workspace-product .account-analysis {
+ --aa-action:#99551e;--aa-action-soft:#fff0df;--aa-ink:#263b38;--aa-muted:#626f69;--aa-surface:#fff;--aa-inset:#f8f9f8;
+ --aa-brand:color-mix(in srgb,var(--ui-accent,#287a68) 85%,#263b38);--aa-soft:color-mix(in srgb,var(--aa-brand) 5%,var(--aa-surface));
+ --aa-gain:#b74853;--aa-loss:#247767;--aa-shadow:0 3px 6px rgb(32 57 48 / 2%),0 10px 28px -12px rgb(32 57 48 / 13%);
+ --aa-plot-account:#a64b00;--aa-plot-index:#215fb3;
+ --aa-card-inline:14px;--aa-calendar-inline:10px;
+ --workspace-control-feedback:var(--aa-soft);--workspace-control-feedback-ink:var(--aa-ink);
+ width:100%;min-width:0;margin:0;padding:4px 6px 30px;border:0;background:transparent;box-shadow:none;
+ color:var(--aa-ink);display:flex;flex-direction:column;gap:16px;box-sizing:border-box;font-size:14px;line-height:1.5;
+}
+body .investment-workspace.workspace-product[data-up=green] .account-analysis{--aa-gain:#247767;--aa-loss:#b74853}
+body .investment-workspace.workspace-product[data-skin=dark] .account-analysis{--aa-action:#edbd8d;--aa-action-soft:#4a3e34;--aa-ink:#f2f2f2;--aa-muted:#c0c0c0;--aa-surface:#383838;--aa-inset:#333333;--aa-soft:#424242;--aa-shadow:0 4px 18px #0002;--aa-brand:#8bceb5;--aa-plot-account:#ffb467;--aa-plot-index:#79b8ff;--aa-gain:#f59ca4;--aa-loss:#7acbb3}
+body .investment-workspace.workspace-product .account-analysis *,body .investment-workspace.workspace-product .account-analysis *::before{box-sizing:border-box}
+body .investment-workspace.workspace-product .account-analysis section{margin:0;border:0}
+body .investment-workspace.workspace-product .account-analysis p{line-height:1.65;color:var(--aa-muted)}
+body .investment-workspace.workspace-product .account-analysis :is(button,input,select,textarea){font-family:inherit}
+body .investment-workspace.workspace-product .account-analysis button{touch-action:manipulation;cursor:pointer}
+body .investment-workspace.workspace-product .account-analysis :is(button,summary,select,input,textarea):focus-visible{outline:0;box-shadow:0 0 0 3px var(--aa-soft)}
+body .investment-workspace.workspace-product .account-analysis .is-gain{color:var(--aa-gain)}
+body .investment-workspace.workspace-product .account-analysis .is-loss{color:var(--aa-loss)}
+body .investment-workspace.workspace-product .account-analysis .is-flat{color:var(--aa-muted)}
+body .investment-workspace.workspace-product .account-analysis .analysis-heading{position:relative;min-height:48px}
+body .investment-workspace.workspace-product .account-analysis .workspace-section-heading{margin:0;min-height:48px;padding:0}
+body .investment-workspace.workspace-product .account-analysis .workspace-section-heading h2{color:var(--aa-ink);font-size:18px;line-height:1.45;font-weight:650;letter-spacing:.02em}
+body .investment-workspace.workspace-product .account-analysis .workspace-section-heading>button,
+body .investment-workspace.workspace-product .account-analysis .analysis-icon{display:grid;place-items:center;width:44px;min-width:44px;height:44px;min-height:44px;padding:11px;border:0;border-radius:50%;background:transparent;color:var(--aa-muted);box-shadow:none}
+body .investment-workspace.workspace-product .account-analysis .analysis-icon svg{width:21px;height:21px}
+body .investment-workspace.workspace-product .account-analysis .analysis-privacy{position:absolute;right:44px;top:50%;transform:translateY(-50%)}
+body .investment-workspace.workspace-product .account-analysis .analysis-share{position:absolute;right:0;top:50%;transform:translateY(-50%);color:var(--aa-action);background:var(--aa-action-soft)}
+body .investment-workspace.workspace-product .account-analysis .analysis-icon:hover{background:var(--aa-soft)}
+body .investment-workspace.workspace-product .account-analysis .analysis-icon:disabled{opacity:.4;cursor:default}
+body .investment-workspace.workspace-product .account-analysis .analysis-account{display:flex;align-items:center;justify-content:center;gap:7px;margin:-12px 0 0;color:var(--aa-muted);font-size:12px;min-height:24px}
+body .investment-workspace.workspace-product .account-analysis .analysis-account-icon{display:grid;place-items:center;color:var(--aa-brand)}
+body .investment-workspace.workspace-product .account-analysis .analysis-account-icon svg{width:15px;height:15px}
+body .investment-workspace.workspace-product .account-analysis nav.analysis-main-tabs{display:flex;width:100%;gap:4px;margin:0;padding:5px;min-height:50px;border:0;border-radius:999px!important;background:var(--aa-inset)!important;box-shadow:inset 0 1px 3px rgb(34 61 49 / 3%)!important;overflow:visible}
+body .investment-workspace.workspace-product .account-analysis nav.analysis-main-tabs>button{flex:1;min-width:0;min-height:44px;padding:9px 8px;font-size:14px;font-weight:500;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--aa-muted);text-decoration:none;box-shadow:none!important}
+body .investment-workspace.workspace-product .account-analysis nav.analysis-main-tabs>button[aria-pressed=true]{background:var(--aa-surface)!important;color:var(--aa-brand);font-weight:650;box-shadow:0 3px 10px rgb(30 58 45 / 8%)!important}
+body .investment-workspace.workspace-product .account-analysis nav.analysis-main-tabs>button::before{display:none!important}
+body .investment-workspace.workspace-product .account-analysis .analysis-range{margin:-2px 0 0;padding:0;background:transparent;border:0;box-shadow:none}
+body .investment-workspace.workspace-product .account-analysis .analysis-range>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding:4px 2px;cursor:pointer;color:var(--aa-muted);font-size:11px;list-style:none}
+body .investment-workspace.workspace-product .account-analysis summary::-webkit-details-marker{display:none}
+body .investment-workspace.workspace-product .account-analysis .analysis-range>summary>span:first-child{display:flex;align-items:center;gap:6px;color:var(--aa-ink);white-space:nowrap;font-size:13px}
+body .investment-workspace.workspace-product .account-analysis .analysis-range>summary svg{width:17px;height:17px;flex-shrink:0;color:var(--aa-brand)}
+body .investment-workspace.workspace-product .account-analysis .analysis-date-dash{margin:0 5px;opacity:.6}
+body .investment-workspace.workspace-product .account-analysis .analysis-range nav{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px;padding:0;max-width:100%}
+body .investment-workspace.workspace-product .account-analysis .analysis-range nav>button{flex:0 0 auto;min-height:44px;padding:7px 12px;border:0!important;border-radius:999px!important;background:var(--aa-inset)!important;color:var(--aa-muted);font-size:12px;box-shadow:none!important}
+body .investment-workspace.workspace-product .account-analysis .analysis-range nav>button[aria-pressed=true]{color:var(--aa-brand);background:var(--aa-soft)!important;font-weight:650}
+body .investment-workspace.workspace-product .account-analysis .analysis-range nav>button::before{display:none!important}
+body .investment-workspace.workspace-product .account-analysis .analysis-dates{display:flex;gap:12px;padding:0 0 10px}
+body .investment-workspace.workspace-product .account-analysis .analysis-dates label{display:grid;gap:6px;flex:1;min-width:0;font-size:12px;color:var(--aa-muted)}
+body .investment-workspace.workspace-product .account-analysis .analysis-dates input{width:100%;min-width:0;min-height:42px;border:0;border-radius:999px;background:var(--aa-inset);padding:10px 12px;color:var(--aa-ink);font-size:12px;box-shadow:none}
+body .investment-workspace.workspace-product .account-analysis .analysis-card{padding:20px var(--aa-card-inline);background:var(--aa-surface);color:var(--aa-ink);border:0;border-radius:24px;box-shadow:var(--aa-shadow);min-width:0}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar{--aa-card-inline:var(--aa-calendar-inline)}
+body .investment-workspace.workspace-product .account-analysis .analysis-hero{padding:18px var(--aa-card-inline) 16px;background:radial-gradient(ellipse at 110% -50%,var(--aa-soft),transparent 70%),var(--aa-surface)}
+body .investment-workspace.workspace-product .account-analysis .analysis-hero-caption{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:30px;color:var(--aa-muted);font-size:12px}
+body .investment-workspace.workspace-product .account-analysis .analysis-hero-caption .analysis-icon{width:44px;height:44px;min-width:44px;min-height:44px;padding:12px}
+body .investment-workspace.workspace-product .account-analysis .analysis-hero-caption>svg{width:21px;height:21px;color:var(--aa-brand)}
+body .investment-workspace.workspace-product .account-analysis .analysis-total-values{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px;margin:4px 0 18px;font-variant-numeric:tabular-nums}
+body .investment-workspace.workspace-product .account-analysis .analysis-total-values>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px}
+body .investment-workspace.workspace-product .account-analysis .analysis-total-values strong{font-size:clamp(24px,8vw,34px);font-weight:650;letter-spacing:-.045em;line-height:1.3;overflow-wrap:anywhere;min-width:0}
+body .investment-workspace.workspace-product .account-analysis .analysis-total-values span{font-size:12px;color:var(--aa-muted)}
+body .investment-workspace.workspace-product .account-analysis .analysis-outcomes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding-top:13px;background:linear-gradient(var(--aa-inset),var(--aa-inset)) top/100% 1px no-repeat}
+body .investment-workspace.workspace-product .account-analysis .analysis-outcomes>div{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--aa-muted);white-space:nowrap}
+body .investment-workspace.workspace-product .account-analysis .analysis-outcomes strong{color:var(--aa-ink);font-size:13px;font-weight:650}
+body .investment-workspace.workspace-product .account-analysis .analysis-dot{display:inline-block;flex-shrink:0;width:5px;height:5px;border-radius:50%;background:var(--aa-muted)}
+body .investment-workspace.workspace-product .account-analysis .analysis-dot.gain{background:var(--aa-gain)}
+body .investment-workspace.workspace-product .account-analysis .analysis-dot.loss{background:var(--aa-loss)}
+body .investment-workspace.workspace-product .account-analysis .analysis-dot.brand{background:var(--aa-brand)}
+body .investment-workspace.workspace-product .account-analysis .analysis-section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 16px}
+body .investment-workspace.workspace-product .account-analysis .analysis-section-title h3{margin:0;font-size:15px;line-height:1.5;font-weight:650;color:var(--aa-ink)}
+body .investment-workspace.workspace-product .account-analysis .analysis-section-title>span{font-size:11px;color:var(--aa-muted)}
+body .investment-workspace.workspace-product .account-analysis .analysis-section-title>svg{width:21px;height:21px;color:var(--aa-brand)}
+body .investment-workspace.workspace-product .account-analysis .analysis-list-card{padding:20px 16px 8px}
+body .investment-workspace.workspace-product .account-analysis .analysis-filters{display:grid;grid-template-columns:minmax(82px,.9fr) minmax(82px,.9fr) minmax(0,1.2fr);gap:6px;margin:0 0 10px}
+body .investment-workspace.workspace-product .account-analysis[data-kind="fund"] .analysis-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+body .investment-workspace.workspace-product .account-analysis .analysis-channel{display:flex;align-items:center;gap:12px;min-width:0;margin:0;color:var(--aa-muted);font-size:12px}
+body .investment-workspace.workspace-product .account-analysis .analysis-channel>span{flex-shrink:0}
+body .investment-workspace.workspace-product .account-analysis .analysis-channel select{flex:1;min-width:0;min-height:44px;margin:0;padding:8px 14px;border:0;border-radius:999px;background:var(--aa-inset);color:var(--aa-ink);font-size:13px;box-shadow:none;text-overflow:ellipsis}
+body .investment-workspace.workspace-product .account-analysis .analysis-filters select{width:100%;min-width:0;min-height:44px;margin:0;padding:7px 8px;border:0;border-radius:999px;background:var(--aa-inset);color:var(--aa-ink);font-size:11px;box-shadow:none;text-overflow:ellipsis}
+body .investment-workspace.workspace-product .account-analysis .analysis-search{display:flex;align-items:center;gap:8px;min-height:40px;margin-bottom:18px;padding:8px 12px;border:0;border-radius:999px;background:var(--aa-inset);box-shadow:none}
+body .investment-workspace.workspace-product .account-analysis .analysis-search svg{width:18px;height:18px;color:var(--aa-muted);flex-shrink:0}
+body .investment-workspace.workspace-product .account-analysis .analysis-search input{flex:1;width:0;min-width:0;min-height:0;margin:0;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--aa-ink);font-size:12px;line-height:22px}
+body .investment-workspace.workspace-product .account-analysis .analysis-list-heading{display:flex;justify-content:space-between;gap:12px;padding:0 0 10px;color:var(--aa-muted);font-size:10px}
+body .investment-workspace.workspace-product .account-analysis .analysis-profit-list{margin:0;padding:0;box-shadow:none;background:transparent}
+body .investment-workspace.workspace-product .account-analysis button.analysis-profit-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:78px;padding:16px 0;border:0;border-radius:14px;background:transparent;color:var(--aa-ink);text-align:left;white-space:normal;box-shadow:none}
+body .investment-workspace.workspace-product .account-analysis .analysis-profit-row+.analysis-profit-row{background-image:linear-gradient(var(--aa-inset),var(--aa-inset));background-size:100% 1px;background-position:top;background-repeat:no-repeat}
+body .investment-workspace.workspace-product .account-analysis .analysis-profit-row>span{display:flex;flex-direction:column;gap:6px;min-width:0}
+body .investment-workspace.workspace-product .account-analysis .analysis-profit-row>span:first-child{flex:1}
+body .investment-workspace.workspace-product .account-analysis .analysis-profit-row>span:last-child{flex:0 1 auto;max-width:48%;text-align:right}
+body .investment-workspace.workspace-product .account-analysis .analysis-profit-row strong{font-size:15px;font-weight:650;line-height:1.45;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+body .investment-workspace.workspace-product .account-analysis .analysis-profit-row small{font-size:11px;color:var(--aa-muted);line-height:1.6;overflow-wrap:anywhere}
+body .investment-workspace.workspace-product .account-analysis .analysis-profit-row>span:last-child small{color:inherit;opacity:.8}
+body .investment-workspace.workspace-product .account-analysis .analysis-symbol{font-size:10px;font-weight:600;letter-spacing:.02em}
+body .investment-workspace.workspace-product .account-analysis .analysis-closed{display:inline-block;margin-left:6px;color:var(--aa-muted);font-size:10px;font-weight:400}
+body .investment-workspace.workspace-product .account-analysis .analysis-profit-row:is(:hover,:focus-visible){background-color:var(--aa-inset);outline:0;box-shadow:none}
+body .investment-workspace.workspace-product .account-analysis .analysis-wide-cell{display:none!important}
+body .investment-workspace.workspace-product .account-analysis .analysis-subtotal{padding:14px 0 8px;background:linear-gradient(var(--aa-inset),var(--aa-inset)) top/100% 1px no-repeat}
+body .investment-workspace.workspace-product .account-analysis .analysis-subtotal>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:3px 0;color:var(--aa-muted);font-size:12px}
+body .investment-workspace.workspace-product .account-analysis .analysis-subtotal strong{font-size:15px;font-weight:650;overflow-wrap:anywhere;text-align:right;max-width:70%}
+body .investment-workspace.workspace-product .account-analysis .analysis-info{margin:0;padding:0 4px;background:transparent;color:var(--aa-muted);font-size:12px;border:0;box-shadow:none}
+body .investment-workspace.workspace-product .account-analysis .analysis-info>summary{display:flex;align-items:center;gap:7px;min-height:44px;cursor:pointer;list-style:none}
+body .investment-workspace.workspace-product .account-analysis .analysis-info>summary svg{width:16px;height:16px}
+body .investment-workspace.workspace-product .account-analysis .analysis-info[open]>summary{color:var(--aa-brand)}
+body .investment-workspace.workspace-product .account-analysis .analysis-info>div{padding:0 0 10px;overflow-wrap:anywhere}
+body .investment-workspace.workspace-product .account-analysis .analysis-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px;margin:8px 0 4px}
+body .investment-workspace.workspace-product .account-analysis .analysis-metrics>div{min-width:0}
+body .investment-workspace.workspace-product .account-analysis .analysis-metrics dt{font-size:11px;color:var(--aa-muted);margin:0 0 6px}
+body .investment-workspace.workspace-product .account-analysis .analysis-metrics dd{margin:0;color:inherit;font-size:19px;font-weight:550;line-height:1.45;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+body .investment-workspace.workspace-product .account-analysis .analysis-source-date{margin:18px 0 0;font-size:10px;color:var(--aa-muted)}
+body .investment-workspace.workspace-product .account-analysis .analysis-content-grid,
+body .investment-workspace.workspace-product .account-analysis .analysis-detail-layout{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:16px;min-width:0}
+body .investment-workspace.workspace-product .account-analysis .analysis-asset-history article{position:relative;display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 0}
+body .investment-workspace.workspace-product .account-analysis .analysis-history-dot{width:8px;height:8px;background:var(--aa-brand);border-radius:50%;box-shadow:0 0 0 5px var(--aa-soft);flex-shrink:0}
+body .investment-workspace.workspace-product .account-analysis .analysis-asset-history article>div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex:1;min-width:0;font-size:12px;color:var(--aa-muted)}
+body .investment-workspace.workspace-product .account-analysis .analysis-asset-history strong{font-size:17px;color:var(--aa-ink);font-weight:600;overflow-wrap:anywhere;text-align:right}
+body .investment-workspace.workspace-product .account-analysis .analysis-asset-history strong small{font-size:10px;color:var(--aa-muted);font-weight:400}
+body .investment-workspace.workspace-product .account-analysis .analysis-allocation-legend{display:flex;align-items:center;gap:6px;color:var(--aa-muted);font-size:11px;margin-bottom:12px}
+body .investment-workspace.workspace-product .account-analysis .analysis-allocation-legend>span:last-child{margin-left:auto;font-size:10px}
+body .investment-workspace.workspace-product .account-analysis .analysis-allocation-row{padding:16px 0}
+body .investment-workspace.workspace-product .account-analysis .analysis-allocation-row>div:first-child{display:flex;align-items:baseline;justify-content:space-between;gap:16px;font-size:13px}
+body .investment-workspace.workspace-product .account-analysis .analysis-allocation-row strong{font-weight:550;min-width:0;overflow-wrap:anywhere}
+body .investment-workspace.workspace-product .account-analysis .analysis-allocation-row>div:first-child>span{font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere;max-width:50%}
+body .investment-workspace.workspace-product .account-analysis .analysis-allocation-row small{font-size:10px;color:var(--aa-muted)}
+body .investment-workspace.workspace-product .account-analysis .analysis-value-track{height:6px;margin-top:10px;border-radius:999px;background:var(--aa-inset);overflow:hidden}
+body .investment-workspace.workspace-product .account-analysis .analysis-value-track>span{display:block;height:100%;border-radius:inherit;background:var(--aa-brand)}
+body .investment-workspace.workspace-product .account-analysis [data-series="1"]{background:#e5aa71}
+body .investment-workspace.workspace-product .account-analysis [data-series="2"]{background:#7aa7a9}
+body .investment-workspace.workspace-product .account-analysis [data-series="3"]{background:#a898b9}
+body .investment-workspace.workspace-product .account-analysis [data-series="4"]{background:#c6b271}
+body .investment-workspace.workspace-product .account-analysis [data-series="5"]{background:#9bada0}
+body .investment-workspace.workspace-product .account-analysis .analysis-security-identity{display:flex;align-items:center;gap:12px;margin:0 0 24px}
+body .investment-workspace.workspace-product .account-analysis .analysis-identity-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:15px;background:var(--aa-soft);color:var(--aa-brand);flex-shrink:0}
+body .investment-workspace.workspace-product .account-analysis .analysis-identity-icon svg{width:24px;height:24px}
+body .investment-workspace.workspace-product .account-analysis .analysis-security-identity h3{margin:0;font-size:17px;line-height:1.5;font-weight:650;overflow-wrap:anywhere}
+body .investment-workspace.workspace-product .account-analysis .analysis-security-identity p{margin:4px 0 0;color:var(--aa-muted);font-size:11px;overflow-wrap:anywhere}
+body .investment-workspace.workspace-product .account-analysis .analysis-detail-summary .analysis-total-values{margin-bottom:6px;justify-content:space-between}
+body .investment-workspace.workspace-product .account-analysis .analysis-detail-summary .analysis-total-values>span{font-size:16px}
+body .investment-workspace.workspace-product .account-analysis .analysis-activity article{display:flex;gap:12px;padding:18px 0;background:linear-gradient(var(--aa-inset),var(--aa-inset)) top/100% 1px no-repeat}
+body .investment-workspace.workspace-product .account-analysis .analysis-activity article>div{flex:1;min-width:0}
+body .investment-workspace.workspace-product .account-analysis .analysis-activity-icon{display:grid;place-items:center;flex-shrink:0;width:30px;height:30px;border-radius:50%;background:var(--aa-soft);color:var(--aa-brand)}
+body .investment-workspace.workspace-product .account-analysis .analysis-activity-icon svg{width:16px;height:16px}
+body .investment-workspace.workspace-product .account-analysis .analysis-activity article strong{font-size:13px;font-weight:600}
+body .investment-workspace.workspace-product .account-analysis .analysis-activity dl{margin:10px 0 0;display:grid;gap:8px}
+body .investment-workspace.workspace-product .account-analysis .analysis-activity dl>div{display:flex;justify-content:space-between;gap:16px;font-size:11px}
+body .investment-workspace.workspace-product .account-analysis .analysis-activity dt{color:var(--aa-muted);flex-shrink:0}
+body .investment-workspace.workspace-product .account-analysis .analysis-activity dd{margin:0;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+body .investment-workspace.workspace-product .account-analysis .analysis-notice{display:flex;align-items:center;gap:8px;padding:12px 14px;margin:0;border-radius:16px;background:var(--aa-inset);color:var(--aa-muted);font-size:12px}
+body .investment-workspace.workspace-product .account-analysis .analysis-notice p{margin:0;flex:1}
+body .investment-workspace.workspace-product .account-analysis .analysis-notice>svg{width:18px;height:18px;flex-shrink:0}
+body .investment-workspace.workspace-product .account-analysis .analysis-notice button,
+body .investment-workspace.workspace-product .account-analysis .analysis-action{min-height:44px;border:0;border-radius:999px;padding:8px 16px;background:var(--aa-action-soft);color:var(--aa-action);font-size:12px;box-shadow:none}
+body .investment-workspace.workspace-product .account-analysis .analysis-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:32px 8px;text-align:center;color:var(--aa-muted)}
+body .investment-workspace.workspace-product .account-analysis .analysis-empty svg{width:26px;height:26px;color:var(--aa-brand)}
+body .investment-workspace.workspace-product .account-analysis .analysis-empty strong{font-size:13px;font-weight:550}
+body .investment-workspace.workspace-product .account-analysis .analysis-empty p,
+body .investment-workspace.workspace-product .account-analysis .analysis-empty-copy{margin:0;padding:8px 0;color:var(--aa-muted);font-size:12px}
+@media(min-width:700px){
+ body .investment-workspace.workspace-product .account-analysis{--aa-card-inline:18px;--aa-calendar-inline:14px;padding:8px 16px 36px;gap:20px}
+ body .investment-workspace.workspace-product .account-analysis .analysis-content-grid,
+ body .investment-workspace.workspace-product .account-analysis .analysis-detail-layout{grid-template-columns:minmax(0,1fr);gap:20px}
+ body .investment-workspace.workspace-product .account-analysis .analysis-content-grid>.analysis-card:only-child{grid-column:1/-1}
+ body .investment-workspace.workspace-product .account-analysis .analysis-allocation{display:block}
+ body .investment-workspace.workspace-product .account-analysis .analysis-allocation>:is(.analysis-section-title,.analysis-allocation-legend,.analysis-empty-copy){grid-column:1/-1}
+ body .investment-workspace.workspace-product .account-analysis .analysis-content-grid>.analysis-info,
+ body .investment-workspace.workspace-product .account-analysis .analysis-detail-layout>.analysis-activity{grid-column:1/-1}
+ body .investment-workspace.workspace-product .account-analysis .analysis-hero{padding:22px var(--aa-card-inline)}
+ body .investment-workspace.workspace-product .account-analysis .analysis-total-values strong{font-size:36px}
+ body .investment-workspace.workspace-product .account-analysis .analysis-wide-cell{display:flex!important;flex:0 0 24%;text-align:right;font-size:13px}
+ body .investment-workspace.workspace-product .account-analysis .analysis-list-heading>span:first-child{flex:1}
+ body .investment-workspace.workspace-product .account-analysis .analysis-list-heading>span:last-child{flex:0 0 22%;text-align:right}
+ body .investment-workspace.workspace-product .account-analysis .analysis-profit-row>span:last-child{flex:0 0 22%}
+ body .investment-workspace.workspace-product .account-analysis .analysis-filters{display:flex;gap:8px}
+ body .investment-workspace.workspace-product .account-analysis .analysis-filters select{width:auto;min-width:120px;font-size:12px;padding:8px 14px}
+}
+@media(prefers-reduced-motion:no-preference){
+ body .investment-workspace.workspace-product .account-analysis :is(button,.analysis-value-track>span){transition:background-color .16s ease,box-shadow .16s ease,color .16s ease}
+}
+body .investment-workspace.workspace-product .account-analysis .analysis-performance{grid-column:1/-1;overflow:hidden}
+body .investment-workspace.workspace-product .account-analysis .analysis-performance .workspace-section-tabs{margin-bottom:16px}
+body .investment-workspace.workspace-product .account-analysis .analysis-return-chart{width:100%;height:auto;display:block;margin:14px 0;color:var(--aa-muted);font-size:11px}
+body .investment-workspace.workspace-product .account-analysis .analysis-chart-grid{stroke:var(--aa-inset);stroke-width:1}
+body .investment-workspace.workspace-product .account-analysis .analysis-chart-zero{stroke:var(--aa-muted);stroke-opacity:.3;stroke-dasharray:4 4}
+body .investment-workspace.workspace-product .account-analysis .analysis-chart-line{stroke:var(--aa-plot-account);stroke-width:2.5;stroke-linejoin:round}
+body .investment-workspace.workspace-product .account-analysis .analysis-return-chart text{fill:var(--aa-muted)}
+.analysis-return-chart tspan.is-gain{fill:var(--aa-gain)}
+.analysis-return-chart tspan.is-loss{fill:var(--aa-loss)}
+body .investment-workspace.workspace-product .account-analysis .analysis-chart-date{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--aa-soft);padding:12px 16px;border-radius:20px;color:var(--aa-ink)}
+body .investment-workspace.workspace-product .account-analysis .analysis-chart-date input{width:100%;accent-color:var(--aa-brand)}
+body .investment-workspace.workspace-product .account-analysis .analysis-chart-options{display:flex;align-items:center;gap:8px;color:var(--aa-muted);font-size:12px;margin-top:12px}
+body .investment-workspace.workspace-product .account-analysis :is(.analysis-performance,.analysis-calendar) nav.workspace-section-tabs{display:flex;gap:4px;padding:4px;margin:0 0 18px;border:0;border-radius:999px!important;background:var(--aa-inset)!important;overflow:visible;min-height:44px}
+body .investment-workspace.workspace-product .account-analysis :is(.analysis-performance,.analysis-calendar) nav.workspace-section-tabs>button{flex:1;min-width:0;padding:9px 5px;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;color:var(--aa-muted);font-size:12px;text-decoration:none}
+body .investment-workspace.workspace-product .account-analysis :is(.analysis-performance,.analysis-calendar) nav.workspace-section-tabs>button[aria-pressed=true]{background:var(--aa-soft)!important;color:var(--aa-brand);font-weight:650}
+body .investment-workspace.workspace-product .account-analysis :is(.analysis-performance,.analysis-calendar) nav.workspace-section-tabs>button::before{display:none!important}
+
+.analysis-benchmarks{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 10px}.analysis-benchmarks button{border:0;border-radius:999px;background:var(--aa-soft);color:var(--aa-muted);padding:9px 12px;display:flex;align-items:center;gap:6px;font-size:12px;box-shadow:0 2px 6px #00000006}.analysis-benchmarks button[aria-pressed=true]{color:var(--aa-ink);background:var(--aa-surface);box-shadow:0 2px 8px #00000012}.analysis-benchmarks button span{width:7px;height:7px;border-radius:50%}.analysis-benchmark-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.analysis-benchmark-values>div{display:flex;flex-direction:column;gap:4px;min-width:0}.analysis-benchmark-values strong{font-size:18px}.analysis-benchmark-values small{font-size:11px;color:var(--aa-muted);line-height:1.5;overflow-wrap:anywhere}
+
+.analysis-chart-axis{display:flex;justify-content:space-between;font-size:11px;color:var(--aa-muted);margin-top:-18px;margin-bottom:12px}
+
+.analysis-calendar{position:relative}.analysis-calendar .analysis-section-title{margin-bottom:12px}.analysis-calendar-nav{display:flex;align-items:center;gap:8px;margin:16px 0}.analysis-calendar-next .workspace-icon{transform:rotate(180deg)}.analysis-calendar-title{flex:1;border:0;border-radius:999px;background:var(--aa-inset);padding:10px;color:var(--aa-ink);font-weight:600}.analysis-calendar-controls{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin-bottom:14px}.analysis-calendar-weekdays,.analysis-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.analysis-calendar-weekdays{font-size:11px;text-align:center;color:var(--aa-muted);padding-bottom:8px}.analysis-calendar-grid[data-grain="月"]{grid-template-columns:repeat(4,minmax(0,1fr))}.analysis-calendar-grid[data-grain="周"],.analysis-calendar-grid[data-grain="年"]{grid-template-columns:repeat(3,minmax(0,1fr))}.analysis-calendar-grid[data-grain="阶段"]{grid-template-columns:1fr}.account-analysis .analysis-calendar .analysis-calendar-tile{border:0;background:var(--aa-inset);border-radius:13px;color:var(--aa-muted);padding:10px 3px;min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;overflow-wrap:anywhere}.analysis-calendar-tile>span{font-size:11px;line-height:1.3}.analysis-calendar-tile>strong{font-size:11px;line-height:1.4;max-width:100%;font-variant-numeric:tabular-nums}.analysis-calendar-tile>small{font-size:9px;color:var(--aa-muted)}.account-analysis .analysis-calendar .analysis-calendar-tile[aria-pressed=true]{background:var(--aa-soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--aa-brand) 25%,transparent)}.analysis-calendar-selection{background:var(--aa-inset);border-radius:18px;padding:14px;margin-top:16px}.analysis-calendar-selection>div{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}.analysis-calendar-selection strong{font-size:20px}.analysis-calendar-selection p{font-size:11px;color:var(--aa-muted);margin:8px 0}.analysis-calendar-bars{display:flex;position:relative;overflow-x:auto;gap:8px;min-height:224px;padding:0 3px}.analysis-calendar-zero{position:absolute;top:90px;height:1px;background:var(--aa-muted);opacity:.3;width:100%}.analysis-calendar-bar{border:0;background:transparent;min-width:42px;flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--aa-muted);padding:0 2px}.analysis-calendar-bar[aria-pressed=true]{background:var(--aa-soft);border-radius:12px}.analysis-bar-area{display:block;position:relative;width:100%;height:180px}.analysis-bar-area i{position:absolute;background:currentColor;left:22%;width:56%;border-radius:5px;max-height:70px}.analysis-bar-area .analysis-bar-true-zero{height:2px;top:calc(50% - 1px)}.analysis-calendar-bar strong,.analysis-calendar-bar small{font-size:10px;overflow-wrap:anywhere;max-width:60px}.analysis-contribution{margin-top:18px}.analysis-contribution-row{border:0;background:transparent;color:var(--aa-ink);display:flex;gap:14px;justify-content:space-between;align-items:center;text-align:left;padding:12px 0;width:100%;border-radius:12px}.analysis-contribution-row>span{min-width:0;display:flex;flex-direction:column;gap:4px}.analysis-contribution-row small{font-size:11px;color:var(--aa-muted)}.analysis-contribution-row>strong{flex-shrink:0;font-variant-numeric:tabular-nums}.analysis-calendar-jump{position:fixed;inset:0;margin:auto;width:min(340px,calc(100% - 48px));height:max-content;box-sizing:border-box;background:var(--aa-surface);color:var(--aa-ink);border:0;border-radius:24px;padding:20px;box-shadow:0 0 0 100vmax #0005;z-index:70}.analysis-calendar-jump label{display:flex;align-items:center;gap:12px;margin:16px 0}.analysis-calendar-jump input{min-width:0;width:100%;border-radius:999px;padding:10px;border:0;background:var(--aa-inset);color:var(--aa-ink)}
+@media(min-width:700px){.analysis-calendar-grid[data-grain="日"] .analysis-calendar-tile{min-height:90px}.analysis-calendar-tile>strong{font-size:13px}}
+
+.analysis-calendar-nav .analysis-icon .workspace-icon{transform:rotate(180deg)}.analysis-calendar-nav .analysis-calendar-next .workspace-icon{transform:none}body .investment-workspace.workspace-product .account-analysis .analysis-calendar-controls nav.workspace-section-tabs{width:auto;flex:1;margin:0!important;min-width:0}
+/* Reference return layout: summary, compact legend, plot, then calendar. */
+body .investment-workspace.workspace-product .account-analysis .analysis-performance{padding:20px var(--aa-card-inline) 12px;overflow:visible}
+.analysis-performance-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;color:var(--aa-ink);font-size:14px}
+.analysis-performance-heading small{font-size:11px;color:var(--aa-muted)}
+.analysis-performance-heading p{margin:3px 0 0;font-size:10px;color:var(--aa-muted)}
+.analysis-method-picker,.analysis-index-picker{position:relative;min-width:0}
+.analysis-method-picker>summary,.analysis-index-picker>summary{display:flex;align-items:center;gap:4px;cursor:pointer;list-style:none;white-space:nowrap;font-size:11px;color:var(--aa-muted);min-height:28px}
+.analysis-method-picker svg,.analysis-index-picker svg{width:13px;height:13px}
+.analysis-method-picker p{position:absolute;right:0;z-index:5;background:var(--aa-surface);width:152px;padding:8px;border-radius:16px;box-shadow:var(--aa-shadow)}
+.analysis-performance-total{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:14px 0 18px;font-variant-numeric:tabular-nums}
+.analysis-performance-total>strong{font-size:32px;line-height:1.2;letter-spacing:-.04em;overflow-wrap:anywhere}
+.analysis-performance-total>span{font-size:17px;font-weight:600}
+.analysis-metric-switch{display:flex;justify-content:center}
+body .investment-workspace.workspace-product .account-analysis .analysis-metric-switch nav.workspace-section-tabs{width:252px;min-height:36px;margin:0 0 16px;padding:3px}
+body .investment-workspace.workspace-product .account-analysis .analysis-metric-switch nav.workspace-section-tabs>button{padding:6px 8px;min-height:30px;font-size:12px}
+.analysis-curve-legend{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);align-items:start;gap:6px;margin-bottom:8px;font-size:11px}
+.analysis-curve-legend>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.analysis-curve-legend>div>span{display:flex;align-items:center;gap:5px;min-height:28px}
+.analysis-curve-legend strong{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.analysis-series-dot{display:inline-block;flex-shrink:0;width:7px;height:4px;border-radius:3px;background:var(--aa-muted);vertical-align:middle}
+.analysis-series-dot.account{background:var(--aa-plot-account)}
+.analysis-series-dot.index{background:var(--aa-plot-index)}
+.analysis-index-options{position:absolute;left:50%;transform:translateX(-50%);top:32px;z-index:5;display:grid;gap:4px;background:var(--aa-surface);padding:8px;width:192px;border-radius:18px;box-shadow:var(--aa-shadow)}
+.analysis-index-options button{display:flex;align-items:center;gap:8px;min-height:40px;border:0;border-radius:999px;background:var(--aa-inset);color:var(--aa-muted);font-size:12px;padding:7px 10px;text-align:left}
+.analysis-index-options button[aria-pressed=true]{background:var(--aa-soft);color:var(--aa-brand)}
+.analysis-index-options button>span{margin-left:auto;font-size:10px}
+.analysis-plot-wrap{position:relative;min-width:0}
+.analysis-month-columns,body .investment-workspace.workspace-product .account-analysis .analysis-secondary.analysis-month>summary{display:grid;grid-template-columns:minmax(54px,.8fr) minmax(50px,.85fr) minmax(92px,1.4fr) 14px;gap:8px;align-items:center}
+.analysis-month-columns{color:var(--aa-muted);font-size:11px}
+.analysis-month-columns>span:not(:first-child),.analysis-month>summary>:not(:first-child){text-align:right}
+.analysis-month>summary>span{min-width:0;overflow-wrap:anywhere}
+.analysis-month>summary>svg{width:14px;height:14px}
+.analysis-chart-hit-area{min-width:0;padding-bottom:8px;touch-action:pan-y;user-select:none}
+.analysis-chart-stage{position:relative;min-width:0}
+.analysis-cursor-layer{position:absolute;inset:0;pointer-events:none;container-type:size;contain:paint}
+.analysis-cursor-coordinates{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100cqw,calc(100cqh * 600 / 246));aspect-ratio:600 / 246;container-type:inline-size}
+.analysis-cursor-layer .analysis-chart-cursor{position:absolute;left:0;top:8.13%;height:81.3%;width:1px;background:repeating-linear-gradient(to bottom,var(--aa-muted) 0 3px,transparent 3px 6px);will-change:transform}
+.analysis-cursor-layer :is(.analysis-chart-point,.analysis-chart-index-point){position:absolute;left:min(-3px,-.75cqw);top:min(-3px,-.75cqw);width:max(6px,1.5cqw);aspect-ratio:1;border-radius:50%;will-change:transform}
+.analysis-cursor-layer .analysis-chart-point{background:var(--aa-plot-account)}
+.analysis-cursor-layer .analysis-chart-index-point{box-shadow:inset 0 0 0 2px var(--aa-plot-index)}
+body .investment-workspace.workspace-product .account-analysis .analysis-return-chart{width:100%;height:auto;min-height:168px;display:block;margin:0;font-size:13px;overflow:visible}
+body .investment-workspace.workspace-product .account-analysis .analysis-chart-axis{margin:-2px 0 0 10%;font-size:10px}
+body .investment-workspace.workspace-product .account-analysis .analysis-chart-grid{stroke:var(--aa-muted);stroke-opacity:.13}
+body .investment-workspace.workspace-product .account-analysis .analysis-chart-zero{stroke-opacity:.35;stroke-dasharray:none}
+.analysis-chart-tooltip{position:absolute;z-index:4;right:0;bottom:calc(100% + 8px);width:min(292px,100%);box-sizing:border-box;pointer-events:none;contain:layout paint;transform:translateZ(0);border:1px solid var(--aa-inset);border-radius:14px;background:var(--aa-surface);box-shadow:var(--aa-shadow);padding:9px 12px;font-size:11px;color:var(--aa-ink);font-variant-numeric:tabular-nums}
+.analysis-chart-tooltip>strong{display:block;font-size:12px;margin-bottom:6px}
+.analysis-tooltip-row{display:grid;grid-template-columns:1.3fr .75fr .75fr;gap:6px;margin-top:5px;align-items:center;font-variant-numeric:tabular-nums}
+.analysis-tooltip-row>span:first-child{display:flex;align-items:center;gap:4px}.analysis-tooltip-row>:not(:first-child){text-align:right}
+.analysis-tooltip-row>strong{font-weight:700}
+.analysis-tooltip-index{display:flow-root;min-block-size:calc(1lh + 5px)}
+.analysis-tooltip-row>.analysis-tooltip-missing{grid-column:2/-1;color:var(--aa-muted)}
+.analysis-chart-tooltip small{display:block;font-size:9px;color:var(--aa-muted);margin-top:6px}
+.analysis-chart-scrubber{display:block;width:88%;height:14px;margin:5px 0 0 auto;accent-color:var(--aa-brand);opacity:0;transition:opacity .15s}
+.analysis-plot-wrap:focus-within .analysis-chart-scrubber,.analysis-plot-wrap:hover .analysis-chart-scrubber{opacity:1}
+.analysis-curve-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 8px;font-size:12px;color:var(--aa-muted);margin-top:8px}
+body .investment-workspace.workspace-product .account-analysis .analysis-curve-tools>label{position:relative;display:inline-flex;flex-direction:row;align-items:center;gap:4px;cursor:pointer;min-height:44px;margin:0;padding:0;white-space:nowrap;font:inherit;color:inherit}
+.analysis-curve-tools input[type=radio]{position:absolute;clip-path:inset(50%);pointer-events:none}
+.analysis-curve-tools label>i{display:block;box-sizing:border-box;width:13px;height:13px;flex:none;border:1px solid var(--aa-muted);border-radius:50%}
+.analysis-curve-tools input:checked+i{border:4px solid var(--aa-action)}
+.analysis-curve-tools input:focus-visible+i{box-shadow:0 0 0 3px var(--aa-action-soft)}
+body .investment-workspace.workspace-product .account-analysis .analysis-curve-tools>label:has(:checked){color:var(--aa-action);font-weight:700}
+.analysis-chart-extreme,.analysis-chart-drawdown{pointer-events:none}
+.analysis-chart-extreme line{stroke:var(--aa-action);stroke-opacity:.6;stroke-dasharray:5 5}
+.analysis-chart-drawdown-window{fill:var(--aa-action);fill-opacity:.14}
+.analysis-return-chart .analysis-chart-drawdown text{fill:var(--aa-action);font-weight:700}
+body .investment-workspace.workspace-product .account-analysis .analysis-curve-collapse{display:flex;justify-content:center;align-items:center;gap:4px;width:100%;min-height:30px;padding:4px;border:0;border-radius:999px;background:transparent;color:var(--aa-muted);font-size:11px}
+.analysis-curve-collapse svg{width:12px;height:12px}.analysis-curve-collapse[aria-expanded=true] svg{transform:rotate(180deg)}
+.analysis-benchmark-error{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:var(--aa-muted)}
+.analysis-benchmark-error>div{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+.analysis-benchmark-error p{margin:3px 0}
+.analysis-benchmark-error button{flex:none}
+@media(min-width:700px){body .investment-workspace.workspace-product .account-analysis .analysis-return-chart{max-height:310px}.analysis-performance-total>strong{font-size:38px}.analysis-curve-legend{font-size:13px}.analysis-curve-legend strong{font-size:17px}.analysis-curve-tools{font-size:12px}.analysis-chart-tooltip{max-width:100%}}
+@media(prefers-reduced-motion:reduce){.analysis-chart-scrubber{transition:none}}
+.analysis-performance-label{display:flex;align-items:center;gap:4px}
+body .investment-workspace.workspace-product .account-analysis .analysis-amount-privacy{position:static;transform:none;width:30px;min-width:30px;height:30px;min-height:30px;padding:6px;color:var(--aa-muted);background:transparent}
+body .investment-workspace.workspace-product .account-analysis .analysis-amount-privacy svg{width:18px;height:18px}
+.analysis-method-picker>summary svg,.analysis-index-picker>summary svg{transform:rotate(90deg)}
+.analysis-curve-collapse svg{transform:rotate(90deg)}.analysis-curve-collapse[aria-expanded=true] svg{transform:rotate(-90deg)}
+.analysis-index-options button>.analysis-index-name{margin-left:0;font-size:12px}
+body .investment-workspace.workspace-product .account-analysis .analysis-return-chart{font-size:17px}
+body .investment-workspace.workspace-product .account-analysis .analysis-time-strip nav.workspace-section-tabs{display:flex;flex-wrap:nowrap;width:100%;overflow-x:auto;scrollbar-width:none;gap:2px;margin:-4px 0 0;padding:0;background:transparent!important;border:0;border-radius:0;min-height:38px}
+body .investment-workspace.workspace-product .account-analysis .analysis-time-strip nav.workspace-section-tabs>button{flex:0 0 auto;text-decoration:none;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--aa-muted);font-size:12px;min-height:36px;padding:7px 12px;box-shadow:none!important}
+body .investment-workspace.workspace-product .account-analysis .analysis-time-strip nav.workspace-section-tabs>button[aria-pressed=true]{background:var(--aa-soft)!important;color:var(--aa-brand);font-weight:650}
+body .investment-workspace.workspace-product .account-analysis .analysis-time-strip nav.workspace-section-tabs>button::before{display:none!important}
+body .investment-workspace.workspace-product .account-analysis .analysis-time-strip .analysis-dates{padding-top:10px}
+/* Calendar controls share their own header and period row. Cards stay in one column. */
+.analysis-calendar-actions{display:flex;align-items:center;gap:2px}
+.analysis-calendar-view-picker{position:relative}
+.analysis-calendar-view-picker>summary{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--aa-muted);list-style:none;cursor:pointer}
+.analysis-calendar-view-picker>summary:hover{background:var(--aa-soft)}
+.analysis-calendar-view-picker>summary svg{width:18px;height:18px}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar-view-picker nav.workspace-section-tabs{position:absolute;right:0;top:42px;z-index:4;min-width:160px;margin:0;background:var(--aa-surface)!important;box-shadow:var(--aa-shadow)}
+.analysis-calendar-collapse[aria-expanded=true] svg{transform:rotate(-90deg)}.analysis-calendar-collapse[aria-expanded=false] svg{transform:rotate(90deg)}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar>.workspace-section-tabs{width:100%;margin:0 0 12px}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar-controls{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar-controls nav.workspace-section-tabs{margin:0;min-height:34px;padding:3px;flex:0 1 140px}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar-controls nav.workspace-section-tabs>button{font-size:11px;min-height:28px;padding:5px 8px}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar-nav{display:flex;align-items:center;gap:2px;margin:0;margin-left:auto;flex:0 1 auto}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar-nav .analysis-icon{width:30px;min-width:30px;height:36px;min-height:36px;padding:8px}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar-title{flex:0 1 auto;min-height:36px;padding:6px 8px;white-space:nowrap;background:transparent;font-size:12px}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar-stage-title{grid-column:1/-1;justify-self:center;display:flex;align-items:center;justify-content:center;gap:8px;padding-inline:14px;border-radius:999px;background:var(--aa-inset)}
+.analysis-calendar-stage-title svg{width:15px;height:15px}
+.analysis-calendar-bars[data-grain="日"]{--aa-daily-chart-height:140px;display:grid;gap:0;overflow:visible;min-height:0;padding:0}
+.analysis-calendar-bars[data-grain="日"] .analysis-calendar-zero{inset-inline:0;top:calc(var(--aa-daily-chart-height)/2);width:auto;z-index:1;pointer-events:none}
+.analysis-calendar-bars[data-grain="日"] .analysis-calendar-bar{min-width:0;padding:0 1px;border-radius:6px}
+.analysis-calendar-bars[data-grain="日"] .analysis-bar-area{height:var(--aa-daily-chart-height)}
+.analysis-calendar-bars[data-grain="日"] .analysis-bar-area i{left:10%;width:80%;border-radius:2px}
+.analysis-calendar-bars[data-grain="日"] .analysis-calendar-bar small{font-size:9px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.analysis-calendar-day-reading{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:10px 1px 0;color:var(--aa-muted);font-size:12px;font-variant-numeric:tabular-nums}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar-tile{min-height:66px;border-radius:13px;padding:9px 4px;gap:8px}
+@media(max-width:699px){
+ .account-analysis :is(.analysis-calendar-weekdays,.analysis-calendar-grid[data-grain="日"]){column-gap:3px}
+ body .investment-workspace.workspace-product .account-analysis .analysis-calendar-grid[data-grain="日"] .analysis-calendar-tile{padding-inline:2px}
+}
+@media(min-width:700px){body .investment-workspace.workspace-product .account-analysis .analysis-calendar-tile{min-height:78px}.analysis-calendar-tile>strong{font-size:13px}.analysis-calendar-tile>span{font-size:12px}}
+body .investment-workspace.workspace-product .account-analysis .analysis-curve-legend{gap:8px;align-items:start}
+body .investment-workspace.workspace-product .account-analysis .analysis-curve-legend>div{align-items:center;text-align:center}
+body .investment-workspace.workspace-product .account-analysis .analysis-curve-legend>div>span{justify-content:center;width:100%;min-height:30px}
+body .investment-workspace.workspace-product .account-analysis .analysis-curve-legend>div:first-child{align-items:flex-start}
+body .investment-workspace.workspace-product .account-analysis .analysis-curve-legend>div:first-child>span{justify-content:flex-start}
+body .investment-workspace.workspace-product .account-analysis .analysis-curve-legend .analysis-index-picker>summary{justify-content:center;min-height:30px;font-size:clamp(11px,3.15vw,13px);color:var(--aa-ink);border-radius:8px}
+body .investment-workspace.workspace-product .account-analysis .analysis-curve-legend>.analysis-lead{grid-column:3;align-items:flex-end;text-align:right;color:var(--aa-muted);white-space:nowrap}
+body .investment-workspace.workspace-product .account-analysis .analysis-curve-legend>.analysis-lead>span{width:auto}
+body .investment-workspace.workspace-product .account-analysis .analysis-curve-legend strong{line-height:1.4}
+/* Nanfengji calendar: view / period / amount controls, followed by a full-width navigator. */
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar-workbench{display:flex;align-items:center;gap:8px;margin:0 0 12px;min-width:0}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar-workbench>nav{display:flex;align-items:center;gap:3px;border:0;padding:3px;margin:0;background:var(--aa-inset)!important;border-radius:999px!important;min-height:38px;box-shadow:none}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar-workbench>nav.workspace-section-tabs{flex:1;min-width:0;margin:0}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar-workbench>nav button{display:flex;align-items:center;justify-content:center;min-width:26px;min-height:32px;padding:6px;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--aa-muted);font-size:11px;line-height:1.2;box-shadow:none!important}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar-workbench>nav button[aria-pressed=true]{background:var(--aa-soft)!important;color:var(--aa-brand);font-weight:650}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar-workbench>nav button svg{width:17px;height:17px}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar-workbench>nav.workspace-section-tabs>button{flex:1;padding:6px 2px;white-space:nowrap}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar>.analysis-calendar-nav{width:100%;display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:6px;margin:0 0 14px}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar>.analysis-calendar-nav>button{width:100%;height:36px;min-height:36px;border:0;border-radius:999px;background:var(--aa-inset);color:var(--aa-muted);padding:8px}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar>.analysis-calendar-nav>.analysis-calendar-title{font-size:12px;color:var(--aa-ink);font-weight:600}
+@media(max-width:390px){body .investment-workspace.workspace-product .account-analysis .analysis-calendar-workbench{gap:5px}body .investment-workspace.workspace-product .account-analysis .analysis-calendar-workbench>nav{gap:1px;padding:2px}body .investment-workspace.workspace-product .account-analysis .analysis-calendar-workbench>nav button{min-width:24px;padding:6px 4px;font-size:10px}}
+body .investment-workspace.workspace-product .account-analysis .analysis-curve-legend .analysis-index-picker>summary{padding:0;height:30px}
+body .investment-workspace.workspace-product .account-analysis .analysis-performance-heading .analysis-method-picker>summary{padding:0;min-height:30px}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar .analysis-calendar-workbench>nav.workspace-section-tabs{height:38px;min-height:38px;flex-wrap:nowrap}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar .analysis-calendar-workbench>nav.workspace-section-tabs>button{height:32px;min-height:32px}
+.analysis-position-reading{margin-top:8px;padding:12px 14px;background:var(--aa-inset);border-radius:16px;color:var(--aa-muted);font-size:11px}
+.analysis-position-reading>div:first-child{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:4px;color:var(--aa-ink)}
+.analysis-position-reading>div:first-child strong{font-size:20px}
+body .investment-workspace.workspace-product .account-analysis .analysis-position-reading .analysis-metrics{margin:10px 0 0}
+@media(max-width:390px){.analysis-curve-tools{font-size:11px;column-gap:5px}.analysis-curve-tools label{gap:3px}}
+/* Date scrubbing stays subordinate to the plotted data. */
+body .investment-workspace.workspace-product .account-analysis .analysis-chart-scrubber{appearance:none;-webkit-appearance:none;background:transparent;width:88%;height:44px;min-height:44px;opacity:.55;cursor:pointer;border:0;padding:0;box-shadow:none}
+body .investment-workspace.workspace-product .account-analysis .analysis-plot-wrap:is(:hover,:focus-within) .analysis-chart-scrubber{opacity:.8}
+.analysis-chart-scrubber::-webkit-slider-runnable-track{height:2px;border:0;border-radius:999px;background:color-mix(in srgb,var(--aa-brand) 13%,var(--aa-surface));box-shadow:none}
+.analysis-chart-scrubber::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:9px;height:9px;margin-top:-3.5px;border:0;border-radius:50%;background:color-mix(in srgb,var(--aa-brand) 55%,var(--aa-surface));box-shadow:none}
+.analysis-chart-scrubber::-moz-range-track{height:2px;border:0;border-radius:999px;background:color-mix(in srgb,var(--aa-brand) 13%,var(--aa-surface))}
+.analysis-chart-scrubber::-moz-range-progress{height:2px;border:0;border-radius:999px;background:color-mix(in srgb,var(--aa-brand) 18%,var(--aa-surface))}
+.analysis-chart-scrubber::-moz-range-thumb{width:9px;height:9px;border:0;border-radius:50%;background:color-mix(in srgb,var(--aa-brand) 55%,var(--aa-surface))}
+body .investment-workspace.workspace-product .account-analysis .analysis-chart-scrubber:focus-visible{outline:0;box-shadow:none}
+.analysis-chart-scrubber:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px color-mix(in srgb,var(--aa-brand) 8%,transparent)}
+.analysis-chart-scrubber:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px color-mix(in srgb,var(--aa-brand) 8%,transparent)}
+
+.analysis-calendar-event-mark{max-width:100%;overflow-wrap:anywhere;line-height:1.5}
+
+/* Account reading hierarchy: one amount unit, compact records, optional provenance. */
+body .investment-workspace.workspace-product .account-analysis .analysis-money{display:inline-flex;align-items:baseline;justify-content:flex-end;column-gap:.18em;white-space:nowrap;overflow-wrap:normal;word-break:normal;font:inherit;line-height:inherit;font-variant-numeric:tabular-nums}
+body .investment-workspace.workspace-product .account-analysis .analysis-money>span{font:inherit;color:inherit;white-space:nowrap;overflow-wrap:normal}
+body .investment-workspace.workspace-product .account-analysis .analysis-money>small{font-size:.68em;color:inherit;opacity:.75;white-space:nowrap;overflow-wrap:normal;flex:none}
+body .investment-workspace.workspace-product .account-analysis .analysis-total-values .analysis-money,
+body .investment-workspace.workspace-product .account-analysis .analysis-total-values .analysis-money>span{font-size:inherit;color:inherit}
+body .investment-workspace.workspace-product .account-analysis .analysis-hero .analysis-total-values>div>strong{font-size:24px}
+body .investment-workspace.workspace-product .account-analysis .analysis-hero[aria-label="同日资产配置"]>strong{display:block;font-size:30px;line-height:1.3;margin:4px 0 18px;font-weight:650;letter-spacing:-.035em}
+body .investment-workspace.workspace-product .account-analysis .analysis-money.is-gain{color:var(--aa-gain)}
+body .investment-workspace.workspace-product .account-analysis .analysis-money.is-loss{color:var(--aa-loss)}
+body .investment-workspace.workspace-product .account-analysis .analysis-money.is-flat{color:var(--aa-ink)}
+body .investment-workspace.workspace-product .account-analysis .analysis-money.is-neutral{color:var(--aa-ink)}
+body .investment-workspace.workspace-product .account-analysis .analysis-secondary{min-width:0;font-size:12px}
+body .investment-workspace.workspace-product .account-analysis .analysis-secondary>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;cursor:pointer;list-style:none;font-weight:550;color:var(--aa-ink)}
+body .investment-workspace.workspace-product .account-analysis .analysis-secondary>summary::-webkit-details-marker{display:none}
+body .investment-workspace.workspace-product .account-analysis .analysis-secondary>summary>.workspace-icon{width:14px;height:14px;color:var(--aa-muted);margin-left:auto;flex:none;transform:none;transition:transform .15s}
+body .investment-workspace.workspace-product .account-analysis .analysis-secondary[open]>summary>.workspace-icon{transform:rotate(90deg)}
+body .investment-workspace.workspace-product .account-analysis .analysis-secondary>summary>small{font-size:11px;color:var(--aa-muted);font-weight:400;text-align:right}
+body .investment-workspace.workspace-product .account-analysis .analysis-secondary>summary:focus-visible{outline:0;background:var(--aa-inset);border-radius:12px}
+body .investment-workspace.workspace-product .account-analysis .analysis-record-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:10px 0}
+body .investment-workspace.workspace-product .account-analysis .analysis-record-fields>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:16px;padding:7px 0;font-size:12px}
+body .investment-workspace.workspace-product .account-analysis .analysis-record-fields dt{color:var(--aa-muted);font-size:12px}
+body .investment-workspace.workspace-product .account-analysis .analysis-record-fields dd{margin:0;text-align:right;min-width:0;font-size:13px;font-weight:500;overflow-wrap:anywhere}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar-selection{padding:14px 16px;margin-top:14px}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar-selected-total{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar-selected-total>span{font-size:12px;color:var(--aa-muted)}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar-selected-total>strong{font-size:24px}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar-selection .analysis-action{min-height:36px;padding:6px 0;background:transparent;box-shadow:none;color:var(--aa-brand);font-size:12px}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar-breakdown{margin-top:4px}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar-breakdown>summary{min-height:38px}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar-breakdown .analysis-record-fields dd{font-size:14px}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar-orders,
+body .investment-workspace.workspace-product .account-analysis .analysis-date-sources{margin-top:10px}
+body .investment-workspace.workspace-product .account-analysis .analysis-compact-records{display:grid;min-width:0}
+body .investment-workspace.workspace-product .account-analysis .analysis-compact-records>details{padding:10px 0;background:transparent;border:0;border-radius:0;box-shadow:none}
+body .investment-workspace.workspace-product .account-analysis .analysis-order-record>summary{display:flex;justify-content:space-between;align-items:baseline;gap:12px;cursor:pointer;list-style:none}
+body .investment-workspace.workspace-product .account-analysis .analysis-order-record>summary>span{display:grid;gap:5px;min-width:0}
+body .investment-workspace.workspace-product .account-analysis .analysis-order-record strong{font-size:13px;font-weight:550;overflow-wrap:anywhere}
+body .investment-workspace.workspace-product .account-analysis .analysis-order-record :is(small,time){font-size:11px;color:var(--aa-muted)}
+body .investment-workspace.workspace-product .account-analysis .analysis-order-record time{white-space:nowrap}
+body .investment-workspace.workspace-product .account-analysis .analysis-record-source{font-size:11px;color:var(--aa-muted);margin:6px 0 0;overflow-wrap:anywhere}
+body .investment-workspace.workspace-product .account-analysis .analysis-record-source>summary{cursor:pointer;min-height:32px;align-content:center}
+body .investment-workspace.workspace-product .account-analysis .analysis-record-source small,
+body .investment-workspace.workspace-product .account-analysis .analysis-source-fingerprint{display:block;overflow-wrap:anywhere;font-size:10px;margin-top:5px;color:var(--aa-muted)}
+body .investment-workspace.workspace-product .account-analysis .analysis-contribution-row>strong{max-width:55%;text-align:right}
+body .investment-workspace.workspace-product .account-analysis .analysis-contribution-row>strong>small{display:block;line-height:1.6;margin-top:4px;font-weight:400}
+body .investment-workspace.workspace-product .account-analysis .analysis-row-weight{display:block;text-align:right;margin-top:4px}
+body .investment-workspace.workspace-product .account-analysis .analysis-allocation-row.analysis-secondary{padding:10px 0}
+body .investment-workspace.workspace-product .account-analysis .analysis-holding-identity{display:grid;gap:5px;flex:1;min-width:0}
+body .investment-workspace.workspace-product .account-analysis .analysis-holding-identity>small{font-size:10px;color:var(--aa-muted);font-weight:400}
+body .investment-workspace.workspace-product .account-analysis .analysis-holding-value{text-align:right;flex:none;font-size:13px}
+body .investment-workspace.workspace-product .account-analysis .analysis-holding-value>.analysis-row-weight{font-size:10px;font-weight:400;color:var(--aa-muted)}
+body .investment-workspace.workspace-product .account-analysis .analysis-fund-disclosure{margin-top:8px;padding:10px 0}
+body .investment-workspace.workspace-product .account-analysis .analysis-fund-disclosure>summary{display:flex;justify-content:space-between;gap:12px;cursor:pointer;font-size:13px}
+body .investment-workspace.workspace-product .account-analysis .analysis-fund-disclosure>summary small{color:var(--aa-muted);font-size:11px}
+body .investment-workspace.workspace-product .account-analysis .analysis-activity-record{padding:12px 0;background:transparent}
+body .investment-workspace.workspace-product .account-analysis .analysis-activity-record>summary{display:flex;gap:12px;align-items:center;cursor:pointer;list-style:none}
+body .investment-workspace.workspace-product .account-analysis .analysis-activity-record>summary>span:last-child{display:grid;gap:5px;min-width:0}
+body .investment-workspace.workspace-product .account-analysis .analysis-activity-record>summary strong{font-size:13px;font-weight:550}
+body .investment-workspace.workspace-product .account-analysis .analysis-activity-record>summary small{font-size:11px;color:var(--aa-muted)}
+
+body .investment-workspace.workspace-product .account-analysis .analysis-source-form fieldset{border:0;padding:0;min-width:0;display:grid;gap:14px;margin:14px 0}
+body .investment-workspace.workspace-product .account-analysis .analysis-source-form label{display:flex;flex-direction:column;gap:7px;min-width:0;color:var(--aa-muted);font-size:13px;line-height:1.5}
+body .investment-workspace.workspace-product .account-analysis .analysis-source-form :is(input:not([type=checkbox]),select){width:100%;min-width:0;min-height:44px;box-sizing:border-box;border:0;border-radius:999px;background:var(--aa-inset);color:var(--aa-ink);padding:12px 14px;font:inherit;box-shadow:none}
+body .investment-workspace.workspace-product .account-analysis .analysis-source-form .analysis-source-actions{display:flex;flex-wrap:wrap;gap:10px}
+body .investment-workspace.workspace-product .account-analysis .analysis-source-form button{border:0;border-radius:999px;min-height:44px;padding:12px 18px;background:var(--aa-soft);color:var(--aa-ink);white-space:nowrap;box-shadow:none}
+body .investment-workspace.workspace-product .account-analysis .analysis-source-form>label:has(input[type=checkbox]){flex-direction:row;align-items:flex-start;margin:12px 0}
+
+/* Secondary controls share the same disclosure pattern across all analysis pages. */
+body .investment-workspace.workspace-product .account-analysis .analysis-filter-disclosure{margin:0 0 8px}
+body .investment-workspace.workspace-product .account-analysis .analysis-filter-disclosure .analysis-filters{margin-top:8px}
+body .investment-workspace.workspace-product .account-analysis .analysis-curve-legend[data-comparison=false]{grid-template-columns:1fr 1fr}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar-tile>span{color:var(--aa-muted)}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar-tile[aria-pressed=true]>span{color:var(--aa-brand)}
+body .investment-workspace.workspace-product[data-skin=dark][data-up=green] .account-analysis{--aa-gain:#7acbb3;--aa-loss:#f59ca4}
+
+/* Calendar cells keep financial text semantics when legacy button hover rules apply. */
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar .analysis-calendar-tile {color:var(--aa-muted);}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar .analysis-calendar-tile.is-gain {color:var(--aa-gain);}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar .analysis-calendar-tile.is-loss {color:var(--aa-loss);}
+
+body .investment-workspace.workspace-product .account-analysis .analysis-source-original{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:11px;color:var(--aa-muted);margin:10px 0}
+body .investment-workspace.workspace-product .account-analysis .analysis-source-history>section{margin-top:16px}
+body .investment-workspace.workspace-product .account-analysis .analysis-source-time{white-space:nowrap}
+body .investment-workspace.workspace-product .account-analysis .analysis-source-identity{display:grid;gap:5px;min-width:0;flex:1}
+
+body .investment-workspace.workspace-product .account-analysis .analysis-month-range {
+  position:relative;display:inline-grid;place-items:center;width:36px;height:36px;
+  margin:0;flex:none;border-radius:50%;color:var(--aa-muted);
+}
+.analysis-month-range svg{width:19px;height:19px;pointer-events:none}
+.analysis-month-range select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.analysis-month-range:focus-within,.analysis-month-range:hover{background:var(--aa-soft);color:var(--aa-action)}
+body .investment-workspace.workspace-product .account-analysis .analysis-monthly-history{padding-block:0}
+.analysis-monthly-history>summary{display:flex;justify-content:space-between;align-items:center;min-height:48px;list-style:none;cursor:pointer;font-weight:650}
+.analysis-monthly-history>summary::-webkit-details-marker{display:none}
+.analysis-monthly-history>summary>svg{width:16px;height:16px;color:var(--aa-muted);transform:rotate(180deg)}
+.analysis-monthly-history[open]>summary>svg{transform:rotate(-90deg)}
+.analysis-monthly-body{padding-bottom:16px}
+.analysis-month-range-row{display:flex;justify-content:flex-end}
+
+body .investment-workspace.workspace-product .account-analysis .analysis-return-summary-card {
+  --workspace-control-feedback-radius:8px;
+  grid-column:1/-1;
+  overflow:visible;
+  position:relative;
+  z-index:2;
+}
+body .investment-workspace.workspace-product .account-analysis {
+  --aa-picker-surface:#eaeceb;
+  --aa-picker-selected:#dce1df;
+  --aa-picker-hover:#e1e5e3;
+  --aa-picker-shadow:0 6px 14px rgb(25 35 31 / 12%),0 12px 32px rgb(25 35 31 / 8%);
+}
+body .investment-workspace.workspace-product[data-skin=dark] .account-analysis {
+  --aa-picker-surface:#2a2a2a;
+  --aa-picker-selected:#444;
+  --aa-picker-hover:#393939;
+  --aa-picker-shadow:0 6px 16px rgb(0 0 0 / 34%),0 12px 32px rgb(0 0 0 / 18%);
+}
+.analysis-return-summary-card .analysis-summary-grid {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  align-items:baseline;
+  gap:8px 14px;
+  margin:0 0 16px;
+}
+.analysis-summary-amount-label,.analysis-summary-rate-label {display:flex;min-width:0;align-items:center;gap:5px}
+.analysis-summary-rate-label {justify-content:flex-end}
+.analysis-summary-rate-label>.analysis-method-picker {flex:0 0 auto;min-width:max-content}
+.analysis-summary-amount-label .analysis-amount-privacy {width:28px;height:28px;flex:none}
+.analysis-summary-grid .analysis-method-picker>summary {color:var(--aa-ink);font-weight:650;font-size:clamp(11px,3.1vw,15px)}
+.analysis-summary-grid .analysis-method-picker>summary svg {flex:none}
+.analysis-return-summary-card details>summary {border-radius:8px}
+.analysis-summary-amount-picker>.analysis-method-options {left:0;right:auto}
+.analysis-summary-grid>strong,.analysis-summary-amount-missing {grid-column:1;grid-row:2}
+.analysis-summary-grid>span,.analysis-summary-rate-missing {grid-column:2;grid-row:2;text-align:right}
+body .investment-workspace.workspace-product .account-analysis .analysis-summary-grid>strong {font-size:clamp(24px,7vw,43px);line-height:1.12;overflow-wrap:anywhere}
+body .investment-workspace.workspace-product .account-analysis .analysis-summary-grid>span {font-size:clamp(20px,5.3vw,32px);line-height:1.12}
+.analysis-summary-grid>small {color:var(--aa-muted)}
+.analysis-summary-amount-source {grid-column:1/-1;margin-top:-3px;font-size:11px;line-height:1.35}
+.analysis-summary-info {position:relative;flex:none}
+.analysis-summary-info>summary {display:grid;place-items:center;width:25px;height:28px;list-style:none;cursor:pointer;color:var(--aa-muted)}
+.analysis-summary-info>summary::-webkit-details-marker {display:none}
+.analysis-summary-info svg {width:16px;height:16px}
+.analysis-summary-info>div {position:absolute;z-index:8;right:0;top:29px;width:190px;padding:10px 12px;font-size:11px}
+.analysis-summary-info p {margin:0}
+.analysis-summary-info p+p {margin-top:6px}
+.analysis-initial-loading {grid-column:1/-1;padding:12px 8px;text-align:center;color:var(--aa-muted);font-size:13px}
+.analysis-summary-benchmark {display:flex;min-height:46px;padding:4px 9px 4px 12px;gap:10px;align-items:center;justify-content:space-between;border-radius:15px;background:var(--aa-inset)}
+.analysis-summary-benchmark .analysis-index-picker {flex:1;min-width:0}
+.analysis-summary-benchmark .analysis-index-picker>summary {gap:5px;flex-wrap:wrap;color:var(--aa-ink);font-size:13px}
+.analysis-summary-benchmark .analysis-index-picker>summary small {color:var(--aa-muted)}
+.analysis-summary-benchmark .analysis-index-options {left:0;transform:none}
+.analysis-index-picker .analysis-index-options button {display:grid;grid-template-columns:18px minmax(0,1fr) 18px;min-height:44px;border-radius:8px;text-align:center}
+.analysis-index-picker .analysis-index-options button>.analysis-index-name {grid-column:2;margin:0}
+.analysis-index-picker .analysis-index-options button>span:last-child {grid-column:3;display:grid;place-items:center;margin:0}
+body .investment-workspace.workspace-product .account-analysis .analysis-summary-share {flex:none;padding:7px 12px;border:1px solid var(--aa-action);border-radius:999px;background:transparent;color:var(--aa-action);font-weight:650;font-size:12px}
+.account-analysis :is(.analysis-method-options,.analysis-index-options,.analysis-summary-info>div) {border:0;border-radius:14px;background:var(--aa-picker-surface);box-shadow:var(--aa-picker-shadow)}
+.analysis-method-options {position:absolute;right:0;top:calc(100% + 9px);z-index:7;display:grid;gap:3px;min-width:168px;width:max-content;padding:6px}
+body .investment-workspace.workspace-product .account-analysis .analysis-method-options>button {display:grid;place-items:center;width:100%;min-height:44px;padding:7px 12px;border:0;border-radius:8px!important;background:transparent;color:var(--aa-ink);white-space:nowrap;text-align:center;font-size:14px;line-height:1.4;box-shadow:none}
+.account-analysis :is(.analysis-method-options,.analysis-index-options) {--workspace-control-feedback:var(--aa-picker-selected)}
+body .investment-workspace.workspace-product .account-analysis :is(.analysis-method-options,.analysis-index-options)>button {background:transparent;color:var(--aa-ink)}
+body .investment-workspace.workspace-product .account-analysis :is(.analysis-method-options,.analysis-index-options)>button[aria-pressed=true] {background:var(--aa-picker-selected);font-weight:700}
+@media (hover:hover) {
+  body .investment-workspace.workspace-product .account-analysis :is(.analysis-method-options,.analysis-index-options)>button:hover:not([aria-pressed=true]) {background:var(--aa-picker-hover)}
+}
+
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar {
+ --aa-card-inline:clamp(7px,2.4vw,14px);
+ --aa-day-gain:color-mix(in srgb,var(--aa-gain) 15%,var(--aa-surface));
+ --aa-day-loss:color-mix(in srgb,var(--aa-loss) 15%,var(--aa-surface));
+}
+body .investment-workspace.workspace-product[data-skin=dark] .account-analysis .analysis-calendar {
+ --aa-day-gain:color-mix(in srgb,var(--aa-gain) 19%,var(--aa-surface));
+ --aa-day-loss:color-mix(in srgb,var(--aa-loss) 19%,var(--aa-surface));
+}
+.analysis-calendar .analysis-section-title h3 {font-size:17px}
+.analysis-calendar-basis {margin:0 0 8px;text-align:right;font-size:12px}
+.analysis-calendar-total {display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;margin:12px 0 0;font-size:13px}
+.analysis-calendar-total>strong {color:var(--aa-ink);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.analysis-calendar :is(.analysis-calendar-weekdays,.analysis-calendar-grid[data-grain="日"]) {gap:3px}
+.analysis-calendar :is(.analysis-calendar-weekdays,.analysis-calendar-grid[data-grain="日"])[data-week=business] {grid-template-columns:repeat(5,minmax(0,1fr))}
+.analysis-calendar .analysis-calendar-weekdays {font-size:12px;padding-bottom:8px}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar .analysis-calendar-tile {
+ --aa-day-fill:var(--aa-inset);
+ --aa-day-outline:var(--aa-action);
+ --workspace-control-feedback:var(--aa-day-fill);
+ --workspace-control-feedback-radius:7px;
+ min-height:clamp(52px,13vw,76px);
+ gap:4px;
+ padding:6px 2px;
+ justify-content:center;
+ border-radius:7px;
+ background:var(--aa-day-fill);
+}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar .analysis-calendar-tile.is-gain {
+ --aa-day-fill:var(--aa-day-gain);
+ --aa-day-outline:var(--aa-gain);
+}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar .analysis-calendar-tile.is-loss {
+ --aa-day-fill:var(--aa-day-loss);
+ --aa-day-outline:var(--aa-loss);
+}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar .analysis-calendar-tile[aria-pressed=true] {
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--aa-day-outline) 42%,transparent)!important;
+}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar .analysis-calendar-tile>span {color:var(--aa-ink);font-size:clamp(12px,3.2vw,15px);font-weight:550}
+.analysis-calendar .analysis-calendar-tile>strong {font-size:clamp(11px,3.25vw,15px);line-height:1.2;font-weight:700}
+.analysis-calendar-grid[data-week=business] .analysis-calendar-tile>strong {font-size:clamp(13px,3.7vw,16px)}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar-workbench>nav button {font-size:12px}
+body .investment-workspace.workspace-product .account-analysis .analysis-calendar>.analysis-calendar-nav>.analysis-calendar-title {font-size:14px}

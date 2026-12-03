@@ -3,6 +3,22 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value,json};
 use tauri::{Manager,plugin::{PluginHandle,TauriPlugin}};
 struct FileHandle(PluginHandle<tauri::Wry>);
+
+#[tauri::command]
+pub async fn share_account_analysis_image(app: tauri::AppHandle, png: String) -> Result<(), String> {
+    if png.len() > 1_500_000 || !png.starts_with("iVBORw0KGgo") {
+        return Err("图片格式不支持。".into());
+    }
+    let lease = crate::android_asset_access::Lease::acquire(&app)?;
+    lease.verify()?;
+    let _: Value = app
+        .state::<FileHandle>()
+        .0
+        .run_mobile_plugin_async("shareAccountImage", json!({"png": png}))
+        .await
+        .map_err(|_| "无法打开系统分享面板。".to_owned())?;
+    Ok(())
+}
 pub fn init()->TauriPlugin<tauri::Wry> {
     tauri::plugin::Builder::new("financial-file").setup(|app,api| {
         app.manage(FileHandle(api.register_android_plugin(
@@ -14,7 +30,7 @@ pub fn init()->TauriPlugin<tauri::Wry> {
 pub enum Action {Choose,Read,Discard}
 #[derive(Deserialize)]
 #[serde(rename_all="snake_case")]
-pub enum Kind {Trade,Activity,Holding,FundConfirmation,FundSettlement,Backup,BrokerPdf}
+pub enum Kind {Trade,Activity,Holding,FundConfirmation,FundSettlement,Backup,BrokerPdf,BrokerDaily,BrokerFlexDaily}
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Request {action:Action,kind:Kind,#[serde(default)] candidate_id:String}
@@ -35,7 +51,7 @@ pub async fn financial_file_action(app:tauri::AppHandle,request:Request)->Result
     }
     let keys=crate::android_keys::AndroidKeyStore::new(&app).map_err(|_|"ASSET_ACCESS_LOCKED")?;
     let kind=match request.kind {Kind::Trade=>"trade",Kind::Activity=>"activity",Kind::Holding=>"holding",
-        Kind::FundConfirmation=>"fund_confirmation",Kind::FundSettlement=>"fund_settlement",Kind::Backup=>"backup",Kind::BrokerPdf=>"broker_pdf"};
+        Kind::FundConfirmation=>"fund_confirmation",Kind::FundSettlement=>"fund_settlement",Kind::Backup=>"backup",Kind::BrokerDaily=>"broker_daily",Kind::BrokerFlexDaily=>"broker_flex_daily",Kind::BrokerPdf=>"broker_pdf"};
     let command=match request.action {Action::Choose=>"choose",Action::Read=>"read",Action::Discard=>"discard"};
     let args=Args{owner:owner.clone(),kind,candidate_id:request.candidate_id};
     let handle=app.state::<FileHandle>().0.clone();

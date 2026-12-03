@@ -15,7 +15,7 @@ export function EarningsReadControls({value:c}:{value:ReturnType<typeof useEarni
    <label>知识截止（UTC）<WorkspaceDateTimeField aria-label="预期知识截止 UTC" type="datetime-local" step="0.001" value={c.values.known} disabled={c.busy||!c.selected} onChange={e=>c.setValues({known:e.target.value})}/></label>
   </WorkspaceFormSection>
   <p>目标日只向前寻找，最多回退7个自然日。30日每股盈利标签采用初始规则：轻微0.5%，显著2%；其他窗口不套用该标签。</p>
-  <WorkspaceFormActions><button type="button" disabled={!c.ready} onClick={()=>void c.read()}>读取所选口径修正</button></WorkspaceFormActions>
-  <div className="earnings-query-feedback" role={c.error?'alert':'status'} aria-live="polite">{c.error?(c.error+(c.bundle?' 已核对的原结果仍保留。':'')):c.busy?'正在核对已保存快照…':c.bundle?'已读取所选口径，返回主区查看结果。':c.validation}</div>
+  <WorkspaceFormActions><button type="button" className="form-primary" disabled={!c.ready} onClick={()=>void c.read()}>读取所选口径修正</button></WorkspaceFormActions>
+  <div className="earnings-query-feedback" role={c.error?'alert':'status'} aria-live="polite">{c.error?(c.error+(c.bundle?' 已核对的原结果仍保留。':'')):c.busy?'正在核对已保存快照…':c.bundle?'':c.validation}</div>
  </section>;
 }

@@ -61,7 +61,7 @@ export function LocalDiagnosticsPanel({ bridge = native }: { bridge?: Bridge }) 
       setFeedback(exporting ? '诊断导出未确认成功，请检查目标目录或重新自检后重试。' : '本地自检未完成，请确认原生运行环境后重试。');
     } finally { setBusy(false); }
   }
-  return <section aria-label="本地健康自检与导出">
+  return <section className="workspace-form-layout" aria-label="本地健康自检与导出">
     <p>仅检查本机身份服务协议、平台身份通道或捆绑资源和诊断目录写入能力；不启动服务、不读取私人数据库、不检查云端或真实模型。</p>
     <button type="button" disabled={busy} onClick={() => void run(false)}>{busy ? '正在处理…' : '运行本地自检'}</button>
     {check && <>

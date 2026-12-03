@@ -193,3 +193,17 @@ fn timeout_and_interrupted_response_are_unknown_with_no_second_request(){
         assert_eq!(r.cost,CostStatus::Unknown);assert!(r.candidate.is_none());
     }
 }
+
+#[test]
+fn current_model_requests_use_supported_parameters_without_tools_or_sampling_overrides() {
+    for model in ["openai/gpt-6.1-sol","anthropic/claude-opus-5.5","anthropic/claude-fable-5.1"] {
+        let mut request=call("https://openrouter.ai/api/v1/chat/completions".into());request.model_id=model.into();
+        let raw=request_body(&request,"synthetic-not-a-real-key",true).unwrap();let body:Value=serde_json::from_str(&raw).unwrap();
+        assert_eq!(body["model"],model);assert_eq!(body["stream"],false);assert_eq!(body["response_format"]["type"],"json_object");
+        assert!(body.get("temperature").is_none());assert!(body.get("tools").is_none());assert!(body.get("tool_choice").is_none());assert_eq!(body["max_completion_tokens"],32);
+    }
+    for model in ["deepseek/deepseek-v4-pro-0813","deepseek-v4-pro","deepseek-flash","deepseek-v4-flash","x-ai/grok-4.7"] {
+        let mut request=call("https://openrouter.ai/api/v1/chat/completions".into());request.model_id=model.into();
+        let raw=request_body(&request,"synthetic-not-a-real-key",true).unwrap();let body:Value=serde_json::from_str(&raw).unwrap();assert_eq!(body["max_tokens"],32);assert!(body.get("max_completion_tokens").is_none());
+    }
+}

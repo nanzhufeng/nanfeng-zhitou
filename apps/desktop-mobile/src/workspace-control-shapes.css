@@ -2,48 +2,72 @@
 /* Visible surfaces remain compact while their Android touch targets stay 44px.
    The floating dock keeps its independently approved capsule geometry. */
 body .investment-workspace.workspace-product :is(.watchlist-toolbar-actions > button,.workspace-list-toolbar > div > button,.workspace-content-heading-actions > button,.stock-sources-entry,.ordinary-watchlist-remove,.research-directory-actions > button,.research-directory-recent header > button,.home-confirmed-page header > button,.home-open-research,.market-bottom-actions > button,.confirmed-fund-platform-tools button,.confirmed-asset-actions > button,.confirmed-asset-actions > details > summary,.valuation-main-actions > button,.valuation-main-actions > details > summary) {
- position:relative;isolation:isolate;background:transparent;border:0;box-shadow:none;border-radius:12px;-webkit-tap-highlight-color:transparent;
+ position:relative;isolation:isolate;background:transparent;border:0;box-shadow:none;border-radius:999px!important;-webkit-tap-highlight-color:transparent;
 }
 body .investment-workspace.workspace-product :is(.watchlist-toolbar-actions > button,.workspace-list-toolbar > div > button,.workspace-content-heading-actions > button,.stock-sources-entry,.ordinary-watchlist-remove,.research-directory-actions > button,.research-directory-recent header > button,.home-confirmed-page header > button,.home-open-research,.market-bottom-actions > button,.confirmed-fund-platform-tools button,.confirmed-asset-actions > button,.confirmed-asset-actions > details > summary,.valuation-main-actions > button,.valuation-main-actions > details > summary)::before {
  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:transparent;
 }
-body .investment-workspace.workspace-product :is(.watchlist-toolbar-actions > button,.workspace-list-toolbar > div > button,.workspace-content-heading-actions > button,.stock-sources-entry,.ordinary-watchlist-remove,.research-directory-actions > button,.research-directory-recent header > button,.home-confirmed-page header > button,.home-open-research,.market-bottom-actions > button,.confirmed-fund-platform-tools button,.confirmed-asset-actions > button,.confirmed-asset-actions > details > summary,.valuation-main-actions > button,.valuation-main-actions > details > summary):not(:disabled):active::before {background:#e9e9e9;}
+body .investment-workspace.workspace-product :is(.watchlist-toolbar-actions > button,.workspace-list-toolbar > div > button,.workspace-content-heading-actions > button,.stock-sources-entry,.ordinary-watchlist-remove,.research-directory-actions > button,.research-directory-recent header > button,.home-confirmed-page header > button,.home-open-research,.market-bottom-actions > button,.confirmed-fund-platform-tools button,.confirmed-asset-actions > button,.confirmed-asset-actions > details > summary,.valuation-main-actions > button,.valuation-main-actions > details > summary):not(:disabled):active::before {background:var(--skin-selected,#e9e9e9);}
 body .investment-workspace.workspace-product :is(.watchlist-toolbar-actions > button,.workspace-list-toolbar > div > button,.workspace-content-heading-actions > button,.stock-sources-entry,.ordinary-watchlist-remove,.research-directory-actions > button,.research-directory-recent header > button,.home-confirmed-page header > button,.home-open-research,.market-bottom-actions > button,.confirmed-fund-platform-tools button,.confirmed-asset-actions > button,.confirmed-asset-actions > details > summary,.valuation-main-actions > button,.valuation-main-actions > details > summary):focus-visible {outline:0;box-shadow:none;}
-body .investment-workspace.workspace-product :is(.watchlist-toolbar-actions > button,.workspace-list-toolbar > div > button,.workspace-content-heading-actions > button,.stock-sources-entry,.ordinary-watchlist-remove,.research-directory-actions > button,.research-directory-recent header > button,.home-confirmed-page header > button,.home-open-research,.market-bottom-actions > button,.confirmed-fund-platform-tools button,.confirmed-asset-actions > button,.confirmed-asset-actions > details > summary,.valuation-main-actions > button,.valuation-main-actions > details > summary):focus-visible::before {box-shadow:inset 0 0 0 2px #bcbcbc;}
+body .investment-workspace.workspace-product :is(.watchlist-toolbar-actions > button,.workspace-list-toolbar > div > button,.workspace-content-heading-actions > button,.stock-sources-entry,.ordinary-watchlist-remove,.research-directory-actions > button,.research-directory-recent header > button,.home-confirmed-page header > button,.home-open-research,.market-bottom-actions > button,.confirmed-fund-platform-tools button,.confirmed-asset-actions > button,.confirmed-asset-actions > details > summary,.valuation-main-actions > button,.valuation-main-actions > details > summary):focus-visible::before {background:var(--skin-selected,#e9e9e9);box-shadow:none;}
 /* Shape is shared at every width; touch sizing also covers the unfolded phone. */
  body .investment-workspace.workspace-product :is(nav.workspace-section-tabs,.capsule-tabs) {
-  --control-surface-inset:0px; position:relative; isolation:isolate; background:transparent; border-radius:14px; padding:3px; gap:2px;
+  --control-surface-inset:0px; position:relative; isolation:isolate; background:transparent; border-radius:999px!important; padding:3px; gap:2px;
  }
  body .investment-workspace.workspace-product :is(nav.workspace-section-tabs,.capsule-tabs)::before {
-  content:""; position:absolute; inset:var(--control-surface-inset) 0; z-index:-1; pointer-events:none; border-radius:14px; background:#f0f0f0;
+  content:""; position:absolute; inset:var(--control-surface-inset) 0; z-index:-1; pointer-events:none; border-radius:999px!important; background:var(--skin-control,#f0f0f0);
  }
  body .investment-workspace.workspace-product :is(nav.workspace-section-tabs,.capsule-tabs) > button {
-  position:relative; isolation:isolate; border:0; border-radius:12px;
+  position:relative; isolation:isolate; border:0; border-radius:999px!important;
   background:transparent; box-shadow:none; -webkit-tap-highlight-color:transparent;
  }
  body .investment-workspace.workspace-product :is(nav.workspace-section-tabs,.capsule-tabs) > button::before {
-  content:""; position:absolute; inset:var(--control-surface-inset) 0; z-index:-1; pointer-events:none; border-radius:11px; background:transparent;
+  content:""; position:absolute; inset:var(--control-surface-inset) 0; z-index:-1; pointer-events:none; border-radius:999px!important; background:transparent;
  }
- body .investment-workspace.workspace-product :is(nav.workspace-section-tabs,.capsule-tabs) > button:is([aria-pressed=true],[aria-current=page],[aria-selected=true]) {background:transparent;color:var(--ui-accent,#c6540a);}
- body .investment-workspace.workspace-product :is(nav.workspace-section-tabs,.capsule-tabs) > button:is([aria-pressed=true],[aria-current=page],[aria-selected=true])::before {background:#e4e4e4;}
- body .investment-workspace.workspace-product :is(nav.workspace-section-tabs,.capsule-tabs) > button:not(:disabled):hover::before {background:#e9e9e9;}
- body .investment-workspace.workspace-product :is(nav.workspace-section-tabs,.capsule-tabs) > button:not(:disabled):active::before {background:#dcdcdc;}
+ body .investment-workspace.workspace-product :is(nav.workspace-section-tabs,.capsule-tabs) > button:is([aria-pressed=true],[aria-current=page],[aria-selected=true]) {background:transparent;color:var(--skin-accent,var(--ui-accent,#c6540a));}
+ body .investment-workspace.workspace-product :is(nav.workspace-section-tabs,.capsule-tabs) > button:is([aria-pressed=true],[aria-current=page],[aria-selected=true])::before {background:var(--skin-selected,#e4e4e4);}
+ body .investment-workspace.workspace-product :is(nav.workspace-section-tabs,.capsule-tabs) > button:not(:disabled):hover::before {background:var(--skin-selected,#e9e9e9);}
+ body .investment-workspace.workspace-product :is(nav.workspace-section-tabs,.capsule-tabs) > button:not(:disabled):active::before {background:var(--skin-selected,#dcdcdc);}
  body .investment-workspace.workspace-product :is(nav.workspace-section-tabs,.capsule-tabs) > button:focus-visible {outline:0;box-shadow:none;}
- body .investment-workspace.workspace-product :is(nav.workspace-section-tabs,.capsule-tabs) > button:focus-visible::before {box-shadow:inset 0 0 0 2px #bcbcbc;}
+ body .investment-workspace.workspace-product :is(nav.workspace-section-tabs,.capsule-tabs) > button:focus-visible::before {background:var(--skin-selected,#e9e9e9);box-shadow:none;}
 @media(max-width:1000px) {
  body .investment-workspace.workspace-product :is(nav.workspace-section-tabs,.capsule-tabs) {--control-surface-inset:6px;--workspace-tab-min-height:44px;}
  body .investment-workspace.workspace-product :is(nav.workspace-section-tabs,.capsule-tabs) > button {min-height:44px;min-width:44px;}
  body .investment-workspace.workspace-product :is(.watchlist-toolbar-actions > button,.workspace-list-toolbar > div > button,.workspace-content-heading-actions > button,.stock-sources-entry,.ordinary-watchlist-remove,.research-directory-actions > button,.research-directory-recent header > button,.home-confirmed-page header > button,.home-open-research,.market-bottom-actions > button,.confirmed-fund-platform-tools button) {
-  position:relative; isolation:isolate; min-height:44px; border-radius:12px; background:transparent; border:0; box-shadow:none; -webkit-tap-highlight-color:transparent;
+  position:relative; isolation:isolate; min-height:44px; border-radius:999px!important; background:transparent; border:0; box-shadow:none; -webkit-tap-highlight-color:transparent;
  }
  body .investment-workspace.workspace-product :is(.watchlist-toolbar-actions > button,.workspace-list-toolbar > div > button,.workspace-content-heading-actions > button,.stock-sources-entry,.ordinary-watchlist-remove,.research-directory-actions > button,.research-directory-recent header > button,.home-confirmed-page header > button,.home-open-research,.market-bottom-actions > button,.confirmed-fund-platform-tools button)::before {
-  content:""; position:absolute; inset:6px 0; z-index:-1; pointer-events:none; border-radius:12px; background:transparent;
+  content:""; position:absolute; inset:6px 0; z-index:-1; pointer-events:none; border-radius:999px!important; background:transparent;
  }
- body .investment-workspace.workspace-product :is(.watchlist-toolbar-actions > button,.workspace-list-toolbar > div > button,.workspace-content-heading-actions > button,.stock-sources-entry,.ordinary-watchlist-remove,.research-directory-actions > button,.research-directory-recent header > button,.home-confirmed-page header > button,.home-open-research,.market-bottom-actions > button,.confirmed-fund-platform-tools button):not(:disabled):active::before {background:#dcdcdc;}
+ body .investment-workspace.workspace-product :is(.watchlist-toolbar-actions > button,.workspace-list-toolbar > div > button,.workspace-content-heading-actions > button,.stock-sources-entry,.ordinary-watchlist-remove,.research-directory-actions > button,.research-directory-recent header > button,.home-confirmed-page header > button,.home-open-research,.market-bottom-actions > button,.confirmed-fund-platform-tools button):not(:disabled):active::before {background:var(--skin-selected,#dcdcdc);}
  body .investment-workspace.workspace-product :is(.watchlist-toolbar-actions > button,.workspace-list-toolbar > div > button,.workspace-content-heading-actions > button,.stock-sources-entry,.ordinary-watchlist-remove,.research-directory-actions > button,.research-directory-recent header > button,.home-confirmed-page header > button,.home-open-research,.market-bottom-actions > button,.confirmed-fund-platform-tools button):focus-visible {outline:0;box-shadow:none;}
- body .investment-workspace.workspace-product :is(.watchlist-toolbar-actions > button,.workspace-list-toolbar > div > button,.workspace-content-heading-actions > button,.stock-sources-entry,.ordinary-watchlist-remove,.research-directory-actions > button,.research-directory-recent header > button,.home-confirmed-page header > button,.home-open-research,.market-bottom-actions > button,.confirmed-fund-platform-tools button):focus-visible::before {box-shadow:inset 0 0 0 2px #bcbcbc;}
+ body .investment-workspace.workspace-product :is(.watchlist-toolbar-actions > button,.workspace-list-toolbar > div > button,.workspace-content-heading-actions > button,.stock-sources-entry,.ordinary-watchlist-remove,.research-directory-actions > button,.research-directory-recent header > button,.home-confirmed-page header > button,.home-open-research,.market-bottom-actions > button,.confirmed-fund-platform-tools button):focus-visible::before {background:var(--skin-selected,#e9e9e9);box-shadow:none;}
 }
 @media(forced-colors:active) {
  body .investment-workspace.workspace-product :is(nav.workspace-section-tabs,.capsule-tabs) > button::before {border:1px solid ButtonText;}
  body .investment-workspace.workspace-product :is(nav.workspace-section-tabs,.capsule-tabs) > button:is([aria-pressed=true],[aria-current=page],[aria-selected=true])::before {border:2px solid Highlight;}
 }
+
+/* Shared one-line actions and compact selectors own one capsule silhouette.
+   Structural rows, multiline choice cards, switches and icon geometry keep
+   their dedicated components. Hover/pressed/focus inherit this same contour. */
+body .investment-workspace.workspace-product :is(
+ .workspace-form-actions > button,button[type=submit],button.secondary,button.danger-button,
+ .workspace-locked-card > button,.identity-auth-main button,
+ .workspace-dialog-actions > button,.workspace-confirm-actions > button,
+ .asset-primary-actions > button,.asset-more-actions > nav button,
+ .asset-analysis-toolbar > nav > button,.asset-analysis-periods > button,.asset-analysis-mode-tabs > button,
+ .research-reading-tabs > button,.vol-periods > button,
+ .fund-holdings-embedded > button,.fund-scope-mapping button,.fund-summary-reading > button,.fund-profit-sources button,
+ .workspace-session-notice > button
+) {border-radius:999px!important;}
+body .investment-workspace.workspace-product :is(
+ .workspace-form-actions > button,button[type=submit],button.secondary,button.danger-button,
+ .asset-primary-actions > button,.asset-more-actions > nav button,
+ .asset-analysis-toolbar > nav > button,.asset-analysis-periods > button,.asset-analysis-mode-tabs > button,
+ .research-reading-tabs > button,.vol-periods > button
+)::before {border-radius:inherit!important;}
+body .investment-workspace.workspace-product :is(.asset-analysis-periods,.asset-analysis-mode-tabs,.research-reading-tabs) {border-radius:999px!important;}
+
+/* Native selection controls follow the current appearance theme. Financial/status colors are separate. */
+body .investment-workspace.workspace-product :is(input[type=checkbox],input[type=radio]) {accent-color:var(--skin-accent,var(--ui-accent,#c6540a));}

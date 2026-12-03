@@ -30,7 +30,7 @@
 .workspace-product[data-page=settings][data-settings-group=sources] .workspace-ledger-container,
 .workspace-product[data-page=settings][data-settings-group=ai] .workspace-ledger-container,
 .workspace-product[data-page=settings][data-settings-group=data] .workspace-ledger-container { display:block; }
-.workspace-product .research-workspace-heading button[aria-current],.workspace-product .asset-workspace-heading button[aria-current],.workspace-product .fund-business-tabs button[aria-current],.workspace-product .mobile-bottom-nav button[aria-current=page] { color:var(--ui-accent,#c6540a); background:#e7e7e7; }
+.workspace-product .research-workspace-heading button[aria-current],.workspace-product .asset-workspace-heading button[aria-current],.workspace-product .fund-business-tabs button[aria-current],.workspace-product .mobile-bottom-nav button[aria-current=page] { color:var(--skin-accent,var(--ui-accent,#c6540a)); background:#e7e7e7; }
 .workspace-product[data-density=compact] .settings-index-group > button { min-height:46px; }
 .workspace-product[data-density=compact] .ordinary-watchlist-security { padding-block:10px; }
 .workspace-product[data-density=compact] .fund-holdings-table td { padding-block:8px; }

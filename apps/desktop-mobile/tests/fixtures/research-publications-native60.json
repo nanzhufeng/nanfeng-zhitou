@@ -1,0 +1,614 @@
+{
+  "security": {
+    "id": "US:ZQ59A:USD:stock",
+    "symbol": "ZQ59A",
+    "name": "手动流程验收（合成）",
+    "venue": "US",
+    "currency": "USD",
+    "kind": "stock"
+  },
+  "selection": {
+    "catalog": "afa61b732a54524506a1608696e78b88",
+    "entity": "a84bb5ab2352918afd99c59584376689",
+    "thesis_id": "bf69a03df8304f2da5ecd46dbb356db6",
+    "branch": "main"
+  },
+  "response": {
+    "research_view": {
+      "evidence_fingerprints": {
+        "66e0329dbd5d4512b8744350f988dca9": "ed24beabae536036c5d494295bc6ad243b635458779209289286f0171e97cc3e"
+      },
+      "facts": [
+        {
+          "fact": {
+            "canonical_source": {
+              "archive": "隔离Android合成验收，不是公司财报"
+            },
+            "collected_ms": 1793994302356,
+            "document": [
+              73,
+              115,
+              111,
+              108,
+              97,
+              116,
+              101,
+              100,
+              32,
+              65,
+              110,
+              100,
+              114,
+              111,
+              105,
+              100,
+              32,
+              118,
+              101,
+              114,
+              115,
+              105,
+              111,
+              110,
+              32,
+              97,
+              99,
+              99,
+              101,
+              112,
+              116,
+              97,
+              110,
+              99,
+              101,
+              32,
+              111,
+              110,
+              108,
+              121,
+              46
+            ],
+            "document_sha256": "14ce26ee795eafac1ddc255fdbf9682e1689d810a06fc1072b1f61d806465a1c",
+            "id": "40ce4be370494d98b62b586ccca5e480",
+            "published_ms": 1793994302355,
+            "scope": {
+              "catalog": "afa61b732a54524506a1608696e78b88",
+              "entity": "a84bb5ab2352918afd99c59584376689",
+              "owner": "22052773bd7b9169fbf5ec331a3555f2"
+            }
+          },
+          "kind": "original"
+        },
+        {
+          "fact": {
+            "applicable_from_ms": 1793994302355,
+            "applicable_to_ms": null,
+            "author": "本地验收样例",
+            "collected_ms": 1793994302357,
+            "document": [
+              73,
+              115,
+              111,
+              108,
+              97,
+              116,
+              101,
+              100,
+              32,
+              65,
+              110,
+              100,
+              114,
+              111,
+              105,
+              100,
+              32,
+              118,
+              101,
+              114,
+              115,
+              105,
+              111,
+              110,
+              32,
+              97,
+              99,
+              99,
+              101,
+              112,
+              116,
+              97,
+              110,
+              99,
+              101,
+              32,
+              111,
+              110,
+              108,
+              121,
+              46
+            ],
+            "document_sha256": "14ce26ee795eafac1ddc255fdbf9682e1689d810a06fc1072b1f61d806465a1c",
+            "extraction": "manual",
+            "id": "66e0329dbd5d4512b8744350f988dca9",
+            "kind": "public_fact",
+            "locator": {
+              "byte_end": 41,
+              "byte_start": 0,
+              "label": "全文"
+            },
+            "model": null,
+            "original_report_id": "40ce4be370494d98b62b586ccca5e480",
+            "published_ms": 1793994302355,
+            "scope": {
+              "catalog": "afa61b732a54524506a1608696e78b88",
+              "entity": "a84bb5ab2352918afd99c59584376689",
+              "owner": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "source": {
+              "archive": "隔离Android合成验收，不是公司财报"
+            },
+            "supersedes": null,
+            "title": "隔离验收证据"
+          },
+          "kind": "evidence"
+        },
+        {
+          "fact": {
+            "assumptions": [
+              "合成资料"
+            ],
+            "author": {
+              "kind": "human",
+              "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "base_publication": null,
+            "body": "仅用于模拟器手动流程验收，不代表真实公司或投资结论。",
+            "branch": "main",
+            "catalysts": [
+              "重新审阅"
+            ],
+            "created_ms": 1793994434628,
+            "evidence": [
+              {
+                "anchor": {
+                  "evidence_id": "66e0329dbd5d4512b8744350f988dca9",
+                  "fingerprint": "ed24beabae536036c5d494295bc6ad243b635458779209289286f0171e97cc3e"
+                },
+                "stance": "support"
+              }
+            ],
+            "id": "82c8f746de514e8ba592674ad5f14956",
+            "invalidation_conditions": [
+              "证据变化"
+            ],
+            "monitoring_metrics": [
+              "版本保持"
+            ],
+            "risks": [
+              "不可用于投资"
+            ],
+            "scope": {
+              "catalog": "afa61b732a54524506a1608696e78b88",
+              "entity": "a84bb5ab2352918afd99c59584376689",
+              "owner": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "thesis_id": "bf69a03df8304f2da5ecd46dbb356db6",
+            "time_horizon": "一年",
+            "title": "手动发布第一版（合成验收）",
+            "value_drivers": [
+              "流程正确"
+            ]
+          },
+          "kind": "candidate"
+        },
+        {
+          "fact": {
+            "candidate_fingerprint": "4a5d9861d596a1253431f8fe7a3ad154c7a73fbea2555db7d0d3f29c14817fb3",
+            "confirmed_by": "22052773bd7b9169fbf5ec331a3555f2",
+            "confirmed_ms": 1793994511891,
+            "evidence_set_fingerprint": "4d8884ec90deacded63510e8e46c471c08bd2235b170f9e9d70890b5a78790f1",
+            "frozen_candidate": {
+              "assumptions": [
+                "合成资料"
+              ],
+              "author": {
+                "kind": "human",
+                "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+              },
+              "base_publication": null,
+              "body": "仅用于模拟器手动流程验收，不代表真实公司或投资结论。",
+              "branch": "main",
+              "catalysts": [
+                "重新审阅"
+              ],
+              "created_ms": 1793994434628,
+              "evidence": [
+                {
+                  "anchor": {
+                    "evidence_id": "66e0329dbd5d4512b8744350f988dca9",
+                    "fingerprint": "ed24beabae536036c5d494295bc6ad243b635458779209289286f0171e97cc3e"
+                  },
+                  "stance": "support"
+                }
+              ],
+              "id": "82c8f746de514e8ba592674ad5f14956",
+              "invalidation_conditions": [
+                "证据变化"
+              ],
+              "monitoring_metrics": [
+                "版本保持"
+              ],
+              "risks": [
+                "不可用于投资"
+              ],
+              "scope": {
+                "catalog": "afa61b732a54524506a1608696e78b88",
+                "entity": "a84bb5ab2352918afd99c59584376689",
+                "owner": "22052773bd7b9169fbf5ec331a3555f2"
+              },
+              "thesis_id": "bf69a03df8304f2da5ecd46dbb356db6",
+              "time_horizon": "一年",
+              "title": "手动发布第一版（合成验收）",
+              "value_drivers": [
+                "流程正确"
+              ]
+            },
+            "id": "6f6acb6dd6ee8393836f38220f9f4f06",
+            "reason": "仅确认模拟器合成流程，非投资结论",
+            "review_fingerprint": "b8b6a6ba006cd51afd0d18538ab07479c5e47d8c13f5f21f71e8f76a536f6036",
+            "version": 1
+          },
+          "kind": "publication"
+        },
+        {
+          "fact": {
+            "assumptions": [
+              "模拟器合成资料"
+            ],
+            "author": {
+              "kind": "human",
+              "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "base_publication": "6f6acb6dd6ee8393836f38220f9f4f06",
+            "body": "后台与重开后应保留；第一版正式内容不可改变。",
+            "branch": "main",
+            "catalysts": [
+              "重新核对"
+            ],
+            "created_ms": 1793994974099,
+            "evidence": [
+              {
+                "anchor": {
+                  "evidence_id": "66e0329dbd5d4512b8744350f988dca9",
+                  "fingerprint": "ed24beabae536036c5d494295bc6ad243b635458779209289286f0171e97cc3e"
+                },
+                "stance": "support"
+              }
+            ],
+            "id": "5fb59c950517421f87e678a19da6f077",
+            "invalidation_conditions": [
+              "原文变化"
+            ],
+            "monitoring_metrics": [
+              "旧版指纹"
+            ],
+            "risks": [
+              "不用于投资"
+            ],
+            "scope": {
+              "catalog": "afa61b732a54524506a1608696e78b88",
+              "entity": "a84bb5ab2352918afd99c59584376689",
+              "owner": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "thesis_id": "bf69a03df8304f2da5ecd46dbb356db6",
+            "time_horizon": "一年",
+            "title": "手动发布第二版（合成验收）",
+            "value_drivers": [
+              "正式版本保持"
+            ]
+          },
+          "kind": "candidate"
+        },
+        {
+          "fact": {
+            "candidate_fingerprint": "936878fff45646f101aa9b10dfc29ec9fc0bf3cd1c4221909af00e95874fbec2",
+            "confirmed_by": "22052773bd7b9169fbf5ec331a3555f2",
+            "confirmed_ms": 1793994974820,
+            "evidence_set_fingerprint": "4d8884ec90deacded63510e8e46c471c08bd2235b170f9e9d70890b5a78790f1",
+            "frozen_candidate": {
+              "assumptions": [
+                "模拟器合成资料"
+              ],
+              "author": {
+                "kind": "human",
+                "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+              },
+              "base_publication": "6f6acb6dd6ee8393836f38220f9f4f06",
+              "body": "后台与重开后应保留；第一版正式内容不可改变。",
+              "branch": "main",
+              "catalysts": [
+                "重新核对"
+              ],
+              "created_ms": 1793994974099,
+              "evidence": [
+                {
+                  "anchor": {
+                    "evidence_id": "66e0329dbd5d4512b8744350f988dca9",
+                    "fingerprint": "ed24beabae536036c5d494295bc6ad243b635458779209289286f0171e97cc3e"
+                  },
+                  "stance": "support"
+                }
+              ],
+              "id": "5fb59c950517421f87e678a19da6f077",
+              "invalidation_conditions": [
+                "原文变化"
+              ],
+              "monitoring_metrics": [
+                "旧版指纹"
+              ],
+              "risks": [
+                "不用于投资"
+              ],
+              "scope": {
+                "catalog": "afa61b732a54524506a1608696e78b88",
+                "entity": "a84bb5ab2352918afd99c59584376689",
+                "owner": "22052773bd7b9169fbf5ec331a3555f2"
+              },
+              "thesis_id": "bf69a03df8304f2da5ecd46dbb356db6",
+              "time_horizon": "一年",
+              "title": "手动发布第二版（合成验收）",
+              "value_drivers": [
+                "正式版本保持"
+              ]
+            },
+            "id": "fca1d4c6b3233c96f2184411099eb232",
+            "reason": "复核新正式包手动流程，保留第一版",
+            "review_fingerprint": "30457d8763fb522fae17e0a79c01844b9e208b7e19492541e6a202b2b5361e3b",
+            "version": 2
+          },
+          "kind": "publication"
+        }
+      ],
+      "publication_fingerprints": {
+        "6f6acb6dd6ee8393836f38220f9f4f06": "a89031fa8f253484bc887ee5830d6f1f07d6d330005ca0d7d50c11802f441a96",
+        "fca1d4c6b3233c96f2184411099eb232": "87a5c395d98b983d506b3ed67f73563c63b73a5bc65bc575caa1a070f4898075"
+      },
+      "questions": [],
+      "report": {
+        "candidates_pending": [],
+        "decisions": [],
+        "evidence": [
+          {
+            "evidence_id": "66e0329dbd5d4512b8744350f988dca9",
+            "independent_origin_key": "3050ddae3c7b812e6736e1087b97b13da6cdc6a3419eaae9403c98097943aa16",
+            "kind": "public_fact",
+            "original_report_id": "40ce4be370494d98b62b586ccca5e480"
+          }
+        ],
+        "evidence_sets": [
+          {
+            "counter_links": 0,
+            "evidence_links": 1,
+            "independent_reports": 1,
+            "neutral_links": 0,
+            "publication_id": "6f6acb6dd6ee8393836f38220f9f4f06",
+            "support_links": 1
+          },
+          {
+            "counter_links": 0,
+            "evidence_links": 1,
+            "independent_reports": 1,
+            "neutral_links": 0,
+            "publication_id": "fca1d4c6b3233c96f2184411099eb232",
+            "support_links": 1
+          }
+        ],
+        "input_fingerprint": "cd47ed52989d92fbf2692987bfd86afd20db0e71906034bc2e10d24d75fb2aad",
+        "latest_publication": {
+          "candidate_fingerprint": "936878fff45646f101aa9b10dfc29ec9fc0bf3cd1c4221909af00e95874fbec2",
+          "confirmed_by": "22052773bd7b9169fbf5ec331a3555f2",
+          "confirmed_ms": 1793994974820,
+          "evidence_set_fingerprint": "4d8884ec90deacded63510e8e46c471c08bd2235b170f9e9d70890b5a78790f1",
+          "frozen_candidate": {
+            "assumptions": [
+              "模拟器合成资料"
+            ],
+            "author": {
+              "kind": "human",
+              "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "base_publication": "6f6acb6dd6ee8393836f38220f9f4f06",
+            "body": "后台与重开后应保留；第一版正式内容不可改变。",
+            "branch": "main",
+            "catalysts": [
+              "重新核对"
+            ],
+            "created_ms": 1793994974099,
+            "evidence": [
+              {
+                "anchor": {
+                  "evidence_id": "66e0329dbd5d4512b8744350f988dca9",
+                  "fingerprint": "ed24beabae536036c5d494295bc6ad243b635458779209289286f0171e97cc3e"
+                },
+                "stance": "support"
+              }
+            ],
+            "id": "5fb59c950517421f87e678a19da6f077",
+            "invalidation_conditions": [
+              "原文变化"
+            ],
+            "monitoring_metrics": [
+              "旧版指纹"
+            ],
+            "risks": [
+              "不用于投资"
+            ],
+            "scope": {
+              "catalog": "afa61b732a54524506a1608696e78b88",
+              "entity": "a84bb5ab2352918afd99c59584376689",
+              "owner": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "thesis_id": "bf69a03df8304f2da5ecd46dbb356db6",
+            "time_horizon": "一年",
+            "title": "手动发布第二版（合成验收）",
+            "value_drivers": [
+              "正式版本保持"
+            ]
+          },
+          "id": "fca1d4c6b3233c96f2184411099eb232",
+          "reason": "复核新正式包手动流程，保留第一版",
+          "review_fingerprint": "30457d8763fb522fae17e0a79c01844b9e208b7e19492541e6a202b2b5361e3b",
+          "version": 2
+        },
+        "pending_evidence_ids": [],
+        "publications": [
+          {
+            "candidate_fingerprint": "4a5d9861d596a1253431f8fe7a3ad154c7a73fbea2555db7d0d3f29c14817fb3",
+            "confirmed_by": "22052773bd7b9169fbf5ec331a3555f2",
+            "confirmed_ms": 1793994511891,
+            "evidence_set_fingerprint": "4d8884ec90deacded63510e8e46c471c08bd2235b170f9e9d70890b5a78790f1",
+            "frozen_candidate": {
+              "assumptions": [
+                "合成资料"
+              ],
+              "author": {
+                "kind": "human",
+                "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+              },
+              "base_publication": null,
+              "body": "仅用于模拟器手动流程验收，不代表真实公司或投资结论。",
+              "branch": "main",
+              "catalysts": [
+                "重新审阅"
+              ],
+              "created_ms": 1793994434628,
+              "evidence": [
+                {
+                  "anchor": {
+                    "evidence_id": "66e0329dbd5d4512b8744350f988dca9",
+                    "fingerprint": "ed24beabae536036c5d494295bc6ad243b635458779209289286f0171e97cc3e"
+                  },
+                  "stance": "support"
+                }
+              ],
+              "id": "82c8f746de514e8ba592674ad5f14956",
+              "invalidation_conditions": [
+                "证据变化"
+              ],
+              "monitoring_metrics": [
+                "版本保持"
+              ],
+              "risks": [
+                "不可用于投资"
+              ],
+              "scope": {
+                "catalog": "afa61b732a54524506a1608696e78b88",
+                "entity": "a84bb5ab2352918afd99c59584376689",
+                "owner": "22052773bd7b9169fbf5ec331a3555f2"
+              },
+              "thesis_id": "bf69a03df8304f2da5ecd46dbb356db6",
+              "time_horizon": "一年",
+              "title": "手动发布第一版（合成验收）",
+              "value_drivers": [
+                "流程正确"
+              ]
+            },
+            "id": "6f6acb6dd6ee8393836f38220f9f4f06",
+            "reason": "仅确认模拟器合成流程，非投资结论",
+            "review_fingerprint": "b8b6a6ba006cd51afd0d18538ab07479c5e47d8c13f5f21f71e8f76a536f6036",
+            "version": 1
+          },
+          {
+            "candidate_fingerprint": "936878fff45646f101aa9b10dfc29ec9fc0bf3cd1c4221909af00e95874fbec2",
+            "confirmed_by": "22052773bd7b9169fbf5ec331a3555f2",
+            "confirmed_ms": 1793994974820,
+            "evidence_set_fingerprint": "4d8884ec90deacded63510e8e46c471c08bd2235b170f9e9d70890b5a78790f1",
+            "frozen_candidate": {
+              "assumptions": [
+                "模拟器合成资料"
+              ],
+              "author": {
+                "kind": "human",
+                "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+              },
+              "base_publication": "6f6acb6dd6ee8393836f38220f9f4f06",
+              "body": "后台与重开后应保留；第一版正式内容不可改变。",
+              "branch": "main",
+              "catalysts": [
+                "重新核对"
+              ],
+              "created_ms": 1793994974099,
+              "evidence": [
+                {
+                  "anchor": {
+                    "evidence_id": "66e0329dbd5d4512b8744350f988dca9",
+                    "fingerprint": "ed24beabae536036c5d494295bc6ad243b635458779209289286f0171e97cc3e"
+                  },
+                  "stance": "support"
+                }
+              ],
+              "id": "5fb59c950517421f87e678a19da6f077",
+              "invalidation_conditions": [
+                "原文变化"
+              ],
+              "monitoring_metrics": [
+                "旧版指纹"
+              ],
+              "risks": [
+                "不用于投资"
+              ],
+              "scope": {
+                "catalog": "afa61b732a54524506a1608696e78b88",
+                "entity": "a84bb5ab2352918afd99c59584376689",
+                "owner": "22052773bd7b9169fbf5ec331a3555f2"
+              },
+              "thesis_id": "bf69a03df8304f2da5ecd46dbb356db6",
+              "time_horizon": "一年",
+              "title": "手动发布第二版（合成验收）",
+              "value_drivers": [
+                "正式版本保持"
+              ]
+            },
+            "id": "fca1d4c6b3233c96f2184411099eb232",
+            "reason": "复核新正式包手动流程，保留第一版",
+            "review_fingerprint": "30457d8763fb522fae17e0a79c01844b9e208b7e19492541e6a202b2b5361e3b",
+            "version": 2
+          }
+        ],
+        "request": {
+          "as_of_ms": 1793996450797,
+          "branch": "main",
+          "scope": {
+            "catalog": "afa61b732a54524506a1608696e78b88",
+            "entity": "a84bb5ab2352918afd99c59584376689",
+            "owner": "22052773bd7b9169fbf5ec331a3555f2"
+          },
+          "thesis_id": "bf69a03df8304f2da5ecd46dbb356db6"
+        },
+        "version": "research-evidence-chain-v1"
+      },
+      "scope": {
+        "catalog": "afa61b732a54524506a1608696e78b88",
+        "entity": "a84bb5ab2352918afd99c59584376689",
+        "owner": "22052773bd7b9169fbf5ec331a3555f2"
+      }
+    },
+    "securities": [
+      {
+        "catalog": "afa61b732a54524506a1608696e78b88",
+        "currency": "USD",
+        "editable": false,
+        "from_ms": 0,
+        "instrument": "a84bb5ab2352918afd99c59584376689",
+        "kind": "stock",
+        "listing": "",
+        "name": "手动流程验收（合成）",
+        "revision": 1,
+        "symbol": "ZQ59A",
+        "timezone": "",
+        "venue": "US"
+      }
+    ]
+  }
+}

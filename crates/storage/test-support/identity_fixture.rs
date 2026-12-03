@@ -1,6 +1,10 @@
 use nanfeng_core::auth::AuthenticatedSession;
-use nanfeng_storage::{credentials::{CredentialError,KeyId,KeyRepository},identity_workspace::{ADAPTER,Profile},vault::DatabaseKey};
-use std::{collections::HashMap,sync::Mutex};
+use nanfeng_storage::{
+    credentials::{CredentialError, KeyId, KeyRepository},
+    identity_workspace::{ADAPTER, Profile},
+    vault::DatabaseKey,
+};
+use std::{collections::HashMap, sync::Mutex};
 #[derive(Default)]
 pub(crate) struct TestKeys(pub(crate) Mutex<HashMap<String, [u8; 32]>>);
 impl KeyRepository for TestKeys {

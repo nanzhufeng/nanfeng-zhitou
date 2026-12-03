@@ -1,5 +1,6 @@
 import {WorkspaceFormSection} from './WorkspaceFormSection';
 import {WorkspaceFormActions} from './WorkspaceFormActions';
+import {WorkspaceIcon} from './WorkspaceIcon';
 import './broker-connection-settings.css';
 import type {MonthDividendChannel} from './BrokerMonthDividendSource';
 import {BrokerPdfArchive,type PdfChannel} from './BrokerPdfArchive';
@@ -26,8 +27,8 @@ export function BrokerMonthWorkspace({reviewTrades,onOpenSource,readParsed,rebui
  return channel?.month?<BrokerMonthSettings scope={channel.scope} owner={channel.owner} request={channel.month} readCredentials={()=>channel.request({action:'status',reference:null})} reviewTrades={reviewTrades} onOpenSource={onOpenSource} readParsed={readParsed} rebuildParsed={rebuildParsed} economic={economic} dividend={dividend}/>:null;
 }
 export function BrokerTokenSettings({reviewTrades,onOpenSource,readParsed,rebuildParsed,economic,dividend,pdf,includeMonth=true,embedded=false}:BrokerMonthChannels&{includeMonth?:boolean;embedded?:boolean}={}){
- const channel=useContext(BrokerCredentialsContext);const [status,setStatus]=useState<BrokerStatus|null>(null),[secret,setSecret]=useState(''),[selected,setSelected]=useState(''),[confirmed,setConfirmed]=useState(false),[busy,setBusy]=useState(false),[pending,setPending]=useState<BrokerReference|null>(null),[needsRead,setNeedsRead]=useState(false),[message,setMessage]=useState('');
- const generation=useRef(0);useEffect(()=>{generation.current++;setStatus(null);setSecret('');setSelected('');setConfirmed(false);setBusy(false);setPending(null);setNeedsRead(false);setMessage('');return()=>{generation.current++}},[channel?.scope]);
+ const channel=useContext(BrokerCredentialsContext);const [status,setStatus]=useState<BrokerStatus|null>(null),[secret,setSecret]=useState(''),[visible,setVisible]=useState(false),[selected,setSelected]=useState(''),[confirmed,setConfirmed]=useState(false),[busy,setBusy]=useState(false),[pending,setPending]=useState<BrokerReference|null>(null),[needsRead,setNeedsRead]=useState(false),[message,setMessage]=useState('');
+ const generation=useRef(0);useEffect(()=>{generation.current++;setStatus(null);setSecret('');setVisible(false);setSelected('');setConfirmed(false);setBusy(false);setPending(null);setNeedsRead(false);setMessage('');return()=>{generation.current++}},[channel?.scope]);
  useJournalDraft(Boolean(secret||pending),Boolean(pending));
  if(!channel)return null;
  const chosen=status?.references.find(b=>b.reference.id+':'+b.reference.version===selected);
@@ -51,7 +52,7 @@ export function BrokerTokenSettings({reviewTrades,onOpenSource,readParsed,rebuil
   }catch{if(ticket===generation.current)setMessage('未能确认令牌状态。请点击“读取令牌状态”核对后重试。')}
   finally{if(ticket===generation.current)setBusy(false)}
  }
- function save(){if(!channel||!status||!secret||!confirmed||busy)return;const reference=pending??{owner:channel.owner,id:crypto.randomUUID().replaceAll('-',''),version:1};const input=secret;setSecret('');setConfirmed(false);setPending(reference);setSelected(reference.id+':'+reference.version);void request({action:'set',reference,secret:input,confirmed:true})}
+ function save(){if(!channel||!status||!secret||!confirmed||busy)return;const reference=pending??{owner:channel.owner,id:crypto.randomUUID().replaceAll('-',''),version:1};const input=secret;setSecret('');setVisible(false);setConfirmed(false);setPending(reference);setSelected(reference.id+':'+reference.version);void request({action:'set',reference,secret:input,confirmed:true})}
  const Surface=embedded?'section':'details';
  return <Surface className="broker-token-settings workspace-form-layout" aria-label="IBKR Token 安全设置">{!embedded&&<summary>盈透访问令牌</summary>}
   <section className="broker-connection-overview" aria-label="令牌状态">
@@ -60,7 +61,7 @@ export function BrokerTokenSettings({reviewTrades,onOpenSource,readParsed,rebuil
   </section>
   {status&&<section className="broker-settings-card" aria-label="访问令牌配置"><header><h3>访问令牌</h3><p>填写 Flex Web Service Token，仅保存在这台设备。</p></header>
    <WorkspaceFormSection title="令牌配置"><label>已保存的令牌<select aria-label="IBKR Token版本" disabled={busy||Boolean(pending)||Boolean(secret)} value={selected} onChange={e=>{setSelected(e.target.value);setConfirmed(false);setMessage('')}}><option value="">未选择</option>{status.references.map(b=><option key={b.reference.id+':'+b.reference.version} value={b.reference.id+':'+b.reference.version}>{b.reference.id.slice(0,8)} · {{pending:'待核对',stored:'已保存',deleting:'删除待核对',deleted:'已删除'}[b.state]}</option>)}</select></label>
-   <label>新令牌<input aria-label="IBKR Token" type="password" autoComplete="off" placeholder="输入 Flex Token" disabled={busy} value={secret} onChange={e=>{setSecret(e.target.value);setConfirmed(false)}}/></label>
+   <label>新令牌<span className="broker-token-secret"><WorkspaceIcon name="key"/><input aria-label="IBKR Token" type={visible?'text':'password'} autoComplete="off" spellCheck={false} placeholder="输入 Flex Token" disabled={busy} value={secret} onChange={e=>{setSecret(e.target.value);setConfirmed(false)}}/><button type="button" aria-label={visible?'隐藏盈透令牌':'显示盈透令牌'} title={visible?'隐藏盈透令牌':'显示盈透令牌'} aria-pressed={visible} disabled={busy} onClick={()=>setVisible(value=>!value)}><WorkspaceIcon name="eye"/></button></span></label>
    </WorkspaceFormSection>
    {pending&&<p className="broker-inline-note">上次操作结果待核对。请先读取状态，再继续处理同一令牌。</p>}
    <label className="broker-consent"><input aria-label="确认IBKR密钥操作" type="checkbox" disabled={busy} checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>确认保存或删除所选令牌</label>

@@ -1,16 +1,35 @@
-body .workspace-product .fund-platform-workspace {min-width:0;}
-body .workspace-product .fund-platform-workspace > summary {min-height:44px;line-height:24px;font-size:15px;}
-body .workspace-product .fund-platform-workspace :is(p,small) {overflow-wrap:anywhere;font-size:13px;line-height:22px;color:#737373;}
-body .workspace-product .fund-platform-workspace .workspace-form-fields > :is(p,small) {grid-column:1/-1;}
-body .workspace-product .fund-platform-workspace .workspace-form-fields :is(input,select):not([type=checkbox]):not([type=file]) {height:var(--form-field-height,38px);}
-body .workspace-product .fund-platform-workspace .workspace-form-actions {margin-block:16px;}
+body .workspace-product .fund-platform-workspace.workspace-form-layout {min-width:0;}
+body .workspace-product .fund-platform-workspace.workspace-form-layout > summary {min-height:44px;line-height:24px;font-size:15px;}
+body .workspace-product .fund-platform-workspace.workspace-form-layout :is(p,small) {overflow-wrap:anywhere;font-size:13px;line-height:22px;color:var(--skin-muted,#666);}
+body .workspace-product .fund-platform-workspace.workspace-form-layout .workspace-form-fields > :is(p,small) {grid-column:1/-1;}
+body .workspace-product .fund-platform-workspace.workspace-form-layout .workspace-form-fields :is(input,select):not([type=checkbox]):not([type=file]) {height:var(--form-field-height,38px);}
+body .workspace-product .fund-platform-workspace.workspace-form-layout .workspace-form-actions {margin-block:16px;}
 body .workspace-product .fund-platform-status {margin:24px 0;}
 body .workspace-product .fund-platform-status > details {margin-block:16px;}
 body .workspace-product .fund-platform-status section {margin:20px 0;padding:0;border:0;border-radius:0;background:transparent;}
-body .workspace-product .fund-platform-workspace :is(.fund-source-identifiers,.fund-statement-evidence) {min-width:0;}
-body .workspace-product .fund-platform-workspace .fund-source-identifiers {margin:20px 0;}
-body .workspace-product .fund-platform-workspace > section[aria-label="基金声明确认预览"] {margin:24px 0;padding:20px 0 0;border:0;border-top:1px solid #ededed;border-radius:0;background:transparent;}
-body .workspace-product .fund-platform-workspace > details[aria-label^="基金资料 "] {margin-block:20px;padding:20px 0 0;border:0;border-top:1px solid #ededed;border-radius:0;background:transparent;}
+body .workspace-product .fund-platform-workspace.workspace-form-layout :is(.fund-source-identifiers,.fund-statement-evidence) {min-width:0;}
+body .workspace-product .fund-platform-workspace.workspace-form-layout .fund-source-identifiers {margin:20px 0;}
+body .workspace-product .fund-platform-workspace.workspace-form-layout > section[aria-label="基金声明确认预览"] {margin:24px 0;padding:20px 0 0;border:0;border-top:0;border-radius:0;background:transparent;}
+body .workspace-product .fund-platform-workspace.workspace-form-layout > details[aria-label^="基金资料 "] {margin-block:20px;padding:20px 0 0;border:0;border-top:0;border-radius:0;background:transparent;}
 
-body .workspace-product .fund-platform-workspace .workspace-form-fields > p {margin:0;}
-body .workspace-product .fund-platform-workspace :is(.fund-statement-evidence,.fund-statement-evidence > section[aria-label="来源账面成本核对"]) {margin:24px 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+body .workspace-product .fund-platform-workspace.workspace-form-layout .workspace-form-fields > p {margin:0;}
+body .workspace-product .fund-platform-workspace.workspace-form-layout :is(.fund-statement-evidence,.fund-statement-evidence > section[aria-label="来源账面成本核对"]) {margin:24px 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+
+/* The fund evidence owner shares the page skin, including inherited ledger labels. */
+body .workspace-product .fund-platform-workspace.workspace-form-layout {color:var(--skin-foreground,#303030);}
+body .workspace-product .fund-platform-workspace.workspace-form-layout :is(summary,label,legend,h3,h4,pre) {color:var(--skin-foreground,#303030);}
+body .workspace-product .fund-platform-workspace.workspace-form-layout section:not(.workspace-form-section) {background:transparent;border:0;box-shadow:none;}
+body .workspace-product .fund-platform-workspace.workspace-form-layout pre {white-space:pre-wrap;overflow-wrap:anywhere;}
+
+/* The funds container previously overrode inner form text with fixed light colors. */
+body .workspace-product .fund-asset-business .fund-platform-workspace.workspace-form-layout :is(p,small) {color:var(--skin-muted,#666);}
+body .workspace-product .fund-asset-business .fund-platform-workspace.workspace-form-layout :is(summary,label,legend,h3,h4,pre) {color:var(--skin-foreground,#303030);}
+
+body .investment-workspace.workspace-product[data-chrome-layout] .fund-platform-workspace.workspace-form-layout :is(input:not([type=checkbox]):not([type=radio]),select,textarea):focus-visible {outline:0;box-shadow:none;background:var(--skin-selected,#e9e9e9);}
+body .investment-workspace.workspace-product[data-chrome-layout] .fund-platform-workspace.workspace-form-layout :is(button,summary):focus-visible {outline:0;box-shadow:none;background:var(--skin-selected,#e9e9e9);}
+
+/* Saved statements are the reading path; keep every source tool mounted. */
+body .workspace-product .fund-platform-workspace.workspace-form-layout > .fund-platform-tools {margin:20px 0;padding:0;border:0;border-radius:0;background:transparent;min-width:0;}
+body .workspace-product .fund-platform-tools > summary {min-height:44px;padding:10px 0;box-sizing:border-box;line-height:24px;}
+
+body .workspace-product .fund-platform-overview > summary {min-height:44px;padding:10px 0;box-sizing:border-box;line-height:24px;}

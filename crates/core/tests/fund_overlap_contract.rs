@@ -676,3 +676,20 @@ fn fund_identity_catalog_is_distinct_from_component_security_catalog() {
         .iter()
         .any(|issue| issue.kind == OverlapIssueKind::MissingDisclosure));
 }
+
+#[test]
+fn allocation_expansion_reuses_recursive_identity_weights_and_never_counts_parent_funds() {
+ let mut parent=disclosure(100,10,100);
+ parent.components=vec![FundComponent{instrument:id(11),nav_weight:Some("0.4".parse().unwrap()),nested_fund:Some(NestedFundIdentity{catalog:id(1),fund:id(11)})},FundComponent{instrument:id(20),nav_weight:Some("0.6".parse().unwrap()),nested_fund:None}];
+ let mut child=disclosure(101,11,100);child.components=vec![FundComponent{instrument:id(20),nav_weight:Some("0.5".parse().unwrap()),nested_fund:None},FundComponent{instrument:id(21),nav_weight:Some("0.5".parse().unwrap()),nested_fund:None}];
+ let expanded=expand_disclosure(&parent,&identities(),&[parent.clone(),child.clone()],200).unwrap();
+ assert_eq!(expanded.components.len(),2);
+ assert_eq!(expanded.components.iter().find(|c|c.instrument==id(20)).unwrap().weight.unwrap().to_string(),"0.8");
+ assert_eq!(expanded.components.iter().find(|c|c.instrument==id(21)).unwrap().weight.unwrap().to_string(),"0.2");
+ assert_eq!(expanded.disclosure_ids.len(),2);assert!(expanded.issues.is_empty());
+ let incomplete=expand_disclosure(&parent,&identities(),&[parent.clone()],200).unwrap();
+ assert_eq!(incomplete.components[0].weight.unwrap().to_string(),"0.6");assert!(!incomplete.issues.is_empty());
+ child.evidence.recorded_ms=250;
+ let late=expand_disclosure(&parent,&identities(),&[parent.clone(),child],200).unwrap();
+ assert_eq!(late.components[0].weight.unwrap().to_string(),"0.6");assert!(!late.issues.is_empty());
+}

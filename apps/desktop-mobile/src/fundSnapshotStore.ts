@@ -3,6 +3,9 @@ import {fundOriginalResult} from './fundOriginalResult';
 import {validateSnapshot,type FundSnapshot} from './fundSnapshot';
 export type SnapshotRequest=(operation:Record<string,unknown>)=>Promise<LedgerResponse|undefined>;
 export type SavedFundSnapshot={snapshot:FundSnapshot;id:string;profile:string;account:string;collected:number;sha256:string};
+// Proofs exist only for documents this reader cryptographically verified in this process.
+// The caller owns grant lifetime; copied or mutated display objects never count as proofs.
+const verifiedOriginals=new WeakMap<SavedFundSnapshot,{owner:string|undefined;account:string;profile:string;id:string;sha256:string;content:string}>();
 export const snapshotLabel='基金截图资产·';
 export async function sha256(raw:Uint8Array){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new Uint8Array(raw)))).map(n=>n.toString(16).padStart(2,'0')).join('')}
 export async function verifySnapshotEvidence(snapshot:FundSnapshot){for(const source of snapshot.sources){if(!source.image)continue;const raw=Uint8Array.from(atob(source.image.split(',')[1]),c=>c.charCodeAt(0));if(await sha256(raw)!==source.sha256)throw Error('截图原件与来源指纹不一致')}}
@@ -13,6 +16,7 @@ export async function readFundSnapshots(request:SnapshotRequest,previous:SavedFu
  // Explicitly disabled accounts may disappear from the current display.
  for(const prior of previous){const entry=view.accounts.find(v=>v.account.id===prior.account);if(!entry||entry.profile.id!==prior.profile)throw Error('基金账户清单不完整，已保留上次资产，请重新读取');}
  const saved:SavedFundSnapshot[]=[];
+ const priorById=new Map(previous.map(prior=>[JSON.stringify([prior.account,prior.profile,prior.id]),prior]));
  for(const {account,profile} of view.accounts){
   if(!profile.enabled)continue;
   let offset=0;
@@ -20,13 +24,18 @@ export async function readFundSnapshots(request:SnapshotRequest,previous:SavedFu
    const rows=(await request({action:'fund_originals',profile_id:profile.id,offset}))?.fund_originals;
    if(!rows)throw Error('截图来源清单读取失败');
    for(const row of rows.rows.filter(r=>r.label.startsWith(snapshotLabel))){
+    const prior=priorById.get(JSON.stringify([account.id,profile.id,row.id])),proof=prior&&verifiedOriginals.get(prior);
+    if(prior&&proof&&proof.owner===account.owner&&proof.account===account.id&&proof.profile===profile.id&&proof.id===row.id&&proof.sha256===row.sha256&&prior.sha256===row.sha256&&prior.snapshot.channel===account.label&&JSON.stringify(prior.snapshot)===proof.content){
+     const reused={...prior,collected:row.collected_ms};verifiedOriginals.set(reused,proof);saved.push(reused);continue;
+    }
     const reply=await request({action:'fund_original_candidate',profile_id:profile.id,original_id:row.id});
     const original=reply&&fundOriginalResult(reply);const raw=original?.document;
     if(!original||original.id!==row.id||original.document_sha256!==row.sha256||!Array.isArray(raw)||raw.length>1048576||raw.some(x=>!Number.isInteger(x)||x<0||x>255))throw Error('截图原件回读不一致');
     const scope=original.scope as {account_reference?:string;owner?:string}|undefined;
     if(scope?.account_reference!==account.id||account.owner&&scope.owner!==account.owner||await sha256(new Uint8Array(raw))!==row.sha256)throw Error('截图账户或指纹不一致');
     const snapshot=validateSnapshot(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(raw))));await verifySnapshotEvidence(snapshot);if(snapshot.channel!==account.label)throw Error('截图渠道与账户不一致');
-    saved.push({snapshot,id:row.id,profile:profile.id,account:account.id,collected:row.collected_ms,sha256:row.sha256});
+    const verified={snapshot,id:row.id,profile:profile.id,account:account.id,collected:row.collected_ms,sha256:row.sha256};
+    verifiedOriginals.set(verified,{owner:account.owner,account:account.id,profile:profile.id,id:row.id,sha256:row.sha256,content:JSON.stringify(snapshot)});saved.push(verified);
    }
    if(rows.next_offset===null)break;if(rows.next_offset<=offset||page===19)throw Error('截图历史未完整读取');offset=rows.next_offset;
   }

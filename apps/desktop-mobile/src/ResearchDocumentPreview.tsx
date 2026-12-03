@@ -1,5 +1,11 @@
+import {ResearchAlibabaQuarter} from './ResearchAlibabaQuarter';
+import {alibabaQuarterSource} from './alibabaQuarterDisclosure';
+import {decodeSecArchive,secDigest} from './secAlibabaInline';
+import {readSecArchivePresentation,readDecodedSecArchivePresentation,researchOriginalTitle} from './secArchivePresentation';
+import {ResearchSecArchive} from './ResearchSecArchive';
 import {WorkspaceDisclosureSummary} from './WorkspaceDisclosureSummary';
-import {useEffect,useState} from 'react';
+import {useEffect,useMemo,useState} from 'react';
+import {ResearchTextBody} from './ResearchTextBody';
 import {ResearchArchiveMetadata} from './ResearchArchiveMetadata';
 import {WorkspaceRecordFields} from './WorkspaceRecordFields';
 import {readResearchDocument} from './researchDocumentRead';
@@ -7,6 +13,14 @@ import {readResearchArchive,type ArchiveExtraction} from './researchArchiveRead'
 import {ResearchImageBody} from './ResearchImageBody';
 import {ResearchPdfScanBody} from './ResearchPdfScanBody';
 import {researchSource,researchTime} from './researchPresentation';
+
+function CompressedSecBody({fact,reading}:{fact:Record<string,unknown>;reading:boolean}){
+ const [state,setState]=useState<{fact:Record<string,unknown>;text?:string;archive?:ReturnType<typeof readSecArchivePresentation>;error?:string}|null>(null);
+ useEffect(()=>{let active=true;void(async()=>{const bytes=Uint8Array.from(fact.document as number[]);if(await secDigest(bytes)!==fact.document_sha256)throw Error('归档校验值不一致。');const {text}=await decodeSecArchive(bytes),archive=readDecodedSecArchivePresentation(fact,text);if(!archive)throw Error('SEC归档来源无法核对。');if(active)setState({fact,text,archive});})().catch(error=>{if(active)setState({fact,error:String(error)})});return()=>{active=false}},[fact]);
+ if(state?.fact!==fact)return null;
+ if(state.error)return <p role="alert">{state.error}</p>;
+ return <ResearchSecArchive fact={fact} archive={state.archive!} text={state.text!} reading={reading}/>;
+}
 
 function ArchiveBody({fact}:{fact:Record<string,unknown>}){
  const [result,setResult]=useState<ArchiveExtraction|null>(null),[error,setError]=useState('');
@@ -25,11 +39,12 @@ const date=researchTime;
 function source(value:unknown){if(!value||typeof value!=='object')return '未提供';const ref=value as Record<string,unknown>;return typeof ref.url==='string'?ref.url:typeof ref.archive==='string'?`本地档案：${ref.archive}`:'未提供';}
 export function ResearchDocumentBody({kind,fact,reading=false,ordinal,showHeading=true,detailsAfterBody=false}:{kind:string;fact:Record<string,unknown>;reading?:boolean;ordinal?:number;showHeading?:boolean;detailsAfterBody?:boolean}){
  const Metadata=reading?'details':'div';
- const result=readResearchDocument(fact.document,kind==='evidence'?(fact.locator??null):undefined);
+ const result=useMemo(()=>readResearchDocument(fact.document,kind==='evidence'?(fact.locator??null):undefined),[fact.document,kind,fact.locator]);
+ const secArchive=useMemo(()=>kind==='original'?readSecArchivePresentation(fact):null,[kind,fact]);
  const classes:Record<string,string>={public_fact:'公共事实',author_opinion:'作者观点',model_inference:'模型推断'};
  const metadata:[string,string][]=[['记录号',label(fact.id)],['资料类型',kind==='original'?'原报告':classes[label(fact.kind)]??'未识别证据类型']];
  if(kind==='evidence')metadata.push(['标题',label(fact.title)],['作者',label(fact.author)],['关联原报告',label(fact.original_report_id)]);
- metadata.push(['来源',source(kind==='original'?fact.canonical_source:fact.source)],['发布时间',date(fact.published_ms)],['采集时间',date(fact.collected_ms)]);
+ metadata.push(['来源',source(kind==='original'?fact.canonical_source:fact.source)],[fact.document_sha256===alibabaQuarterSource.sha256?'可用时间边界（香港次日零时）':'发布时间',date(fact.published_ms)],['采集时间',date(fact.collected_ms)]);
  if(kind==='evidence')metadata.push(['适用开始',date(fact.applicable_from_ms)],['适用结束',fact.applicable_to_ms===null?'未指定结束':date(fact.applicable_to_ms)]);
  metadata.push(['正文校验值（SHA-256）',label(fact.document_sha256)]);
 
@@ -39,11 +54,11 @@ export function ResearchDocumentBody({kind,fact,reading=false,ordinal,showHeadin
   <p>保留归档原文，不访问外部网址；原始文件可在编辑页核对。</p>
   </Metadata>;
  return <section className={reading?'research-document-body':undefined} aria-label={`研究正文内容 ${label(fact.id)}`}>
-  {reading&&showHeading&&<header className="research-document-heading"><h3>{kind==='original'?`原文${ordinal?` ${ordinal}`:''}`:label(fact.title)}</h3><p>{researchSource(kind==='original'?fact.canonical_source:fact.source)} · {date(fact.published_ms)}</p></header>}
+  {reading&&showHeading&&<header className="research-document-heading"><h3>{kind==='original'?researchOriginalTitle(fact,ordinal):label(fact.title)}</h3><p>{researchSource(kind==='original'?fact.canonical_source:fact.source)} · {date(fact.published_ms)}</p></header>}
   {!detailsAfterBody&&metadataBlock}
-  {kind==='original'&&fact.archive_extraction?<ArchiveBody fact={fact}/>:result.available?<>
+  {kind==='original'&&fact.document_sha256===alibabaQuarterSource.sha256?<ResearchAlibabaQuarter fact={fact}/>:kind==='original'&&Array.isArray(fact.document)&&fact.document[0]===31&&fact.document[1]===139?<CompressedSecBody fact={fact} reading={reading}/>:kind==='original'&&fact.archive_extraction?<ArchiveBody fact={fact}/>:result.available?<>
    {result.selection&&<p>定位：{result.selection.label} · 字节 [{result.selection.start}, {result.selection.end})，黄色部分为原定位片段。</p>}
-   <pre className={reading?'research-original-text':undefined} style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',maxHeight:reading?undefined:400,overflow:reading?undefined:'auto'}}>{result.selection?<>{result.selection.before}<mark>{result.selection.excerpt}</mark>{result.selection.after}</>:result.text}</pre>
+   {secArchive?<ResearchSecArchive fact={fact} archive={secArchive} text={result.text} reading={reading}/>:<ResearchTextBody text={result.text} selection={result.selection} reading={reading}/>}
   </>:<p role="status">{result.reason}</p>}
   {detailsAfterBody&&metadataBlock}
   {!reading&&<small>归档内容与定位供核对，原始字节见下方详情。</small>}

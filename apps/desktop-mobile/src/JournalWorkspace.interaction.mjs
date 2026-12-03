@@ -11,7 +11,7 @@ const server=await createServer({server:{middlewareMode:true,watch:null,hmr:fals
 const {JournalPageWorkspace}=await server.ssrLoadModule('/src/JournalPageWorkspace.tsx');
 after(async()=>{await server.close();await window.happyDOM.close()});
 const visible=e=>!e.closest('[hidden]');
-async function click(host,text){const es=[...host.querySelectorAll('button')].filter(e=>visible(e)&&(e.textContent===text||e.querySelector('strong')?.textContent===text));assert.equal(es.length,1,text);assert.equal(es[0].disabled,false);es[0].focus();await act(async()=>{es[0].click();await new Promise(r=>setTimeout(r,15))});return es[0]}
+async function click(host,text){const es=[...host.querySelectorAll('button')].filter(e=>visible(e)&&(e.getAttribute('aria-label')===text||e.textContent===text||e.querySelector('strong')?.textContent===text));assert.equal(es.length,1,text);assert.equal(es[0].disabled,false);es[0].focus();await act(async()=>{es[0].click();await new Promise(r=>setTimeout(r,15))});return es[0]}
 test('journal log and review share the research heading and restore their exact index origin',async()=>{
  const host=document.createElement('div');host.className='investment-main';document.body.append(host);const root=createRoot(host),calls=[];
  try{

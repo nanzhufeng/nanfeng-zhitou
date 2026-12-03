@@ -1,6 +1,8 @@
 //! Pure financial domain primitives. No UI, database or provider dependencies.
 pub mod accounts;
+pub mod account_analysis;
 pub mod broker_pdf;
+pub mod broker_activity_pdf;
 pub mod account_fx_split;
 pub mod ai_routing;
 pub mod auth;
@@ -93,3 +95,9 @@ pub mod mixed_fund_factors;
 pub mod distribution_endpoint_factors;
 
 pub mod monitoring_rules;
+
+pub mod broker_daily;
+
+pub mod broker_flex_daily;
+
+pub mod valuation_attribution;

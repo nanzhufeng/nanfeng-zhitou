@@ -1,0 +1,70 @@
+/* Shared account/settings surfaces, following the user's account reference.
+   Geometry belongs here; page modules retain their fields and business states. */
+body .investment-workspace.workspace-product[data-page=settings] {
+ --settings-canvas:#f5f5f4;--surface-radius:24px;--surface-pad:20px;--canvas-gap:16px;--section-gap:20px;
+ --settings-card:var(--skin-surface,#fff);--settings-ink:var(--skin-foreground,#292929);--settings-muted:var(--skin-muted,#747474);--settings-control:var(--skin-control,#f1f2f1);
+ --form-field-background:#f5f5f4;--form-field-shadow:none;--form-field-radius:16px;
+}
+body .workspace-product .settings-reference-page {padding-inline:18px;color:var(--settings-ink);}
+body .workspace-product .settings-reference-page .settings-index {gap:22px;}
+body .workspace-product .settings-reference-page .settings-index-group h2 {margin:0 16px 8px;font-size:13px;line-height:20px;}
+body .workspace-product .settings-reference-page .settings-index-items {border-radius:24px;box-shadow:0 3px 16px #29292903;}
+body .workspace-product .settings-reference-page .settings-index-items>button {min-height:68px;padding:16px 20px;gap:16px;}
+body .workspace-product .settings-reference-page .settings-index-items>button>svg:first-child {padding:0;width:24px;height:24px;}
+body .workspace-product .settings-reference-page :is(.settings-card,.preference-settings-card,.appearance-setting-surface,.security-card,.notification-settings-surface,.monitoring-settings-surface,.data-sync-surface,.ai-permission-surface,.privacy-settings-surface) {border:0;border-radius:24px;box-shadow:0 3px 16px #29292903;background:var(--settings-card,#fff);}
+body .workspace-product .settings-reference-page :is(.settings-card,.appearance-setting-surface,.notification-settings-surface,.monitoring-settings-surface,.data-sync-surface,.privacy-settings-surface) {padding:20px;}
+body .workspace-product .settings-reference-page :is(.appearance-settings-view,.account-security-surface,.monitoring-settings-view,.notification-settings-view,.privacy-settings-view,.data-sync-settings-view,.settings-private-data) {gap:16px;}
+body .workspace-product .settings-reference-page .account-security-surface>.security-card {padding:8px 18px;}
+body .workspace-product .settings-reference-page .security-row {min-height:72px;gap:16px;}
+body .workspace-product .settings-reference-page .security-row-copy small {font-size:13px;line-height:20px;color:var(--settings-muted);}
+body .workspace-product .settings-reference-page :is(.workspace-content-heading,.workspace-content-heading>div) {min-width:0;}
+body .workspace-product .settings-reference-page .workspace-content-heading {margin-bottom:16px;}
+body .workspace-product .settings-reference-page :is(h2,h3) {overflow-wrap:anywhere;}
+body .workspace-product .settings-reference-page :is(.workspace-form-actions,.settings-actions,.actions) {gap:10px;}
+body .workspace-product .settings-reference-page :is(input,textarea,select):not([type=checkbox]):not([type=radio]):not(.ai-key-field>input):not(:where(.broker-token-secret>input)) {background:var(--settings-control);border:0;box-shadow:none;max-width:100%;}
+body .workspace-product .settings-reference-page input:not([type=checkbox]):not([type=radio]),body .workspace-product .settings-reference-page select {min-height:48px;border-radius:999px;}
+body .workspace-product .settings-reference-page textarea {border-radius:16px;}
+body .workspace-product .settings-reference-page .has-account-cards {padding:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+body .workspace-product .settings-reference-page .identity-entry-layout>.identity-auth-main {max-width:none;margin:0;padding:0!important;}
+body .workspace-product .settings-reference-page .identity-auth-main>form {padding:24px;background:var(--settings-card);border-radius:24px;}
+body .workspace-product .settings-reference-page .identity-auth-main .workspace-form-actions>button {min-height:48px;border-radius:999px;}
+body .workspace-product .settings-reference-page .identity-entry-layout>.identity-entry-known,
+body .workspace-product .settings-reference-page .identity-entry-layout>.identity-entry-reset,
+body .workspace-product .settings-reference-page .identity-entry-recovery,
+body .workspace-product .settings-reference-page .identity-security-tools>section,
+body .workspace-product .settings-reference-page .identity-entry-service {box-sizing:border-box;max-width:none;margin:0;padding:20px;border-radius:24px;background:var(--settings-card);}
+body .workspace-product .settings-reference-page .identity-entry-layout summary {min-height:24px;font-weight:500;}
+body .workspace-product .settings-reference-page .google-account-details {display:grid;gap:16px;width:100%;min-width:0;}
+body .workspace-product .settings-reference-page .google-account-entry {box-sizing:border-box;width:100%;padding:28px 22px;gap:18px;border-radius:24px;background:var(--settings-card);box-shadow:0 3px 16px #29292903;}
+body .workspace-product .settings-reference-page .google-account-entry h2 {margin:0;font-size:21px;line-height:30px;font-weight:650;color:var(--settings-ink);}
+body .workspace-product .settings-reference-page .google-account-entry p {margin:0;font-size:14px;line-height:22px;color:var(--settings-muted);overflow-wrap:anywhere;}
+body .workspace-product .settings-reference-page .google-account-avatar {width:84px;height:84px;background:transparent;color:#707d7c;}
+body .workspace-product .settings-reference-page .google-account-avatar>svg {width:48px;height:48px;}
+body .workspace-product .settings-reference-page .google-account-avatar .account-avatar-fallback {background:var(--settings-control);}
+body .workspace-product .settings-reference-page :is(.google-account-button,.google-account-check) {display:flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;min-height:48px;max-width:100%;padding:12px 24px;border:0;border-radius:999px;background:var(--settings-control);color:var(--settings-ink);font:600 15px/24px var(--app-font-family);box-shadow:none;}
+body .workspace-product .settings-reference-page .google-account-button {width:100%;background:#496f70;color:#fff;}
+body .workspace-product .settings-reference-page .google-account-button svg {width:22px;height:22px;}
+body .workspace-product .settings-reference-page .google-account-actions {display:block;overflow:hidden;padding:6px 18px;background:var(--settings-card);border-radius:24px;box-shadow:0 3px 16px #29292903;}
+body .workspace-product .settings-reference-page .google-account-actions>button {display:flex;align-items:center;gap:16px;box-sizing:border-box;width:100%;min-height:68px;margin:0;padding:14px 2px;border:0;border-radius:14px;background:transparent;box-shadow:none;color:var(--settings-ink);font:500 16px/24px var(--app-font-family);text-align:left;}
+body .workspace-product .settings-reference-page .google-account-actions>button>svg {width:24px;height:24px;flex-shrink:0;color:#c97087;}
+body .workspace-product .settings-reference-page .google-account-actions>button>svg:last-child {width:16px;height:16px;margin-left:auto;color:#969696;}
+body .workspace-product .settings-reference-page .google-account-actions>button>svg:last-child path:first-child {display:none;}
+body .workspace-product .settings-reference-page :is(.google-account-button,.google-account-check,.google-account-actions>button):focus-visible {outline:2px solid var(--ui-accent,#496f70);outline-offset:3px;}
+body .workspace-product .settings-reference-page :is(.google-account-button,.google-account-check,.google-account-actions>button):disabled {opacity:.55;}
+@media(min-width:700px){body .workspace-product .settings-reference-page {padding-inline:28px;}body .workspace-product .settings-reference-page .google-account-entry {padding-block:32px;}body .workspace-product .settings-reference-page .google-account-button {max-width:360px;}}
+@media(max-width:380px){body .workspace-product .settings-reference-page {padding-inline:14px;}body .workspace-product .settings-reference-page :is(.settings-card,.appearance-setting-surface,.notification-settings-surface,.monitoring-settings-surface,.data-sync-surface,.privacy-settings-surface) {padding:18px;}body .workspace-product .settings-reference-page .has-account-cards {padding:0;}}
+
+/* Personal and application subpages use the same canvas and card geometry. */
+body .investment-workspace.workspace-product .personal-reference-page {padding-inline:18px;background:var(--skin-canvas,#f5f5f4);--section-gap:16px;}
+body .investment-workspace.workspace-product .personal-reference-page .personal-identity-card {min-height:128px;padding:22px;border-radius:24px;box-shadow:0 3px 16px #29292903;}
+body .investment-workspace.workspace-product .personal-reference-page .personal-center-group {border-radius:24px;box-shadow:0 3px 16px #29292903;}
+body .investment-workspace.workspace-product .personal-reference-page .personal-center-rows button {min-height:64px;gap:16px;}
+body .investment-workspace.workspace-product[data-page=settings] :is(.feature-review-index,.feature-review-card,.configuration-backup-panel,.ordinary-backup-panel) {border:0;border-radius:24px;box-shadow:0 3px 16px #29292903;background:var(--skin-surface,#fff);color:var(--skin-foreground,#292929);}
+body .investment-workspace.workspace-product[data-page=settings] .secondary-workspace-content {gap:16px;}
+@media(min-width:700px){body .investment-workspace.workspace-product .personal-reference-page {padding-inline:28px;}}
+
+body .workspace-product .settings-reference-page .google-account-entry {display:flex;flex-direction:column;align-items:center;text-align:center;border:0;}
+body .workspace-product .settings-reference-page .google-account-details>section {margin:0;border:0;}
+body .workspace-product .settings-reference-page .google-account-actions {border:0;}
+body .workspace-product .settings-reference-page .ai-permission-row {display:flex;align-items:center;gap:14px;}
+body .workspace-product .settings-reference-page .ai-permission-copy strong {font-size:16px;line-height:24px;}

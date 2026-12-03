@@ -18,3 +18,6 @@ body .workspace-product .security-original-sources .cash-comparison-data > ol {l
 .cash-comparison-data li > header small {color:#737373;font-size:12px;}
 body .workspace-product .cash-comparison-data .workspace-record-fields.is-metrics {grid-template-columns:repeat(4,minmax(0,1fr));margin:0;}
 @media(max-width:600px){.cash-comparison-charts {grid-template-columns:minmax(0,1fr);}.cash-comparison-data > summary {min-height:44px;display:flex;align-items:center;gap:8px;}.cash-comparison-data > summary::before {content:'▸';}.cash-comparison-data[open] > summary::before {content:'▾';}body .workspace-product .cash-comparison-data .workspace-record-fields.is-metrics {grid-template-columns:repeat(2,minmax(0,1fr));}}
+.cash-comparison-data table {width:100%;table-layout:fixed;border-collapse:collapse;font-size:12px;line-height:20px;margin-top:12px;}
+.cash-comparison-data th,.cash-comparison-data td {padding:8px 4px;text-align:left;vertical-align:top;border-bottom:1px solid var(--workspace-divider,#e8e8e8);overflow-wrap:anywhere;}
+.cash-comparison-data caption {text-align:left;padding:4px 0;}

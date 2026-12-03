@@ -7,6 +7,25 @@ pub struct Request {pub action:String,#[serde(default)]pub query:String,#[serde(
 pub fn endpoint(r:&Request)->Result<String,String>{
  let encode=|s:&str|s.as_bytes().iter().map(|b|format!("%{b:02X}")).collect::<String>();
  match r.action.as_str(){
+  "volatilityQuote" if ["^VIX","^VXN"].contains(&r.symbol.as_str())&&r.query.is_empty()&&r.symbols.is_empty()&&r.range.is_empty()=>Ok(format!("https://query1.finance.yahoo.com/v8/finance/chart/{}?range=1d&interval=1m",encode(&r.symbol))),
+  "benchmarkFx" if r.symbol=="USDCNY"&&r.query.is_empty()&&r.symbols.is_empty()&&r.range.is_empty()=>Ok("https://query1.finance.yahoo.com/v8/finance/chart/CNY=X?range=5y&interval=1d".into()),
+  "benchmarkHistory" if r.query.is_empty()&&r.symbols.is_empty()&&r.range.is_empty()=>match r.symbol.as_str(){
+   "csi300"|"sse"=>Ok(format!("https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param={},day,,,2000,qfq",if r.symbol=="csi300"{"sh000300"}else{"sh000001"})),
+   "sp500"|"ndx"=>Ok(format!("https://query1.finance.yahoo.com/v8/finance/chart/{}?range=5y&interval=1d",if r.symbol=="ndx"{"%5ENDX"}else{"%5EGSPC"})),
+   _=>Err("基准指数身份无效。".into())
+  },
+  "earningsForecast" if r.symbol=="MSFT"&&r.query.is_empty()&&r.symbols.is_empty()&&r.range.is_empty()=>Ok("https://api.nasdaq.com/api/analyst/MSFT/earnings-forecast".into()),
+  "secDisclosure" if r.symbol=="MSFT"=>match r.range.as_str(){
+   "submissions"=>Ok("https://data.sec.gov/submissions/CIK0000789019.json".into()),
+   tag @ ("NetCashProvidedByUsedInOperatingActivities"|"PaymentsToAcquirePropertyPlantAndEquipment"|"WeightedAverageNumberOfDilutedSharesOutstanding"|"NetIncomeLoss"|"RevenueFromContractWithCustomerExcludingAssessedTax"|"ShareBasedCompensation"|"OperatingIncomeLoss"|"Assets"|"Liabilities"|"StockholdersEquity"|"EarningsPerShareBasic"|"EarningsPerShareDiluted")=>Ok(format!("https://data.sec.gov/api/xbrl/companyconcept/CIK0000789019/us-gaap/{tag}.json")),
+   _=>Err("SEC披露字段未接通。".into()),
+  },
+  "secDisclosure" if r.symbol=="BABA"=>match r.range.as_str(){
+   "submissions"=>Ok("https://data.sec.gov/submissions/CIK0001577552.json".into()),
+   "annual-inline-2026" if r.query.is_empty()&&r.symbols.is_empty()=>Ok(ALIBABA_INLINE_URL.into()),
+   tag @ ("NetCashProvidedByUsedInOperatingActivities"|"WeightedAverageNumberOfDilutedSharesOutstanding"|"NetIncomeLoss"|"Revenues"|"OperatingIncomeLoss"|"Assets"|"Liabilities"|"StockholdersEquity"|"EarningsPerShareBasic"|"EarningsPerShareDiluted")=>Ok(format!("https://data.sec.gov/api/xbrl/companyconcept/CIK0001577552/us-gaap/{tag}.json")),
+   _=>Err("SEC披露字段未接通。".into()),
+  },
   "fundNav" if r.symbol.len()==6&&r.symbol.bytes().all(|b|b.is_ascii_digit())=>Ok(format!("https://fund.eastmoney.com/pingzhongdata/{}.js",r.symbol)),
   "creditSpread"=>Ok("https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2".into()),
   "putCall"=>Ok("https://www.cboe.com/markets/us/options/market-statistics/daily".into()),
@@ -22,7 +41,8 @@ pub fn endpoint(r:&Request)->Result<String,String>{
    }
   },
   "search" if !r.query.trim().is_empty()&&r.query.chars().count()<=80&&!r.query.chars().any(char::is_control)=>Ok(format!("https://searchapi.eastmoney.com/api/suggest/get?input={}&type=14&count=12",encode(r.query.trim()))),
-  "quotes" if !r.symbols.is_empty()&&r.symbols.len()<=50&&r.symbols.iter().all(|s|{let prefix=["us","hk","sh","sz","bj"].iter().any(|p|s.starts_with(p));prefix&&s.len()>=3&&s.len()<=30&&s.bytes().all(|b|b.is_ascii_alphanumeric()||b==b'.'||b==b'_')})=>Ok(format!("https://qt.gtimg.cn/q={}",r.symbols.join(","))),
+  "quotes" if !r.symbols.is_empty()&&r.symbols.len()<=50&&r.symbols.iter().all(|s|{let prefix=["us","hk","sh","sz","bj"].iter().any(|p|s.starts_with(p));prefix&&s.len()>=3&&s.len()<=30&&s.bytes().all(|b|b.is_ascii_alphanumeric()||b==b'.'||b==b'_')})=>Ok(format!("https://qt.gtimg.cn/q={}",r.symbols.iter().map(|s|if s.starts_with("hk"){format!("r_{s}")}else{s.clone()}).collect::<Vec<_>>().join(","))),
+  "sessions" if !r.symbol.is_empty()&&r.symbol.len()<=24&&r.symbol.as_bytes()[0].is_ascii_uppercase()&&r.symbol.bytes().all(|b|b.is_ascii_uppercase()||b.is_ascii_digit()||b==b'.'||b==b'-')&&r.range=="1d"=>Ok(format!("https://query1.finance.yahoo.com/v8/finance/chart/{}?range=1d&interval=1m&includePrePost=true",encode(&r.symbol))),
   "tencentChart" if r.symbol.len()<=36&&r.symbol.len()>=3&&["us","hk","sh","sz","bj"].iter().any(|p|r.symbol.starts_with(p))&&r.symbol.bytes().all(|b|b.is_ascii_alphanumeric()||b==b'.')=>{
    if ["m5","m15","m30","m60"].contains(&r.range.as_str()) {if !["sh","sz","bj"].iter().any(|p|r.symbol.starts_with(p)){return Err("此市场尚未提供分钟K线。".into())}return Ok(format!("https://ifzq.gtimg.cn/appstock/app/kline/mkline?param={},{},,320",r.symbol,r.range));}
    let (period,count)=match r.range.as_str(){"1d"=>("minute",0),"1mo"=>("day",32),"3mo"=>("day",96),"6mo"=>("day",192),"1y"=>("day",320),"5y"=>("week",320),"kday"=>("day",320),"kweek"=>("week",320),"kmonth"=>("month",320),_=>return Err("行情期间无效。".into())};
@@ -36,6 +56,7 @@ pub fn endpoint(r:&Request)->Result<String,String>{
   },_=>Err("行情请求无效。".into())
  }
 }
+const ALIBABA_INLINE_URL:&str="https://data.alibabagroup.com/ir_filings/SEC/BABA/000119312526231755/baba-20260331.htm";
 #[cfg(target_os="windows")]
 fn fetch(url:&str)->Result<String,String>{
  use std::{io::Read,time::Duration};
@@ -48,11 +69,29 @@ fn fetch(url:&str)->Result<String,String>{
  let r=request.send().map_err(|_|"行情连接失败，请检查网络后重试。")?;
  if r.status().as_u16()!=200{return Err(format!("行情服务暂不可用（HTTP {}）。",r.status().as_u16()))}
  let charset=r.headers().get("content-type").and_then(|v|v.to_str().ok()).unwrap_or("").to_ascii_lowercase();
- let mut b=Vec::new();r.take(1_048_577).read_to_end(&mut b).map_err(|_|"行情读取失败。")?;
- if b.is_empty()||b.len()>1_048_576{return Err("行情响应为空或过大。".into())}
+ let max=if url==ALIBABA_INLINE_URL{16*1024*1024}else{1_048_576};
+ let mut b=Vec::new();r.take((max+1) as u64).read_to_end(&mut b).map_err(|_|"行情读取失败。")?;
+ if b.is_empty()||b.len()>max{return Err("行情响应为空或过大。".into())}
+ if url==ALIBABA_INLINE_URL{
+  use std::io::Write;use base64::Engine;use sha2::{Digest,Sha256};
+  let sha=format!("{:x}",Sha256::digest(&b));
+  let mut zipped=flate2::write::GzEncoder::new(Vec::new(),flate2::Compression::default());
+  zipped.write_all(&b).map_err(|_|"阿里原件压缩失败。")?;
+  let zipped=zipped.finish().map_err(|_|"阿里原件压缩失败。")?;
+  let result=json!({"format":"sec-issuer-inline-gzip-v1","url":url,"original_bytes":b.len(),"sha256":sha,"gzip_base64":base64::engine::general_purpose::STANDARD.encode(zipped)}).to_string();
+  if result.len()>1_048_576{return Err("阿里原件压缩后超过传输上限。".into())}return Ok(result);
+ }
  // Numeric quote fields are ASCII; GB18030 names are supplied by the UTF-8 search catalogue.
  if charset.contains("gbk")||charset.contains("gb2312"){return Ok(encoding_rs::GBK.decode(&b).0.into_owned())}
  Ok(String::from_utf8_lossy(&b).into_owned())
+}
+#[tauri::command]
+pub async fn public_market_background(app:tauri::AppHandle,action:String)->Result<Value,String>{
+ if !["state","enable","disable"].contains(&action.as_str()){return Err("后台任务操作无效。".into())}
+ #[cfg(target_os="android")]
+ {tauri::async_runtime::spawn_blocking(move||crate::android_identity::public_background(&app,&action)).await.map_err(|_|"公开行情后台任务连接中断，请重新读取。")?}
+ #[cfg(not(target_os="android"))]
+ {let _=app;Err("此平台尚未接通系统后台行情任务。".into())}
 }
 #[tauri::command]
 pub async fn public_market_request(app:tauri::AppHandle,request:Request)->Result<Value,String>{
@@ -61,19 +100,27 @@ pub async fn public_market_request(app:tauri::AppHandle,request:Request)->Result
   #[cfg(target_os="android")]
   {crate::android_identity::public_market_get(&app,&url)}
   #[cfg(target_os="windows")]
-  {let _=app;fetch(&url)}
+  {let _=app;fetch(&url).and_then(|body|{let ms=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|_|"设备时间无效。")?.as_millis();Ok((body,ms as u64))})}
  }).await.map_err(|_|"行情连接中断，请重试。")??;
- let ms=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|_|"设备时间无效。")?.as_millis();
- Ok(json!({"body":body,"fetchedMs":ms as u64}))
+  Ok(json!({"body":body.0,"fetchedMs":body.1}))
 }
 #[cfg(test)]mod tests{
  use super::*;
  fn r(action:&str)->Request{Request{action:action.into(),query:String::new(),symbols:vec![],symbol:String::new(),range:String::new()}}
+ #[test]fn free_forecast_is_one_exact_public_endpoint_without_query_or_symbol_expansion(){let mut q=r("earningsForecast");q.symbol="MSFT".into();assert_eq!(endpoint(&q).unwrap(),"https://api.nasdaq.com/api/analyst/MSFT/earnings-forecast");for bad in ["AAPL","BABA","msft","MSFT?token=x","../MSFT","https://x"]{q.symbol=bad.into();assert!(endpoint(&q).is_err())}q.symbol="MSFT".into();q.query="key=x".into();assert!(endpoint(&q).is_err());q.query.clear();q.range="2027".into();assert!(endpoint(&q).is_err());q.range.clear();q.symbols.push("MSFT".into());assert!(endpoint(&q).is_err());}
+ #[test]fn verified_foreign_issuer_routes_never_expand_to_ads_conversion_or_unknown_concepts(){let mut q=r("secDisclosure");q.symbol="BABA".into();q.range="submissions".into();assert_eq!(endpoint(&q).unwrap(),"https://data.sec.gov/submissions/CIK0001577552.json");q.range="Revenues".into();assert_eq!(endpoint(&q).unwrap(),"https://data.sec.gov/api/xbrl/companyconcept/CIK0001577552/us-gaap/Revenues.json");for bad in ["PaymentsToAcquirePropertyPlantAndEquipment","ShareBasedCompensation","AllocatedShareBasedCompensationExpense","companyfacts","../Revenues"]{q.range=bad.into();assert!(endpoint(&q).is_err())}q.range="Revenues".into();for bad in ["09988","BABAF","BABA?x","https://x"]{q.symbol=bad.into();assert!(endpoint(&q).is_err())}q.symbol="MSFT".into();assert!(endpoint(&q).is_err());q.range="RevenueFromContractWithCustomerExcludingAssessedTax".into();assert!(endpoint(&q).unwrap().contains("CIK0000789019"));}
  #[test]fn fund_nav_route_accepts_only_six_digit_public_codes(){let mut q=r("fundNav");q.symbol="040046".into();assert_eq!(endpoint(&q).unwrap(),"https://fund.eastmoney.com/pingzhongdata/040046.js");for bad in ["40046","040046.js","040046?token=x","../040046","040046/","https://x","１２３４５６"]{q.symbol=bad.into();assert!(endpoint(&q).is_err());}}
+ #[test]fn extended_quote_fallback_is_fixed_us_only_and_includes_real_extended_bars(){let mut q=r("sessions");q.symbol="NVDA".into();q.range="1d".into();assert_eq!(endpoint(&q).unwrap(),"https://query1.finance.yahoo.com/v8/finance/chart/%4E%56%44%41?range=1d&interval=1m&includePrePost=true");for bad in ["../NVDA","NVDA?token=x","^GSPC","0700.HK","usNVDA","https://x"]{q.symbol=bad.into();assert!(endpoint(&q).is_err());}q.symbol="NVDA".into();q.range="5y".into();assert!(endpoint(&q).is_err());}
  #[test]fn tencent_market_routes_are_fixed_and_bounded(){let mut c=r("tencentChart");c.symbol="usMSFT.OQ".into();c.range="1mo".into();assert_eq!(endpoint(&c).unwrap(),"https://web.ifzq.gtimg.cn/appstock/app/usfqkline/get?param=usMSFT.OQ,day,,,32,qfq");c.range="1d".into();c.symbol="usMSFT".into();assert!(endpoint(&c).unwrap().contains("/UsMinute/query?code=usMSFT"));c.symbol="hk00700".into();assert!(endpoint(&c).unwrap().contains("/minute/query?code=hk00700"));c.symbol="usMSFT&redirect=x".into();assert!(endpoint(&c).is_err());c.symbol="sh600519".into();c.range="all".into();assert!(endpoint(&c).is_err());}
  #[test]fn treasury_is_fixed_and_year_bounded(){assert_eq!(endpoint(&r("treasuryFed")).unwrap(),"https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2,DGS10");let mut q=r("treasury");q.range="2026".into();assert!(endpoint(&q).unwrap().starts_with("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?"));for bad in ["2026/evil","1989","2101","abcd"]{q.range=bad.into();assert!(endpoint(&q).is_err())}}
  #[test]fn ranking_sources_are_fixed_and_include_hong_kong(){for (scope,expected) in [("CN","Market_Center.getHQNodeData"),("HK","Market_Center.getHKStockData"),("US","US_CategoryService.getList"),("SECTORS_CN","/q/view/newSinaHy.php")]{let mut q=r("rankings");q.symbol=scope.into();let url=endpoint(&q).unwrap();assert!(url.starts_with("https://"));assert!(url.contains(expected));assert!(!url.contains("push2.eastmoney.com"));}let mut q=r("rankings");q.symbol="HK&redirect=evil".into();assert!(endpoint(&q).is_err());}
- #[test]fn fixed_public_origins_and_bounded_inputs(){let mut s=r("search");s.query="腾讯".into();assert_eq!(endpoint(&s).unwrap(),"https://searchapi.eastmoney.com/api/suggest/get?input=%E8%85%BE%E8%AE%AF&type=14&count=12");s.query="a\nb".into();assert!(endpoint(&s).is_err());let mut q=r("quotes");q.symbols=vec!["hk00700".into(),"usMSFT".into()];assert_eq!(endpoint(&q).unwrap(),"https://qt.gtimg.cn/q=hk00700,usMSFT");q.symbols=vec!["https://x".into()];assert!(endpoint(&q).is_err());let mut c=r("chart");c.symbol="^VIX".into();c.range="1mo".into();assert_eq!(endpoint(&c).unwrap(),"https://cdn-api.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv");c.range="../../x".into();assert!(endpoint(&c).is_err());}
+ #[test]fn volatility_quote_is_separate_from_daily_history_and_fixed_to_two_indices(){
+  let mut q=r("volatilityQuote");
+  for symbol in ["^VIX","^VXN"]{q.symbol=symbol.into();assert!(endpoint(&q).unwrap().ends_with("?range=1d&interval=1m"));}
+  for symbol in ["VIX","^VIX?token=x","^GSPC","https://x"]{q.symbol=symbol.into();assert!(endpoint(&q).is_err());}
+  q.symbol="^VIX".into();q.range="5y".into();assert!(endpoint(&q).is_err());q.range.clear();q.query="x".into();assert!(endpoint(&q).is_err());
+ }
+ #[test]fn fixed_public_origins_and_bounded_inputs(){let mut s=r("search");s.query="腾讯".into();assert_eq!(endpoint(&s).unwrap(),"https://searchapi.eastmoney.com/api/suggest/get?input=%E8%85%BE%E8%AE%AF&type=14&count=12");s.query="a\nb".into();assert!(endpoint(&s).is_err());let mut q=r("quotes");q.symbols=vec!["hk00700".into(),"usMSFT".into()];assert_eq!(endpoint(&q).unwrap(),"https://qt.gtimg.cn/q=r_hk00700,usMSFT");q.symbols=vec!["https://x".into()];assert!(endpoint(&q).is_err());let mut c=r("chart");c.symbol="^VIX".into();c.range="1mo".into();assert_eq!(endpoint(&c).unwrap(),"https://cdn-api.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv");c.range="../../x".into();assert!(endpoint(&c).is_err());}
 }
 #[cfg(all(test,target_os="windows"))]
 #[path="public_market_live.rs"]

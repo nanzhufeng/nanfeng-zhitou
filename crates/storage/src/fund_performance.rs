@@ -34,6 +34,7 @@ pub struct Performance {
 pub struct OrderSource {
  pub order:nanfeng_core::fund_orders::FundOrder,
  pub confirmations:Vec<nanfeng_core::fund_orders::FundOrderConfirmation>,
+ #[serde(default)]pub terminations:Vec<nanfeng_core::fund_orders::FundOrderTermination>,
  pub lifecycle:String,
 }
 #[derive(Clone,Debug,Serialize,Deserialize)]
@@ -41,19 +42,34 @@ pub struct OrderPage {
  pub summary_fingerprint:String,pub group_id:String,pub at_ms:i64,pub known_ms:i64,
  pub offset:u32,pub total:u32,pub next_offset:Option<u32>,pub rows:Vec<OrderSource>,
 }
+/// Request-local, fully replay-verified order sources. Pages share the exact
+/// identity, cutoff and prefix; the book never survives a public read request.
+pub(crate) struct OrderSourceBook {
+ summary_fingerprint:String,at_ms:i64,known_ms:i64,
+ groups:std::collections::BTreeMap<String,Vec<OrderSource>>,
+}
+impl OrderSourceBook {
+ pub(crate) fn page(&self,group_id:&str,offset:u32)->Result<OrderPage,String>{
+  let sources=self.groups.get(group_id).ok_or("该基金不在本次统计范围")?;
+  let total=u32::try_from(sources.len()).map_err(|_|"基金来源数量超出读取范围")?;
+  if offset>total{return Err("基金订单来源分页越界".into());}
+  let rows=sources.iter().skip(offset as usize).take(20).cloned().collect::<Vec<_>>();
+  let end=offset+rows.len() as u32;
+  Ok(OrderPage{summary_fingerprint:self.summary_fingerprint.clone(),group_id:group_id.into(),at_ms:self.at_ms,known_ms:self.known_ms,offset,total,next_offset:if end<total{Some(end)}else{None},rows})
+ }
+}
 impl<K:KeyRepository> Ledger<K>{
  pub fn fund_profit_order_sources(&mut self,summary:&Report,group_id:&str,offset:u32)->Result<OrderPage,String>{
+  self.fund_profit_order_source_book(summary)?.page(group_id,offset)
+ }
+ pub(crate) fn fund_profit_order_source_book(&mut self,summary:&Report)->Result<OrderSourceBook,String>{
   let db=self.vault.database();
   let replay=financial_summary::compute(db,&self.owner,&summary.query,&summary.cursor)?;
   if serde_json::to_vec(&replay).map_err(|e|e.to_string())?!=serde_json::to_vec(summary).map_err(|e|e.to_string())?{return Err("基金订单与当前身份的估值来源不一致".into());}
   let scope=summary.query.fund_scope.as_ref().ok_or("基金来源缺少明确统计范围")?;
   let prefix=summary.cursor.funds.as_ref().ok_or("基金来源前缀缺失")?;
-  let sources=crate::fund_portfolio::order_sources(db,&self.owner,&scope.id,prefix,summary.query.at_ms,summary.query.known_ms,scope.nav_max_age_ms,&summary.cursor.cash,group_id)?;
-  let total=u32::try_from(sources.len()).map_err(|_|"基金来源数量超出读取范围")?;
-  if offset>total{return Err("基金订单来源分页越界".into());}
-  let rows=sources.into_iter().skip(offset as usize).take(20).collect::<Vec<_>>();
-  let end=offset+rows.len() as u32;
-  Ok(OrderPage{summary_fingerprint:summary.fingerprint.clone(),group_id:group_id.into(),at_ms:summary.query.at_ms,known_ms:summary.query.known_ms,offset,total,next_offset:if end<total{Some(end)}else{None},rows})
+  let groups=crate::fund_portfolio::order_source_book(db,&self.owner,&scope.id,prefix,summary.query.at_ms,summary.query.known_ms,scope.nav_max_age_ms,&summary.cursor.cash)?;
+  Ok(OrderSourceBook{summary_fingerprint:summary.fingerprint.clone(),at_ms:summary.query.at_ms,known_ms:summary.query.known_ms,groups})
  }
  pub fn fund_performance(&mut self,summary:&Report)->Result<Performance,String>{
   let db=self.vault.database();
@@ -66,7 +82,7 @@ impl<K:KeyRepository> Ledger<K>{
   Ok(performance)
  }
 }
-fn current(db:&crate::vault::EncryptedDatabase,owner:&str,summary:&Report)->Result<Performance,String>{
+pub(crate) fn current(db:&crate::vault::EncryptedDatabase,owner:&str,summary:&Report)->Result<Performance,String>{
   let scope=summary.query.fund_scope.as_ref().ok_or("基金收益缺少明确统计范围")?;
   let portfolio=summary.fund_portfolio.as_ref().ok_or("基金估值尚未读取")?;
   let prefix=summary.cursor.funds.as_ref().ok_or("基金来源前缀缺失")?;
@@ -83,8 +99,13 @@ fn current(db:&crate::vault::EncryptedDatabase,owner:&str,summary:&Report)->Resu
     held:None,cumulative:None,converted_held:None,converted_cumulative:None,basis:None,latest:None,latest_period:None,latest_issue:Some("previous_nav_missing".into()),latest_basis:None,converted_latest:None,issues:vec![]};
    let position=positions.get(&value.group.id).ok_or("基金成本投影未匹配精确统计范围")?;
    if !value.issues.is_empty(){row.issues.push("valuation_incomplete".into());}
-   else if position.currency_conflict{row.issues.push("projection_currency_mismatch".into());}
-   else if let (Some(amount),Some(currency),P::Ready{projection})=(value.value,value.currency.as_ref(),&position.projection){
+   // A fully redeemed, replay-verified zero position needs no new price. Old
+   // statement reconciliation and cash settlement gaps remain visible, but do
+   // not erase independently confirmed realized proceeds or dividend rights.
+   let closed_exact=value.value==Some(zero)&&value.confirmed_shares==Some(zero)&&matches!(&position.projection,P::Ready{projection}if projection.confirmed_shares==zero&&projection.book_cost==zero);
+   let amount=if value.issues.is_empty()||closed_exact{value.value}else{None};
+   if position.currency_conflict{row.issues.push("projection_currency_mismatch".into());}
+   else if let (Some(amount),Some(currency),P::Ready{projection})=(amount,value.currency.as_ref(),&position.projection){
     if projection.owner!=owner||projection.account!=value.group.account||projection.catalog!=value.group.catalog||projection.fund!=value.group.fund||Some(projection.confirmed_shares)!=value.confirmed_shares{
      return Err("基金成本、份额与估值身份不一致".into());
     }

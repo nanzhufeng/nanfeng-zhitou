@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import zipfile
 
 
@@ -25,15 +26,27 @@ def main():
     parser.add_argument("--abi", required=True, choices=["arm64-v8a", "x86_64"])
     parser.add_argument("--expected-certificate", required=True)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--release", action="store_true", help="Audit formal package and release native library")
     args = parser.parse_args()
     if args.output.exists():
         raise SystemExit("Evidence already exists; choose a new output path.")
     root = Path(__file__).resolve().parent.parent
-    toolchain = root / ".tools/android-sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/windows-x86_64"
-    build_tools = root / ".tools/android-sdk/build-tools/35.0.0"
-    java = Path(os.environ.get("JAVA_HOME", "C:/Program Files/Android/Android Studio/jbr")) / "bin/java.exe"
+    windows = sys.platform == "win32"
+    suffix = ".exe" if windows else ""
+    sdk = Path(os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT") or (root / ".tools/android-sdk" if windows else Path.home() / "Library/Android/sdk"))
+    ndks = sorted((sdk / "ndk").glob("*"), key=lambda p: tuple(int(v) for v in p.name.split(".") if v.isdigit()))
+    ndk = Path(os.environ["NDK_HOME"]) if os.environ.get("NDK_HOME") else ndks[-1] if ndks else None
+    if ndk is None:
+        raise SystemExit("Local Android NDK missing; no tools will be installed.")
+    toolchain = ndk / "toolchains/llvm/prebuilt" / ("windows-x86_64" if windows else "darwin-x86_64" if sys.platform == "darwin" else "linux-x86_64")
+    versions = sorted((sdk / "build-tools").glob("*"), key=lambda p: tuple(int(v) for v in p.name.split(".") if v.isdigit()))
+    if not versions:
+        raise SystemExit("Local Android build-tools missing.")
+    build_tools = versions[-1]
+    java = Path(os.environ.get("JAVA_HOME") or ("C:/Program Files/Android/Android Studio/jbr" if windows else "/Applications/Android Studio.app/Contents/jbr/Contents/Home")) / "bin" / ("java" + suffix)
     triple, machine = {"arm64-v8a": ("aarch64-linux-android", "AArch64"), "x86_64": ("x86_64-linux-android", "Advanced Micro Devices X86-64")}[args.abi]
-    native = root / f"target/{triple}/debug/libnanfeng_zhitou_app.so"
+    target = Path(os.environ.get("CARGO_TARGET_DIR") or (root / "target" if windows else Path.home() / "Library/Caches/nanfeng-zhitou/target"))
+    native = target / triple / ("release" if args.release else "debug") / "libnanfeng_zhitou_app.so"
     ndk_system_libraries = {p.name for p in (toolchain / f"sysroot/usr/lib/{triple}/24").glob("*.so")}
     if not ndk_system_libraries:
         raise SystemExit("API 24 NDK system library catalog missing.")
@@ -52,7 +65,7 @@ def main():
                 errors.append(f"Native entry exceeds audit bound: {info.filename}")
                 continue
             # Feed the member directly to LLVM; no second native-library tree.
-            process = subprocess.Popen([str(toolchain / "bin/llvm-readelf.exe"), "--file-header", "--program-headers", "--dynamic", "--wide", "-"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            process = subprocess.Popen([str(toolchain / "bin" / ("llvm-readelf" + suffix)), "--file-header", "--program-headers", "--dynamic", "--wide", "-"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             digest = hashlib.sha256()
             try:
                 with archive.open(info) as source:
@@ -83,23 +96,25 @@ def main():
     certificates = re.findall(r"Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]{64})", signature)
     if signature_exit or certificates != [args.expected_certificate.lower()]:
         errors.append("APK signature/certificate mismatch")
-    align_exit, _, align_error = command(build_tools / "zipalign.exe", "-c", "-P", "16", "4", args.apk)
+    align_exit, _, align_error = command(build_tools / ("zipalign" + suffix), "-c", "-P", "16", "4", args.apk)
     if align_exit:
         errors.append("APK ZIP 16 KB alignment check failed")
-    badging_exit, badging, badging_error = command(build_tools / "aapt2.exe", "dump", "badging", args.apk)
-    manifest_exit, manifest, manifest_error = command(build_tools / "aapt2.exe", "dump", "xmltree", "--file", "AndroidManifest.xml", args.apk)
+    badging_exit, badging, badging_error = command(build_tools / ("aapt2" + suffix), "dump", "badging", args.apk)
+    manifest_exit, manifest, manifest_error = command(build_tools / ("aapt2" + suffix), "dump", "xmltree", "--file", "AndroidManifest.xml", args.apk)
+    expected_package = "com.nanzhufeng.zhitou.poc" + ("" if args.release else ".debug")
+    debuggable = bool(re.search(r"android:debuggable\([^)]*\)=true", manifest))
     checks = {
-        "package": bool(re.search(r"package: name='com\.nanzhufeng\.zhitou\.poc\.debug'", badging)),
+        "package": f"package: name='{expected_package}'" in badging,
         "minSdk24": any(re.fullmatch(r"(?:minSdkVersion|sdkVersion):'24'", line) for line in badging.splitlines()),
         "targetSdk36": "targetSdkVersion:'36'" in badging,
         "declaredAbi": f"native-code: '{args.abi}'" in badging,
         "allowBackupFalse": bool(re.search(r"android:allowBackup\([^)]*\)=false", manifest)),
-        "debuggableTrue": bool(re.search(r"android:debuggable\([^)]*\)=true", manifest)),
+        "debuggableExpected": debuggable == (not args.release),
         "extractNativeLibsFalse": bool(re.search(r"android:extractNativeLibs\([^)]*\)=false", manifest)),
     }
     if badging_exit or manifest_exit or not all(checks.values()):
         errors.append("Manifest constraint check failed")
-    report = {"scope": "Debug APK static audit only; no device/runtime evidence", "apk": str(args.apk), "apkSha256": digest_file(args.apk), "apkBytes": args.apk.stat().st_size, "abi": args.abi, "nativeSha256": native_sha, "libraries": libraries, "signatureExit": signature_exit, "certificateSha256": certificates, "zipalign16kExit": align_exit, "manifestChecks": checks, "toolErrors": [v for v in (signature_error, align_error, badging_error, manifest_error) if v], "passed": not errors, "errors": errors}
+    report = {"scope": ("Release" if args.release else "Debug") + " APK static audit only; no device/runtime evidence", "apk": str(args.apk), "apkSha256": digest_file(args.apk), "apkBytes": args.apk.stat().st_size, "abi": args.abi, "nativeSha256": native_sha, "libraries": libraries, "signatureExit": signature_exit, "certificateSha256": certificates, "zipalign16kExit": align_exit, "manifestChecks": checks, "toolErrors": [v for v in (signature_error, align_error, badging_error, manifest_error) if v], "passed": not errors, "errors": errors}
     with args.output.open("x", encoding="utf-8") as target:
         json.dump(report, target, ensure_ascii=False, indent=2)
     print(json.dumps({"passed": report["passed"], "nativeLibraries": len(libraries), "errors": errors, "report": str(args.output)}, ensure_ascii=False))

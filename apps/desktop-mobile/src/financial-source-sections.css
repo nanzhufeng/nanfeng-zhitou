@@ -1,15 +1,48 @@
-/* One alignment for financial readers and archived snapshots inside the shared source page. */
-body .workspace-product .security-original-sources .financial-capture-panel,
-body .workspace-product .security-original-sources .financial-source-disclosure {display:block;margin:24px 0;padding:20px 0;border:0;border-top:1px solid #e8e8e8;border-bottom:1px solid #e8e8e8;border-radius:0;background:transparent;box-shadow:none;}
-.financial-source-disclosure > div {padding-top:16px;}
-/* The next group supplies the shared divider; avoid two rules between readers and capture. */
-body .workspace-product .security-original-sources .financial-source-disclosure {margin-bottom:0;padding-bottom:0;border-bottom:0;}
-body .workspace-product .security-original-sources .financial-source-block {
- display:block; min-width:0; margin:24px 0; padding:0; border:0; border-radius:0;
- background:transparent; box-shadow:none;
+/* Shared reading hierarchy across financial sources, inputs and archive records. */
+body .workspace-product .security-original-sources {
+ --source-surface:#fff;--source-subtle:#f6f7f8;--source-ink:#24282d;--source-muted:#707780;
+ --source-shadow:0 3px 16px rgb(33 43 54 / 5%);padding-bottom:20px;
 }
-body .workspace-product .security-original-sources .financial-source-block .workspace-form-section {
- margin:0 0 22px; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none;
-}
-body .workspace-product .security-original-sources .financial-source-block .workspace-form-section > h4 {margin:0 0 16px;}
-body .workspace-product .security-original-sources .financial-source-block > h3 {margin:0 0 16px;font-size:16px;line-height:1.5;}
+body .workspace-product .security-original-sources .security-sources-heading {margin:8px 0 22px;}
+body .workspace-product .security-original-sources .financial-source-block {display:block;min-width:0;margin:20px 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+body .workspace-product .security-original-sources .financial-source-block > h3 {margin:28px 0 12px;font-size:17px;line-height:26px;}
+body .workspace-product .financial-source-result {padding:20px 22px;margin:0 0 16px;background:linear-gradient(130deg,var(--source-surface,#fff),var(--ui-accent-soft,#fff5ec));border-radius:22px;box-shadow:var(--source-shadow);}
+.financial-source-result-heading {display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;}
+body .workspace-product .financial-source-result-heading > h3 {margin:0;font-size:15px;line-height:24px;font-weight:600;}
+.financial-source-result-heading > span {color:var(--source-muted);font-size:12px;line-height:20px;}
+body .workspace-product .financial-source-result .financial-source-result-value {display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:14px 0 10px;color:var(--source-ink);}
+body .workspace-product .financial-source-result-value > strong {font-size:clamp(25px,5vw,32px);line-height:1.3;letter-spacing:-.6px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.financial-source-result-value > span {font-size:13px;}
+body .workspace-product .financial-source-result .financial-source-provider {margin:0;font-size:12px;line-height:20px;overflow-wrap:anywhere;color:var(--source-muted);}
+body .workspace-product .financial-source-result .financial-source-result-note {margin:10px 0 0;font-size:12px;line-height:20px;}
+body .workspace-product .security-original-sources :is(.financial-source-controls,.financial-source-explanation,.financial-source-disclosure,.cash-snapshot-sources > details) {margin:12px 0;padding:0;border:0;border-radius:20px;background:var(--source-subtle);box-shadow:none;overflow:clip;}
+body .workspace-product .security-original-sources :is(.financial-source-controls,.financial-source-explanation,.financial-source-disclosure,.cash-snapshot-sources > details) > summary {margin:0;padding:15px 18px;min-height:52px;font-size:14px;line-height:22px;font-weight:500;background:transparent;border:0;border-radius:inherit;}
+body .workspace-product .security-original-sources .financial-source-controls-body {padding:4px 18px 18px;}
+body .workspace-product .security-original-sources .financial-source-controls-body > details {margin:10px 0;padding:10px 0;background:transparent;}
+body .workspace-product .security-original-sources .financial-source-block .workspace-form-section {margin:12px 0 18px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+body .workspace-product .security-original-sources .financial-source-block .workspace-form-section > h4 {margin:0 0 14px;font-size:14px;line-height:22px;}
+body .workspace-product .security-original-sources .workspace-form-fields {gap:14px 20px;--form-field-background:var(--source-surface);}
+body .workspace-product .security-original-sources .workspace-form-fields > label {gap:7px;color:var(--source-muted);font-size:13px;line-height:20px;}
+body .workspace-product .security-original-sources .workspace-form-actions {margin-top:18px;gap:10px;}
+body .workspace-product .security-original-sources .workspace-form-actions > button {min-height:44px;padding:10px 18px;border-radius:999px;}
+body .workspace-product .security-original-sources .workspace-form-actions > button.form-primary {background:var(--ui-accent-soft,#fff1e6)!important;color:var(--ui-accent,#ad4d15);font-weight:600;}
+body .workspace-product .security-original-sources .financial-source-explanation > p {margin:0;padding:0 18px 18px;}
+body .workspace-product .security-original-sources .financial-source-disclosure > div,body .workspace-product .security-original-sources .cash-snapshot-sources > details > :not(summary) {margin:0;padding:4px 18px 18px;}
+body .workspace-product .security-original-sources .financial-capture-panel {margin:18px 0;padding:18px;border:0;border-radius:20px;background:var(--source-subtle);box-shadow:none;}
+@media(min-width:700px){body .workspace-product .security-original-sources {padding-inline:clamp(0px,3vw,32px);}body .workspace-product .security-original-sources .financial-source-result {padding:24px;}}
+body .workspace-product[data-skin=dark] .security-original-sources {--source-surface:#282828;--source-subtle:#242424;--source-ink:#eee;--source-muted:#b6b6b6;--source-shadow:0 3px 16px rgb(0 0 0 / 12%);}
+body .workspace-product[data-skin=dark] .security-original-sources :is(h2,h3,h4,dd,strong,summary,.workspace-section-heading > button) {color:var(--source-ink);}
+body .workspace-product[data-skin=dark] .financial-source-result {background:linear-gradient(130deg,#282828,#303030);}
+body .workspace-product[data-skin=dark] .security-original-sources .workspace-form-fields :is(input,select,textarea),body .workspace-product[data-skin=dark] .security-original-sources .workspace-date-time-field {background:var(--source-surface);color:var(--source-ink);}
+
+/* One period row, with complete source versions inside; never drop duplicate-looking receipts. */
+body .workspace-product .security-original-sources .financial-source-period > summary > span,
+body .workspace-product .security-original-sources .financial-source-version > summary > span {display:grid;gap:4px;min-width:0;}
+body .workspace-product .security-original-sources .financial-source-period summary strong {font-size:14px;line-height:22px;font-weight:600;color:var(--source-ink);}
+body .workspace-product .security-original-sources .financial-source-period summary small {font-size:12px;line-height:20px;color:var(--source-muted);overflow-wrap:anywhere;font-weight:400;}
+body .workspace-product .security-original-sources .financial-source-versions {display:grid;gap:8px;}
+body .workspace-product .security-original-sources .financial-source-version {margin:0;padding:12px 14px;border:0;border-radius:14px;background:var(--source-surface);}
+body .workspace-product .security-original-sources .financial-source-version > summary {padding:0;}
+body .workspace-product .security-original-sources .financial-capture-panel {padding:0;}
+body .workspace-product .security-original-sources .financial-capture-panel > summary {padding:15px 18px;min-height:52px;color:var(--source-ink);font-size:14px;}
+body .workspace-product .security-original-sources .financial-capture-panel > section {padding:4px 18px 18px;}

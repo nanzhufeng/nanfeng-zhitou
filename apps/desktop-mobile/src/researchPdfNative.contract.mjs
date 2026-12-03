@@ -11,7 +11,7 @@ test('new PDF file candidate dispatches native text parser, preserves CJK raw/te
  const parser=spawnSync(node,['--max-old-space-size=64','--disallow-code-generation-from-strings','--permission',`--allow-fs-read=${resolve(worker,'..')}`,`--allow-fs-read=${library}`,worker,library],{input:raw,encoding:'utf8',windowsHide:true,timeout:8000,maxBuffer:1_064_960,env:{SystemRoot:process.env.SystemRoot,NODE_DISABLE_COLORS:'1'}});
  assert.equal(parser.status,0);const result=JSON.parse(parser.stdout);assert.equal(result.text,expected.join('\n'));
  const priorWindow=globalThis.window,priorTauri=globalThis.isTauri;let response=result,calls=0;
- globalThis.isTauri=true;globalThis.window={__TAURI_INTERNALS__:{invoke:async(command,args)=>{assert.equal(command,'extract_pdf_text');assert.deepEqual(args.document,[...raw]);calls++;return structuredClone(response);}}};
+ globalThis.isTauri=true;globalThis.window={__TAURI_INTERNALS__:{invoke:async(command,args)=>{if(command==='build_capabilities')return {platform:'windows',ledger:true};assert.equal(command,'extract_pdf_text');assert.deepEqual(args.document,[...raw]);calls++;return structuredClone(response);}}};
  const server=await createServer({server:{middlewareMode:true,watch:null},appType:'custom'});
  try{
   const {readOriginalFile,prepareOriginalDraft}=await server.ssrLoadModule('/src/researchOriginalDraft.ts'),{readResearchArchive}=await server.ssrLoadModule('/src/researchArchiveRead.ts');
@@ -35,6 +35,7 @@ test('simultaneously opened PDF sources share an in-flight extraction and distin
  const priorWindow=globalThis.window,priorTauri=globalThis.isTauri;
  let active=0,maxActive=0,calls=0,failNext=false;
  globalThis.isTauri=true;globalThis.window={__TAURI_INTERNALS__:{invoke:async(_command,args)=>{
+  if(_command==='build_capabilities')return {platform:'windows',ledger:true};
   calls++;active++;maxActive=Math.max(maxActive,active);
   try{
    await new Promise(resolve=>setTimeout(resolve,10));
@@ -55,5 +56,23 @@ test('simultaneously opened PDF sources share an in-flight extraction and distin
   const recovered=await Promise.allSettled([extractPdfText(Uint8Array.of(3)),extractPdfText(Uint8Array.of(4))]);
   assert.equal(recovered[0].status,'rejected');assert.equal(recovered[1].status,'fulfilled');assert.equal(calls,5,'rejection is not retried and cannot poison the next file');
   assert.equal(maxActive,1);
+ }finally{await server.close();globalThis.window=priorWindow;globalThis.isTauri=priorTauri;}
+});
+test('unsupported native PDF platforms fail with an actionable message before sending document bytes',async()=>{
+ const priorWindow=globalThis.window,priorTauri=globalThis.isTauri;
+ const calls=[];let capabilities;
+ globalThis.isTauri=true;globalThis.window={__TAURI_INTERNALS__:{invoke:async(command)=>{
+  calls.push(command);
+  if(command==='build_capabilities')return capabilities;
+  throw Error('Command extract_pdf_text not found');
+ }}};
+ const server=await createServer({server:{middlewareMode:true,watch:null},appType:'custom'});
+ try{
+  const {readOriginalFile}=await server.ssrLoadModule('/src/researchOriginalDraft.ts');
+  for(const platform of ['android','macos','linux','windows']){
+   capabilities={platform,ledger:platform!=='windows'};calls.length=0;
+   await assert.rejects(()=>readOriginalFile(new File(['%PDF-1.7\nsynthetic'],'report.pdf')),/需要Windows程序.*DOCX/);
+   assert.deepEqual(calls,['build_capabilities']);
+  }
  }finally{await server.close();globalThis.window=priorWindow;globalThis.isTauri=priorTauri;}
 });

@@ -8,6 +8,10 @@ import type {ResearchIndexFact,ResearchStudy} from './researchStudyIndex';
 import './research-source-reading.css';
 
 type SourceFact=ResearchIndexFact['fact'];
+type SourceScope={owner:string;catalog:string;entity:string};
+function sameSourceScope(fact:SourceFact,scope:SourceScope|undefined){
+ return (['owner','catalog','entity'] as const).every(key=>typeof scope?.[key]==='string'&&scope[key].length>0&&fact.scope?.[key]===scope[key]);
+}
 type SourceEntry={id:string;evidence?:SourceFact;original?:SourceFact;stance?:string;fingerprint?:string;unavailable?:string};
 function sourceLabel(value:unknown){
  if(!value||typeof value!=='object')return '来源未提供';
@@ -18,6 +22,7 @@ function sourceLabel(value:unknown){
 }
 function exactOriginal(evidence:SourceFact|undefined,original:SourceFact|undefined){
  if(!evidence||!original||evidence.original_report_id!==original.id)return undefined;
+ if(!sameSourceScope(original,evidence.scope))return undefined;
  const reference=evidence.archive_text_reference;
  return !reference||typeof reference.original_sha256==='string'&&reference.original_sha256===original.document_sha256?original:undefined;
 }
@@ -51,9 +56,9 @@ function SourceGroup({label,title,meta,caption,entries}:{label:string;title:stri
   <div className="research-source-list">{entries.map((entry,index)=><SourceItem key={entry.id} entry={entry} index={index}/>)}</div>
  </details></section>;
 }
-export function ResearchStudySources({study,facts}:{study:ResearchStudy;facts:ResearchIndexFact[]}){
- const evidenceById=new Map(facts.filter(row=>row.kind==='evidence'&&typeof row.fact.id==='string').map(row=>[row.fact.id,row.fact]));
- const originalById=new Map(facts.filter(row=>row.kind==='original'&&typeof row.fact.id==='string').map(row=>[row.fact.id,row.fact]));
+export function ResearchStudySources({study,facts,scope}:{study:ResearchStudy;facts:ResearchIndexFact[];scope:SourceScope}){
+ const evidenceById=new Map(facts.filter(row=>row.kind==='evidence'&&typeof row.fact.id==='string'&&sameSourceScope(row.fact,scope)).map(row=>[row.fact.id,row.fact]));
+ const originalById=new Map(facts.filter(row=>row.kind==='original'&&typeof row.fact.id==='string'&&sameSourceScope(row.fact,scope)).map(row=>[row.fact.id,row.fact]));
  const entries=study.evidenceIds.map(id=>{const evidence=evidenceById.get(id);return {id,evidence,original:exactOriginal(evidence,typeof evidence?.original_report_id==='string'?originalById.get(evidence.original_report_id):undefined)}});
  return <SourceGroup label="已选研究引用来源" title="引用来源" meta={researchBranch(study.branch)} caption="本研究已保存的历史引用；正式版本以冻结来源为准。" entries={entries}/>;
 }

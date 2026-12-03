@@ -1,0 +1,1 @@
+fn main(){let a:Vec<_>=std::env::args().collect();let raw=std::fs::read(&a[1]).unwrap();let r=nanfeng_core::broker_flex_daily::inspect(&raw,&a[2]).unwrap();serde_json::to_writer(std::io::stdout(),&r).unwrap();}

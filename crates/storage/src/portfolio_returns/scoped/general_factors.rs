@@ -13,7 +13,7 @@ pub(super) fn version_for(db:&EncryptedDatabase,owner:&str,report:&Report)->Resu
         && [&report.sources.opening,&report.sources.closing].iter().any(|s|s.rows.iter().any(|r|r.term_deposit_principal.is_some_and(|p|p.is_positive()))) {
         return Ok(TERM_ONLY_VERSION);
     }
-    if report.draft.query.summary.valuation_policy==summary::ValuationPolicy::FundEntitlementsV4{return Ok(ENTITLEMENT_VERSION);}
+    if report.draft.query.summary.valuation_policy.fund_entitlements(){return Ok(ENTITLEMENT_VERSION);}
     if !report.sources.flows.iter().any(|flow|flow.proof.as_ref().is_some_and(|p|p.starts_with("fund-"))){return Ok(VERSION);}
     let cap=report.sources.closing.cursor.funds.as_ref().ok_or("missing fund prefix")?.settlements;
     let receipts=db.read(|cn|Ok(crate::fund_settlements::receipts_prefix(cn,owner,cap))).map_err(err)??;

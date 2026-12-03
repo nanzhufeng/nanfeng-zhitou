@@ -1,6 +1,8 @@
 import {ResearchSelect} from './ResearchSelect';
 import {WorkspaceDateTimeField} from './WorkspaceDateTimeField';
-import {useState} from "react";
+import {usePrivateValuationCheckpoint} from './PrivateValuationCheckpoint';
+import {ordinaryValuationCheckpoint} from './ordinaryValuationCheckpoint';
+import {useState,useEffect,useRef} from "react";
 import {WorkspaceFormSection} from './WorkspaceFormSection';
 import {WorkspaceFormActions} from './WorkspaceFormActions';
 import {WorkspaceRecordFields} from './WorkspaceRecordFields';
@@ -13,8 +15,8 @@ import {sameValuationDraft} from "./valuationDraftReceipt";
 
 type Fact=Record<string,any>;
 type Scope={owner:string;catalog:string;entity:string};
-type Draft={thesisId:string;financialEvidenceIds:string[];model:"price_earnings"|"equity_free_cash_flow_multiple"|"fcff_forward_multiple"|"fcff_dcf";applicability:"normalized_positive_non_financial"|"financial_business";applicabilityReason:string;currency:string;asOf:string;validUntil:string;values:string[];multiples:string[];annualFcff:string[];terminalGrowth:string[];discountRate:string;monetaryUnit:"units"|"thousands"|"millions";shareUnit:"units"|"thousands"|"millions";cash:string;debt:string;shares:string;dilution:string;idealMargin:string;attractiveMargin:string;assumptions:string;risks:string;reason:string};
-const empty=(currency:string):Draft=>({thesisId:"",financialEvidenceIds:[],model:"price_earnings",applicability:"normalized_positive_non_financial",applicabilityReason:"",currency,asOf:"",validUntil:"",values:["","",""],multiples:["","",""],annualFcff:["","",""],terminalGrowth:["","",""],discountRate:"",monetaryUnit:"units",shareUnit:"units",cash:"",debt:"",shares:"",dilution:"",idealMargin:"",attractiveMargin:"",assumptions:"",risks:"",reason:""});
+type Draft={basePublication:string;thesisId:string;financialEvidenceIds:string[];model:"price_earnings"|"equity_free_cash_flow_multiple"|"fcff_forward_multiple"|"fcff_dcf";applicability:"normalized_positive_non_financial"|"financial_business";applicabilityReason:string;currency:string;asOf:string;validUntil:string;values:string[];multiples:string[];annualFcff:string[];terminalGrowth:string[];discountRate:string;monetaryUnit:"units"|"thousands"|"millions";shareUnit:"units"|"thousands"|"millions";cash:string;debt:string;shares:string;dilution:string;idealMargin:string;attractiveMargin:string;assumptions:string;risks:string;reason:string};
+const empty=(currency:string):Draft=>({basePublication:"",thesisId:"",financialEvidenceIds:[],model:"price_earnings",applicability:"normalized_positive_non_financial",applicabilityReason:"",currency,asOf:"",validUntil:"",values:["","",""],multiples:["","",""],annualFcff:["","",""],terminalGrowth:["","",""],discountRate:"",monetaryUnit:"units",shareUnit:"units",cash:"",debt:"",shares:"",dilution:"",idealMargin:"",attractiveMargin:"",assumptions:"",risks:"",reason:""});
 const decimal=(value:string)=>/^\d+(?:\.\d+)?$/.test(value.trim())&&Number.isFinite(Number(value))?value.trim():null;
 const id=()=>crypto.randomUUID().replaceAll("-","");
 async function fingerprint(value:Fact){const receipt=value.reference_fingerprint;if(typeof receipt!=="string"||! /^[0-9a-f]{64}$/.test(receipt))throw Error("未取得正式研究版本的核对指纹，请重新读取估值资料");return receipt}
@@ -25,7 +27,20 @@ function financialFacts(thesis:Fact|undefined,research:Fact[],scope:Scope,asOf:n
  return research.filter(item=>{const fact=item.fact,anchor=anchors.get(fact?.id);return item.kind==="evidence"&&anchor?.fingerprint&&fact?.kind==="public_fact"&&fact.scope?.owner===scope.owner&&fact.scope?.catalog===scope.catalog&&fact.scope?.entity===scope.entity&&Number.isSafeInteger(Number(fact.applicable_from_ms))&&Number(fact.applicable_from_ms)<=asOf&&(fact.applicable_to_ms==null||Number.isSafeInteger(Number(fact.applicable_to_ms))&&Number(fact.applicable_to_ms)>=asOf)}).map(item=>({fact:item.fact,anchor:anchors.get(item.fact.id)}));
 }
 
-export async function createValuationCandidate(draft:Draft,scope:Scope,theses:Fact[],research:Fact[],now=Date.now()){
+function revisionBases(publications:Fact[],scope:Scope){
+ const latest=new Map<string,Fact>();
+ for(const publication of publications){
+  const candidate=publication.frozen_candidate;
+  if(!candidate||!sameValuationDraft(candidate.scope,scope)||! /^[0-9a-f]{32}$/.test(publication.id)||! /^[0-9a-f]{32}$/.test(candidate.valuation_id)||!Number.isSafeInteger(publication.version)||publication.version<1)continue;
+  const previous=latest.get(candidate.valuation_id);
+  if(!previous||publication.version>previous.version)latest.set(candidate.valuation_id,publication);
+ }
+ return [...latest.values()];
+}
+
+export async function createValuationCandidate(draft:Draft,scope:Scope,theses:Fact[],research:Fact[],now=Date.now(),publications:Fact[]=[]){
+ const base=draft.basePublication?revisionBases(publications,scope).find(item=>item.id===draft.basePublication):undefined;
+ if(draft.basePublication&&!base)throw Error("修订基础版本已变化或不属于当前证券，请重读后重新选择；原输入保留");
  const thesis=theses.find(item=>item.id===draft.thesisId);
  if(!thesis?.frozen_candidate||!Array.isArray(thesis.frozen_candidate.evidence))throw Error("请选择含证据的正式研究 版本");
  if(thesis.frozen_candidate.scope?.owner!==scope.owner||thesis.frozen_candidate.scope?.catalog!==scope.catalog||thesis.frozen_candidate.scope?.entity!==scope.entity)throw Error("正式研究 不属于当前证券");
@@ -51,22 +66,36 @@ export async function createValuationCandidate(draft:Draft,scope:Scope,theses:Fa
  const selected=new Set(draft.financialEvidenceIds);
  if(!selected.size||selected.size!==draft.financialEvidenceIds.length||selected.size>128||[...selected].some(evidenceId=>!eligible.some(item=>item.fact.id===evidenceId)))throw Error("请明确选择当前证券和估值时点适用的已归档公共财务事实证据");
  const evidence=eligible.filter(item=>selected.has(item.fact.id)).map(item=>item.anchor);
- return {id:id(),scope,valuation_id:id(),base_publication:null,thesis:{id:thesis.id,fingerprint:await fingerprint(thesis)},financial_evidence:evidence,applicability:draft.applicability,applicability_reason:draft.applicabilityReason.trim(),model:draft.model,currency:draft.currency.trim().toUpperCase(),monetary_unit:direct?null:draft.monetaryUnit,share_unit:direct?null:draft.shareUnit,as_of_ms:asOf,forecast_start_ms:asOf,forecast_end_ms:asOf+years*365*86400000,created_ms:now,valid_until_ms:validUntil,scenarios:direct||dcf?[{fcff:null,multiple:null},{fcff:null,multiple:null},{fcff:null,multiple:null}]:values.map((fcff,index)=>({fcff,multiple:multiples[index]})),per_share_scenarios:direct?values.map((value,index)=>({value,multiple:multiples[index]})):null,dcf:dcf?{discount_rate:discount,scenarios:annualFcff.map((path,index)=>({annual_fcff:path,terminal_growth:growth[index]}))}:null,excess_cash:direct?null:cash,interest_bearing_debt:direct?null:debt,basic_shares:direct?null:shares,incremental_dilution:direct?null:dilution,ideal_margin:ideal,attractive_margin:attractive,assumptions,risks,author:{kind:"human",user_id:scope.owner},reason:draft.reason.trim()};
+ return {id:id(),scope,valuation_id:base?.frozen_candidate.valuation_id??id(),base_publication:base?.id??null,thesis:{id:thesis.id,fingerprint:await fingerprint(thesis)},financial_evidence:evidence,applicability:draft.applicability,applicability_reason:draft.applicabilityReason.trim(),model:draft.model,currency:draft.currency.trim().toUpperCase(),monetary_unit:direct?null:draft.monetaryUnit,share_unit:direct?null:draft.shareUnit,as_of_ms:asOf,forecast_start_ms:asOf,forecast_end_ms:asOf+years*365*86400000,created_ms:now,valid_until_ms:validUntil,scenarios:direct||dcf?[{fcff:null,multiple:null},{fcff:null,multiple:null},{fcff:null,multiple:null}]:values.map((fcff,index)=>({fcff,multiple:multiples[index]})),per_share_scenarios:direct?values.map((value,index)=>({value,multiple:multiples[index]})):null,dcf:dcf?{discount_rate:discount,scenarios:annualFcff.map((path,index)=>({annual_fcff:path,terminal_growth:growth[index]}))}:null,excess_cash:direct?null:cash,interest_bearing_debt:direct?null:debt,basic_shares:direct?null:shares,incremental_dilution:direct?null:dilution,ideal_margin:ideal,attractive_margin:attractive,assumptions,risks,author:{kind:"human",user_id:scope.owner},reason:draft.reason.trim()};
 }
 
-export function ValuationCandidateForm({scope,theses,research,currency,disabled,onSave,onVerify}:{scope:Scope;theses:Fact[];research:Fact[];currency:string;disabled:boolean;onSave:(candidate:Record<string,unknown>)=>Promise<void>;onVerify:(candidateId:string,candidate:Record<string,unknown>)=>Promise<boolean>}){
- const [draft,setDraft]=useState<Draft>(()=>empty(currency)),[confirmed,setConfirmed]=useState(false),[saving,setSaving]=useState(false),[message,setMessage]=useState(""),[pending,setPending]=useState<Record<string,unknown>|null>(null),[uncertain,setUncertain]=useState(false);
- useJournalDraft(!sameValuationDraft(draft,empty(currency))||confirmed||Boolean(pending),uncertain||(saving&&Boolean(pending)));
- function clearSaved(){setDraft(empty(currency));setPending(null);setConfirmed(false);setUncertain(false)}
+export function ValuationCandidateForm({scope,theses,research,publications=[],currency,disabled,onSave,onVerify,ordinaryDraftNamespace,privateDraftEnabled=true,requestedThesisId}:{scope:Scope;requestedThesisId?:string;theses:Fact[];research:Fact[];publications?:Fact[];currency:string;disabled:boolean;ordinaryDraftNamespace?:string;privateDraftEnabled?:boolean;onSave:(candidate:Record<string,unknown>)=>Promise<void>;onVerify:(candidateId:string,candidate:Record<string,unknown>)=>Promise<boolean>}){
+ const [recovery]=useState(()=>{try{return {checkpoint:ordinaryDraftNamespace?ordinaryValuationCheckpoint(ordinaryDraftNamespace,scope,empty(currency)):null,error:""}}catch(error){return {checkpoint:null,error:`估值未决输入未恢复：${String(error)}；原记录保留，请重新读取。`}}});
+ const [draft,setDraft]=useState<Draft>(()=>recovery.checkpoint?.snapshot?.input??empty(currency)),[confirmed,setConfirmed]=useState(false),[saving,setSaving]=useState(false),[message,setMessage]=useState(recovery.error),[pending,setPending]=useState<Record<string,unknown>|null>(()=>recovery.checkpoint?.snapshot?.candidate??null),[uncertain,setUncertain]=useState(Boolean(recovery.checkpoint?.snapshot));
+ const privateCheckpoint=usePrivateValuationCheckpoint(scope,empty(currency),privateDraftEnabled&&!ordinaryDraftNamespace,snapshot=>{setDraft(snapshot.input);setPending(snapshot.candidate);setConfirmed(false);setUncertain(true);});
+ const automaticBaseline=useRef(empty(currency));
+ const requestedThesis=theses.find(item=>item.id===requestedThesisId&&sameValuationDraft(item.frozen_candidate?.scope,scope));
+ const untouched=sameValuationDraft(draft,automaticBaseline.current)&&!confirmed&&!pending&&!uncertain&&!saving;
+ useEffect(()=>{
+  if(!requestedThesis||!privateCheckpoint.ready||disabled||!untouched)return;
+  const next={...empty(currency),thesisId:requestedThesis.id};automaticBaseline.current=next;setDraft(next);
+ },[requestedThesis?.id,privateCheckpoint.ready,disabled,untouched,currency]);
+ useJournalDraft(!sameValuationDraft(draft,automaticBaseline.current)||confirmed||Boolean(pending),uncertain||(saving&&Boolean(pending)));
+ async function clearSaved(){await privateCheckpoint.clear();recovery.checkpoint?.clear();automaticBaseline.current=empty(currency);setDraft(empty(currency));setPending(null);setConfirmed(false);setUncertain(false)}
  const change=<K extends keyof Draft>(field:K,value:Draft[K])=>{setDraft(previous=>({...previous,[field]:value}));setConfirmed(false);setPending(null);setMessage("")};
- async function save(){setSaving(true);setMessage("");let candidate=pending;try{candidate??=await createValuationCandidate(draft,scope,theses,research);setPending(candidate);await onSave(candidate);clearSaved();setMessage("估值候选已保存并重读；请检查程序计算后再预览发布。")}catch(error){if(candidate)setUncertain(true);setMessage(candidate?`保存状态尚未确认：${error instanceof Error?error.message:String(error)}。请先核对候选状态。`:error instanceof Error?error.message:String(error))}finally{setSaving(false)}}
- async function verify(){if(!pending)return;setSaving(true);try{const found=await onVerify(String(pending.id),pending);if(found){clearSaved();setMessage("估值候选已在列表中确认；请检查程序计算后再预览发布。")}else {setUncertain(false);setMessage("重读后未找到此候选，可使用同一候选编号 重试保存。")}}catch(error){setMessage(`核对失败：${error instanceof Error?error.message:String(error)}`)}finally{setSaving(false)}}
- const locked=disabled||saving||uncertain;
+ async function save(){setSaving(true);setMessage("");let candidate=pending;try{candidate??=await createValuationCandidate(draft,scope,theses,research,Date.now(),publications);setPending(candidate);await privateCheckpoint.save({input:draft,candidate});recovery.checkpoint?.save({input:draft,candidate});await onSave(candidate);await clearSaved();setMessage("")}catch(error){if(candidate)setUncertain(true);setMessage(candidate?`保存状态尚未确认：${error instanceof Error?error.message:String(error)}。请先核对候选状态。`:error instanceof Error?error.message:String(error))}finally{setSaving(false)}}
+ async function verify(){if(!pending)return;setSaving(true);try{const found=await onVerify(String(pending.id),pending);if(found){await clearSaved();setMessage("")}else {await privateCheckpoint.clear();setUncertain(false);setMessage("重读后未找到此候选，可使用同一候选编号 重试保存。")}}catch(error){setMessage(`核对失败：${error instanceof Error?error.message:String(error)}`)}finally{setSaving(false)}}
+ const locked=disabled||saving||uncertain||Boolean(recovery.error)||!privateCheckpoint.ready;
  const pe=draft.model==="price_earnings",dcf=draft.model==="fcff_dcf",fcff=draft.model==="fcff_forward_multiple",enterprise=fcff||dcf,name=pe?"P/E":fcff?"EV/FCFF":dcf?"DCF":"股权 P/FCF",chosen=theses.find(item=>item.id===draft.thesisId),eligible=financialFacts(chosen,research,scope,Date.parse(draft.asOf));
  return <section aria-label="人工估值候选表单" aria-busy={saving} className="valuation-candidate-form workspace-form-layout">
+ {requestedThesisId&&requestedThesisId!==draft.thesisId&&<p role="status">{requestedThesis?"已保留当前估值输入；如需引用刚阅读的研究，请在正式研究版本中选择。":"刚阅读的正式研究版本未在当前估值来源中找到，请重新读取来源后核对。"}</p>}
+ {privateCheckpoint.notice&&<p role="alert">{privateCheckpoint.notice}</p>}
+ {!privateCheckpoint.ready&&<button type="button" disabled={saving||disabled} onClick={privateCheckpoint.retry}>重读估值未决输入</button>}
  <p className="valuation-candidate-intro">先保存候选，再审阅程序计算与敏感性；不会自动发布。</p>
  <WorkspaceFormSection title="模型与研究版本">
  {!theses.length&&<p className="valuation-candidate-hint">当前证券尚无正式研究版本。请先在公司研究中确认研究，再填写估值假设。</p>}
+ {publications.length>0&&<label>修订基础版本<ResearchSelect label="修订基础估值版本" value={draft.basePublication} disabled={locked} onValueChange={value=>change("basePublication",value)}><option value="">新建独立估值</option>{revisionBases(publications,scope).map(item=><option key={item.id} value={item.id}>{item.frozen_candidate.model==='price_earnings'?'P/E':item.frozen_candidate.model==='fcff_dcf'?'DCF':item.frozen_candidate.model==='equity_free_cash_flow_multiple'?'股权 P/FCF':'EV/FCFF'} · v{item.version} · {formatWorkspaceTime(item.confirmed_ms)}</option>)}</ResearchSelect></label>}
+ {draft.basePublication&&<p className="valuation-candidate-hint">修订沿用所选估值系列；请核对本次输入与证据，保存候选后另行确认发布。原正式版本保留。</p>}
  <label>估值模型<ResearchSelect label="人工估值模型" value={draft.model} disabled={locked} onValueChange={value=>change("model",value as Draft["model"])}><option value="price_earnings">P/E · 常态每股收益</option><option value="equity_free_cash_flow_multiple">股权 P/FCF · 常态每股自由现金流</option><option value="fcff_forward_multiple">EV/FCFF · 企业自由现金流倍数</option><option value="fcff_dcf">DCF · 企业自由现金流折现</option></ResearchSelect></label>
  <label>正式研究版本<ResearchSelect label="估值正式研究" value={draft.thesisId} disabled={locked} onValueChange={value=>{setDraft(previous=>({...previous,thesisId:value,financialEvidenceIds:[]}));setConfirmed(false);setPending(null);setMessage("")}}><option value="">请选择</option>{theses.map(item=><option key={item.id} value={item.id}>{item.frozen_candidate?.title??'研究版本'} · v{item.version}</option>)}</ResearchSelect></label>
  <label>企业类型<ResearchSelect label="估值企业类型" value={draft.applicability} disabled={locked} onValueChange={value=>change("applicability",value as Draft["applicability"])}><option value="normalized_positive_non_financial">非金融企业</option><option value="financial_business" disabled={enterprise}>金融企业（仅直接每股模型）</option></ResearchSelect></label>

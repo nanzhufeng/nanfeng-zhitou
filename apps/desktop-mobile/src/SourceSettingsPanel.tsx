@@ -4,6 +4,7 @@ import {WorkspaceFormActions} from './WorkspaceFormActions';
 import {WorkspaceRecordFields} from './WorkspaceRecordFields';
 import { fundPlatformNames, type FundView } from './FundPanel';
 import type { CashCheck, FileSummary } from './FileFlow';
+import {hasExplicitFileReceiptState} from './FileFlow';
 import type { Account, LedgerResponse } from './Ledger';
 import './source-settings.css';
 
@@ -95,7 +96,7 @@ export function SourceSettingsPanel({ active, unlocked, accounts, files, request
     try {
       const result = await requestRef.current({ action: 'file_receipt', file_id: file.id });
       if (!current()) return;
-      if (!Object.hasOwn(result, 'file_receipt')) throw new Error('未取得确认回执状态');
+      if (!hasExplicitFileReceiptState(result)) throw new Error('未取得完整确认回执状态');
       const receipt = result.file_receipt;
       if (receipt && receipt.file_id !== file.id) throw new Error('确认回执与来源不匹配');
       let checks: CashCheck[] = [];

@@ -29,3 +29,10 @@ test('stale versions, duplicate group names, corrupt data and failed storage nev
  f.storage.setItem(management.watchlistManagementKey('account:test'),'{bad');before=[...f.data];assert.throws(()=>f.save({type:'pin',id:securities[0].id}));assert.deepEqual([...f.data],before);
  const g=fixture();before=[...g.data];assert.throws(()=>management.writeWatchlistManagement({getItem:g.storage.getItem,setItem:()=>{throw Error('quota')}},'account:test',3,0,{type:'pin',id:securities[0].id}),/quota/);assert.deepEqual([...g.data],before);
 });
+test('quick edit atomically saves pin and groups through the existing owner and revision boundary',()=>{
+ const f=fixture();f.save({type:'group-create',id:'g1',name:'长期'});const before=f.layout().revision,source=f.storage.getItem(list.ordinaryWatchlistKey('account:test'));
+ f.save({type:'quick-edit',id:securities[0].id,pinned:true,groups:['g1']});assert.equal(f.layout().revision,before+1);assert.deepEqual(f.layout().pinned,[securities[0].id]);assert.deepEqual(f.layout().members[securities[0].id],['g1']);assert.equal(f.storage.getItem(list.ordinaryWatchlistKey('account:test')),source,'presentation edits retain sourced security declarations');
+ const saved=f.storage.getItem(management.watchlistManagementKey('account:test'));assert.throws(()=>f.save({type:'quick-edit',id:securities[0].id,pinned:false,groups:['missing']}),/分组/);assert.equal(f.storage.getItem(management.watchlistManagementKey('account:test')),saved,'invalid group must not partially unpin');
+ assert.throws(()=>management.writeWatchlistManagement(f.storage,'account:test',f.read().revision,before,{type:'quick-edit',id:securities[0].id,pinned:false,groups:[]}),/其他窗口/);assert.equal(f.storage.getItem(management.watchlistManagementKey('account:test')),saved);
+ f.save({type:'quick-edit',id:securities[0].id,pinned:false,groups:[]});assert.deepEqual(f.layout().pinned,[]);assert.deepEqual(f.layout().members[securities[0].id],[]);
+});

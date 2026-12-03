@@ -32,7 +32,7 @@ const METADATA_SCHEMA:&str="CREATE TABLE security_catalogs(id TEXT PRIMARY KEY);
 impl Store {
     pub(crate) fn schema_reference()->Result<Connection,String>{
         let cn=Connection::open_in_memory().map_err(err)?;
-        for sql in [METADATA_SCHEMA,research::FACT_SCHEMA,research::questions::SCHEMA,crate::valuation::FACT_SCHEMA,crate::research::decisions::SCHEMA,research::reviews::SCHEMA,crate::watch_jobs::FACT_SCHEMA,crate::watch_jobs::HANDLING_SCHEMA,crate::ordinary_estimates::SCHEMA,crate::ordinary_cash_quality::SCHEMA,crate::ordinary_company_financials::SCHEMA,crate::ai_workflow::FACT_SCHEMA]{cn.execute_batch(sql).map_err(err)?;}Ok(cn)
+        for sql in [METADATA_SCHEMA,research::FACT_SCHEMA,research::questions::SCHEMA,research::questions::REVISION_SCHEMA,crate::valuation::FACT_SCHEMA,crate::research::decisions::SCHEMA,research::reviews::SCHEMA,crate::watch_jobs::FACT_SCHEMA,crate::watch_jobs::HANDLING_SCHEMA,crate::ordinary_estimates::SCHEMA,crate::ordinary_attribution::SCHEMA,crate::ordinary_cash_quality::SCHEMA,crate::ordinary_company_financials::SCHEMA,crate::ai_workflow::FACT_SCHEMA]{cn.execute_batch(sql).map_err(err)?;}Ok(cn)
     }
     pub(crate) fn check_schema(cn:&Connection,complete:bool)->Result<(),String>{
         fn objects(cn:&Connection)->Result<Vec<(String,String,String,Option<String>)>,String>{cn.prepare("SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY type,name").map_err(err)?.query_map([],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?))).map_err(err)?.collect::<Result<Vec<_>,_>>().map_err(err)}
@@ -81,6 +81,21 @@ impl Store {
         }
         securities.sort_by(|a,b|a.id.cmp(&b.id));Ok(securities)
     }
+    /// Explicit preparation for a selected public company. Existing files are never
+    /// opened for writing here; normal overview remains strictly read-only.
+    pub fn initialize_missing(root:&Path,namespace:&str,security:&Security)->Result<(),String>{
+        security.validate()?;
+        if namespace.is_empty()||namespace.len()>256||namespace.chars().any(char::is_control){return Err("普通研究本地范围无效".into())}
+        let owner=key("ordinary-research-owner-v1",namespace);
+        let catalog=key("ordinary-research-catalog-v1",namespace);
+        let entity=key(&catalog,&security.id);
+        let path=root.join(format!("{owner}-{entity}.sqlite3"));
+        match std::fs::symlink_metadata(&path){
+            Ok(_)=>{let stored=Self::open_readonly(root,namespace,security)?;if stored.security!=*security{return Err("普通研究证券完整声明不一致".into())}Ok(())},
+            Err(error) if error.kind()==std::io::ErrorKind::NotFound=>{let _=Self::open(root,namespace,security)?;Ok(())},
+            Err(_)=>Err("普通研究文件状态无法核实，原资料保留".into()),
+        }
+    }
     pub fn open(root:&Path, namespace:&str, security:&Security)->Result<Self,String> {
         Self::open_mode(root,namespace,security,false)
     }
@@ -124,6 +139,19 @@ impl Store {
         Ok(Self{cn,book:book.snapshot(),scope:ResearchScope{owner,catalog,entity},security:stored,readonly})
     }
     pub(crate) fn facts(&self)->Result<Vec<ResearchFact>,String> { Ok(research::history_with_book(&self.cn,&self.scope,&self.book).map_err(err)?.into_iter().map(|(_,fact)|fact).collect()) }
+    // Only crate-owned, transaction-scoped overview reads may supply this snapshot.
+    pub(crate) fn read_facts<'a>(&self,snapshot:Option<&'a Result<Vec<ResearchFact>,String>>)->Result<std::borrow::Cow<'a,[ResearchFact]>,String> {
+        match snapshot {
+            Some(value)=>value.as_ref().map(|facts|std::borrow::Cow::Borrowed(facts.as_slice())).map_err(Clone::clone),
+            None=>self.facts().map(std::borrow::Cow::Owned),
+        }
+    }
+    pub fn research_question_revision_save(&mut self,draft:&research::questions::Revision,authorized:bool,now:i64)->Result<research::questions::Revision,String> {
+        if self.readonly || !authorized || draft.scope!=self.scope {return Err("需要明确确认研究问题修订与保存范围".into())}
+        let tx=self.cn.transaction_with_behavior(TransactionBehavior::Immediate).map_err(err)?;
+        let revision=research::questions::save_revision_with_book(&tx,draft,now,&self.book).map_err(err)?;
+        tx.commit().map_err(err)?;Ok(revision)
+    }
     pub fn research_question_save(&mut self,draft:&research::questions::Draft,authorized:bool,now:i64)->Result<research::questions::Question,String> {
         if !authorized || draft.scope!=self.scope {return Err("需要明确确认普通研究问题与保存范围".into())}
         let tx=self.cn.transaction_with_behavior(TransactionBehavior::Immediate).map_err(err)?;
@@ -131,8 +159,11 @@ impl Store {
         tx.commit().map_err(err)?;Ok(question)
     }
     pub fn view(&self,selection:&Selection,now:i64)->Result<View,String> {
+        self.view_with_facts(selection,now,None)
+    }
+    pub(crate) fn view_with_facts(&self,selection:&Selection,now:i64,snapshot:Option<&Result<Vec<ResearchFact>,String>>)->Result<View,String> {
         if selection.catalog!=self.scope.catalog||selection.entity!=self.scope.entity{return Err("普通研究读取范围变化".into())}
-        let facts=self.facts()?;
+        let facts=self.read_facts(snapshot)?.into_owned();
         let report=report(&facts,&self.book,&ResearchRequest{scope:self.scope.clone(),thesis_id:selection.thesis_id.clone(),branch:selection.branch.clone(),as_of_ms:now}).map_err(err)?;
         let questions=research::questions::list_with_book(&self.cn,&self.scope,&self.book).map_err(err)?;
         Ok(View{scope:self.scope.clone(),evidence_fingerprints:facts.iter().filter_map(|f|if let ResearchFact::Evidence(e)=f{Some((e.id.clone(),fingerprint(e)))}else{None}).collect(),publication_fingerprints:facts.iter().filter_map(|f|if let ResearchFact::Publication(p)=f{Some((p.id.clone(),fingerprint(p)))}else{None}).collect(),facts,questions,report})

@@ -3,6 +3,7 @@ import { invoke, isTauri } from '@tauri-apps/api/core';
 
 export type AssetAccessStatus = {
   autoLockMinutes?: number;
+  remainingMs?: number;
   supported: true; deviceSecure: boolean; unlocked: boolean; generation: string;
   scopeGeneration: string;
   authenticating: boolean; method: 'strong_biometric_or_device_credential' | 'device_credential'; reason: string;
@@ -16,11 +17,12 @@ export function validateAssetAccessStatus(value: unknown): AssetAccessStatus {
     || !['strong_biometric_or_device_credential', 'device_credential'].includes(v.method)
     || typeof v.reason !== 'string' || v.unlocked && !v.deviceSecure) throw new Error('系统资产验证状态无法核对。');
   if(v.autoLockMinutes!==undefined&&![10,30,60,120,240,480,720,1440].includes(v.autoLockMinutes))throw Error('资产锁定时间无法核对。');
+  if(v.remainingMs!==undefined&&(!Number.isSafeInteger(v.remainingMs)||v.remainingMs<0||v.remainingMs>86_400_000))throw Error('资产验证有效期无法核对。');
   return v;
 }
 
 // This state only controls presentation. Sensitive native calls independently verify a lease.
-export function useAssetAccess(identityKey: string, needsIdentityRestore = true) {
+export function useAssetAccess(identityKey: string, needsIdentityRestore = true, identityRestorePending = false) {
   const [required, setRequired] = useState(isTauri());
   const [bound, setBound] = useState('');
   const [status, setStatus] = useState<AssetAccessStatus | null>(null);
@@ -29,7 +31,7 @@ export function useAssetAccess(identityKey: string, needsIdentityRestore = true)
   const sequence = useRef(0);
   const unlocking=useRef(false);
   const notifiedGeneration=useRef<string|null>(null);
-  const restoreNeeded=useRef(needsIdentityRestore);restoreNeeded.current=needsIdentityRestore;
+  const restoreNeeded=useRef(needsIdentityRestore);restoreNeeded.current=needsIdentityRestore&&!identityRestorePending;
   const [resumeRevision,setResumeRevision]=useState(0);
   const away=useRef(false);
   const identity = useRef(identityKey);
@@ -73,13 +75,21 @@ export function useAssetAccess(identityKey: string, needsIdentityRestore = true)
   // A valid device lease can outlive the rendered identity's finance grant.
   // Restore that local identity automatically even when no new prompt was needed.
   useEffect(()=>{
+    if(identityRestorePending){if(status?.unlocked)notifiedGeneration.current=status.generation;return;}
     if(!needsIdentityRestore){notifiedGeneration.current=null;return;}
     if(!required||busy||bound!==identityKey||!status?.unlocked||notifiedGeneration.current===status.generation)return;
     notifiedGeneration.current=status.generation;
     window.dispatchEvent(new Event('nanfeng-asset-unlocked'));
-  },[needsIdentityRestore,required,busy,bound,identityKey,status]);
+  },[needsIdentityRestore,identityRestorePending,required,busy,bound,identityKey,status]);
 
   useEffect(()=>{if(!status?.authenticating||unlocking.current)return;const timer=window.setTimeout(()=>void request('status'),100);return()=>window.clearTimeout(timer);},[status]);
+  // Native monotonic time owns the deadline. This only refreshes presentation
+  // when it expires; foreground use must not leave stale financial content visible.
+  useEffect(()=>{
+    if(!required||!status?.unlocked||status.remainingMs===undefined)return;
+    const timer=window.setTimeout(()=>void request('status'),Math.max(1,status.remainingMs));
+    return()=>window.clearTimeout(timer);
+  },[required,status,identityKey]);
 
   useEffect(() => {
     if (!required || !status || status.unlocked || bound !== identityKey) return;

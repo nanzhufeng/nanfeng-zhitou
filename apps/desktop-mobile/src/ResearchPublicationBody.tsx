@@ -1,4 +1,5 @@
 import {researchBranch,researchTime} from './researchPresentation';
+import './research-readable-content.css';
 const groups=[['value_drivers','价值驱动'],['assumptions','关键假设'],['risks','风险'],['invalidation_conditions','失效条件'],['catalysts','催化剂'],['monitoring_metrics','监控指标']] as const;
 
 export function ResearchPublicationBody({publication,showHeading=true}:{publication:Record<string,any>;showHeading?:boolean}){

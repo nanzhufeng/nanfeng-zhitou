@@ -1,0 +1,9 @@
+.public-background-tasks{margin:12px 0;padding:16px;background:var(--surface,#fff);border-radius:22px;box-shadow:0 3px 14px #20282c06;color:inherit}
+.public-background-tasks summary{font-weight:650;cursor:pointer}
+.public-background-tasks p{font-size:12px;line-height:1.65;color:var(--muted,#64716d);overflow-wrap:anywhere}
+.public-background-records{display:grid;gap:0;margin-top:12px}
+.public-background-records article{padding:12px 0;border-top:1px solid #87999116}
+.public-background-records header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.public-background-records h3{font-size:14px;margin:0;font-weight:550}
+.public-background-records strong{font-size:19px;font-variant-numeric:tabular-nums}
+.public-background-records p{margin:5px 0}

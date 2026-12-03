@@ -2,6 +2,7 @@ import {WorkspaceDateTimeField} from './WorkspaceDateTimeField';
 import {workspaceSourceIsVisible} from './useWorkspaceSourceReading';
 import {useContext,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {sameFundDraft} from './fundDraftReceipt';
+import {checkedCashPage,checkedCashItem,checkedCashPreview,cashReceiptMatches} from './fundCashIntegrity';
 import {ResearchDocumentBody} from './ResearchDocumentPreview';
 import {WorkspaceFormSection} from './WorkspaceFormSection';
 import {WorkspaceFormActions} from './WorkspaceFormActions';
@@ -17,17 +18,18 @@ import type {Account,LedgerResponse} from './Ledger';
 export type Comparison={status:'matched';derived:string}|{status:'difference';derived:string;stated:string;difference:string}|{status:'unknown';reason:string};
 type Draft={profile_id:string;account_reference:string;original_id:string;original_sha256:string;cash_account:string;currency:string;amount:string;cutoff_ms:string;basis:'settled_cash';locator:string;mapping_reason:string};
 export type CashPreview={id:string;draft:Draft;owner:string;reviewed_ms:string;cash_known_seq:string;trade_known_rowid:string;ledger_fingerprint:string;algorithm:string;comparison:Comparison};
-type Receipt={id:string;context:{owner:string;account:string;currency:string};amount:string;effective_ms:string;recorded_ms:string;confidence:string;evidence:{source:string;raw:number[];natural_key:string;version:string}};
-type Item={receipt:Receipt;frozen:CashPreview;current:Comparison;current_ledger_fingerprint:string};
-type Page={rows:Item[];next_before:string|null};
+export type CashReceipt={id:string;context:{owner:string;account:string;currency:string};amount:string;effective_ms:string;recorded_ms:string;confidence:string;evidence:{source:string;raw:number[];natural_key:string;version:string}};
+export type CashItem={receipt:CashReceipt;frozen:CashPreview;current:Comparison;current_ledger_fingerprint:string};
+export type CashPage={rows:CashItem[];next_before:string|null};
+type Receipt=CashReceipt;type Item=CashItem;type Page=CashPage;
 type CashResponse=LedgerResponse&{fund_account_cash_preview?:CashPreview;fund_account_cash_receipt?:Receipt;fund_account_cash_page?:Page;fund_account_cash_lookup?:{complete:boolean;item:Item|null}};
-type Original={id:string;document_sha256:string;scope:{profile_id:string;account_reference:string};[key:string]:unknown};
-function receiptMatches(r:Receipt,p:CashPreview){return r.id===p.id&&r.context.owner===p.owner&&r.context.account===p.draft.cash_account&&r.context.currency===p.draft.currency&&r.amount===p.draft.amount&&r.effective_ms===p.draft.cutoff_ms&&r.confidence==='confirmed'&&r.evidence.source==='fund-account-settled-cash-v1'&&r.evidence.natural_key===p.id&&r.evidence.version==='fund-account-settled-cash-v1'&&sameFundDraft(JSON.parse(new TextDecoder().decode(new Uint8Array(r.evidence.raw))),p)}
+type Original={id:string;document_sha256:string;scope:{owner:string;profile_id:string;account_reference:string};[key:string]:unknown};
 export function FundAccountCash({profile,readonly,disabled,request,onDirtyChange,onLockedChange,onReviewCash}:{profile:{id:string;account_reference:string;enabled:boolean};readonly:boolean;disabled:boolean;request:(o:Record<string,unknown>)=>Promise<LedgerResponse>;onDirtyChange:(v:boolean)=>void;onLockedChange:(v:boolean)=>void;onReviewCash?:(account:string)=>void}){
  const [accounts,setAccounts]=useState<Account[]>([]),[originals,setOriginals]=useState<{id:string;sha256:string;label:string}[]>([]),[offset,setOffset]=useState<number|null>(null);
  const [original,setOriginal]=useState<Original|null>(null),[account,setAccount]=useState(''),[amount,setAmount]=useState(''),[cutoff,setCutoff]=useState(''),[locator,setLocator]=useState(''),[reason,setReason]=useState('');
  const [preview,setPreview]=useState<CashPreview|null>(null),[reviewed,setReviewed]=useState(false),[pending,setPending]=useState<CashPreview|null>(null),[working,setWorking]=useState(false),[message,setMessage]=useState('');
  const [page,setPage]=useState<Page|null>(null),[cursors,setCursors]=useState<(string|null)[]>([null]);
+ const [historyIds,setHistoryIds]=useState<string[][]>([]);
  const dirty=Boolean(amount||cutoff||locator||reason||preview||pending);
  useJournalDraft(dirty,working||Boolean(pending),'账户现金来源草稿','funds');
  useEffect(()=>{onDirtyChange(dirty)},[dirty,onDirtyChange]);
@@ -56,25 +58,25 @@ export function FundAccountCash({profile,readonly,disabled,request,onDirtyChange
   const choice=originals.find(o=>o.id===id),r=await request({action:'fund_original_candidate',profile_id:profile.id,original_id:id});const o=fundOriginalResult(r) as Original|null;
   if(!choice||!o||o.id!==id||o.document_sha256!==choice.sha256||o.scope.profile_id!==profile.id||o.scope.account_reference!==profile.account_reference)throw Error('原件身份、账户或SHA不符');setOriginal(o);
  }catch(e){setMessage(String(e))}finally{setWorking(false)}}
- async function history(before:string|null=null,back=false){setWorking(true);try{
-  if(!cash)throw Error('请明确选择现金账户');const r=await request({action:'fund_account_cash_page',account,before}) as CashResponse,p=r.fund_account_cash_page;
-  if(!p||p.rows.length>30||p.rows.some(i=>i.receipt.context.account!==account||i.receipt.context.currency!==cash.currency)||p.next_before&&(p.next_before===before||!back&&cursors.includes(p.next_before)))throw Error('现金历史分页范围或游标无效');
-  setPage(p);setCursors(back?cursors.slice(0,-1):before?[...cursors,before]:[null]);
+ async function history(before:string|null=null,back=false){setWorking(true);setMessage('');try{
+  if(!cash)throw Error('请明确选择现金账户');const r=await request({action:'fund_account_cash_page',account,before}) as CashResponse,p=checkedCashPage(r.fund_account_cash_page,account,cash.currency,before&&!back?historyIds.flat():[]);
+  if(p.next_before&&(p.next_before===before||!back&&cursors.includes(p.next_before)))throw Error('现金历史分页范围或游标无效');
+  setPage(p);setCursors(back?cursors.slice(0,-1):before?[...cursors,before]:[null]);setHistoryIds(back?historyIds.slice(0,-1):before?[...historyIds,p.rows.map(i=>i.receipt.id)]:[p.rows.map(i=>i.receipt.id)]);
  }catch(e){setMessage('现金历史读取失败：'+String(e))}finally{setWorking(false)}}
  async function prepare(){revoke();setWorking(true);setMessage('');try{
   const ms=Date.parse(cutoff+'Z');if(!cash||!original||!Number.isSafeInteger(ms))throw Error('请选择精确原件、现金账户并填写完整UTC截止');
   const draft:Draft={profile_id:profile.id,account_reference:profile.account_reference,original_id:original.id,original_sha256:original.document_sha256,cash_account:account,currency:cash.currency,amount,cutoff_ms:String(ms),basis:'settled_cash',locator,mapping_reason:reason};
-  const r=await request({action:'fund_account_cash_prepare',draft}) as CashResponse,p=r.fund_account_cash_preview;
-  if(!p||!sameFundDraft(p.draft,draft))throw Error('未返回本次完整现金来源预览');setPreview(p);
+  const r=await request({action:'fund_account_cash_prepare',draft}) as CashResponse,p=checkedCashPreview(r.fund_account_cash_preview);
+  if(!sameFundDraft(p.draft,draft)||p.owner!==original.scope.owner)throw Error('未返回本次同身份完整现金来源预览');setPreview(p);
  }catch(e){setMessage('预览失败，输入保留：'+String(e))}finally{setWorking(false)}}
  async function confirm(){if(!preview||!reviewed)return;const p=preview;setWorking(true);setPending(p);try{
   const r=await request({action:'fund_account_cash_confirm',preview:p,confirmed:true}) as CashResponse;
-  if(!r.fund_account_cash_receipt||!receiptMatches(r.fund_account_cash_receipt,p))throw Error('未取得本次精确确认收据');clear();setMessage('现金来源已确认；未新增现金事件。');
+  if(!cashReceiptMatches(r.fund_account_cash_receipt,p))throw Error('未取得本次精确确认收据');clear();setMessage('现金来源已确认；未新增现金事件。');
  }catch(e){setMessage('写入结果未确定，输入保留，请精确核对：'+String(e))}finally{setWorking(false)}}
  async function recover(){if(!pending)return;setWorking(true);try{
   const r=await request({action:'fund_account_cash_by_id',account:pending.draft.cash_account,id:pending.id}) as CashResponse,l=r.fund_account_cash_lookup;
-  if(!l||l.complete!==true)throw Error('精确核对未完整返回');
-  if(l.item){if(!sameFundDraft(l.item.frozen,pending)||!receiptMatches(l.item.receipt,pending))throw Error('同ID内容或账户不一致');clear();setMessage('精确来源已保存，未重复提交。');setPage({rows:[l.item],next_before:null});setCursors([null]);}
+  if(!l||l.complete!==true||l.item===undefined)throw Error('精确核对未完整返回');
+  if(l.item!==null){const item=checkedCashItem(l.item,pending.draft.cash_account,pending.draft.currency);if(!sameFundDraft(item.frozen,pending)||!cashReceiptMatches(item.receipt,pending))throw Error('同ID内容或账户不一致');clear();setMessage('精确来源已保存，未重复提交。');setPage({rows:[item],next_before:null});setCursors([null]);setHistoryIds([[item.receipt.id]]);}
   else{setPending(null);revoke();setMessage('完整精确核对确认本次来源尚未保存，输入保留；请重新预览。')}
  }catch(e){setMessage('核对失败，继续锁定：'+String(e))}finally{setWorking(false)}}
  return <details ref={root} className="fund-account-cash workspace-form-layout" aria-label="账户原件现金审阅" onToggle={event=>{if(!event.currentTarget.open){origin.current=null;returning.current=false;setReading(false)}}}><summary>账户原件现金审阅与历史</summary>

@@ -1,0 +1,4 @@
+import type {ReactNode} from 'react';
+import type {DailyReport} from './brokerDaily';
+import {BrokerAssetPageView} from './BrokerAssetPageView';
+export function DailyBrokerSummary({report,masked,onMask,actions}:{report:DailyReport;masked:boolean;onMask:()=>void;actions:ReactNode}){const last=report.points.at(-1)!;return <BrokerAssetPageView name="盈透" totalLabel="盈透账户" total={last.nav_text} totalCurrency={report.currency} currency={report.currency} scopeLabel={last.date+' 原报净值'} masked={masked} onMask={onMask} sourceNavigation={null} accountAssets={last.nav_text} holdings={undefined} cash={undefined} profitLabel="持仓浮动盈亏" priceLabel="价格 / 成本" actions={actions} rows={[]} sourceDetails={<details><summary>每日净值来源</summary><p>PortfolioAnalyst · {last.date} · {report.currency}；此历史净值不包含之后交易或今日涨跌。</p></details>}/>}

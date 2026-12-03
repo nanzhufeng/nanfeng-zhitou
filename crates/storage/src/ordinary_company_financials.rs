@@ -45,6 +45,9 @@ impl Store{
  pub fn financial_supplements(&self)->Result<Vec<FinancialSupplement>,String>{
   Self::check_schema(&self.cn,false)?;decode(&self.cn,&self.cash_snapshots()?)
  }
+ pub(crate) fn financial_supplements_from_cash(&self,cash:&Result<Vec<CashSnapshot>,String>)->Result<Vec<FinancialSupplement>,String>{
+  Self::check_schema(&self.cn,false)?;decode(&self.cn,cash.as_ref().map_err(Clone::clone)?)
+ }
  pub fn check_financial_supplement(&self,d:&FinancialSupplementDraft,now:i64)->Result<(),String>{
   if self.security.kind!="stock"||d.scope!=self.scope||d.id!=supplement_id(d)?{return Err("补充财报证券范围或确认标识不一致".into())}
   let parents=self.cash_snapshots()?;let parent=parents.iter().find(|p|p.id==d.cash_snapshot_id).ok_or("请先归档并核对同份财报快照")?;
