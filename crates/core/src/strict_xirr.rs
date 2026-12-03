@@ -219,7 +219,7 @@ fn rate_interval(
     }
     Err("rate_or_boundary_iteration_limit")
 }
-fn solve_inner(flows: &[DatedCashFlow], endpoints: bool, single_sign: bool) -> Result<StrictXirrStatus> {
+fn solve_inner(flows: &[DatedCashFlow], endpoints: bool, single_sign: bool, account_single_sign: bool) -> Result<StrictXirrStatus> {
     if flows.len() > 512 {
         return Err("flow_count_limit");
     }
@@ -261,6 +261,9 @@ fn solve_inner(flows: &[DatedCashFlow], endpoints: bool, single_sign: bool) -> R
         .skip(1)
         .fold(0i64, |g, (d, _)| gcd(g as i128, (d - first) as i128) as i64);
     let degree = span / grid;
+    if account_single_sign && daily.windows(2).filter(|v| v[0].1.sign() != v[1].1.sign()).count() == 1 {
+        return single_sign::solve(&daily, first, grid as u32);
+    }
     if degree > 32 {
         if single_sign && daily.windows(2).filter(|v| v[0].1.sign() != v[1].1.sign()).count() == 1 {
             return single_sign::solve(&daily, first, grid as u32);
@@ -390,23 +393,28 @@ fn solve_endpoints(opening: &Rat, closing: &Rat, days: u32) -> Result<StrictXirr
     Err("rate_or_boundary_iteration_limit")
 }
 pub fn solve(flows: &[DatedCashFlow]) -> StrictXirrResult {
-    solve_versioned(flows, true, false)
+    solve_versioned(flows, true, false, false)
 }
 /// New previews use v3; saved v2 freezes retain solve_endpoints_v2.
 pub fn solve_current(flows: &[DatedCashFlow]) -> StrictXirrResult {
-    solve_versioned(flows, false, true)
+    solve_versioned(flows, false, true, false)
 }
 /// Immutable v2 replay preserves both its old failures and metadata.
 pub fn solve_endpoints_v2(flows: &[DatedCashFlow]) -> StrictXirrResult {
-    solve_versioned(flows, false, false)
+    solve_versioned(flows, false, false, false)
 }
 /// Immutable historical freeze replay retains the original v1 algorithm.
 pub fn solve_legacy(flows: &[DatedCashFlow]) -> StrictXirrResult {
-    solve_versioned(flows, true, false)
+    solve_versioned(flows, true, false, false)
 }
-fn solve_versioned(flows: &[DatedCashFlow], legacy: bool, single_sign: bool) -> StrictXirrResult {
+/// Account analytics v4 extends certified single-sign solving to regular dates.
+/// v1-v3 immutable frozen reports retain their exact historical replay behavior.
+pub fn solve_account_v4(flows: &[DatedCashFlow]) -> StrictXirrResult {
+    solve_versioned(flows, false, true, true)
+}
+fn solve_versioned(flows: &[DatedCashFlow], legacy: bool, single_sign: bool, account_single_sign: bool) -> StrictXirrResult {
     StrictXirrResult {
-        algorithm: if legacy { VERSION } else if single_sign { SINGLE_SIGN_VERSION } else { ENDPOINT_VERSION }.into(),
+        algorithm: if account_single_sign { "xirr-act365-account-single-sign-v4" } else if legacy { VERSION } else if single_sign { SINGLE_SIGN_VERSION } else { ENDPOINT_VERSION }.into(),
         day_basis: "utc_act_365_fixed".into(),
         minimum_rate: "-0.9999".parse().unwrap(),
         maximum_rate: "100".parse().unwrap(),
@@ -414,7 +422,7 @@ fn solve_versioned(flows: &[DatedCashFlow], legacy: bool, single_sign: bool) -> 
         maximum_iterations: MAX_ITERATIONS,
         maximum_evaluations: MAX_EVALUATIONS,
         maximum_integer_bits: if legacy { crate::certified_math::MAX_BITS } else { ENDPOINT_MAX_BITS },
-        status: solve_inner(flows, !legacy, single_sign).unwrap_or_else(|reason| StrictXirrStatus::NotAvailable {
+        status: solve_inner(flows, !legacy, single_sign, account_single_sign).unwrap_or_else(|reason| StrictXirrStatus::NotAvailable {
             reason: reason.into(),
         }),
     }

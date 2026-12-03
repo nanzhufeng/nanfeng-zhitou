@@ -2,7 +2,8 @@
 /node_modules/
 /apps/*/node_modules/
 /apps/*/dist/
-/.runtime/
+**/.runtime/
+**/.playwright-cli/
 /.tools/
 *.log
 .env

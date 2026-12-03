@@ -15,6 +15,15 @@ import java.io.ByteArrayOutputStream
 @InvokeArg class PublicMarketArgs { var url: String = "" }
 /** Public GET only. No cookies, account headers, configurable host or redirects. */
 object PublicMarketHttp {
+ private const val alibabaInlineUrl="https://data.alibabagroup.com/ir_filings/SEC/BABA/000119312526231755/baba-20260331.htm"
+ fun errorCode(error: Exception): String = when(error) {
+  is java.net.UnknownHostException -> "MARKET_DNS_UNAVAILABLE"
+  is javax.net.ssl.SSLException -> "MARKET_TLS_UNAVAILABLE"
+  is java.io.InterruptedIOException -> "MARKET_REQUEST_TIMEOUT"
+  is IllegalArgumentException -> "MARKET_INVALID_RESPONSE"
+  is java.io.IOException -> "MARKET_NETWORK_UNAVAILABLE"
+  else -> "MARKET_TRANSPORT_UNAVAILABLE"
+ }
  // Use the existing OkHttp dependency. Some mobile networks advertise IPv6
  // without a working route. Retain both families, with IPv4 attempted first;
  // hostname, SNI and the platform certificate verifier remain unchanged.
@@ -25,10 +34,13 @@ object PublicMarketHttp {
   .connectTimeout(5, TimeUnit.SECONDS).readTimeout(10, TimeUnit.SECONDS)
   .callTimeout(15, TimeUnit.SECONDS).build()
 
- fun get(args: PublicMarketArgs): JSObject {
+ fun get(args: PublicMarketArgs, register: ((okhttp3.Call) -> Unit)? = null): JSObject {
   val uri=URI(args.url)
   require(uri.scheme=="https" && uri.userInfo==null && uri.fragment==null && uri.port==-1)
   require(when(uri.host){
+   "data.alibabagroup.com" -> args.url==alibabaInlineUrl
+   "api.nasdaq.com" -> uri.path=="/api/analyst/MSFT/earnings-forecast" && uri.rawQuery==null
+   "data.sec.gov" -> uri.rawQuery==null && (uri.path=="/submissions/CIK0001577552.json" || setOf("NetCashProvidedByUsedInOperatingActivities","WeightedAverageNumberOfDilutedSharesOutstanding","NetIncomeLoss","Revenues","OperatingIncomeLoss","Assets","Liabilities","StockholdersEquity","EarningsPerShareBasic","EarningsPerShareDiluted").any { uri.path=="/api/xbrl/companyconcept/CIK0001577552/us-gaap/$it.json" } || uri.path=="/submissions/CIK0000789019.json" || setOf("NetCashProvidedByUsedInOperatingActivities","PaymentsToAcquirePropertyPlantAndEquipment","WeightedAverageNumberOfDilutedSharesOutstanding","NetIncomeLoss","RevenueFromContractWithCustomerExcludingAssessedTax","ShareBasedCompensation","OperatingIncomeLoss","Assets","Liabilities","StockholdersEquity","EarningsPerShareBasic","EarningsPerShareDiluted").any { uri.path=="/api/xbrl/companyconcept/CIK0000789019/us-gaap/$it.json" })
    "fred.stlouisfed.org" -> uri.path=="/graph/fredgraph.csv" && uri.rawQuery in setOf("id=DGS2,DGS10","id=BAMLH0A0HYM2")
    "www.cboe.com" -> uri.path=="/markets/us/options/market-statistics/daily" && uri.rawQuery==null
    "home.treasury.gov" -> Regex("/resource-center/data-chart-center/interest-rates/daily-treasury-rates\\.csv/(199[0-9]|20[0-9]{2}|2100)/all").matches(uri.path)
@@ -49,12 +61,25 @@ object PublicMarketHttp {
   if(uri.host!="fred.stlouisfed.org")request.header("Accept-Encoding","identity")
   else request.header("Accept","*/*")
   if(uri.host.endsWith(".sina.com.cn"))request.header("Referer","https://finance.sina.com.cn/")
-  client.newCall(request.build()).execute().use{response ->
+  val call=client.newCall(request.build())
+  register?.invoke(call)
+  call.execute().use{response ->
    if(response.code!=200)return JSObject().apply{put("status",response.code);put("body","")}
    val body=requireNotNull(response.body)
+   val maxBytes=if(args.url==alibabaInlineUrl)16*1024*1024 else 1048576
    val bytes=ByteArrayOutputStream();val buffer=ByteArray(8192)
-   body.byteStream().use{stream->while(true){val n=stream.read(buffer);if(n<0)break;require(bytes.size()+n<=1048576);bytes.write(buffer,0,n)}}
+   body.byteStream().use{stream->while(true){val n=stream.read(buffer);if(n<0)break;require(bytes.size()+n<=maxBytes);bytes.write(buffer,0,n)}}
    require(bytes.size()>0)
+   if(args.url==alibabaInlineUrl){
+    val original=bytes.toByteArray()
+    val sha=java.security.MessageDigest.getInstance("SHA-256").digest(original).joinToString(""){"%02x".format(it)}
+    val compressed=ByteArrayOutputStream()
+    java.util.zip.GZIPOutputStream(compressed).use{it.write(original)}
+    val encoded=android.util.Base64.encodeToString(compressed.toByteArray(),android.util.Base64.NO_WRAP)
+    val result=JSObject().apply{put("format","sec-issuer-inline-gzip-v1");put("url",args.url);put("original_bytes",original.size);put("sha256",sha);put("gzip_base64",encoded)}.toString()
+    require(result.toByteArray(Charsets.UTF_8).size<=1048576)
+    return JSObject().apply{put("status",200);put("body",result)}
+   }
    val contentType=response.header("Content-Type").orEmpty().lowercase()
    val charset=if(uri.host=="qt.gtimg.cn"||contentType.contains("charset=gbk")||contentType.contains("charset=gb2312"))charset("GB18030") else Charsets.UTF_8
    return JSObject().apply{put("status",200);put("body",String(bytes.toByteArray(),charset))}

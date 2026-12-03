@@ -10,7 +10,7 @@ const server=await createServer({server:{middlewareMode:true,watch:null,hmr:fals
 const {AiPanel}=await server.ssrLoadModule('/src/AiPanel.tsx');
 const {ProviderKeyContext,ServiceSettingsContext}=await server.ssrLoadModule('/src/AiServiceConfiguration.tsx');
 after(async()=>{await server.close();await window.happyDOM.close()});
-const stages=[['background_evidence','DeepSeek V4 Flash'],['preliminary','DeepSeek V4 Pro'],['core_judgment','GPT-5.6 Sol'],['independent_review','Claude Opus 5'],['extreme_review','Claude Fable 5'],['evidence_only','Grok 4.1 Fast']].map(([role,display_model])=>({role,display_model}));
+const stages=[['background_evidence','DeepSeek V4.1 Flash 1017'],['preliminary','DeepSeek V4 Pro 0813'],['core_judgment','GPT-6.1 Sol'],['independent_review','Claude Opus 5.5'],['extreme_review','Claude Fable 5.1'],['evidence_only','Grok 4.7']].map(([role,display_model])=>({role,display_model}));
 function fixture(options={}){
  const c=document.createElement('div');document.body.append(c);const root=createRoot(c);let settings=structuredClone(options.settings??{revision:0,services:[]});const calls=[];
  const store={scope:'synthetic-owner:lease',writable:true,route:async(mode,risks,preparation)=>[...(preparation?[stages[0]]:[]),...(mode==='manual_quick'?[stages[1]]:mode==='manual_standard'?[stages[2]]:mode==='manual_deep'?[stages[2],stages[3]]:mode==='manual_extreme'?[stages[3],stages[4]]:mode==='realtime_sentiment'?[stages[5]]:[stages[1],stages[2]])],read:async()=>structuredClone(settings),readPending:async()=>[],save:async value=>{calls.push({kind:'settings',value:structuredClone(value)});settings={...value,revision:settings.revision+1};return structuredClone(settings)},...options.store};
@@ -34,11 +34,11 @@ test('settings exposes every fixed responsibility and the provider/model browser
 test('one save securely stores a key and exact metadata; a second responsibility reuses its reference',async()=>{
  const f=fixture();try{await act(async()=>f.root.render(f.render()));
   await input(f.c,'API Key','SYNTHETIC_NOT_A_REAL_KEY');await click(f.c,'保存');
-  assert.equal(f.settings().revision,1);assert.equal(f.settings().services[0].provider.model_id,'deepseek/deepseek-v4-pro');
+  assert.equal(f.settings().revision,1);assert.equal(f.settings().services[0].provider.model_id,'deepseek/deepseek-v4-pro-0813');
   assert.equal(f.c.querySelector('[aria-label="API Key"]').value,'');
   await role(f.c,'核心判断');await click(f.c,'保存');
   assert.equal(f.settings().revision,2);assert.equal(f.settings().services.length,2);
-  assert.equal(f.settings().services[1].provider.model_id,'openai/gpt-5.6-sol');
+  assert.equal(f.settings().services[1].provider.model_id,'openai/gpt-6.1-sol');
   assert.deepEqual(f.settings().services[1].credential,f.settings().services[0].credential);
   assert.equal(f.calls.filter(c=>c.kind==='key').length,1);
   assert.ok(!f.c.querySelector('.ai-route-summary').textContent.includes('待配置'),'saved services immediately update the new analysis route');
@@ -66,7 +66,7 @@ test('incomplete save receipt blocks retries until explicit reread and preserves
 });
 
 test('AI disabled is readable across all roles, has no key writes and cannot save',async()=>{
- const f=fixture({store:{writable:false}});try{await act(async()=>f.root.render(f.render()));await role(f.c,'极致审查');assert.match(f.c.querySelector('[role=radio][aria-checked=true]').textContent,/Claude Fable 5/);assert.equal(f.c.querySelector('[aria-label="API Key"]').disabled,true);assert.equal(f.calls.length,0);
+ const f=fixture({store:{writable:false}});try{await act(async()=>f.root.render(f.render()));await role(f.c,'极致审查');assert.match(f.c.querySelector('[role=radio][aria-checked=true]').textContent,/Claude Fable 5.1/);assert.equal(f.c.querySelector('[aria-label="API Key"]').disabled,true);assert.equal(f.calls.length,0);
  }finally{await f.close()}
 });
 
@@ -90,7 +90,7 @@ test('reopened settings can bind another model using the saved same-platform key
 
 test('the initially selected unconfigured model can reuse a saved platform key on reopening',async()=>{
  const credential={owner:'synthetic-owner',provider:'OpenRouter',id:'saved-core-reference',version:1};
- const service={role:'core_judgment',display_model:'GPT-5.6 Sol',provider:{provider:'OpenRouter',endpoint:'https://openrouter.ai/api/v1/chat/completions',model_id:'openai/gpt-5.6-sol',verification:'configured'},credential};
+ const service={role:'core_judgment',display_model:'GPT-6.1 Sol',provider:{provider:'OpenRouter',endpoint:'https://openrouter.ai/api/v1/chat/completions',model_id:'openai/gpt-5.6-sol',verification:'configured'},credential};
  const f=fixture({settings:{revision:2,services:[service]},writer:async()=>{throw Error('must reuse key')}});
  try{await act(async()=>f.root.render(f.render()));await click(f.c,'保存');assert.deepEqual(f.settings().services.find(s=>s.role==='preliminary').credential,credential)}finally{await f.close()}
 });
@@ -125,5 +125,55 @@ test('an in-flight billable connection test locks model, key and save until its 
   assert.equal(f.c.querySelector('[aria-label="API Key"]').disabled,true,'a new key cannot invalidate the live attempt');
   assert.equal(f.c.querySelector('#ai-service-editor').disabled,true,'platform and model browser is locked during sending');
   await act(async()=>release([]));assert.equal(f.c.querySelector('#ai-service-editor').disabled,false);
+ }finally{await f.close()}
+});
+
+test('opening a legacy binding preserves its model and credential; explicit latest preset replaces only that role',async()=>{
+ const credential={owner:'synthetic-owner',provider:'OpenRouter',id:'synthetic-legacy-reference',version:2};
+ const legacy={role:'core_judgment',display_model:'GPT-5.6 Sol',provider:{provider:'OpenRouter',endpoint:'https://openrouter.ai/api/v1/chat/completions',model_id:'openai/gpt-5.6-sol',verification:'configured'},credential};
+ const other={...legacy,role:'preliminary',display_model:'DeepSeek V4 Pro',provider:{...legacy.provider,model_id:'my-preserved-custom-model'}};
+ const f=fixture({settings:{revision:5,services:[other,legacy]}});try{await act(async()=>f.root.render(f.render()));await role(f.c,'核心判断');assert.equal(f.calls.length,0);assert.deepEqual(f.settings().services,[other,legacy]);assert.ok(f.c.textContent.includes('openai/gpt-5.6-sol'));await click(f.c,'使用最新预设');assert.equal(f.settings().revision,5);await click(f.c,'保存');assert.equal(f.settings().services.length,2);assert.deepEqual(f.settings().services[0],other);const updated=f.settings().services[1];assert.equal(updated.display_model,'GPT-6.1 Sol');assert.equal(updated.provider.model_id,'openai/gpt-6.1-sol');assert.deepEqual(updated.credential,credential);assert.equal(f.calls.filter(c=>c.kind==='key').length,0)}finally{await f.close()}
+});
+
+for(const transition of ['owner','writable','A-B-A'])test(`model settings can save in a fresh ${transition} scope while the old key request is unresolved`,async()=>{
+ let oldRelease;let writes=0;
+ const f=fixture({writer:async(provider)=>{writes++;if(writes===1)return new Promise(resolve=>{oldRelease=resolve});return {owner:'new-owner',provider,id:'new-key-reference',version:1}}});
+ try{
+  await act(async()=>f.root.render(f.render()));
+  await input(f.c,'API Key','SYNTHETIC_NOT_A_REAL_KEY');await click(f.c,'保存');
+  assert.equal(f.c.querySelector('[aria-label="API Key"]').disabled,true);
+  if(transition==='writable')f.store.writable=false;else f.store.scope='replacement-owner:lease';
+  await act(async()=>f.root.render(f.render()));
+  if(transition==='writable')f.store.writable=true;
+  if(transition==='A-B-A')f.store.scope='synthetic-owner:lease';
+  if(transition!=='owner')await act(async()=>f.root.render(f.render()));
+  assert.equal(f.c.querySelector('[aria-label="API Key"]').disabled,false,'new scope must not wait for the old key operation');
+  assert.equal(f.c.querySelector('[aria-label="API Key"]').value,'');
+  await input(f.c,'API Key','SYNTHETIC_NOT_A_REAL_KEY');await click(f.c,'保存');
+  assert.equal(f.calls.filter(c=>c.kind==='settings').length,1);
+  assert.equal(f.settings().services[0].credential.id,'new-key-reference');
+  await act(async()=>oldRelease({owner:'old-owner',provider:'OpenRouter',id:'old-key-reference',version:1}));
+  assert.equal(f.calls.filter(c=>c.kind==='settings').length,1,'late old key must never save settings');
+  assert.equal(f.settings().services[0].credential.id,'new-key-reference');
+ }finally{await f.close()}
+});
+
+for(const oldOutcome of ['success','failure'])test(`late old settings ${oldOutcome} cannot unlock or alter a new pending save`,async()=>{
+ const requests=[];const releases=[];
+ const f=fixture({store:{save:value=>{requests.push(structuredClone(value));return new Promise((resolve,reject)=>releases.push({resolve,reject}))}}});
+ try{
+  await act(async()=>f.root.render(f.render()));await input(f.c,'API Key','SYNTHETIC_NOT_A_REAL_KEY');await click(f.c,'保存');
+  assert.equal(requests.length,1);
+  f.store.scope='replacement-owner:lease';await act(async()=>f.root.render(f.render()));
+  assert.equal(f.c.querySelector('[aria-label="API Key"]').disabled,false);
+  await input(f.c,'API Key','SYNTHETIC_NOT_A_REAL_KEY');await click(f.c,'保存');assert.equal(requests.length,2);
+  await act(async()=>oldOutcome==='success'?releases[0].resolve({...requests[0],revision:1}):releases[0].reject(Error('SYNTHETIC_OLD_RECEIPT_LOST')));
+  assert.equal(f.c.querySelector('[aria-label="API Key"]').disabled,true,'new save remains pending despite the old finally');
+  assert.equal([...f.c.querySelectorAll('button')].find(b=>b.textContent==='保存').disabled,true);
+  assert.equal(f.c.querySelector('[role="alert"]'),null,'old receipt must not mark the new scope unknown');
+  await act(async()=>releases[1].resolve({...requests[1],revision:1}));
+  assert.equal(f.c.querySelector('[aria-label="API Key"]').disabled,false);
+  assert.equal(f.c.querySelector('[role="alert"]'),null);
+  assert.equal(requests.length,2);
  }finally{await f.close()}
 });

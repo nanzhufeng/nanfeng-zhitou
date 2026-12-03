@@ -11,7 +11,8 @@ import {OrdinaryMarketEvents} from './OrdinaryMarketEvents';
 type ReadingOrigin={scroll:number;focus:HTMLElement|null;label:string};
 export function MarketWorkspace({onRules,onWatchlist,onResearch,onResearchHandoff,volatilityEntry,active=true,namespace='guest',readonly=false,sourceKnown=true,sourceId='current',onDraftChange,onUncertainChange}:{onSearch?:(query:string)=>void;volatilityEntry?:number;onRules?:(trigger:HTMLButtonElement)=>void;onWatchlist?:()=>void;onResearch?:()=>void;onResearchHandoff?:(insight:MarketInsight)=>void;active?:boolean;namespace?:string;readonly?:boolean;sourceKnown?:boolean;sourceId?:string;onDraftChange?:(dirty:boolean)=>void;onUncertainChange?:(uncertain:boolean)=>void}){
  const [tab,setTab]=useState('波动环境');
- // Public volatility is prepared before navigation; private event work remains active-gated.
+ // Prepare the approved public history before navigation; do not turn the
+ // normal market page into a cold request placeholder for a performance shortcut.
  const live=usePublicCharts([marketIndices.vix,marketIndices.vxn],'5y',true);
  const vix=live.values[marketIndices.vix],vxn=live.values[marketIndices.vxn];
  const [source,setSource]=useState<MarketSourceId|null>(null),[tools,setTools]=useState(false),[returnTab,setReturnTab]=useState('观察与信息源');

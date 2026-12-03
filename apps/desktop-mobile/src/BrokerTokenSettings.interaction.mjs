@@ -52,3 +52,20 @@ test('failure before durable reserve is reconciled by the complete reference lis
  const {c,root,render}=mount(channel);try{await act(async()=>render(channel));await click(c,'读取令牌状态');await input(c,'IBKR Token','SYNTHETIC_UI_TOKEN_NOT_REAL');await check(c);await click(c,'保存新令牌版本');await click(c,'读取令牌状态');assert.equal(writes,1);assert.match(c.textContent,/未找到本次引用/);assert.ok([...c.querySelectorAll('button')].some(b=>b.textContent==='保存新令牌版本'));assert.equal(c.querySelector('[aria-label="IBKR Token"]').value,'');}
  finally{await act(async()=>root.unmount());c.remove()}
 });
+async function visibility(c,label){const b=c.querySelector(`button[aria-label="${label}"]`);assert.ok(b,label);assert.equal(b.disabled,false);await act(async()=>b.click())}
+test('token visibility uses the same key field, preserves consent and remasks after an explicit save',async()=>{
+ const commands=[];const channel={scope:'visibility-A',owner,request:async command=>{commands.push(command);return {revision:1,references:command.action==='set'?[{reference:command.reference,state:'stored'}]:[],configured:command.action==='set'?true:null}}};
+ const {c,root,render}=mount(channel);try{
+  await act(async()=>render(channel));await click(c,'读取令牌状态');await input(c,'IBKR Token','SYNTHETIC_VISIBILITY_ONLY');await check(c);
+  const field=c.querySelector('[aria-label="IBKR Token"]').closest('.broker-token-secret');assert.ok(field,'key icon, input and visibility share one field');assert.ok(field.querySelector('[data-icon="key"]'));
+  await visibility(c,'显示盈透令牌');assert.equal(c.querySelector('[aria-label="IBKR Token"]').type,'text');assert.equal(c.querySelector('[aria-label="IBKR Token"]').value,'SYNTHETIC_VISIBILITY_ONLY');assert.equal(c.querySelector('[aria-label="确认IBKR密钥操作"]').checked,true);assert.equal(commands.filter(x=>x.action==='set').length,0);
+  await visibility(c,'隐藏盈透令牌');assert.equal(c.querySelector('[aria-label="IBKR Token"]').type,'password');await visibility(c,'显示盈透令牌');await click(c,'保存新令牌版本');
+  assert.equal(c.querySelector('[aria-label="IBKR Token"]').value,'');assert.equal(c.querySelector('[aria-label="IBKR Token"]').type,'password');assert.equal(commands.filter(x=>x.action==='set').length,1);
+ }finally{await act(async()=>root.unmount());c.remove()}
+});
+test('changing credential scope clears the visible draft and starts the new field masked',async()=>{
+ const a={scope:'visibility-A',owner,request:async()=>({revision:0,references:[],configured:null})},b={scope:'visibility-B',owner:'2'.repeat(32),request:async()=>({revision:0,references:[],configured:null})};
+ const {c,root,render}=mount(a);try{
+  await act(async()=>render(a));await click(c,'读取令牌状态');await input(c,'IBKR Token','SYNTHETIC_OLD_VISIBLE_DRAFT');await visibility(c,'显示盈透令牌');await act(async()=>render(b));assert.equal(c.querySelector('[aria-label="IBKR Token"]'),null);await click(c,'读取令牌状态');assert.equal(c.querySelector('[aria-label="IBKR Token"]').value,'');assert.equal(c.querySelector('[aria-label="IBKR Token"]').type,'password');assert.equal(c.querySelector('[aria-label="确认IBKR密钥操作"]').checked,false);
+ }finally{await act(async()=>root.unmount());c.remove()}
+});

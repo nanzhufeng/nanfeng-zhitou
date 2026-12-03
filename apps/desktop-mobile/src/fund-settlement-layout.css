@@ -1,14 +1,16 @@
 body .workspace-product .fund-settlement-workspace {margin:24px 0;padding:0;border:0;border-radius:0;background:transparent;min-width:0;}
 body .workspace-product .fund-settlement-workspace > summary {min-height:44px;padding:10px 0;font-size:15px;line-height:24px;}
 body .workspace-product .fund-settlement-controller[hidden] {display:none;}
-body .workspace-product .fund-settlement-workspace :is(p,small) {font-size:13px;line-height:22px;color:#737373;overflow-wrap:anywhere;}
+body .workspace-product .fund-settlement-workspace :is(p,small) {font-size:13px;line-height:22px;color:var(--skin-muted,#666);overflow-wrap:anywhere;}
 body .workspace-product .fund-settlement-workspace .workspace-form-fields > :is(p,small,details) {grid-column:1/-1;}
 body .workspace-product .fund-settlement-workspace .workspace-form-fields :is(input,select):not([type=checkbox]):not([type=file]) {height:var(--form-field-height);min-height:var(--form-field-height);line-height:20px;box-sizing:border-box;}
 body .workspace-product .fund-settlement-workspace .workspace-form-actions {margin:16px 0;}
-body .workspace-product .fund-settlement-workspace .workspace-form-actions > button {min-height:var(--form-control-height);padding:8px 14px;border:0;border-radius:10px;background:#ededed;color:#242424;font:inherit;font-size:13px;line-height:20px;font-weight:400;overflow:hidden;}
+body .workspace-product .fund-settlement-workspace .workspace-form-actions > button {min-height:var(--form-control-height);padding:8px 14px;border:0;border-radius:999px;background:var(--skin-control,#ededed);color:var(--skin-foreground,#242424);font:inherit;font-size:13px;line-height:20px;font-weight:400;overflow:hidden;}
 body .workspace-product .fund-settlement-workspace .fund-settlement-metadata {margin:20px 0;padding:0;border:0;border-radius:0;background:transparent;}
-body .workspace-product .fund-settlement-controller > fieldset > :is(details,section) {margin:24px 0;padding:20px 0 0;border:0;border-top:1px solid #ededed;border-radius:0;background:transparent;min-width:0;}
-body .workspace-product .fund-settlement-workspace h3 {margin:0 0 16px;font-size:15px;line-height:24px;color:#242424;}
+body .workspace-product .fund-settlement-controller > fieldset > :is(details,section) {margin:24px 0;padding:20px 0 0;border:0;border-top:1px solid var(--skin-line,#ededed);border-radius:0;background:transparent;min-width:0;}
+body .workspace-product .fund-settlement-workspace h3 {margin:0 0 16px;font-size:15px;line-height:24px;color:var(--skin-foreground,#242424);}
 body .workspace-product .fund-settlement-workspace label:has(>input[type=checkbox]) {font-size:13px;line-height:22px;gap:10px;margin:16px 0;}
 
-body .workspace-product .fund-settlement-workspace .fund-settlement-controller > fieldset {display:block;width:100%;min-width:0;box-sizing:border-box;}
+body .workspace-product .fund-asset-business .fund-settlement-workspace.workspace-form-layout .fund-settlement-controller > fieldset {display:block;width:100%;min-width:0;box-sizing:border-box;}
+
+body .investment-workspace.workspace-product[data-chrome-layout] .fund-settlement-workspace :is(button,summary,input,select):focus-visible {outline:0;box-shadow:none;background:var(--skin-selected,#e9e9e9);}

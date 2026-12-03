@@ -19,7 +19,7 @@ body .workspace-product .personal-center-page:is([data-personal-page=personal],[
 .personal-center-page:is([data-personal-page=personal],[data-personal-page=all]) .personal-center-rows button > svg:first-child {width:22px;height:22px;}
 .personal-center-page:is([data-personal-page=personal],[data-personal-page=all]) .personal-center-rows button > svg:last-child {width:14px;height:14px;}
 body .workspace-product .personal-center-page:is([data-personal-page=personal],[data-personal-page=all]) button:focus-visible {outline:0;box-shadow:inset 0 0 0 2px #d6d6d6;}
-body .workspace-product .personal-center-page:is([data-personal-page=personal],[data-personal-page=all]) button:active {background:#e7e7e7;}
+body .workspace-product .personal-center-page:is([data-personal-page=personal],[data-personal-page=all]) button:not(.personal-identity-card):active {background:#e7e7e7;}
 @media(max-width:600px){
  body .workspace-product .personal-center-page:is([data-personal-page=personal],[data-personal-page=all]) .personal-identity-card {height:auto;min-height:124px;margin-bottom:var(--section-gap);padding:18px;gap:16px;border-radius:16px;}
  body .workspace-product .personal-center-page:is([data-personal-page=personal],[data-personal-page=all]) .personal-identity-card .profile-dot {width:52px;height:52px;font-size:22px;}

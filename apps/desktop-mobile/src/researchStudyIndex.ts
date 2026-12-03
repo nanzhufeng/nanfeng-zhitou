@@ -20,15 +20,25 @@ export function buildResearchStudyIndex(facts:ResearchIndexFact[]):{studies:Rese
   if(source)evidenceSources.set(entry.fact.id,source);
  }
  const studies=new Map<string,ResearchStudy>();
+ const publishedStudies=new Map<string,number>();
  const sources=new Map<string,ResearchSourceChoice>();
  for(const entry of facts){
   const candidate=entry.kind==='publication'?entry.fact.frozen_candidate:entry.kind==='candidate'?entry.fact:null;
   if(!candidate||typeof candidate.thesis_id!=='string'||!/^[0-9a-f]{32}$/.test(candidate.thesis_id)||typeof candidate.branch!=='string'||!candidate.branch.trim())continue;
   const key=`${candidate.thesis_id}:${candidate.branch}`;
+  const published=entry.kind==='publication';
+  const version=published&&Number.isSafeInteger(entry.fact.version)&&entry.fact.version>0?entry.fact.version:0;
   const modifiedMs=Number(entry.kind==='publication'?entry.fact.confirmed_ms:candidate.created_ms)||0;
   const previous=studies.get(key);
-  if(!previous){studies.set(key,{thesisId:candidate.thesis_id,branch:candidate.branch,title:String(candidate.title||'未命名研究'),modifiedMs,sourceKeys:[],evidenceIds:[]});}
-  else if(modifiedMs>=previous.modifiedMs){previous.title=String(candidate.title||'未命名研究');previous.modifiedMs=modifiedMs;}
+  if(!previous){studies.set(key,{thesisId:candidate.thesis_id,branch:candidate.branch,title:String(candidate.title||'未命名研究'),modifiedMs,sourceKeys:[],evidenceIds:[]});if(published)publishedStudies.set(key,version);}
+  // The shared directory/selector title represents the latest formal version.
+  // A pending candidate can name a new branch, but cannot rename a published one.
+  else if((published&&!publishedStudies.has(key))||(published===publishedStudies.has(key)&&(published
+   ?version>publishedStudies.get(key)!||version===publishedStudies.get(key)&&modifiedMs>=previous.modifiedMs
+   :modifiedMs>=previous.modifiedMs))){
+   previous.title=String(candidate.title||'未命名研究');previous.modifiedMs=modifiedMs;
+   if(published)publishedStudies.set(key,version);
+  }
   const study=studies.get(key)!;
   if(!Array.isArray(candidate.evidence))continue;
   for(const link of candidate.evidence){

@@ -7,7 +7,7 @@ const window=new Window({url:'http://fixture.local.invalid',settings:{enableJava
 for(const name of ['window','document','navigator','HTMLElement','HTMLInputElement','HTMLSelectElement','Event','MouseEvent','Node','File'])Object.defineProperty(globalThis,name,{configurable:true,value:name==='window'?window:window[name]});
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 const {createElement:h,act}=await import('react'),{createRoot}=await import('react-dom/client');
-const server=await createServer({server:{middlewareMode:true,watch:null},appType:'custom'});
+const server=await createServer({server:{middlewareMode:true,watch:null,hmr:false},appType:'custom'});
 const {BrokerPdfArchive,previousPdfMonth}=await server.ssrLoadModule('/src/BrokerPdfArchive.tsx');
 const {Ledger}=await server.ssrLoadModule('/src/Ledger.tsx');
 after(async()=>{await server.close();await window.happyDOM.close()});
@@ -63,10 +63,72 @@ test('original PDF controls consume complete Native records: Android selection, 
  });
  assert.deepEqual(files.slice(0,2),[{action:'choose',kind:'broker_pdf'},{action:'read',kind:'broker_pdf'}]);delete window.__TAURI_INTERNALS__;delete globalThis.isTauri;
 });
-test('original Ledger exposes the PDF archive on settings and asset portfolio without an independent shell',async()=>{
+test('original Ledger opens PDF archive through settings and the normal asset More menu without an independent shell',async()=>{
  const base=native.initial,calls=[];const transport=async operation=>{calls.push(operation.action);return operation.action==='broker_pdf_view'?{...base,broker_pdf_view:copy(native.view)}:operation.action==='read'?{...base,snapshot:copy(base.receipt.result)}:base};
  for(const page of ['settings','portfolio'])await fixture(h(Ledger,{identity:'native-fixture',identityOwner:'2'.repeat(32),page,transport}),async({host,input,click})=>{
-  const panel=host.querySelector('[aria-label="IBKR官方PDF手动归档"]');if(!panel&&process.env.NANFENG_PDF_UI_DIAG)writeFileSync(process.env.NANFENG_PDF_UI_DIAG,JSON.stringify({page,calls,buttons:[...host.querySelectorAll('button')].map(b=>b.textContent),messages:[...host.querySelectorAll('[role="alert"],[role="status"]')].map(e=>e.textContent)}),{flag:'wx'});assert.ok(panel,'existing Ledger page contains original PDF component');assert.equal(panel.closest('[hidden]'),null);panel.open=true;
+  if(page==='portfolio'){
+   await click('更多');
+   const entry=[...host.querySelectorAll('button')].find(b=>b.getAttribute('aria-label')==='IBKR 数据归档 · Flex 与官方 PDF');assert.ok(entry,'normal More archive entry exists');await act(async()=>entry.click());
+  }
+  const panel=host.querySelector('[aria-label="IBKR官方PDF手动归档"]');if(!panel&&process.env.NANFENG_PDF_UI_DIAG)writeFileSync(process.env.NANFENG_PDF_UI_DIAG,JSON.stringify({page,calls,buttons:[...host.querySelectorAll('button')].map(b=>b.textContent),messages:[...host.querySelectorAll('[role="alert"],[role="status"]')].map(e=>e.textContent)}),{flag:'wx'});assert.ok(panel,'existing Ledger page contains original PDF component');assert.equal(panel.closest('[hidden]')===null,true,'PDF archive is visible after normal navigation');panel.open=true;
   await input('PDF本地账户',native.archive1.account);await input('PDF券商账户','U1234567');await input('PDF月份','2026-09');await click('读取本月PDF与双源档案');assert.match(panel.textContent,/仅匹配PDF已归档/);assert.match(panel.textContent,/未执行入账|正式提交均须沿原流程另查/);
+ });
+});
+
+test('the archive uses the visible broker account when the local investment ledger has no accounts',async()=>{
+ const archiveAccount='a'.repeat(32),broker='U1234567',calls=[];
+ const request=async operation=>{calls.push(operation);return{broker_pdf_view:{...emptyView,source:native.view.source}}};
+ await fixture(h(BrokerPdfArchive,{scope:'broker-source',accounts:[],brokerAccount:{id:archiveAccount,broker},request}),async({host,click})=>{
+  assert.match(host.textContent,/盈透账户.*4567/);
+  assert.equal(host.querySelector('[aria-label="PDF本地账户"]'),null);
+  await click('读取本月PDF与双源档案');
+  assert.deepEqual(calls,[{action:'broker_pdf_view',account:archiveAccount,broker_account:broker,period:previousPdfMonth()}]);
+  const readDaily=[...host.querySelectorAll('[aria-label="券商每日来源档案"] button')].find(button=>button.textContent==='读取每日来源档案');
+  assert.equal(readDaily?.disabled,false);
+ });
+});
+
+test('the Ledger retains the verified broker account after a read receipt omits its opening display',async()=>{
+ const archiveAccount='a'.repeat(32),broker='U1234567';
+ const base={...native.initial,accounts:[],snapshot:null};
+ const finance={...base,broker_display_bootstrap:{archive_account:archiveAccount,raw:{account:broker},data:null}};
+ const transport=async op=>{
+  assert.equal(op.action,'broker_pdf_view');
+  assert.equal(op.account,archiveAccount);
+  return {...base,broker_pdf_view:emptyView};
+ };
+ const props={identity:'native-fixture',identityOwner:'2'.repeat(32),page:'settings',transport};
+ await fixture(h(Ledger,{...props,initialFinance:finance}),async({host,root,click,input})=>{
+  const panel=host.querySelector('[aria-label="IBKR官方PDF手动归档"]');
+  assert.match(panel.textContent,/盈透账户.*4567/);
+  panel.open=true;
+  await input('PDF月份','2026-09');
+  await click('读取本月PDF与双源档案');
+  await act(async()=>root.render(h(Ledger,{...props,initialFinance:base})));
+  assert.match(panel.textContent,/盈透账户.*4567/);
+  assert.match(panel.textContent,/尚无已匹配的双源档案/);
+  assert.equal(panel.querySelector('[aria-label="PDF月份"]').value,'2026-09');
+ });
+});
+
+test('the archive recovers the broker account when opened after returning from Android file selection',async()=>{
+ const archiveAccount='a'.repeat(32),broker='U1234567';
+ const base={...native.initial,accounts:[],snapshot:null};
+ const operations=[];
+ const transport=async op=>{
+  if(op.action==='accounts'||op.action==='broker_pdf_view')operations.push(op.action);
+  if(op.action==='accounts')return {...base,broker_archive_account:{id:archiveAccount,broker}};
+  if(op.action==='broker_pdf_view'&&op.account===archiveAccount)return {...base,broker_pdf_view:emptyView};
+  throw Error('unexpected operation');
+ };
+ await fixture(h(Ledger,{identity:'native-fixture',identityOwner:'2'.repeat(32),page:'settings',transport,initialFinance:base}),async({host,click,input})=>{
+  const panel=host.querySelector('[aria-label="IBKR官方PDF手动归档"]');
+  assert.deepEqual(operations,[]);
+  await act(async()=>{panel.open=true;await new Promise(r=>setTimeout(r,0));});
+  assert.match(panel.textContent,/盈透账户.*4567/);
+  await input('PDF月份','2026-09');
+  await click('读取本月PDF与双源档案');
+  assert.deepEqual(operations,['accounts','broker_pdf_view']);
+  assert.match(panel.textContent,/尚无已匹配的双源档案/);
  });
 });

@@ -1,0 +1,2829 @@
+{
+  "typed": {
+    "typed_decision_view": {
+      "coverage": [],
+      "decisions": [
+        {
+          "author": "human",
+          "created_ms": 1793995907243,
+          "draft": {
+            "account": "",
+            "body": {
+              "action": "watch",
+              "alternatives": "保持观察，等待可核对资料",
+              "assumptions": "仅独立合成样本，不用于实际投资",
+              "confidence": 50,
+              "currency": "USD",
+              "invalidation": "任一冻结版本或指纹不匹配",
+              "listing": "",
+              "listing_revision": 0,
+              "missing_values": "观察记录，无交易计划；价格与私人资金均未知",
+              "opportunity_cost": "无真实交易或资金承诺",
+              "planned_amount": null,
+              "planned_price": null,
+              "planned_quantity": null,
+              "reason": "核验普通研究、估值和机会的精确引用",
+              "revision_reason": "60独立关联流程验收",
+              "risks": "不得把合成输入当成真实判断",
+              "stage": "decision",
+              "target_weight": null,
+              "title": "合成流程：研究二版与估值一版关联日志",
+              "validation_metric": "重开后关联版本与指纹逐值不变",
+              "validation_ms": 1796587871523
+            },
+            "catalog": "afa61b732a54524506a1608696e78b88",
+            "decision_ms": null,
+            "instrument": "a84bb5ab2352918afd99c59584376689",
+            "opportunity_id": "f21aca5fe2b94ed69b6ed8e2cf7eba73",
+            "parent": null,
+            "research_ids": [
+              "fca1d4c6b3233c96f2184411099eb232"
+            ],
+            "snapshot_policy": {
+              "fx_max_age": 86400000,
+              "market_max_age": 86400000,
+              "market_offset": 0
+            },
+            "valuation_ids": [
+              "87c0f61f1a403b31dd8e7f13503591c5"
+            ]
+          },
+          "id": "e57f88056f53fc8f96418fb92aa6caf1",
+          "owner": "22052773bd7b9169fbf5ec331a3555f2",
+          "root": "e57f88056f53fc8f96418fb92aa6caf1",
+          "sources": {
+            "financial": null,
+            "fingerprint": "e7658103536097b439e04af1a61e00e59f13377097c0a420ad931cad2cb17992",
+            "listing": null,
+            "opportunity": {
+              "blocks_execution_record": false,
+              "calculation": {
+                "candidate_fingerprint": "c47ed60988be897f01c9da923a262a5ec91de286abcb4678e84c63f997c10815",
+                "formula_version": "pe-forward-equity-v1",
+                "source_fingerprint": "33a9031db8ef1bddefd8aa7021c79fe1dcdeaa364acf682da8479bfccb143254",
+                "status": {
+                  "details": {
+                    "attractive_price": "6",
+                    "currency": "USD",
+                    "diluted_shares": null,
+                    "fair_range": [
+                      "10",
+                      "60"
+                    ],
+                    "ideal_range": [
+                      "8",
+                      "48"
+                    ],
+                    "model": "price_earnings",
+                    "net_cash": null,
+                    "scenarios": [
+                      "10",
+                      "30",
+                      "60"
+                    ],
+                    "sensitivity": [
+                      [
+                        "10",
+                        "15",
+                        "20"
+                      ],
+                      [
+                        "20",
+                        "30",
+                        "40"
+                      ],
+                      [
+                        "30",
+                        "45",
+                        "60"
+                      ]
+                    ]
+                  },
+                  "status": "computed"
+                }
+              },
+              "gates": [
+                {
+                  "name": "price",
+                  "reason": "price <= published ideal upper bound; positive sourced price in same currency",
+                  "state": "unknown"
+                },
+                {
+                  "name": "freshness",
+                  "reason": "observation and valuation must both be within explicit validity windows",
+                  "state": "pass"
+                },
+                {
+                  "name": "thesis",
+                  "reason": "human assessment of frozen thesis invalidation conditions",
+                  "state": "unknown"
+                },
+                {
+                  "name": "evidence",
+                  "reason": "human quality assessment of declared evidence, not automatic truth verification",
+                  "state": "unknown"
+                },
+                {
+                  "name": "financials",
+                  "reason": "latest financial statements reviewed",
+                  "state": "unknown"
+                },
+                {
+                  "name": "cooldown",
+                  "reason": "user-declared cooling-off rule",
+                  "state": "unknown"
+                },
+                {
+                  "name": "cash",
+                  "reason": "investable cash minus fee-inclusive order budget >= reserve",
+                  "state": "unknown"
+                },
+                {
+                  "name": "liquidity",
+                  "reason": "order budget <= declared executable liquidity capacity",
+                  "state": "unknown"
+                },
+                {
+                  "name": "position",
+                  "reason": "current and post-order position <= portfolio value * position limit",
+                  "state": "unknown"
+                },
+                {
+                  "name": "concentration",
+                  "reason": "current and post-order group exposure <= portfolio value * concentration limit",
+                  "state": "unknown"
+                },
+                {
+                  "name": "version_review",
+                  "reason": "new evidence, thesis publication, valuation version, or observation requires renewed review",
+                  "state": "pass"
+                }
+              ],
+              "input_fingerprint": "8f649f232a2cd8eac3da6632ee05f2d8feedcccd38cd831f9856761905da35ce",
+              "observation": {
+                "assessment_reason": "合成关联验收：引用正式研究第二版与估值第一版，价格及私人资金条件未知",
+                "concentration_limit": null,
+                "concentration_value": null,
+                "cooldown_elapsed": null,
+                "currency": "USD",
+                "evidence_quality": "unknown",
+                "id": "f21aca5fe2b94ed69b6ed8e2cf7eba73",
+                "investable_cash": null,
+                "latest_financials_processed": null,
+                "liquidity_capacity": null,
+                "minimum_cash_reserve": null,
+                "observed_ms": 1793995811000,
+                "order_budget": null,
+                "portfolio_value": null,
+                "position_limit": null,
+                "position_value": null,
+                "price": null,
+                "price_evidence": null,
+                "recorded_by": "22052773bd7b9169fbf5ec331a3555f2",
+                "recorded_ms": 1793995813049,
+                "scope": {
+                  "catalog": "afa61b732a54524506a1608696e78b88",
+                  "entity": "a84bb5ab2352918afd99c59584376689",
+                  "owner": "22052773bd7b9169fbf5ec331a3555f2"
+                },
+                "thesis_health": "unknown",
+                "valid_until_ms": 1794082212000,
+                "valuation": {
+                  "fingerprint": "c4896291c432b42428f44f58853663349d6fa1dc4aa69a0d0738964470a7488b",
+                  "id": "87c0f61f1a403b31dd8e7f13503591c5"
+                }
+              },
+              "request": {
+                "as_of_ms": 1793995896318,
+                "observation_id": "f21aca5fe2b94ed69b6ed8e2cf7eba73",
+                "scope": {
+                  "catalog": "afa61b732a54524506a1608696e78b88",
+                  "entity": "a84bb5ab2352918afd99c59584376689",
+                  "owner": "22052773bd7b9169fbf5ec331a3555f2"
+                }
+              },
+              "status": "unknown",
+              "thesis": {
+                "fingerprint": "87a5c395d98b983d506b3ed67f73563c63b73a5bc65bc575caa1a070f4898075",
+                "id": "fca1d4c6b3233c96f2184411099eb232"
+              },
+              "valuation": {
+                "fingerprint": "c4896291c432b42428f44f58853663349d6fa1dc4aa69a0d0738964470a7488b",
+                "id": "87c0f61f1a403b31dd8e7f13503591c5"
+              },
+              "version": "fcff-forward-multiple-v1"
+            },
+            "ordinary": {
+              "known_ms": 1793995896318,
+              "scope": {
+                "catalog": "afa61b732a54524506a1608696e78b88",
+                "entity": "a84bb5ab2352918afd99c59584376689",
+                "owner": "22052773bd7b9169fbf5ec331a3555f2"
+              },
+              "security": {
+                "currency": "USD",
+                "id": "US:ZQ59A:USD:stock",
+                "kind": "stock",
+                "name": "手动流程验收（合成）",
+                "symbol": "ZQ59A",
+                "venue": "US"
+              }
+            },
+            "position": null,
+            "research": [
+              {
+                "fact": {
+                  "candidate_fingerprint": "936878fff45646f101aa9b10dfc29ec9fc0bf3cd1c4221909af00e95874fbec2",
+                  "confirmed_by": "22052773bd7b9169fbf5ec331a3555f2",
+                  "confirmed_ms": 1793994974820,
+                  "evidence_set_fingerprint": "4d8884ec90deacded63510e8e46c471c08bd2235b170f9e9d70890b5a78790f1",
+                  "frozen_candidate": {
+                    "assumptions": [
+                      "模拟器合成资料"
+                    ],
+                    "author": {
+                      "kind": "human",
+                      "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+                    },
+                    "base_publication": "6f6acb6dd6ee8393836f38220f9f4f06",
+                    "body": "后台与重开后应保留；第一版正式内容不可改变。",
+                    "branch": "main",
+                    "catalysts": [
+                      "重新核对"
+                    ],
+                    "created_ms": 1793994974099,
+                    "evidence": [
+                      {
+                        "anchor": {
+                          "evidence_id": "66e0329dbd5d4512b8744350f988dca9",
+                          "fingerprint": "ed24beabae536036c5d494295bc6ad243b635458779209289286f0171e97cc3e"
+                        },
+                        "stance": "support"
+                      }
+                    ],
+                    "id": "5fb59c950517421f87e678a19da6f077",
+                    "invalidation_conditions": [
+                      "原文变化"
+                    ],
+                    "monitoring_metrics": [
+                      "旧版指纹"
+                    ],
+                    "risks": [
+                      "不用于投资"
+                    ],
+                    "scope": {
+                      "catalog": "afa61b732a54524506a1608696e78b88",
+                      "entity": "a84bb5ab2352918afd99c59584376689",
+                      "owner": "22052773bd7b9169fbf5ec331a3555f2"
+                    },
+                    "thesis_id": "bf69a03df8304f2da5ecd46dbb356db6",
+                    "time_horizon": "一年",
+                    "title": "手动发布第二版（合成验收）",
+                    "value_drivers": [
+                      "正式版本保持"
+                    ]
+                  },
+                  "id": "fca1d4c6b3233c96f2184411099eb232",
+                  "reason": "复核新正式包手动流程，保留第一版",
+                  "review_fingerprint": "30457d8763fb522fae17e0a79c01844b9e208b7e19492541e6a202b2b5361e3b",
+                  "version": 2
+                },
+                "kind": "publication"
+              }
+            ],
+            "trades": [],
+            "valuations": [
+              {
+                "kind": "publication",
+                "value": {
+                  "calculation": {
+                    "candidate_fingerprint": "c47ed60988be897f01c9da923a262a5ec91de286abcb4678e84c63f997c10815",
+                    "formula_version": "pe-forward-equity-v1",
+                    "source_fingerprint": "33a9031db8ef1bddefd8aa7021c79fe1dcdeaa364acf682da8479bfccb143254",
+                    "status": {
+                      "details": {
+                        "attractive_price": "6",
+                        "currency": "USD",
+                        "diluted_shares": null,
+                        "fair_range": [
+                          "10",
+                          "60"
+                        ],
+                        "ideal_range": [
+                          "8",
+                          "48"
+                        ],
+                        "model": "price_earnings",
+                        "net_cash": null,
+                        "scenarios": [
+                          "10",
+                          "30",
+                          "60"
+                        ],
+                        "sensitivity": [
+                          [
+                            "10",
+                            "15",
+                            "20"
+                          ],
+                          [
+                            "20",
+                            "30",
+                            "40"
+                          ],
+                          [
+                            "30",
+                            "45",
+                            "60"
+                          ]
+                        ]
+                      },
+                      "status": "computed"
+                    }
+                  },
+                  "confirmed_by": "22052773bd7b9169fbf5ec331a3555f2",
+                  "confirmed_ms": 1793995777975,
+                  "frozen_candidate": {
+                    "applicability": "normalized_positive_non_financial",
+                    "applicability_reason": "独立合成公司流程验收，非真实企业估值",
+                    "as_of_ms": 1793995734000,
+                    "assumptions": [
+                      "合成每股收益仅用于关联流程验收"
+                    ],
+                    "attractive_margin": "0.4",
+                    "author": {
+                      "kind": "human",
+                      "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+                    },
+                    "base_publication": null,
+                    "basic_shares": null,
+                    "created_ms": 1793995748284,
+                    "currency": "USD",
+                    "dcf": null,
+                    "excess_cash": null,
+                    "financial_evidence": [
+                      {
+                        "evidence_id": "66e0329dbd5d4512b8744350f988dca9",
+                        "fingerprint": "ed24beabae536036c5d494295bc6ad243b635458779209289286f0171e97cc3e"
+                      }
+                    ],
+                    "forecast_end_ms": 1825531734000,
+                    "forecast_start_ms": 1793995734000,
+                    "id": "d2d4073c50a24be2bc15f264956da62f",
+                    "ideal_margin": "0.2",
+                    "incremental_dilution": null,
+                    "interest_bearing_debt": null,
+                    "model": "price_earnings",
+                    "monetary_unit": null,
+                    "per_share_scenarios": [
+                      {
+                        "multiple": "10",
+                        "value": "1"
+                      },
+                      {
+                        "multiple": "15",
+                        "value": "2"
+                      },
+                      {
+                        "multiple": "20",
+                        "value": "3"
+                      }
+                    ],
+                    "reason": "验证正式研究第二版到估值和日志的冻结引用",
+                    "risks": [
+                      "合成资料不得用于投资判断"
+                    ],
+                    "scenarios": [
+                      {
+                        "fcff": null,
+                        "multiple": null
+                      },
+                      {
+                        "fcff": null,
+                        "multiple": null
+                      },
+                      {
+                        "fcff": null,
+                        "multiple": null
+                      }
+                    ],
+                    "scope": {
+                      "catalog": "afa61b732a54524506a1608696e78b88",
+                      "entity": "a84bb5ab2352918afd99c59584376689",
+                      "owner": "22052773bd7b9169fbf5ec331a3555f2"
+                    },
+                    "share_unit": null,
+                    "thesis": {
+                      "fingerprint": "87a5c395d98b983d506b3ed67f73563c63b73a5bc65bc575caa1a070f4898075",
+                      "id": "fca1d4c6b3233c96f2184411099eb232"
+                    },
+                    "valid_until_ms": 1796587735000,
+                    "valuation_id": "9ab2f75b02cb4a07a979c544a1ddf1e3"
+                  },
+                  "id": "87c0f61f1a403b31dd8e7f13503591c5",
+                  "reason": "合成验收：冻结第二版研究和人工PE假设，验证关联",
+                  "research_count": 6,
+                  "review_fingerprint": "5cce49265912762d845c3995dcc9d4baf3996dade792b4659deaf6b07f061e90",
+                  "version": 1
+                }
+              }
+            ]
+          },
+          "version": 1
+        },
+        {
+          "author": "human",
+          "created_ms": 1793996304920,
+          "draft": {
+            "account": "",
+            "body": {
+              "action": "watch",
+              "alternatives": "保持观察，等待可核对资料",
+              "assumptions": "仅独立合成样本，不用于实际投资",
+              "confidence": 50,
+              "currency": "USD",
+              "invalidation": "任一冻结版本或指纹不匹配",
+              "listing": "",
+              "listing_revision": 0,
+              "missing_values": "观察记录，无交易计划；价格与私人资金均未知",
+              "opportunity_cost": "无真实交易或资金承诺",
+              "planned_amount": null,
+              "planned_price": null,
+              "planned_quantity": null,
+              "reason": "核验普通研究、估值和机会的精确引用",
+              "revision_reason": "正式包60修订验收：保存后直接阅读新版本，第一版冻结保持",
+              "risks": "不得把合成输入当成真实判断",
+              "stage": "decision",
+              "target_weight": null,
+              "title": "合成流程：研究二版与估值一版关联日志",
+              "validation_metric": "重开后关联版本与指纹逐值不变",
+              "validation_ms": 1796587871523
+            },
+            "catalog": "afa61b732a54524506a1608696e78b88",
+            "decision_ms": null,
+            "instrument": "a84bb5ab2352918afd99c59584376689",
+            "opportunity_id": "f21aca5fe2b94ed69b6ed8e2cf7eba73",
+            "parent": "e57f88056f53fc8f96418fb92aa6caf1",
+            "research_ids": [
+              "fca1d4c6b3233c96f2184411099eb232"
+            ],
+            "snapshot_policy": {
+              "fx_max_age": 86400000,
+              "market_max_age": 86400000,
+              "market_offset": 0
+            },
+            "valuation_ids": [
+              "87c0f61f1a403b31dd8e7f13503591c5"
+            ]
+          },
+          "id": "614a74c354fdb02466cac044d9343ca1",
+          "owner": "22052773bd7b9169fbf5ec331a3555f2",
+          "root": "e57f88056f53fc8f96418fb92aa6caf1",
+          "sources": {
+            "financial": null,
+            "fingerprint": "081c2d9ebad8ba6e5696917649432df1cba5f5bfd83a57e6f6012895387c8d08",
+            "listing": null,
+            "opportunity": {
+              "blocks_execution_record": false,
+              "calculation": {
+                "candidate_fingerprint": "c47ed60988be897f01c9da923a262a5ec91de286abcb4678e84c63f997c10815",
+                "formula_version": "pe-forward-equity-v1",
+                "source_fingerprint": "33a9031db8ef1bddefd8aa7021c79fe1dcdeaa364acf682da8479bfccb143254",
+                "status": {
+                  "details": {
+                    "attractive_price": "6",
+                    "currency": "USD",
+                    "diluted_shares": null,
+                    "fair_range": [
+                      "10",
+                      "60"
+                    ],
+                    "ideal_range": [
+                      "8",
+                      "48"
+                    ],
+                    "model": "price_earnings",
+                    "net_cash": null,
+                    "scenarios": [
+                      "10",
+                      "30",
+                      "60"
+                    ],
+                    "sensitivity": [
+                      [
+                        "10",
+                        "15",
+                        "20"
+                      ],
+                      [
+                        "20",
+                        "30",
+                        "40"
+                      ],
+                      [
+                        "30",
+                        "45",
+                        "60"
+                      ]
+                    ]
+                  },
+                  "status": "computed"
+                }
+              },
+              "gates": [
+                {
+                  "name": "price",
+                  "reason": "price <= published ideal upper bound; positive sourced price in same currency",
+                  "state": "unknown"
+                },
+                {
+                  "name": "freshness",
+                  "reason": "observation and valuation must both be within explicit validity windows",
+                  "state": "pass"
+                },
+                {
+                  "name": "thesis",
+                  "reason": "human assessment of frozen thesis invalidation conditions",
+                  "state": "unknown"
+                },
+                {
+                  "name": "evidence",
+                  "reason": "human quality assessment of declared evidence, not automatic truth verification",
+                  "state": "unknown"
+                },
+                {
+                  "name": "financials",
+                  "reason": "latest financial statements reviewed",
+                  "state": "unknown"
+                },
+                {
+                  "name": "cooldown",
+                  "reason": "user-declared cooling-off rule",
+                  "state": "unknown"
+                },
+                {
+                  "name": "cash",
+                  "reason": "investable cash minus fee-inclusive order budget >= reserve",
+                  "state": "unknown"
+                },
+                {
+                  "name": "liquidity",
+                  "reason": "order budget <= declared executable liquidity capacity",
+                  "state": "unknown"
+                },
+                {
+                  "name": "position",
+                  "reason": "current and post-order position <= portfolio value * position limit",
+                  "state": "unknown"
+                },
+                {
+                  "name": "concentration",
+                  "reason": "current and post-order group exposure <= portfolio value * concentration limit",
+                  "state": "unknown"
+                },
+                {
+                  "name": "version_review",
+                  "reason": "new evidence, thesis publication, valuation version, or observation requires renewed review",
+                  "state": "pass"
+                }
+              ],
+              "input_fingerprint": "3de18c89398acd917cd3cb68d0bd29252ed1d45b777012297f285cd98987d06b",
+              "observation": {
+                "assessment_reason": "合成关联验收：引用正式研究第二版与估值第一版，价格及私人资金条件未知",
+                "concentration_limit": null,
+                "concentration_value": null,
+                "cooldown_elapsed": null,
+                "currency": "USD",
+                "evidence_quality": "unknown",
+                "id": "f21aca5fe2b94ed69b6ed8e2cf7eba73",
+                "investable_cash": null,
+                "latest_financials_processed": null,
+                "liquidity_capacity": null,
+                "minimum_cash_reserve": null,
+                "observed_ms": 1793995811000,
+                "order_budget": null,
+                "portfolio_value": null,
+                "position_limit": null,
+                "position_value": null,
+                "price": null,
+                "price_evidence": null,
+                "recorded_by": "22052773bd7b9169fbf5ec331a3555f2",
+                "recorded_ms": 1793995813049,
+                "scope": {
+                  "catalog": "afa61b732a54524506a1608696e78b88",
+                  "entity": "a84bb5ab2352918afd99c59584376689",
+                  "owner": "22052773bd7b9169fbf5ec331a3555f2"
+                },
+                "thesis_health": "unknown",
+                "valid_until_ms": 1794082212000,
+                "valuation": {
+                  "fingerprint": "c4896291c432b42428f44f58853663349d6fa1dc4aa69a0d0738964470a7488b",
+                  "id": "87c0f61f1a403b31dd8e7f13503591c5"
+                }
+              },
+              "request": {
+                "as_of_ms": 1793996304547,
+                "observation_id": "f21aca5fe2b94ed69b6ed8e2cf7eba73",
+                "scope": {
+                  "catalog": "afa61b732a54524506a1608696e78b88",
+                  "entity": "a84bb5ab2352918afd99c59584376689",
+                  "owner": "22052773bd7b9169fbf5ec331a3555f2"
+                }
+              },
+              "status": "unknown",
+              "thesis": {
+                "fingerprint": "87a5c395d98b983d506b3ed67f73563c63b73a5bc65bc575caa1a070f4898075",
+                "id": "fca1d4c6b3233c96f2184411099eb232"
+              },
+              "valuation": {
+                "fingerprint": "c4896291c432b42428f44f58853663349d6fa1dc4aa69a0d0738964470a7488b",
+                "id": "87c0f61f1a403b31dd8e7f13503591c5"
+              },
+              "version": "fcff-forward-multiple-v1"
+            },
+            "ordinary": {
+              "known_ms": 1793996304547,
+              "scope": {
+                "catalog": "afa61b732a54524506a1608696e78b88",
+                "entity": "a84bb5ab2352918afd99c59584376689",
+                "owner": "22052773bd7b9169fbf5ec331a3555f2"
+              },
+              "security": {
+                "currency": "USD",
+                "id": "US:ZQ59A:USD:stock",
+                "kind": "stock",
+                "name": "手动流程验收（合成）",
+                "symbol": "ZQ59A",
+                "venue": "US"
+              }
+            },
+            "position": null,
+            "research": [
+              {
+                "fact": {
+                  "candidate_fingerprint": "936878fff45646f101aa9b10dfc29ec9fc0bf3cd1c4221909af00e95874fbec2",
+                  "confirmed_by": "22052773bd7b9169fbf5ec331a3555f2",
+                  "confirmed_ms": 1793994974820,
+                  "evidence_set_fingerprint": "4d8884ec90deacded63510e8e46c471c08bd2235b170f9e9d70890b5a78790f1",
+                  "frozen_candidate": {
+                    "assumptions": [
+                      "模拟器合成资料"
+                    ],
+                    "author": {
+                      "kind": "human",
+                      "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+                    },
+                    "base_publication": "6f6acb6dd6ee8393836f38220f9f4f06",
+                    "body": "后台与重开后应保留；第一版正式内容不可改变。",
+                    "branch": "main",
+                    "catalysts": [
+                      "重新核对"
+                    ],
+                    "created_ms": 1793994974099,
+                    "evidence": [
+                      {
+                        "anchor": {
+                          "evidence_id": "66e0329dbd5d4512b8744350f988dca9",
+                          "fingerprint": "ed24beabae536036c5d494295bc6ad243b635458779209289286f0171e97cc3e"
+                        },
+                        "stance": "support"
+                      }
+                    ],
+                    "id": "5fb59c950517421f87e678a19da6f077",
+                    "invalidation_conditions": [
+                      "原文变化"
+                    ],
+                    "monitoring_metrics": [
+                      "旧版指纹"
+                    ],
+                    "risks": [
+                      "不用于投资"
+                    ],
+                    "scope": {
+                      "catalog": "afa61b732a54524506a1608696e78b88",
+                      "entity": "a84bb5ab2352918afd99c59584376689",
+                      "owner": "22052773bd7b9169fbf5ec331a3555f2"
+                    },
+                    "thesis_id": "bf69a03df8304f2da5ecd46dbb356db6",
+                    "time_horizon": "一年",
+                    "title": "手动发布第二版（合成验收）",
+                    "value_drivers": [
+                      "正式版本保持"
+                    ]
+                  },
+                  "id": "fca1d4c6b3233c96f2184411099eb232",
+                  "reason": "复核新正式包手动流程，保留第一版",
+                  "review_fingerprint": "30457d8763fb522fae17e0a79c01844b9e208b7e19492541e6a202b2b5361e3b",
+                  "version": 2
+                },
+                "kind": "publication"
+              }
+            ],
+            "trades": [],
+            "valuations": [
+              {
+                "kind": "publication",
+                "value": {
+                  "calculation": {
+                    "candidate_fingerprint": "c47ed60988be897f01c9da923a262a5ec91de286abcb4678e84c63f997c10815",
+                    "formula_version": "pe-forward-equity-v1",
+                    "source_fingerprint": "33a9031db8ef1bddefd8aa7021c79fe1dcdeaa364acf682da8479bfccb143254",
+                    "status": {
+                      "details": {
+                        "attractive_price": "6",
+                        "currency": "USD",
+                        "diluted_shares": null,
+                        "fair_range": [
+                          "10",
+                          "60"
+                        ],
+                        "ideal_range": [
+                          "8",
+                          "48"
+                        ],
+                        "model": "price_earnings",
+                        "net_cash": null,
+                        "scenarios": [
+                          "10",
+                          "30",
+                          "60"
+                        ],
+                        "sensitivity": [
+                          [
+                            "10",
+                            "15",
+                            "20"
+                          ],
+                          [
+                            "20",
+                            "30",
+                            "40"
+                          ],
+                          [
+                            "30",
+                            "45",
+                            "60"
+                          ]
+                        ]
+                      },
+                      "status": "computed"
+                    }
+                  },
+                  "confirmed_by": "22052773bd7b9169fbf5ec331a3555f2",
+                  "confirmed_ms": 1793995777975,
+                  "frozen_candidate": {
+                    "applicability": "normalized_positive_non_financial",
+                    "applicability_reason": "独立合成公司流程验收，非真实企业估值",
+                    "as_of_ms": 1793995734000,
+                    "assumptions": [
+                      "合成每股收益仅用于关联流程验收"
+                    ],
+                    "attractive_margin": "0.4",
+                    "author": {
+                      "kind": "human",
+                      "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+                    },
+                    "base_publication": null,
+                    "basic_shares": null,
+                    "created_ms": 1793995748284,
+                    "currency": "USD",
+                    "dcf": null,
+                    "excess_cash": null,
+                    "financial_evidence": [
+                      {
+                        "evidence_id": "66e0329dbd5d4512b8744350f988dca9",
+                        "fingerprint": "ed24beabae536036c5d494295bc6ad243b635458779209289286f0171e97cc3e"
+                      }
+                    ],
+                    "forecast_end_ms": 1825531734000,
+                    "forecast_start_ms": 1793995734000,
+                    "id": "d2d4073c50a24be2bc15f264956da62f",
+                    "ideal_margin": "0.2",
+                    "incremental_dilution": null,
+                    "interest_bearing_debt": null,
+                    "model": "price_earnings",
+                    "monetary_unit": null,
+                    "per_share_scenarios": [
+                      {
+                        "multiple": "10",
+                        "value": "1"
+                      },
+                      {
+                        "multiple": "15",
+                        "value": "2"
+                      },
+                      {
+                        "multiple": "20",
+                        "value": "3"
+                      }
+                    ],
+                    "reason": "验证正式研究第二版到估值和日志的冻结引用",
+                    "risks": [
+                      "合成资料不得用于投资判断"
+                    ],
+                    "scenarios": [
+                      {
+                        "fcff": null,
+                        "multiple": null
+                      },
+                      {
+                        "fcff": null,
+                        "multiple": null
+                      },
+                      {
+                        "fcff": null,
+                        "multiple": null
+                      }
+                    ],
+                    "scope": {
+                      "catalog": "afa61b732a54524506a1608696e78b88",
+                      "entity": "a84bb5ab2352918afd99c59584376689",
+                      "owner": "22052773bd7b9169fbf5ec331a3555f2"
+                    },
+                    "share_unit": null,
+                    "thesis": {
+                      "fingerprint": "87a5c395d98b983d506b3ed67f73563c63b73a5bc65bc575caa1a070f4898075",
+                      "id": "fca1d4c6b3233c96f2184411099eb232"
+                    },
+                    "valid_until_ms": 1796587735000,
+                    "valuation_id": "9ab2f75b02cb4a07a979c544a1ddf1e3"
+                  },
+                  "id": "87c0f61f1a403b31dd8e7f13503591c5",
+                  "reason": "合成验收：冻结第二版研究和人工PE假设，验证关联",
+                  "research_count": 6,
+                  "review_fingerprint": "5cce49265912762d845c3995dcc9d4baf3996dade792b4659deaf6b07f061e90",
+                  "version": 1
+                }
+              }
+            ]
+          },
+          "version": 2
+        }
+      ],
+      "links": [],
+      "summaries": []
+    }
+  },
+  "review": {
+    "ordinary_review_view": {
+      "history": [
+        {
+          "author": "human",
+          "created_ms": 1794000774290,
+          "draft": {
+            "body": {
+              "actions": [
+                {
+                  "due_ms": 1794139200000,
+                  "id": "4d19d56aca4c40ac82cdb5da6d797bd7",
+                  "outcome": "",
+                  "state": "planned",
+                  "text": "核对本复盘的冻结来源与原第二版日志逐值一致，并验证修订保留原版。"
+                }
+              ],
+              "alternative_explanation": "页面能打开不代表已经保存；必须以预览取消和保存后的Native历史分别核对。",
+              "data_gaps": "本人交易、现金、真实收益和原期间投资判断未知。合成流程不能补齐上述资料。",
+              "discipline_and_risks": "保留原研究、估值、日志全部版本；不以缺少私人收益推断盈利或亏损。",
+              "observed_result": "已沿原日志第二版进入复盘表单。只记录公共资料引用与版本保真，不虚构价格、成交或投资收益。",
+              "original_judgment": "本次在2026年11月7日事后核对既有合成日志第二版；原判断为观察，核验研究、估值和机会的精确引用，不代表本人当期投资判断。",
+              "revision_reason": "64事后合成闭环验收；新复盘独立于原日志版本。",
+              "title": "事后合成验收：原第二版决定的公共复盘"
+            },
+            "decision_ids": [
+              "614a74c354fdb02466cac044d9343ca1"
+            ],
+            "instrument": "a84bb5ab2352918afd99c59584376689",
+            "meeting": null,
+            "parent": null
+          },
+          "id": "8d231a02426599a557d5d101fdcc1e5b",
+          "owner": "22052773bd7b9169fbf5ec331a3555f2",
+          "preview_token": "5ca564bcca085a8db1d88cc2eee2d3bd",
+          "root": "8d231a02426599a557d5d101fdcc1e5b",
+          "sources": {
+            "decisions": [
+              {
+                "author": "human",
+                "created_ms": 1793996304920,
+                "draft": {
+                  "account": "",
+                  "body": {
+                    "action": "watch",
+                    "alternatives": "保持观察，等待可核对资料",
+                    "assumptions": "仅独立合成样本，不用于实际投资",
+                    "confidence": 50,
+                    "currency": "USD",
+                    "invalidation": "任一冻结版本或指纹不匹配",
+                    "listing": "",
+                    "listing_revision": 0,
+                    "missing_values": "观察记录，无交易计划；价格与私人资金均未知",
+                    "opportunity_cost": "无真实交易或资金承诺",
+                    "planned_amount": null,
+                    "planned_price": null,
+                    "planned_quantity": null,
+                    "reason": "核验普通研究、估值和机会的精确引用",
+                    "revision_reason": "正式包60修订验收：保存后直接阅读新版本，第一版冻结保持",
+                    "risks": "不得把合成输入当成真实判断",
+                    "stage": "decision",
+                    "target_weight": null,
+                    "title": "合成流程：研究二版与估值一版关联日志",
+                    "validation_metric": "重开后关联版本与指纹逐值不变",
+                    "validation_ms": 1796587871523
+                  },
+                  "catalog": "afa61b732a54524506a1608696e78b88",
+                  "decision_ms": null,
+                  "instrument": "a84bb5ab2352918afd99c59584376689",
+                  "opportunity_id": "f21aca5fe2b94ed69b6ed8e2cf7eba73",
+                  "parent": "e57f88056f53fc8f96418fb92aa6caf1",
+                  "research_ids": [
+                    "fca1d4c6b3233c96f2184411099eb232"
+                  ],
+                  "snapshot_policy": {
+                    "fx_max_age": 86400000,
+                    "market_max_age": 86400000,
+                    "market_offset": 0
+                  },
+                  "valuation_ids": [
+                    "87c0f61f1a403b31dd8e7f13503591c5"
+                  ]
+                },
+                "id": "614a74c354fdb02466cac044d9343ca1",
+                "owner": "22052773bd7b9169fbf5ec331a3555f2",
+                "root": "e57f88056f53fc8f96418fb92aa6caf1",
+                "sources": {
+                  "financial": null,
+                  "fingerprint": "081c2d9ebad8ba6e5696917649432df1cba5f5bfd83a57e6f6012895387c8d08",
+                  "listing": null,
+                  "opportunity": {
+                    "blocks_execution_record": false,
+                    "calculation": {
+                      "candidate_fingerprint": "c47ed60988be897f01c9da923a262a5ec91de286abcb4678e84c63f997c10815",
+                      "formula_version": "pe-forward-equity-v1",
+                      "source_fingerprint": "33a9031db8ef1bddefd8aa7021c79fe1dcdeaa364acf682da8479bfccb143254",
+                      "status": {
+                        "details": {
+                          "attractive_price": "6",
+                          "currency": "USD",
+                          "diluted_shares": null,
+                          "fair_range": [
+                            "10",
+                            "60"
+                          ],
+                          "ideal_range": [
+                            "8",
+                            "48"
+                          ],
+                          "model": "price_earnings",
+                          "net_cash": null,
+                          "scenarios": [
+                            "10",
+                            "30",
+                            "60"
+                          ],
+                          "sensitivity": [
+                            [
+                              "10",
+                              "15",
+                              "20"
+                            ],
+                            [
+                              "20",
+                              "30",
+                              "40"
+                            ],
+                            [
+                              "30",
+                              "45",
+                              "60"
+                            ]
+                          ]
+                        },
+                        "status": "computed"
+                      }
+                    },
+                    "gates": [
+                      {
+                        "name": "price",
+                        "reason": "price <= published ideal upper bound; positive sourced price in same currency",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "freshness",
+                        "reason": "observation and valuation must both be within explicit validity windows",
+                        "state": "pass"
+                      },
+                      {
+                        "name": "thesis",
+                        "reason": "human assessment of frozen thesis invalidation conditions",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "evidence",
+                        "reason": "human quality assessment of declared evidence, not automatic truth verification",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "financials",
+                        "reason": "latest financial statements reviewed",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "cooldown",
+                        "reason": "user-declared cooling-off rule",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "cash",
+                        "reason": "investable cash minus fee-inclusive order budget >= reserve",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "liquidity",
+                        "reason": "order budget <= declared executable liquidity capacity",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "position",
+                        "reason": "current and post-order position <= portfolio value * position limit",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "concentration",
+                        "reason": "current and post-order group exposure <= portfolio value * concentration limit",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "version_review",
+                        "reason": "new evidence, thesis publication, valuation version, or observation requires renewed review",
+                        "state": "pass"
+                      }
+                    ],
+                    "input_fingerprint": "3de18c89398acd917cd3cb68d0bd29252ed1d45b777012297f285cd98987d06b",
+                    "observation": {
+                      "assessment_reason": "合成关联验收：引用正式研究第二版与估值第一版，价格及私人资金条件未知",
+                      "concentration_limit": null,
+                      "concentration_value": null,
+                      "cooldown_elapsed": null,
+                      "currency": "USD",
+                      "evidence_quality": "unknown",
+                      "id": "f21aca5fe2b94ed69b6ed8e2cf7eba73",
+                      "investable_cash": null,
+                      "latest_financials_processed": null,
+                      "liquidity_capacity": null,
+                      "minimum_cash_reserve": null,
+                      "observed_ms": 1793995811000,
+                      "order_budget": null,
+                      "portfolio_value": null,
+                      "position_limit": null,
+                      "position_value": null,
+                      "price": null,
+                      "price_evidence": null,
+                      "recorded_by": "22052773bd7b9169fbf5ec331a3555f2",
+                      "recorded_ms": 1793995813049,
+                      "scope": {
+                        "catalog": "afa61b732a54524506a1608696e78b88",
+                        "entity": "a84bb5ab2352918afd99c59584376689",
+                        "owner": "22052773bd7b9169fbf5ec331a3555f2"
+                      },
+                      "thesis_health": "unknown",
+                      "valid_until_ms": 1794082212000,
+                      "valuation": {
+                        "fingerprint": "c4896291c432b42428f44f58853663349d6fa1dc4aa69a0d0738964470a7488b",
+                        "id": "87c0f61f1a403b31dd8e7f13503591c5"
+                      }
+                    },
+                    "request": {
+                      "as_of_ms": 1793996304547,
+                      "observation_id": "f21aca5fe2b94ed69b6ed8e2cf7eba73",
+                      "scope": {
+                        "catalog": "afa61b732a54524506a1608696e78b88",
+                        "entity": "a84bb5ab2352918afd99c59584376689",
+                        "owner": "22052773bd7b9169fbf5ec331a3555f2"
+                      }
+                    },
+                    "status": "unknown",
+                    "thesis": {
+                      "fingerprint": "87a5c395d98b983d506b3ed67f73563c63b73a5bc65bc575caa1a070f4898075",
+                      "id": "fca1d4c6b3233c96f2184411099eb232"
+                    },
+                    "valuation": {
+                      "fingerprint": "c4896291c432b42428f44f58853663349d6fa1dc4aa69a0d0738964470a7488b",
+                      "id": "87c0f61f1a403b31dd8e7f13503591c5"
+                    },
+                    "version": "fcff-forward-multiple-v1"
+                  },
+                  "ordinary": {
+                    "known_ms": 1793996304547,
+                    "scope": {
+                      "catalog": "afa61b732a54524506a1608696e78b88",
+                      "entity": "a84bb5ab2352918afd99c59584376689",
+                      "owner": "22052773bd7b9169fbf5ec331a3555f2"
+                    },
+                    "security": {
+                      "currency": "USD",
+                      "id": "US:ZQ59A:USD:stock",
+                      "kind": "stock",
+                      "name": "手动流程验收（合成）",
+                      "symbol": "ZQ59A",
+                      "venue": "US"
+                    }
+                  },
+                  "position": null,
+                  "research": [
+                    {
+                      "fact": {
+                        "candidate_fingerprint": "936878fff45646f101aa9b10dfc29ec9fc0bf3cd1c4221909af00e95874fbec2",
+                        "confirmed_by": "22052773bd7b9169fbf5ec331a3555f2",
+                        "confirmed_ms": 1793994974820,
+                        "evidence_set_fingerprint": "4d8884ec90deacded63510e8e46c471c08bd2235b170f9e9d70890b5a78790f1",
+                        "frozen_candidate": {
+                          "assumptions": [
+                            "模拟器合成资料"
+                          ],
+                          "author": {
+                            "kind": "human",
+                            "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+                          },
+                          "base_publication": "6f6acb6dd6ee8393836f38220f9f4f06",
+                          "body": "后台与重开后应保留；第一版正式内容不可改变。",
+                          "branch": "main",
+                          "catalysts": [
+                            "重新核对"
+                          ],
+                          "created_ms": 1793994974099,
+                          "evidence": [
+                            {
+                              "anchor": {
+                                "evidence_id": "66e0329dbd5d4512b8744350f988dca9",
+                                "fingerprint": "ed24beabae536036c5d494295bc6ad243b635458779209289286f0171e97cc3e"
+                              },
+                              "stance": "support"
+                            }
+                          ],
+                          "id": "5fb59c950517421f87e678a19da6f077",
+                          "invalidation_conditions": [
+                            "原文变化"
+                          ],
+                          "monitoring_metrics": [
+                            "旧版指纹"
+                          ],
+                          "risks": [
+                            "不用于投资"
+                          ],
+                          "scope": {
+                            "catalog": "afa61b732a54524506a1608696e78b88",
+                            "entity": "a84bb5ab2352918afd99c59584376689",
+                            "owner": "22052773bd7b9169fbf5ec331a3555f2"
+                          },
+                          "thesis_id": "bf69a03df8304f2da5ecd46dbb356db6",
+                          "time_horizon": "一年",
+                          "title": "手动发布第二版（合成验收）",
+                          "value_drivers": [
+                            "正式版本保持"
+                          ]
+                        },
+                        "id": "fca1d4c6b3233c96f2184411099eb232",
+                        "reason": "复核新正式包手动流程，保留第一版",
+                        "review_fingerprint": "30457d8763fb522fae17e0a79c01844b9e208b7e19492541e6a202b2b5361e3b",
+                        "version": 2
+                      },
+                      "kind": "publication"
+                    }
+                  ],
+                  "trades": [],
+                  "valuations": [
+                    {
+                      "kind": "publication",
+                      "value": {
+                        "calculation": {
+                          "candidate_fingerprint": "c47ed60988be897f01c9da923a262a5ec91de286abcb4678e84c63f997c10815",
+                          "formula_version": "pe-forward-equity-v1",
+                          "source_fingerprint": "33a9031db8ef1bddefd8aa7021c79fe1dcdeaa364acf682da8479bfccb143254",
+                          "status": {
+                            "details": {
+                              "attractive_price": "6",
+                              "currency": "USD",
+                              "diluted_shares": null,
+                              "fair_range": [
+                                "10",
+                                "60"
+                              ],
+                              "ideal_range": [
+                                "8",
+                                "48"
+                              ],
+                              "model": "price_earnings",
+                              "net_cash": null,
+                              "scenarios": [
+                                "10",
+                                "30",
+                                "60"
+                              ],
+                              "sensitivity": [
+                                [
+                                  "10",
+                                  "15",
+                                  "20"
+                                ],
+                                [
+                                  "20",
+                                  "30",
+                                  "40"
+                                ],
+                                [
+                                  "30",
+                                  "45",
+                                  "60"
+                                ]
+                              ]
+                            },
+                            "status": "computed"
+                          }
+                        },
+                        "confirmed_by": "22052773bd7b9169fbf5ec331a3555f2",
+                        "confirmed_ms": 1793995777975,
+                        "frozen_candidate": {
+                          "applicability": "normalized_positive_non_financial",
+                          "applicability_reason": "独立合成公司流程验收，非真实企业估值",
+                          "as_of_ms": 1793995734000,
+                          "assumptions": [
+                            "合成每股收益仅用于关联流程验收"
+                          ],
+                          "attractive_margin": "0.4",
+                          "author": {
+                            "kind": "human",
+                            "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+                          },
+                          "base_publication": null,
+                          "basic_shares": null,
+                          "created_ms": 1793995748284,
+                          "currency": "USD",
+                          "dcf": null,
+                          "excess_cash": null,
+                          "financial_evidence": [
+                            {
+                              "evidence_id": "66e0329dbd5d4512b8744350f988dca9",
+                              "fingerprint": "ed24beabae536036c5d494295bc6ad243b635458779209289286f0171e97cc3e"
+                            }
+                          ],
+                          "forecast_end_ms": 1825531734000,
+                          "forecast_start_ms": 1793995734000,
+                          "id": "d2d4073c50a24be2bc15f264956da62f",
+                          "ideal_margin": "0.2",
+                          "incremental_dilution": null,
+                          "interest_bearing_debt": null,
+                          "model": "price_earnings",
+                          "monetary_unit": null,
+                          "per_share_scenarios": [
+                            {
+                              "multiple": "10",
+                              "value": "1"
+                            },
+                            {
+                              "multiple": "15",
+                              "value": "2"
+                            },
+                            {
+                              "multiple": "20",
+                              "value": "3"
+                            }
+                          ],
+                          "reason": "验证正式研究第二版到估值和日志的冻结引用",
+                          "risks": [
+                            "合成资料不得用于投资判断"
+                          ],
+                          "scenarios": [
+                            {
+                              "fcff": null,
+                              "multiple": null
+                            },
+                            {
+                              "fcff": null,
+                              "multiple": null
+                            },
+                            {
+                              "fcff": null,
+                              "multiple": null
+                            }
+                          ],
+                          "scope": {
+                            "catalog": "afa61b732a54524506a1608696e78b88",
+                            "entity": "a84bb5ab2352918afd99c59584376689",
+                            "owner": "22052773bd7b9169fbf5ec331a3555f2"
+                          },
+                          "share_unit": null,
+                          "thesis": {
+                            "fingerprint": "87a5c395d98b983d506b3ed67f73563c63b73a5bc65bc575caa1a070f4898075",
+                            "id": "fca1d4c6b3233c96f2184411099eb232"
+                          },
+                          "valid_until_ms": 1796587735000,
+                          "valuation_id": "9ab2f75b02cb4a07a979c544a1ddf1e3"
+                        },
+                        "id": "87c0f61f1a403b31dd8e7f13503591c5",
+                        "reason": "合成验收：冻结第二版研究和人工PE假设，验证关联",
+                        "research_count": 6,
+                        "review_fingerprint": "5cce49265912762d845c3995dcc9d4baf3996dade792b4659deaf6b07f061e90",
+                        "version": 1
+                      }
+                    }
+                  ]
+                },
+                "version": 2
+              }
+            ],
+            "known_ms": 1794000773697,
+            "period": null,
+            "scope": {
+              "catalog": "afa61b732a54524506a1608696e78b88",
+              "entity": "a84bb5ab2352918afd99c59584376689",
+              "owner": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "security": {
+              "currency": "USD",
+              "id": "US:ZQ59A:USD:stock",
+              "kind": "stock",
+              "name": "手动流程验收（合成）",
+              "symbol": "ZQ59A",
+              "venue": "US"
+            }
+          },
+          "version": 1
+        },
+        {
+          "author": "human",
+          "created_ms": 1794000813927,
+          "draft": {
+            "body": {
+              "actions": [
+                {
+                  "due_ms": 1794139200000,
+                  "id": "4d19d56aca4c40ac82cdb5da6d797bd7",
+                  "outcome": "",
+                  "state": "planned",
+                  "text": "核对本复盘的冻结来源与原第二版日志逐值一致，并验证修订保留原版。"
+                }
+              ],
+              "alternative_explanation": "页面能打开不代表已经保存；必须以预览取消和保存后的Native历史分别核对。",
+              "data_gaps": "本人交易、现金、真实收益和原期间投资判断未知。合成流程不能补齐上述资料。",
+              "discipline_and_risks": "保留原研究、估值、日志全部版本；不以缺少私人收益推断盈利或亏损。",
+              "observed_result": "新正式包已在原5600模拟器验证取消零保存；第一版复盘保存并精确引用原日志第二版，原日志与研究估值保持。此条仅记录合成流程验收，不代表真实收益。",
+              "original_judgment": "本次在2026年11月7日事后核对既有合成日志第二版；原判断为观察，核验研究、估值和机会的精确引用，不代表本人当期投资判断。",
+              "revision_reason": "事后合成验收第二版：追加实际取消与保存核对结果，保留第一版正文和来源。",
+              "title": "事后合成验收：原第二版决定的公共复盘"
+            },
+            "decision_ids": [
+              "614a74c354fdb02466cac044d9343ca1"
+            ],
+            "instrument": "a84bb5ab2352918afd99c59584376689",
+            "meeting": null,
+            "parent": "8d231a02426599a557d5d101fdcc1e5b"
+          },
+          "id": "a5549ab9ab3e410a2f815d71f4e33c17",
+          "owner": "22052773bd7b9169fbf5ec331a3555f2",
+          "preview_token": "66289374386236cc8ea81afc6a589c0a",
+          "root": "8d231a02426599a557d5d101fdcc1e5b",
+          "sources": {
+            "decisions": [
+              {
+                "author": "human",
+                "created_ms": 1793996304920,
+                "draft": {
+                  "account": "",
+                  "body": {
+                    "action": "watch",
+                    "alternatives": "保持观察，等待可核对资料",
+                    "assumptions": "仅独立合成样本，不用于实际投资",
+                    "confidence": 50,
+                    "currency": "USD",
+                    "invalidation": "任一冻结版本或指纹不匹配",
+                    "listing": "",
+                    "listing_revision": 0,
+                    "missing_values": "观察记录，无交易计划；价格与私人资金均未知",
+                    "opportunity_cost": "无真实交易或资金承诺",
+                    "planned_amount": null,
+                    "planned_price": null,
+                    "planned_quantity": null,
+                    "reason": "核验普通研究、估值和机会的精确引用",
+                    "revision_reason": "正式包60修订验收：保存后直接阅读新版本，第一版冻结保持",
+                    "risks": "不得把合成输入当成真实判断",
+                    "stage": "decision",
+                    "target_weight": null,
+                    "title": "合成流程：研究二版与估值一版关联日志",
+                    "validation_metric": "重开后关联版本与指纹逐值不变",
+                    "validation_ms": 1796587871523
+                  },
+                  "catalog": "afa61b732a54524506a1608696e78b88",
+                  "decision_ms": null,
+                  "instrument": "a84bb5ab2352918afd99c59584376689",
+                  "opportunity_id": "f21aca5fe2b94ed69b6ed8e2cf7eba73",
+                  "parent": "e57f88056f53fc8f96418fb92aa6caf1",
+                  "research_ids": [
+                    "fca1d4c6b3233c96f2184411099eb232"
+                  ],
+                  "snapshot_policy": {
+                    "fx_max_age": 86400000,
+                    "market_max_age": 86400000,
+                    "market_offset": 0
+                  },
+                  "valuation_ids": [
+                    "87c0f61f1a403b31dd8e7f13503591c5"
+                  ]
+                },
+                "id": "614a74c354fdb02466cac044d9343ca1",
+                "owner": "22052773bd7b9169fbf5ec331a3555f2",
+                "root": "e57f88056f53fc8f96418fb92aa6caf1",
+                "sources": {
+                  "financial": null,
+                  "fingerprint": "081c2d9ebad8ba6e5696917649432df1cba5f5bfd83a57e6f6012895387c8d08",
+                  "listing": null,
+                  "opportunity": {
+                    "blocks_execution_record": false,
+                    "calculation": {
+                      "candidate_fingerprint": "c47ed60988be897f01c9da923a262a5ec91de286abcb4678e84c63f997c10815",
+                      "formula_version": "pe-forward-equity-v1",
+                      "source_fingerprint": "33a9031db8ef1bddefd8aa7021c79fe1dcdeaa364acf682da8479bfccb143254",
+                      "status": {
+                        "details": {
+                          "attractive_price": "6",
+                          "currency": "USD",
+                          "diluted_shares": null,
+                          "fair_range": [
+                            "10",
+                            "60"
+                          ],
+                          "ideal_range": [
+                            "8",
+                            "48"
+                          ],
+                          "model": "price_earnings",
+                          "net_cash": null,
+                          "scenarios": [
+                            "10",
+                            "30",
+                            "60"
+                          ],
+                          "sensitivity": [
+                            [
+                              "10",
+                              "15",
+                              "20"
+                            ],
+                            [
+                              "20",
+                              "30",
+                              "40"
+                            ],
+                            [
+                              "30",
+                              "45",
+                              "60"
+                            ]
+                          ]
+                        },
+                        "status": "computed"
+                      }
+                    },
+                    "gates": [
+                      {
+                        "name": "price",
+                        "reason": "price <= published ideal upper bound; positive sourced price in same currency",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "freshness",
+                        "reason": "observation and valuation must both be within explicit validity windows",
+                        "state": "pass"
+                      },
+                      {
+                        "name": "thesis",
+                        "reason": "human assessment of frozen thesis invalidation conditions",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "evidence",
+                        "reason": "human quality assessment of declared evidence, not automatic truth verification",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "financials",
+                        "reason": "latest financial statements reviewed",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "cooldown",
+                        "reason": "user-declared cooling-off rule",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "cash",
+                        "reason": "investable cash minus fee-inclusive order budget >= reserve",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "liquidity",
+                        "reason": "order budget <= declared executable liquidity capacity",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "position",
+                        "reason": "current and post-order position <= portfolio value * position limit",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "concentration",
+                        "reason": "current and post-order group exposure <= portfolio value * concentration limit",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "version_review",
+                        "reason": "new evidence, thesis publication, valuation version, or observation requires renewed review",
+                        "state": "pass"
+                      }
+                    ],
+                    "input_fingerprint": "3de18c89398acd917cd3cb68d0bd29252ed1d45b777012297f285cd98987d06b",
+                    "observation": {
+                      "assessment_reason": "合成关联验收：引用正式研究第二版与估值第一版，价格及私人资金条件未知",
+                      "concentration_limit": null,
+                      "concentration_value": null,
+                      "cooldown_elapsed": null,
+                      "currency": "USD",
+                      "evidence_quality": "unknown",
+                      "id": "f21aca5fe2b94ed69b6ed8e2cf7eba73",
+                      "investable_cash": null,
+                      "latest_financials_processed": null,
+                      "liquidity_capacity": null,
+                      "minimum_cash_reserve": null,
+                      "observed_ms": 1793995811000,
+                      "order_budget": null,
+                      "portfolio_value": null,
+                      "position_limit": null,
+                      "position_value": null,
+                      "price": null,
+                      "price_evidence": null,
+                      "recorded_by": "22052773bd7b9169fbf5ec331a3555f2",
+                      "recorded_ms": 1793995813049,
+                      "scope": {
+                        "catalog": "afa61b732a54524506a1608696e78b88",
+                        "entity": "a84bb5ab2352918afd99c59584376689",
+                        "owner": "22052773bd7b9169fbf5ec331a3555f2"
+                      },
+                      "thesis_health": "unknown",
+                      "valid_until_ms": 1794082212000,
+                      "valuation": {
+                        "fingerprint": "c4896291c432b42428f44f58853663349d6fa1dc4aa69a0d0738964470a7488b",
+                        "id": "87c0f61f1a403b31dd8e7f13503591c5"
+                      }
+                    },
+                    "request": {
+                      "as_of_ms": 1793996304547,
+                      "observation_id": "f21aca5fe2b94ed69b6ed8e2cf7eba73",
+                      "scope": {
+                        "catalog": "afa61b732a54524506a1608696e78b88",
+                        "entity": "a84bb5ab2352918afd99c59584376689",
+                        "owner": "22052773bd7b9169fbf5ec331a3555f2"
+                      }
+                    },
+                    "status": "unknown",
+                    "thesis": {
+                      "fingerprint": "87a5c395d98b983d506b3ed67f73563c63b73a5bc65bc575caa1a070f4898075",
+                      "id": "fca1d4c6b3233c96f2184411099eb232"
+                    },
+                    "valuation": {
+                      "fingerprint": "c4896291c432b42428f44f58853663349d6fa1dc4aa69a0d0738964470a7488b",
+                      "id": "87c0f61f1a403b31dd8e7f13503591c5"
+                    },
+                    "version": "fcff-forward-multiple-v1"
+                  },
+                  "ordinary": {
+                    "known_ms": 1793996304547,
+                    "scope": {
+                      "catalog": "afa61b732a54524506a1608696e78b88",
+                      "entity": "a84bb5ab2352918afd99c59584376689",
+                      "owner": "22052773bd7b9169fbf5ec331a3555f2"
+                    },
+                    "security": {
+                      "currency": "USD",
+                      "id": "US:ZQ59A:USD:stock",
+                      "kind": "stock",
+                      "name": "手动流程验收（合成）",
+                      "symbol": "ZQ59A",
+                      "venue": "US"
+                    }
+                  },
+                  "position": null,
+                  "research": [
+                    {
+                      "fact": {
+                        "candidate_fingerprint": "936878fff45646f101aa9b10dfc29ec9fc0bf3cd1c4221909af00e95874fbec2",
+                        "confirmed_by": "22052773bd7b9169fbf5ec331a3555f2",
+                        "confirmed_ms": 1793994974820,
+                        "evidence_set_fingerprint": "4d8884ec90deacded63510e8e46c471c08bd2235b170f9e9d70890b5a78790f1",
+                        "frozen_candidate": {
+                          "assumptions": [
+                            "模拟器合成资料"
+                          ],
+                          "author": {
+                            "kind": "human",
+                            "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+                          },
+                          "base_publication": "6f6acb6dd6ee8393836f38220f9f4f06",
+                          "body": "后台与重开后应保留；第一版正式内容不可改变。",
+                          "branch": "main",
+                          "catalysts": [
+                            "重新核对"
+                          ],
+                          "created_ms": 1793994974099,
+                          "evidence": [
+                            {
+                              "anchor": {
+                                "evidence_id": "66e0329dbd5d4512b8744350f988dca9",
+                                "fingerprint": "ed24beabae536036c5d494295bc6ad243b635458779209289286f0171e97cc3e"
+                              },
+                              "stance": "support"
+                            }
+                          ],
+                          "id": "5fb59c950517421f87e678a19da6f077",
+                          "invalidation_conditions": [
+                            "原文变化"
+                          ],
+                          "monitoring_metrics": [
+                            "旧版指纹"
+                          ],
+                          "risks": [
+                            "不用于投资"
+                          ],
+                          "scope": {
+                            "catalog": "afa61b732a54524506a1608696e78b88",
+                            "entity": "a84bb5ab2352918afd99c59584376689",
+                            "owner": "22052773bd7b9169fbf5ec331a3555f2"
+                          },
+                          "thesis_id": "bf69a03df8304f2da5ecd46dbb356db6",
+                          "time_horizon": "一年",
+                          "title": "手动发布第二版（合成验收）",
+                          "value_drivers": [
+                            "正式版本保持"
+                          ]
+                        },
+                        "id": "fca1d4c6b3233c96f2184411099eb232",
+                        "reason": "复核新正式包手动流程，保留第一版",
+                        "review_fingerprint": "30457d8763fb522fae17e0a79c01844b9e208b7e19492541e6a202b2b5361e3b",
+                        "version": 2
+                      },
+                      "kind": "publication"
+                    }
+                  ],
+                  "trades": [],
+                  "valuations": [
+                    {
+                      "kind": "publication",
+                      "value": {
+                        "calculation": {
+                          "candidate_fingerprint": "c47ed60988be897f01c9da923a262a5ec91de286abcb4678e84c63f997c10815",
+                          "formula_version": "pe-forward-equity-v1",
+                          "source_fingerprint": "33a9031db8ef1bddefd8aa7021c79fe1dcdeaa364acf682da8479bfccb143254",
+                          "status": {
+                            "details": {
+                              "attractive_price": "6",
+                              "currency": "USD",
+                              "diluted_shares": null,
+                              "fair_range": [
+                                "10",
+                                "60"
+                              ],
+                              "ideal_range": [
+                                "8",
+                                "48"
+                              ],
+                              "model": "price_earnings",
+                              "net_cash": null,
+                              "scenarios": [
+                                "10",
+                                "30",
+                                "60"
+                              ],
+                              "sensitivity": [
+                                [
+                                  "10",
+                                  "15",
+                                  "20"
+                                ],
+                                [
+                                  "20",
+                                  "30",
+                                  "40"
+                                ],
+                                [
+                                  "30",
+                                  "45",
+                                  "60"
+                                ]
+                              ]
+                            },
+                            "status": "computed"
+                          }
+                        },
+                        "confirmed_by": "22052773bd7b9169fbf5ec331a3555f2",
+                        "confirmed_ms": 1793995777975,
+                        "frozen_candidate": {
+                          "applicability": "normalized_positive_non_financial",
+                          "applicability_reason": "独立合成公司流程验收，非真实企业估值",
+                          "as_of_ms": 1793995734000,
+                          "assumptions": [
+                            "合成每股收益仅用于关联流程验收"
+                          ],
+                          "attractive_margin": "0.4",
+                          "author": {
+                            "kind": "human",
+                            "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+                          },
+                          "base_publication": null,
+                          "basic_shares": null,
+                          "created_ms": 1793995748284,
+                          "currency": "USD",
+                          "dcf": null,
+                          "excess_cash": null,
+                          "financial_evidence": [
+                            {
+                              "evidence_id": "66e0329dbd5d4512b8744350f988dca9",
+                              "fingerprint": "ed24beabae536036c5d494295bc6ad243b635458779209289286f0171e97cc3e"
+                            }
+                          ],
+                          "forecast_end_ms": 1825531734000,
+                          "forecast_start_ms": 1793995734000,
+                          "id": "d2d4073c50a24be2bc15f264956da62f",
+                          "ideal_margin": "0.2",
+                          "incremental_dilution": null,
+                          "interest_bearing_debt": null,
+                          "model": "price_earnings",
+                          "monetary_unit": null,
+                          "per_share_scenarios": [
+                            {
+                              "multiple": "10",
+                              "value": "1"
+                            },
+                            {
+                              "multiple": "15",
+                              "value": "2"
+                            },
+                            {
+                              "multiple": "20",
+                              "value": "3"
+                            }
+                          ],
+                          "reason": "验证正式研究第二版到估值和日志的冻结引用",
+                          "risks": [
+                            "合成资料不得用于投资判断"
+                          ],
+                          "scenarios": [
+                            {
+                              "fcff": null,
+                              "multiple": null
+                            },
+                            {
+                              "fcff": null,
+                              "multiple": null
+                            },
+                            {
+                              "fcff": null,
+                              "multiple": null
+                            }
+                          ],
+                          "scope": {
+                            "catalog": "afa61b732a54524506a1608696e78b88",
+                            "entity": "a84bb5ab2352918afd99c59584376689",
+                            "owner": "22052773bd7b9169fbf5ec331a3555f2"
+                          },
+                          "share_unit": null,
+                          "thesis": {
+                            "fingerprint": "87a5c395d98b983d506b3ed67f73563c63b73a5bc65bc575caa1a070f4898075",
+                            "id": "fca1d4c6b3233c96f2184411099eb232"
+                          },
+                          "valid_until_ms": 1796587735000,
+                          "valuation_id": "9ab2f75b02cb4a07a979c544a1ddf1e3"
+                        },
+                        "id": "87c0f61f1a403b31dd8e7f13503591c5",
+                        "reason": "合成验收：冻结第二版研究和人工PE假设，验证关联",
+                        "research_count": 6,
+                        "review_fingerprint": "5cce49265912762d845c3995dcc9d4baf3996dade792b4659deaf6b07f061e90",
+                        "version": 1
+                      }
+                    }
+                  ]
+                },
+                "version": 2
+              }
+            ],
+            "known_ms": 1794000813323,
+            "period": null,
+            "scope": {
+              "catalog": "afa61b732a54524506a1608696e78b88",
+              "entity": "a84bb5ab2352918afd99c59584376689",
+              "owner": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "security": {
+              "currency": "USD",
+              "id": "US:ZQ59A:USD:stock",
+              "kind": "stock",
+              "name": "手动流程验收（合成）",
+              "symbol": "ZQ59A",
+              "venue": "US"
+            }
+          },
+          "version": 2
+        },
+        {
+          "author": "human",
+          "created_ms": 1794000870395,
+          "draft": {
+            "body": {
+              "actions": [
+                {
+                  "due_ms": 1794139200000,
+                  "id": "800a5e0b8d5d430ca50548795cb57061",
+                  "outcome": "",
+                  "state": "planned",
+                  "text": "保留已结束月份边界与原日志第二版的精确来源，重开后核对。"
+                }
+              ],
+              "alternative_explanation": "月度期间是归档标签，并不证明引用的决定发生于该月；知识截止以本次冻结时间为准。",
+              "data_gaps": "缺少本人10月成交、现金和收益，本条不构成当期投资月报。",
+              "discipline_and_risks": "固定UTC+08:00归档；原决定、研究、估值引用原版本，不移用当前金融结果。",
+              "observed_result": "已验证原第二版日志到公共复盘的取消、保存、修订与版本保真；本月归档仅核期间和公共来源，不填造收益。",
+              "original_judgment": "此记录于2026年11月7日事后编写，仅验收已结束的2026年10月归档；所引原日志第二版实际记录于11月，不能冒称10月当期判断。",
+              "revision_reason": "64事后合成月度归档验收，实际补记时间为2026年11月7日。",
+              "title": "事后合成归档：2026年10月（11月补记）"
+            },
+            "decision_ids": [
+              "614a74c354fdb02466cac044d9343ca1"
+            ],
+            "instrument": "a84bb5ab2352918afd99c59584376689",
+            "meeting": {
+              "calendar": {
+                "frequency": "monthly",
+                "offset_minutes": 480,
+                "start_month": "2026-10"
+              },
+              "index": 0
+            },
+            "parent": null
+          },
+          "id": "48be756c99c1b513fa129a3837bb98df",
+          "owner": "22052773bd7b9169fbf5ec331a3555f2",
+          "preview_token": "3efd6e1a1c621b94e4c77d5ed078344f",
+          "root": "48be756c99c1b513fa129a3837bb98df",
+          "sources": {
+            "decisions": [
+              {
+                "author": "human",
+                "created_ms": 1793996304920,
+                "draft": {
+                  "account": "",
+                  "body": {
+                    "action": "watch",
+                    "alternatives": "保持观察，等待可核对资料",
+                    "assumptions": "仅独立合成样本，不用于实际投资",
+                    "confidence": 50,
+                    "currency": "USD",
+                    "invalidation": "任一冻结版本或指纹不匹配",
+                    "listing": "",
+                    "listing_revision": 0,
+                    "missing_values": "观察记录，无交易计划；价格与私人资金均未知",
+                    "opportunity_cost": "无真实交易或资金承诺",
+                    "planned_amount": null,
+                    "planned_price": null,
+                    "planned_quantity": null,
+                    "reason": "核验普通研究、估值和机会的精确引用",
+                    "revision_reason": "正式包60修订验收：保存后直接阅读新版本，第一版冻结保持",
+                    "risks": "不得把合成输入当成真实判断",
+                    "stage": "decision",
+                    "target_weight": null,
+                    "title": "合成流程：研究二版与估值一版关联日志",
+                    "validation_metric": "重开后关联版本与指纹逐值不变",
+                    "validation_ms": 1796587871523
+                  },
+                  "catalog": "afa61b732a54524506a1608696e78b88",
+                  "decision_ms": null,
+                  "instrument": "a84bb5ab2352918afd99c59584376689",
+                  "opportunity_id": "f21aca5fe2b94ed69b6ed8e2cf7eba73",
+                  "parent": "e57f88056f53fc8f96418fb92aa6caf1",
+                  "research_ids": [
+                    "fca1d4c6b3233c96f2184411099eb232"
+                  ],
+                  "snapshot_policy": {
+                    "fx_max_age": 86400000,
+                    "market_max_age": 86400000,
+                    "market_offset": 0
+                  },
+                  "valuation_ids": [
+                    "87c0f61f1a403b31dd8e7f13503591c5"
+                  ]
+                },
+                "id": "614a74c354fdb02466cac044d9343ca1",
+                "owner": "22052773bd7b9169fbf5ec331a3555f2",
+                "root": "e57f88056f53fc8f96418fb92aa6caf1",
+                "sources": {
+                  "financial": null,
+                  "fingerprint": "081c2d9ebad8ba6e5696917649432df1cba5f5bfd83a57e6f6012895387c8d08",
+                  "listing": null,
+                  "opportunity": {
+                    "blocks_execution_record": false,
+                    "calculation": {
+                      "candidate_fingerprint": "c47ed60988be897f01c9da923a262a5ec91de286abcb4678e84c63f997c10815",
+                      "formula_version": "pe-forward-equity-v1",
+                      "source_fingerprint": "33a9031db8ef1bddefd8aa7021c79fe1dcdeaa364acf682da8479bfccb143254",
+                      "status": {
+                        "details": {
+                          "attractive_price": "6",
+                          "currency": "USD",
+                          "diluted_shares": null,
+                          "fair_range": [
+                            "10",
+                            "60"
+                          ],
+                          "ideal_range": [
+                            "8",
+                            "48"
+                          ],
+                          "model": "price_earnings",
+                          "net_cash": null,
+                          "scenarios": [
+                            "10",
+                            "30",
+                            "60"
+                          ],
+                          "sensitivity": [
+                            [
+                              "10",
+                              "15",
+                              "20"
+                            ],
+                            [
+                              "20",
+                              "30",
+                              "40"
+                            ],
+                            [
+                              "30",
+                              "45",
+                              "60"
+                            ]
+                          ]
+                        },
+                        "status": "computed"
+                      }
+                    },
+                    "gates": [
+                      {
+                        "name": "price",
+                        "reason": "price <= published ideal upper bound; positive sourced price in same currency",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "freshness",
+                        "reason": "observation and valuation must both be within explicit validity windows",
+                        "state": "pass"
+                      },
+                      {
+                        "name": "thesis",
+                        "reason": "human assessment of frozen thesis invalidation conditions",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "evidence",
+                        "reason": "human quality assessment of declared evidence, not automatic truth verification",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "financials",
+                        "reason": "latest financial statements reviewed",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "cooldown",
+                        "reason": "user-declared cooling-off rule",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "cash",
+                        "reason": "investable cash minus fee-inclusive order budget >= reserve",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "liquidity",
+                        "reason": "order budget <= declared executable liquidity capacity",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "position",
+                        "reason": "current and post-order position <= portfolio value * position limit",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "concentration",
+                        "reason": "current and post-order group exposure <= portfolio value * concentration limit",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "version_review",
+                        "reason": "new evidence, thesis publication, valuation version, or observation requires renewed review",
+                        "state": "pass"
+                      }
+                    ],
+                    "input_fingerprint": "3de18c89398acd917cd3cb68d0bd29252ed1d45b777012297f285cd98987d06b",
+                    "observation": {
+                      "assessment_reason": "合成关联验收：引用正式研究第二版与估值第一版，价格及私人资金条件未知",
+                      "concentration_limit": null,
+                      "concentration_value": null,
+                      "cooldown_elapsed": null,
+                      "currency": "USD",
+                      "evidence_quality": "unknown",
+                      "id": "f21aca5fe2b94ed69b6ed8e2cf7eba73",
+                      "investable_cash": null,
+                      "latest_financials_processed": null,
+                      "liquidity_capacity": null,
+                      "minimum_cash_reserve": null,
+                      "observed_ms": 1793995811000,
+                      "order_budget": null,
+                      "portfolio_value": null,
+                      "position_limit": null,
+                      "position_value": null,
+                      "price": null,
+                      "price_evidence": null,
+                      "recorded_by": "22052773bd7b9169fbf5ec331a3555f2",
+                      "recorded_ms": 1793995813049,
+                      "scope": {
+                        "catalog": "afa61b732a54524506a1608696e78b88",
+                        "entity": "a84bb5ab2352918afd99c59584376689",
+                        "owner": "22052773bd7b9169fbf5ec331a3555f2"
+                      },
+                      "thesis_health": "unknown",
+                      "valid_until_ms": 1794082212000,
+                      "valuation": {
+                        "fingerprint": "c4896291c432b42428f44f58853663349d6fa1dc4aa69a0d0738964470a7488b",
+                        "id": "87c0f61f1a403b31dd8e7f13503591c5"
+                      }
+                    },
+                    "request": {
+                      "as_of_ms": 1793996304547,
+                      "observation_id": "f21aca5fe2b94ed69b6ed8e2cf7eba73",
+                      "scope": {
+                        "catalog": "afa61b732a54524506a1608696e78b88",
+                        "entity": "a84bb5ab2352918afd99c59584376689",
+                        "owner": "22052773bd7b9169fbf5ec331a3555f2"
+                      }
+                    },
+                    "status": "unknown",
+                    "thesis": {
+                      "fingerprint": "87a5c395d98b983d506b3ed67f73563c63b73a5bc65bc575caa1a070f4898075",
+                      "id": "fca1d4c6b3233c96f2184411099eb232"
+                    },
+                    "valuation": {
+                      "fingerprint": "c4896291c432b42428f44f58853663349d6fa1dc4aa69a0d0738964470a7488b",
+                      "id": "87c0f61f1a403b31dd8e7f13503591c5"
+                    },
+                    "version": "fcff-forward-multiple-v1"
+                  },
+                  "ordinary": {
+                    "known_ms": 1793996304547,
+                    "scope": {
+                      "catalog": "afa61b732a54524506a1608696e78b88",
+                      "entity": "a84bb5ab2352918afd99c59584376689",
+                      "owner": "22052773bd7b9169fbf5ec331a3555f2"
+                    },
+                    "security": {
+                      "currency": "USD",
+                      "id": "US:ZQ59A:USD:stock",
+                      "kind": "stock",
+                      "name": "手动流程验收（合成）",
+                      "symbol": "ZQ59A",
+                      "venue": "US"
+                    }
+                  },
+                  "position": null,
+                  "research": [
+                    {
+                      "fact": {
+                        "candidate_fingerprint": "936878fff45646f101aa9b10dfc29ec9fc0bf3cd1c4221909af00e95874fbec2",
+                        "confirmed_by": "22052773bd7b9169fbf5ec331a3555f2",
+                        "confirmed_ms": 1793994974820,
+                        "evidence_set_fingerprint": "4d8884ec90deacded63510e8e46c471c08bd2235b170f9e9d70890b5a78790f1",
+                        "frozen_candidate": {
+                          "assumptions": [
+                            "模拟器合成资料"
+                          ],
+                          "author": {
+                            "kind": "human",
+                            "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+                          },
+                          "base_publication": "6f6acb6dd6ee8393836f38220f9f4f06",
+                          "body": "后台与重开后应保留；第一版正式内容不可改变。",
+                          "branch": "main",
+                          "catalysts": [
+                            "重新核对"
+                          ],
+                          "created_ms": 1793994974099,
+                          "evidence": [
+                            {
+                              "anchor": {
+                                "evidence_id": "66e0329dbd5d4512b8744350f988dca9",
+                                "fingerprint": "ed24beabae536036c5d494295bc6ad243b635458779209289286f0171e97cc3e"
+                              },
+                              "stance": "support"
+                            }
+                          ],
+                          "id": "5fb59c950517421f87e678a19da6f077",
+                          "invalidation_conditions": [
+                            "原文变化"
+                          ],
+                          "monitoring_metrics": [
+                            "旧版指纹"
+                          ],
+                          "risks": [
+                            "不用于投资"
+                          ],
+                          "scope": {
+                            "catalog": "afa61b732a54524506a1608696e78b88",
+                            "entity": "a84bb5ab2352918afd99c59584376689",
+                            "owner": "22052773bd7b9169fbf5ec331a3555f2"
+                          },
+                          "thesis_id": "bf69a03df8304f2da5ecd46dbb356db6",
+                          "time_horizon": "一年",
+                          "title": "手动发布第二版（合成验收）",
+                          "value_drivers": [
+                            "正式版本保持"
+                          ]
+                        },
+                        "id": "fca1d4c6b3233c96f2184411099eb232",
+                        "reason": "复核新正式包手动流程，保留第一版",
+                        "review_fingerprint": "30457d8763fb522fae17e0a79c01844b9e208b7e19492541e6a202b2b5361e3b",
+                        "version": 2
+                      },
+                      "kind": "publication"
+                    }
+                  ],
+                  "trades": [],
+                  "valuations": [
+                    {
+                      "kind": "publication",
+                      "value": {
+                        "calculation": {
+                          "candidate_fingerprint": "c47ed60988be897f01c9da923a262a5ec91de286abcb4678e84c63f997c10815",
+                          "formula_version": "pe-forward-equity-v1",
+                          "source_fingerprint": "33a9031db8ef1bddefd8aa7021c79fe1dcdeaa364acf682da8479bfccb143254",
+                          "status": {
+                            "details": {
+                              "attractive_price": "6",
+                              "currency": "USD",
+                              "diluted_shares": null,
+                              "fair_range": [
+                                "10",
+                                "60"
+                              ],
+                              "ideal_range": [
+                                "8",
+                                "48"
+                              ],
+                              "model": "price_earnings",
+                              "net_cash": null,
+                              "scenarios": [
+                                "10",
+                                "30",
+                                "60"
+                              ],
+                              "sensitivity": [
+                                [
+                                  "10",
+                                  "15",
+                                  "20"
+                                ],
+                                [
+                                  "20",
+                                  "30",
+                                  "40"
+                                ],
+                                [
+                                  "30",
+                                  "45",
+                                  "60"
+                                ]
+                              ]
+                            },
+                            "status": "computed"
+                          }
+                        },
+                        "confirmed_by": "22052773bd7b9169fbf5ec331a3555f2",
+                        "confirmed_ms": 1793995777975,
+                        "frozen_candidate": {
+                          "applicability": "normalized_positive_non_financial",
+                          "applicability_reason": "独立合成公司流程验收，非真实企业估值",
+                          "as_of_ms": 1793995734000,
+                          "assumptions": [
+                            "合成每股收益仅用于关联流程验收"
+                          ],
+                          "attractive_margin": "0.4",
+                          "author": {
+                            "kind": "human",
+                            "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+                          },
+                          "base_publication": null,
+                          "basic_shares": null,
+                          "created_ms": 1793995748284,
+                          "currency": "USD",
+                          "dcf": null,
+                          "excess_cash": null,
+                          "financial_evidence": [
+                            {
+                              "evidence_id": "66e0329dbd5d4512b8744350f988dca9",
+                              "fingerprint": "ed24beabae536036c5d494295bc6ad243b635458779209289286f0171e97cc3e"
+                            }
+                          ],
+                          "forecast_end_ms": 1825531734000,
+                          "forecast_start_ms": 1793995734000,
+                          "id": "d2d4073c50a24be2bc15f264956da62f",
+                          "ideal_margin": "0.2",
+                          "incremental_dilution": null,
+                          "interest_bearing_debt": null,
+                          "model": "price_earnings",
+                          "monetary_unit": null,
+                          "per_share_scenarios": [
+                            {
+                              "multiple": "10",
+                              "value": "1"
+                            },
+                            {
+                              "multiple": "15",
+                              "value": "2"
+                            },
+                            {
+                              "multiple": "20",
+                              "value": "3"
+                            }
+                          ],
+                          "reason": "验证正式研究第二版到估值和日志的冻结引用",
+                          "risks": [
+                            "合成资料不得用于投资判断"
+                          ],
+                          "scenarios": [
+                            {
+                              "fcff": null,
+                              "multiple": null
+                            },
+                            {
+                              "fcff": null,
+                              "multiple": null
+                            },
+                            {
+                              "fcff": null,
+                              "multiple": null
+                            }
+                          ],
+                          "scope": {
+                            "catalog": "afa61b732a54524506a1608696e78b88",
+                            "entity": "a84bb5ab2352918afd99c59584376689",
+                            "owner": "22052773bd7b9169fbf5ec331a3555f2"
+                          },
+                          "share_unit": null,
+                          "thesis": {
+                            "fingerprint": "87a5c395d98b983d506b3ed67f73563c63b73a5bc65bc575caa1a070f4898075",
+                            "id": "fca1d4c6b3233c96f2184411099eb232"
+                          },
+                          "valid_until_ms": 1796587735000,
+                          "valuation_id": "9ab2f75b02cb4a07a979c544a1ddf1e3"
+                        },
+                        "id": "87c0f61f1a403b31dd8e7f13503591c5",
+                        "reason": "合成验收：冻结第二版研究和人工PE假设，验证关联",
+                        "research_count": 6,
+                        "review_fingerprint": "5cce49265912762d845c3995dcc9d4baf3996dade792b4659deaf6b07f061e90",
+                        "version": 1
+                      }
+                    }
+                  ]
+                },
+                "version": 2
+              }
+            ],
+            "known_ms": 1794000869517,
+            "period": {
+              "calendar_start_ms": 1790784000000,
+              "due_ms": 1793462400000,
+              "from_ms": 1790783999999,
+              "index": 0,
+              "label": "2026-10",
+              "to_ms": 1793462399999
+            },
+            "scope": {
+              "catalog": "afa61b732a54524506a1608696e78b88",
+              "entity": "a84bb5ab2352918afd99c59584376689",
+              "owner": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "security": {
+              "currency": "USD",
+              "id": "US:ZQ59A:USD:stock",
+              "kind": "stock",
+              "name": "手动流程验收（合成）",
+              "symbol": "ZQ59A",
+              "venue": "US"
+            }
+          },
+          "version": 1
+        },
+        {
+          "author": "human",
+          "created_ms": 1794000909323,
+          "draft": {
+            "body": {
+              "actions": [
+                {
+                  "due_ms": 1794139200000,
+                  "id": "2175962449cf421e8da6321e93ddadba",
+                  "outcome": "",
+                  "state": "planned",
+                  "text": "保留已结束季度边界与原日志第二版的精确来源，重开后核对。"
+                }
+              ],
+              "alternative_explanation": "季度期间是归档标签，并不证明引用的决定发生于该月；知识截止以本次冻结时间为准。",
+              "data_gaps": "缺少本人第3季度成交、现金和收益，本条不构成当期投资月报。",
+              "discipline_and_risks": "固定UTC+08:00归档；原决定、研究、估值引用原版本，不移用当前金融结果。",
+              "observed_result": "已验证原第二版日志到公共复盘的取消、保存、修订与版本保真；本季度归档仅核期间和公共来源，不填造收益。",
+              "original_judgment": "此记录于2026年11月7日事后编写，仅验收已结束的2026年第3季度归档；所引原日志第二版实际记录于11月，不能冒称第3季度当期判断。",
+              "revision_reason": "64事后合成季度归档验收，实际补记时间为2026年11月7日。",
+              "title": "事后合成归档：2026年第3季度（11月补记）"
+            },
+            "decision_ids": [
+              "614a74c354fdb02466cac044d9343ca1"
+            ],
+            "instrument": "a84bb5ab2352918afd99c59584376689",
+            "meeting": {
+              "calendar": {
+                "frequency": "quarterly",
+                "offset_minutes": 480,
+                "start_month": "2026-07"
+              },
+              "index": 0
+            },
+            "parent": null
+          },
+          "id": "0dc1c0668d859c9ba917bbd764e8bc49",
+          "owner": "22052773bd7b9169fbf5ec331a3555f2",
+          "preview_token": "0dd176f840f938b212f84bb98383d188",
+          "root": "0dc1c0668d859c9ba917bbd764e8bc49",
+          "sources": {
+            "decisions": [
+              {
+                "author": "human",
+                "created_ms": 1793996304920,
+                "draft": {
+                  "account": "",
+                  "body": {
+                    "action": "watch",
+                    "alternatives": "保持观察，等待可核对资料",
+                    "assumptions": "仅独立合成样本，不用于实际投资",
+                    "confidence": 50,
+                    "currency": "USD",
+                    "invalidation": "任一冻结版本或指纹不匹配",
+                    "listing": "",
+                    "listing_revision": 0,
+                    "missing_values": "观察记录，无交易计划；价格与私人资金均未知",
+                    "opportunity_cost": "无真实交易或资金承诺",
+                    "planned_amount": null,
+                    "planned_price": null,
+                    "planned_quantity": null,
+                    "reason": "核验普通研究、估值和机会的精确引用",
+                    "revision_reason": "正式包60修订验收：保存后直接阅读新版本，第一版冻结保持",
+                    "risks": "不得把合成输入当成真实判断",
+                    "stage": "decision",
+                    "target_weight": null,
+                    "title": "合成流程：研究二版与估值一版关联日志",
+                    "validation_metric": "重开后关联版本与指纹逐值不变",
+                    "validation_ms": 1796587871523
+                  },
+                  "catalog": "afa61b732a54524506a1608696e78b88",
+                  "decision_ms": null,
+                  "instrument": "a84bb5ab2352918afd99c59584376689",
+                  "opportunity_id": "f21aca5fe2b94ed69b6ed8e2cf7eba73",
+                  "parent": "e57f88056f53fc8f96418fb92aa6caf1",
+                  "research_ids": [
+                    "fca1d4c6b3233c96f2184411099eb232"
+                  ],
+                  "snapshot_policy": {
+                    "fx_max_age": 86400000,
+                    "market_max_age": 86400000,
+                    "market_offset": 0
+                  },
+                  "valuation_ids": [
+                    "87c0f61f1a403b31dd8e7f13503591c5"
+                  ]
+                },
+                "id": "614a74c354fdb02466cac044d9343ca1",
+                "owner": "22052773bd7b9169fbf5ec331a3555f2",
+                "root": "e57f88056f53fc8f96418fb92aa6caf1",
+                "sources": {
+                  "financial": null,
+                  "fingerprint": "081c2d9ebad8ba6e5696917649432df1cba5f5bfd83a57e6f6012895387c8d08",
+                  "listing": null,
+                  "opportunity": {
+                    "blocks_execution_record": false,
+                    "calculation": {
+                      "candidate_fingerprint": "c47ed60988be897f01c9da923a262a5ec91de286abcb4678e84c63f997c10815",
+                      "formula_version": "pe-forward-equity-v1",
+                      "source_fingerprint": "33a9031db8ef1bddefd8aa7021c79fe1dcdeaa364acf682da8479bfccb143254",
+                      "status": {
+                        "details": {
+                          "attractive_price": "6",
+                          "currency": "USD",
+                          "diluted_shares": null,
+                          "fair_range": [
+                            "10",
+                            "60"
+                          ],
+                          "ideal_range": [
+                            "8",
+                            "48"
+                          ],
+                          "model": "price_earnings",
+                          "net_cash": null,
+                          "scenarios": [
+                            "10",
+                            "30",
+                            "60"
+                          ],
+                          "sensitivity": [
+                            [
+                              "10",
+                              "15",
+                              "20"
+                            ],
+                            [
+                              "20",
+                              "30",
+                              "40"
+                            ],
+                            [
+                              "30",
+                              "45",
+                              "60"
+                            ]
+                          ]
+                        },
+                        "status": "computed"
+                      }
+                    },
+                    "gates": [
+                      {
+                        "name": "price",
+                        "reason": "price <= published ideal upper bound; positive sourced price in same currency",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "freshness",
+                        "reason": "observation and valuation must both be within explicit validity windows",
+                        "state": "pass"
+                      },
+                      {
+                        "name": "thesis",
+                        "reason": "human assessment of frozen thesis invalidation conditions",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "evidence",
+                        "reason": "human quality assessment of declared evidence, not automatic truth verification",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "financials",
+                        "reason": "latest financial statements reviewed",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "cooldown",
+                        "reason": "user-declared cooling-off rule",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "cash",
+                        "reason": "investable cash minus fee-inclusive order budget >= reserve",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "liquidity",
+                        "reason": "order budget <= declared executable liquidity capacity",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "position",
+                        "reason": "current and post-order position <= portfolio value * position limit",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "concentration",
+                        "reason": "current and post-order group exposure <= portfolio value * concentration limit",
+                        "state": "unknown"
+                      },
+                      {
+                        "name": "version_review",
+                        "reason": "new evidence, thesis publication, valuation version, or observation requires renewed review",
+                        "state": "pass"
+                      }
+                    ],
+                    "input_fingerprint": "3de18c89398acd917cd3cb68d0bd29252ed1d45b777012297f285cd98987d06b",
+                    "observation": {
+                      "assessment_reason": "合成关联验收：引用正式研究第二版与估值第一版，价格及私人资金条件未知",
+                      "concentration_limit": null,
+                      "concentration_value": null,
+                      "cooldown_elapsed": null,
+                      "currency": "USD",
+                      "evidence_quality": "unknown",
+                      "id": "f21aca5fe2b94ed69b6ed8e2cf7eba73",
+                      "investable_cash": null,
+                      "latest_financials_processed": null,
+                      "liquidity_capacity": null,
+                      "minimum_cash_reserve": null,
+                      "observed_ms": 1793995811000,
+                      "order_budget": null,
+                      "portfolio_value": null,
+                      "position_limit": null,
+                      "position_value": null,
+                      "price": null,
+                      "price_evidence": null,
+                      "recorded_by": "22052773bd7b9169fbf5ec331a3555f2",
+                      "recorded_ms": 1793995813049,
+                      "scope": {
+                        "catalog": "afa61b732a54524506a1608696e78b88",
+                        "entity": "a84bb5ab2352918afd99c59584376689",
+                        "owner": "22052773bd7b9169fbf5ec331a3555f2"
+                      },
+                      "thesis_health": "unknown",
+                      "valid_until_ms": 1794082212000,
+                      "valuation": {
+                        "fingerprint": "c4896291c432b42428f44f58853663349d6fa1dc4aa69a0d0738964470a7488b",
+                        "id": "87c0f61f1a403b31dd8e7f13503591c5"
+                      }
+                    },
+                    "request": {
+                      "as_of_ms": 1793996304547,
+                      "observation_id": "f21aca5fe2b94ed69b6ed8e2cf7eba73",
+                      "scope": {
+                        "catalog": "afa61b732a54524506a1608696e78b88",
+                        "entity": "a84bb5ab2352918afd99c59584376689",
+                        "owner": "22052773bd7b9169fbf5ec331a3555f2"
+                      }
+                    },
+                    "status": "unknown",
+                    "thesis": {
+                      "fingerprint": "87a5c395d98b983d506b3ed67f73563c63b73a5bc65bc575caa1a070f4898075",
+                      "id": "fca1d4c6b3233c96f2184411099eb232"
+                    },
+                    "valuation": {
+                      "fingerprint": "c4896291c432b42428f44f58853663349d6fa1dc4aa69a0d0738964470a7488b",
+                      "id": "87c0f61f1a403b31dd8e7f13503591c5"
+                    },
+                    "version": "fcff-forward-multiple-v1"
+                  },
+                  "ordinary": {
+                    "known_ms": 1793996304547,
+                    "scope": {
+                      "catalog": "afa61b732a54524506a1608696e78b88",
+                      "entity": "a84bb5ab2352918afd99c59584376689",
+                      "owner": "22052773bd7b9169fbf5ec331a3555f2"
+                    },
+                    "security": {
+                      "currency": "USD",
+                      "id": "US:ZQ59A:USD:stock",
+                      "kind": "stock",
+                      "name": "手动流程验收（合成）",
+                      "symbol": "ZQ59A",
+                      "venue": "US"
+                    }
+                  },
+                  "position": null,
+                  "research": [
+                    {
+                      "fact": {
+                        "candidate_fingerprint": "936878fff45646f101aa9b10dfc29ec9fc0bf3cd1c4221909af00e95874fbec2",
+                        "confirmed_by": "22052773bd7b9169fbf5ec331a3555f2",
+                        "confirmed_ms": 1793994974820,
+                        "evidence_set_fingerprint": "4d8884ec90deacded63510e8e46c471c08bd2235b170f9e9d70890b5a78790f1",
+                        "frozen_candidate": {
+                          "assumptions": [
+                            "模拟器合成资料"
+                          ],
+                          "author": {
+                            "kind": "human",
+                            "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+                          },
+                          "base_publication": "6f6acb6dd6ee8393836f38220f9f4f06",
+                          "body": "后台与重开后应保留；第一版正式内容不可改变。",
+                          "branch": "main",
+                          "catalysts": [
+                            "重新核对"
+                          ],
+                          "created_ms": 1793994974099,
+                          "evidence": [
+                            {
+                              "anchor": {
+                                "evidence_id": "66e0329dbd5d4512b8744350f988dca9",
+                                "fingerprint": "ed24beabae536036c5d494295bc6ad243b635458779209289286f0171e97cc3e"
+                              },
+                              "stance": "support"
+                            }
+                          ],
+                          "id": "5fb59c950517421f87e678a19da6f077",
+                          "invalidation_conditions": [
+                            "原文变化"
+                          ],
+                          "monitoring_metrics": [
+                            "旧版指纹"
+                          ],
+                          "risks": [
+                            "不用于投资"
+                          ],
+                          "scope": {
+                            "catalog": "afa61b732a54524506a1608696e78b88",
+                            "entity": "a84bb5ab2352918afd99c59584376689",
+                            "owner": "22052773bd7b9169fbf5ec331a3555f2"
+                          },
+                          "thesis_id": "bf69a03df8304f2da5ecd46dbb356db6",
+                          "time_horizon": "一年",
+                          "title": "手动发布第二版（合成验收）",
+                          "value_drivers": [
+                            "正式版本保持"
+                          ]
+                        },
+                        "id": "fca1d4c6b3233c96f2184411099eb232",
+                        "reason": "复核新正式包手动流程，保留第一版",
+                        "review_fingerprint": "30457d8763fb522fae17e0a79c01844b9e208b7e19492541e6a202b2b5361e3b",
+                        "version": 2
+                      },
+                      "kind": "publication"
+                    }
+                  ],
+                  "trades": [],
+                  "valuations": [
+                    {
+                      "kind": "publication",
+                      "value": {
+                        "calculation": {
+                          "candidate_fingerprint": "c47ed60988be897f01c9da923a262a5ec91de286abcb4678e84c63f997c10815",
+                          "formula_version": "pe-forward-equity-v1",
+                          "source_fingerprint": "33a9031db8ef1bddefd8aa7021c79fe1dcdeaa364acf682da8479bfccb143254",
+                          "status": {
+                            "details": {
+                              "attractive_price": "6",
+                              "currency": "USD",
+                              "diluted_shares": null,
+                              "fair_range": [
+                                "10",
+                                "60"
+                              ],
+                              "ideal_range": [
+                                "8",
+                                "48"
+                              ],
+                              "model": "price_earnings",
+                              "net_cash": null,
+                              "scenarios": [
+                                "10",
+                                "30",
+                                "60"
+                              ],
+                              "sensitivity": [
+                                [
+                                  "10",
+                                  "15",
+                                  "20"
+                                ],
+                                [
+                                  "20",
+                                  "30",
+                                  "40"
+                                ],
+                                [
+                                  "30",
+                                  "45",
+                                  "60"
+                                ]
+                              ]
+                            },
+                            "status": "computed"
+                          }
+                        },
+                        "confirmed_by": "22052773bd7b9169fbf5ec331a3555f2",
+                        "confirmed_ms": 1793995777975,
+                        "frozen_candidate": {
+                          "applicability": "normalized_positive_non_financial",
+                          "applicability_reason": "独立合成公司流程验收，非真实企业估值",
+                          "as_of_ms": 1793995734000,
+                          "assumptions": [
+                            "合成每股收益仅用于关联流程验收"
+                          ],
+                          "attractive_margin": "0.4",
+                          "author": {
+                            "kind": "human",
+                            "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+                          },
+                          "base_publication": null,
+                          "basic_shares": null,
+                          "created_ms": 1793995748284,
+                          "currency": "USD",
+                          "dcf": null,
+                          "excess_cash": null,
+                          "financial_evidence": [
+                            {
+                              "evidence_id": "66e0329dbd5d4512b8744350f988dca9",
+                              "fingerprint": "ed24beabae536036c5d494295bc6ad243b635458779209289286f0171e97cc3e"
+                            }
+                          ],
+                          "forecast_end_ms": 1825531734000,
+                          "forecast_start_ms": 1793995734000,
+                          "id": "d2d4073c50a24be2bc15f264956da62f",
+                          "ideal_margin": "0.2",
+                          "incremental_dilution": null,
+                          "interest_bearing_debt": null,
+                          "model": "price_earnings",
+                          "monetary_unit": null,
+                          "per_share_scenarios": [
+                            {
+                              "multiple": "10",
+                              "value": "1"
+                            },
+                            {
+                              "multiple": "15",
+                              "value": "2"
+                            },
+                            {
+                              "multiple": "20",
+                              "value": "3"
+                            }
+                          ],
+                          "reason": "验证正式研究第二版到估值和日志的冻结引用",
+                          "risks": [
+                            "合成资料不得用于投资判断"
+                          ],
+                          "scenarios": [
+                            {
+                              "fcff": null,
+                              "multiple": null
+                            },
+                            {
+                              "fcff": null,
+                              "multiple": null
+                            },
+                            {
+                              "fcff": null,
+                              "multiple": null
+                            }
+                          ],
+                          "scope": {
+                            "catalog": "afa61b732a54524506a1608696e78b88",
+                            "entity": "a84bb5ab2352918afd99c59584376689",
+                            "owner": "22052773bd7b9169fbf5ec331a3555f2"
+                          },
+                          "share_unit": null,
+                          "thesis": {
+                            "fingerprint": "87a5c395d98b983d506b3ed67f73563c63b73a5bc65bc575caa1a070f4898075",
+                            "id": "fca1d4c6b3233c96f2184411099eb232"
+                          },
+                          "valid_until_ms": 1796587735000,
+                          "valuation_id": "9ab2f75b02cb4a07a979c544a1ddf1e3"
+                        },
+                        "id": "87c0f61f1a403b31dd8e7f13503591c5",
+                        "reason": "合成验收：冻结第二版研究和人工PE假设，验证关联",
+                        "research_count": 6,
+                        "review_fingerprint": "5cce49265912762d845c3995dcc9d4baf3996dade792b4659deaf6b07f061e90",
+                        "version": 1
+                      }
+                    }
+                  ]
+                },
+                "version": 2
+              }
+            ],
+            "known_ms": 1794000908624,
+            "period": {
+              "calendar_start_ms": 1782835200000,
+              "due_ms": 1790784000000,
+              "from_ms": 1782835199999,
+              "index": 0,
+              "label": "2026-Q3",
+              "to_ms": 1790783999999
+            },
+            "scope": {
+              "catalog": "afa61b732a54524506a1608696e78b88",
+              "entity": "a84bb5ab2352918afd99c59584376689",
+              "owner": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "security": {
+              "currency": "USD",
+              "id": "US:ZQ59A:USD:stock",
+              "kind": "stock",
+              "name": "手动流程验收（合成）",
+              "symbol": "ZQ59A",
+              "venue": "US"
+            }
+          },
+          "version": 1
+        }
+      ]
+    }
+  }
+}

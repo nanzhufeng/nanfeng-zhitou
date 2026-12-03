@@ -8,3 +8,8 @@ body .workspace-product .workspace-operation-feedback > p {box-sizing:border-box
 /* Text-only feedback must not intercept the next underlying action. Keyboard focus permits reading long messages. */
 body .workspace-product .workspace-operation-feedback {pointer-events:none;}
 body .workspace-product .workspace-operation-feedback:focus-within {pointer-events:auto;outline:0;box-shadow:inset 0 0 0 2px #c4c4c4;}
+
+body .workspace-product .workspace-session-notice {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;margin:0 16px 12px;border-radius:12px;background:#fff;color:#594618;font-size:13px;line-height:22px;}
+
+/* Session diagnostics belong to the existing account page, not normal results. */
+body .workspace-product .workspace-session-notice[hidden] {display:none;}

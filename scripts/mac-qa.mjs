@@ -14,7 +14,11 @@ if(existsSync(fixture)) {
 }else writeFileSync(fixture,source,{flag:'wx'});
 mkdirSync(resolve(root,'.runtime/asset-feedback'),{recursive:true});
 const tests=['FundLedgerRestore.browser.mjs','PortfolioTotalSummary.browser.mjs','AppSkinPicker.browser.mjs','IdentityAssetStartup.browser.mjs'];
-for(const name of tests){
+const selected=process.argv.slice(2);
+const available=[...tests,'PortfolioMarket.browser.mjs','EastmoneyAssets.browser.mjs','IdentityAssetAutoRestore.browser.mjs','AssetExchangeRates.browser.mjs','IbkrScreenshot.browser.mjs','SettingsPresentationPages.browser.mjs','PreferenceSettings.browser.mjs','PrivacySettingsLayout.browser.mjs','SettingsDataLayout.browser.mjs','SourceSettingsLayout.browser.mjs','AiModelService.browser.mjs'];
+if(selected.some(name=>!available.includes(name)))throw Error('Unknown baseline script; choose one of '+available.join(', '));
+const requested=selected.length?selected:tests;
+for(const name of requested){
  let text=readFileSync(resolve(app,'src',name),'utf8');
  text=text.replaceAll("createRequire('C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/package.json')",'createRequire('+JSON.stringify(dependency)+')');
  text=text.replaceAll("executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'","executablePath:process.env.NANFENG_QA_CHROME || undefined");
@@ -27,4 +31,4 @@ for(const name of tests){
   if(run.status!==0)throw Error(name+' failed: '+run.status+' '+(run.signal||''));
  }finally{if(existsSync(temp))unlinkSync(temp);}
 }
-console.log('PASS portable synthetic browser baseline (4 scripts); native/device acceptance not covered');
+console.log('PASS portable synthetic browser baseline ('+requested.length+' scripts); native/device acceptance not covered');

@@ -1,3 +1,4 @@
+import {quoteOnCurrentMarketDate} from './publicQuoteSelection.ts';
 import type {StatementPosition,StatementNav} from './brokerStatement.ts';
 import {quoteKey,marketEpoch,type PublicQuote} from './publicMarket.ts';
 
@@ -51,7 +52,7 @@ export function estimatePosition(p:StatementPosition,quotes:Record<string,Public
   const previous=quote.previousClose?decimal(quote.previousClose):null;
   return {...base,state:'priced',quote,marketValue:text(marketValue),delta:text(delta),
    unrealized:p.cost_basis_money==null?undefined:text(sub(marketValue,decimal(p.cost_basis_money))),
-   priceMovement:previous&&previous.n>0n?text(mul(sub(price,previous),quantity)):undefined};
+   priceMovement:previous&&previous.n>0n&&quoteOnCurrentMarketDate(quote,security.venue==='US',now)?text(mul(sub(price,previous),quantity)):undefined};
  }catch{return {...base,state:'invalid',quote,reason:'报价或证券字段未通过校验，保留报表值'}}
 }
 export function estimateStatement(positions:StatementPosition[],nav:StatementNav,quotes:Record<string,PublicQuote>,now:number,unsupported=0){

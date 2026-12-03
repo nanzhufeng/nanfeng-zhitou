@@ -70,6 +70,9 @@ test('lost meeting save response requires exact persisted token before unlocking
     assert.equal([...host.querySelectorAll('button')].find(x => x.textContent === '确认保存会议记录').disabled, true);
 
     failRead = true;
+    const recovery = [...host.querySelectorAll('button')].find(button => button.textContent === '按原令牌核对会议历史');
+    assert.ok(recovery);
+    assert.equal(recovery.closest('[hidden]'), null, 'recovery remains visible while original preview is retained');
     await act(async () => click(host, '按原令牌核对会议历史'));
     assert.match(host.textContent, /仍禁止再次写入/);
     assert.equal(writes, 1);

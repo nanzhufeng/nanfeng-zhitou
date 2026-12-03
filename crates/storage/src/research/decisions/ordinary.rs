@@ -18,8 +18,8 @@ fn source(cn: &Connection, scope: &ResearchScope, security: &Security, book: &Id
     }
     core::validate_ordinary_body(&d.body, at)?;
     let research_all = crate::research::history_with_book(cn, scope, book).map_err(err)?.into_iter().map(|(_,f)|f).filter(|f| f.recorded_ms() <= known).collect::<Vec<_>>();
-    let valuation_all = crate::valuation::validated_facts_with_book(cn, scope, book)
-        .map_err(err)?.into_iter().filter(|f| f.recorded_ms() <= known).collect::<Vec<_>>();
+    let valuation_all = crate::ordinary_valuation::read_validated_facts(cn, scope, book)?
+        .into_iter().filter(|f| f.recorded_ms() <= known).collect::<Vec<_>>();
     let mut ids = BTreeSet::new();
     let mut research = Vec::new();
     let mut valuations = Vec::new();
@@ -57,8 +57,9 @@ fn source(cn: &Connection, scope: &ResearchScope, security: &Security, book: &Id
 
 impl Store {
     pub(crate) fn decision_schema(&mut self) -> Result<(), String> {
-        // Reuse the valuation schema and the original immutable decision tables.
-        self.valuation_schema()?;
+        // A decision may precede all valuations; reading its history must not
+        // initialize optional valuation tables, including on read-only recovery.
+        crate::ordinary_valuation::read_validated_facts(&self.cn,&self.scope,&self.book)?;
         if self.readonly{
             let foreign:i64=self.cn.query_row("SELECT count(*) FROM investment_decisions WHERE owner!=?1",[&self.scope.owner],|r|r.get(0)).map_err(err)?;
             return if foreign==0{Ok(())}else{Err("普通决定存在异范围事实，原资料保留".into())};

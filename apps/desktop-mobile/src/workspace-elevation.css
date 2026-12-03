@@ -1,0 +1,37 @@
+/* Shared elevation for actual card surfaces, separate from continuous data lists. */
+body .investment-workspace.workspace-product{
+ --surface-elevation-shadow:0 5px 18px rgba(24,31,38,.045),0 12px 32px -10px rgba(24,31,38,.07);
+ --bottom-navigation-elevation-shadow:0 -2px 18px rgba(24,31,38,.07),0 10px 32px -4px rgba(24,31,38,.16);
+}
+body .investment-workspace.workspace-product :is(
+ .confirmed-asset-summary,.fund-asset-summary,.broker-asset-summary,.broker-asset-business,
+ .settings-index-items,.settings-detail-card,.preference-settings-card,.security-card,
+ .app-skin-entry,.settings-theme-entry,
+ .appearance-setting-surface,.appearance-currency-entry,.notification-settings-surface,
+ .privacy-settings-surface,.ai-permission-surface,.data-sync-surface,.monitoring-settings-surface,
+ .confirmed-asset-protection,.ordinary-backup-panel,.personal-identity-card,.personal-center-group,
+ .workspace-entry-list,.ibkr-import-review,.workspace-locked-card,.guest-workspace-card
+):not(:focus-visible){box-shadow:var(--surface-elevation-shadow)!important;}
+body .investment-workspace.workspace-product .settings-card:not(:has(.appearance-setting-surface,.privacy-settings-surface,.ai-permission-surface,.data-sync-surface,.monitoring-settings-surface,.notification-settings-surface)){
+ box-shadow:var(--surface-elevation-shadow)!important;
+}
+body .investment-workspace.workspace-product .mobile-bottom-nav{
+ box-shadow:var(--bottom-navigation-elevation-shadow)!important;
+}
+/* Settings use a quieter elevation than the primary workspace cards. */
+body .investment-workspace.workspace-product[data-page="settings"]{
+ --surface-elevation-shadow:0 3px 14px rgba(24,31,38,.012),0 8px 24px -10px rgba(24,31,38,.02);
+}
+
+/* Settings child pages inherit the same quiet surface, including retained hosts. */
+body .investment-workspace.workspace-product .confirmed-settings-page{
+ --surface-elevation-shadow:0 3px 14px rgba(24,31,38,.012),0 8px 24px -10px rgba(24,31,38,.02);
+}
+/* Placement hosts must not create a second shadow around their child cards. */
+body .investment-workspace.workspace-product .confirmed-settings-page > section.settings-card:not(.preference-settings-card):not(.settings-detail-card){box-shadow:none!important;}
+/* More navigation and its child cards stay flat; controls keep their focus treatment. */
+body .investment-workspace.workspace-product .workspace-entry-menu[data-menu-active="true"] :is(section,article,.workspace-entry-list,.ibkr-import-review,.workspace-entry-page){box-shadow:none!important;}
+
+body .investment-workspace.workspace-product .confirmed-settings-page :is(.ai-provider-browser,.ai-provider-line):not(:focus-visible){box-shadow:var(--surface-elevation-shadow)!important;}
+body .investment-workspace.workspace-product .confirmed-settings-page .ai-connection-actions > button:not(:focus-visible){box-shadow:none;}
+body .investment-workspace.workspace-product .workspace-entry-menu[data-menu-active="true"]{--surface-elevation-shadow:none;}

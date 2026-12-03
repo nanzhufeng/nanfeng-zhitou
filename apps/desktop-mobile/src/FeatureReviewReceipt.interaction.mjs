@@ -7,7 +7,7 @@ const window = new Window({ url: 'http://fixture.local.invalid', settings: {
   enableJavaScriptEvaluation: false, disableJavaScriptFileLoading: true,
   disableCSSFileLoading: true, enableImageFileLoading: false,
 } });
-for (const name of ['window', 'document', 'HTMLElement', 'HTMLInputElement', 'HTMLSelectElement', 'HTMLTextAreaElement', 'Event', 'MouseEvent', 'Node'])
+for (const name of ['window', 'document', 'HTMLElement', 'HTMLInputElement', 'HTMLSelectElement', 'HTMLTextAreaElement', 'Event', 'MouseEvent', 'Node', 'MutationObserver', 'ResizeObserver'])
   globalThis[name] = name === 'window' ? window : window[name];
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 globalThis.requestAnimationFrame = window.requestAnimationFrame.bind(window);
@@ -22,8 +22,20 @@ const click = async (host, label) => act(async () => {
   const button = [...host.querySelectorAll('button')].find(el => !el.closest('[hidden],[inert]') && (el.textContent === label || el.getAttribute('aria-label') === label || [...el.querySelectorAll('span')].some(span => span.textContent === label)));
   assert.ok(button, label); assert.equal(button.disabled, false); button.click();
 });
+const visible=element=>!element.closest('[hidden],[inert]');
+async function settingsGroup(host,id){
+ const state=()=>host.querySelector('.investment-workspace')?.dataset;
+ if(state()?.page!=='settings'){await click(host,'资产');await click(host,'打开个人中心');await click(host,'设置');}
+ if([...host.querySelectorAll('button')].some(b=>visible(b)&&b.getAttribute('aria-label')==='返回关于与功能审阅'))await click(host,'返回关于与功能审阅');
+ for(let i=0;state()?.settingsGroup!=='index'&&i<8;i++)await act(async()=>{const back=[...host.querySelectorAll('.settings-detail-heading > button')].find(visible);assert.ok(back,'current visible settings back');back.click()});
+ assert.equal(state()?.settingsGroup,'index');
+ if(id==='review'){await click(host,'关于与功能审阅');await click(host,'功能审阅');}
+ if(id==='currency'){await click(host,'外观与显示');await click(host,'报表币种');}
+ if(id==='ai')await click(host,'AI与服务');
+ if(id==='privacy'){await click(host,'账号与安全');await click(host,'隐私与授权');}
+}
 const choose = async (host, value) => act(async () => {
-  choice(host).value = value; choice(host).dispatchEvent(new window.Event('change', { bubbles: true }));
+  assert.ok(visible(choice(host)),'decision must be reached through its visible entry');assert.equal(choice(host).disabled,false);choice(host).value = value; choice(host).dispatchEvent(new window.Event('change', { bubbles: true }));
 });
 
 test('feature review rejects a changed decision and preserves the user draft until an exact receipt', async () => {
@@ -102,7 +114,7 @@ test('the real Identity save path rejects a coherent but wrong feature map befor
   const host = document.createElement('div'); document.body.append(host); const root = createRoot(host);
   try {
     await act(async () => { root.render(h(Identity, { bridge })); await new Promise(resolve => setTimeout(resolve, 30)); });
-    await click(host, '打开个人中心'); await click(host,'功能审阅'); await choose(host, 'adjust_entry'); await click(host, '保存功能审阅');
+    await settingsGroup(host,'review'); await choose(host, 'adjust_entry'); await click(host, '保存功能审阅');
     assert.equal(choice(host).value, 'adjust_entry');
     assert.ok([...host.querySelectorAll('[role="alert"]')].some(el => /回执.*不一致|未确认/.test(el.textContent)));
     assert.doesNotMatch(host.textContent, /功能审阅已保存/);
@@ -135,19 +147,14 @@ test('Identity privacy, report currency and AI saves retain the full existing de
   const host = document.createElement('div'); document.body.append(host); const root = createRoot(host);
   try {
     await act(async () => { root.render(h(Identity, { bridge })); await new Promise(resolve => setTimeout(resolve, 30)); });
-    await click(host, '打开个人中心');
-    await click(host, '设置');
-    await click(host, '外观与行情');
-    await click(host, '报表币种');
+    await settingsGroup(host,'currency');
     await act(async () => { const select = host.querySelector('[aria-label="默认报告币"]'); select.value = 'CNY'; select.dispatchEvent(new window.Event('change', { bubbles: true })); });
     await click(host, '保存报告币偏好');
     assert.equal(preferences.report_currency, 'CNY');
-    await click(host, '返回设置');
-    await click(host, 'AI服务与模型');
-    await click(host, '允许 AI 候选动作');
+    await settingsGroup(host,'ai');
+    await click(host, '允许 AI 分析');
     assert.equal(preferences.ai_execution_enabled, true);
-    await click(host, '返回设置');
-    await click(host, '隐私与授权');
+    await settingsGroup(host,'privacy');
     await act(async () => host.querySelector('[aria-label="确认隐藏会丢弃未保存草稿"]').click());
     await click(host, '隐藏财务内容');
     assert.equal(preferences.hide_financial_data, true);

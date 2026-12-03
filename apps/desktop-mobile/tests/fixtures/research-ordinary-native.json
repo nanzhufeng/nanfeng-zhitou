@@ -1,0 +1,1648 @@
+{
+  "security": {
+    "id": "US:ZQ56A:USD:stock",
+    "symbol": "ZQ56A",
+    "name": "版本验收甲（合成）",
+    "venue": "US",
+    "currency": "USD",
+    "kind": "stock"
+  },
+  "boot": {
+    "securities": [
+      {
+        "catalog": "afa61b732a54524506a1608696e78b88",
+        "currency": "USD",
+        "editable": false,
+        "from_ms": 0,
+        "instrument": "236deba9b4b010d49c8b15f30edec5e9",
+        "kind": "stock",
+        "listing": "",
+        "name": "版本验收甲（合成）",
+        "revision": 1,
+        "symbol": "ZQ56A",
+        "timezone": "",
+        "venue": "US"
+      }
+    ]
+  },
+  "reopened": {
+    "research_view": {
+      "evidence_fingerprints": {
+        "6444857a2f624c60b455b16637d196af": "161fbf3dd380ccfce1c85fd45d37c7f51a3160dbddf73e6874c5232c220b1bfc"
+      },
+      "facts": [
+        {
+          "fact": {
+            "canonical_source": {
+              "archive": "隔离Android合成验收，不是公司财报"
+            },
+            "collected_ms": 1793990176028,
+            "document": [
+              73,
+              115,
+              111,
+              108,
+              97,
+              116,
+              101,
+              100,
+              32,
+              65,
+              110,
+              100,
+              114,
+              111,
+              105,
+              100,
+              32,
+              118,
+              101,
+              114,
+              115,
+              105,
+              111,
+              110,
+              32,
+              97,
+              99,
+              99,
+              101,
+              112,
+              116,
+              97,
+              110,
+              99,
+              101,
+              32,
+              111,
+              110,
+              108,
+              121,
+              46
+            ],
+            "document_sha256": "14ce26ee795eafac1ddc255fdbf9682e1689d810a06fc1072b1f61d806465a1c",
+            "id": "60ddbd0ebaaa45189f121098e7b55624",
+            "published_ms": 1793990176027,
+            "scope": {
+              "catalog": "afa61b732a54524506a1608696e78b88",
+              "entity": "236deba9b4b010d49c8b15f30edec5e9",
+              "owner": "22052773bd7b9169fbf5ec331a3555f2"
+            }
+          },
+          "kind": "original"
+        },
+        {
+          "fact": {
+            "applicable_from_ms": 1793990176027,
+            "applicable_to_ms": null,
+            "author": "本地验收样例",
+            "collected_ms": 1793990176029,
+            "document": [
+              73,
+              115,
+              111,
+              108,
+              97,
+              116,
+              101,
+              100,
+              32,
+              65,
+              110,
+              100,
+              114,
+              111,
+              105,
+              100,
+              32,
+              118,
+              101,
+              114,
+              115,
+              105,
+              111,
+              110,
+              32,
+              97,
+              99,
+              99,
+              101,
+              112,
+              116,
+              97,
+              110,
+              99,
+              101,
+              32,
+              111,
+              110,
+              108,
+              121,
+              46
+            ],
+            "document_sha256": "14ce26ee795eafac1ddc255fdbf9682e1689d810a06fc1072b1f61d806465a1c",
+            "extraction": "manual",
+            "id": "6444857a2f624c60b455b16637d196af",
+            "kind": "public_fact",
+            "locator": {
+              "byte_end": 41,
+              "byte_start": 0,
+              "label": "全文"
+            },
+            "model": null,
+            "original_report_id": "60ddbd0ebaaa45189f121098e7b55624",
+            "published_ms": 1793990176027,
+            "scope": {
+              "catalog": "afa61b732a54524506a1608696e78b88",
+              "entity": "236deba9b4b010d49c8b15f30edec5e9",
+              "owner": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "source": {
+              "archive": "隔离Android合成验收，不是公司财报"
+            },
+            "supersedes": null,
+            "title": "隔离验收证据"
+          },
+          "kind": "evidence"
+        },
+        {
+          "fact": {
+            "assumptions": [
+              "合成样例"
+            ],
+            "author": {
+              "kind": "human",
+              "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "base_publication": null,
+            "body": "这是版本验收甲（合成）的版本1正文，只用于隔离验收，不代表投资判断。",
+            "branch": "main",
+            "catalysts": [
+              "复核"
+            ],
+            "created_ms": 1793990176062,
+            "evidence": [
+              {
+                "anchor": {
+                  "evidence_id": "6444857a2f624c60b455b16637d196af",
+                  "fingerprint": "161fbf3dd380ccfce1c85fd45d37c7f51a3160dbddf73e6874c5232c220b1bfc"
+                },
+                "stance": "support"
+              }
+            ],
+            "id": "9f52422c87384d9b97c0d0b7a1975d24",
+            "invalidation_conditions": [
+              "来源变化"
+            ],
+            "monitoring_metrics": [
+              "冻结版本"
+            ],
+            "risks": [
+              "不可用于投资"
+            ],
+            "scope": {
+              "catalog": "afa61b732a54524506a1608696e78b88",
+              "entity": "236deba9b4b010d49c8b15f30edec5e9",
+              "owner": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "thesis_id": "a0a754b972bd4807b1d2284ce857de02",
+            "time_horizon": "year",
+            "title": "版本验收甲（合成） · 版本1",
+            "value_drivers": [
+              "版本保真"
+            ]
+          },
+          "kind": "candidate"
+        },
+        {
+          "fact": {
+            "candidate_fingerprint": "53fab1e1b8a4e5d7d07014198a654cdb35cf818141860597fc68923c1b976a25",
+            "confirmed_by": "22052773bd7b9169fbf5ec331a3555f2",
+            "confirmed_ms": 1793990176072,
+            "evidence_set_fingerprint": "f2095d8fc0fee25e0d4450d9923e9ceae6bd45a78cc8a1623cbf368360ff6c9a",
+            "frozen_candidate": {
+              "assumptions": [
+                "合成样例"
+              ],
+              "author": {
+                "kind": "human",
+                "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+              },
+              "base_publication": null,
+              "body": "这是版本验收甲（合成）的版本1正文，只用于隔离验收，不代表投资判断。",
+              "branch": "main",
+              "catalysts": [
+                "复核"
+              ],
+              "created_ms": 1793990176062,
+              "evidence": [
+                {
+                  "anchor": {
+                    "evidence_id": "6444857a2f624c60b455b16637d196af",
+                    "fingerprint": "161fbf3dd380ccfce1c85fd45d37c7f51a3160dbddf73e6874c5232c220b1bfc"
+                  },
+                  "stance": "support"
+                }
+              ],
+              "id": "9f52422c87384d9b97c0d0b7a1975d24",
+              "invalidation_conditions": [
+                "来源变化"
+              ],
+              "monitoring_metrics": [
+                "冻结版本"
+              ],
+              "risks": [
+                "不可用于投资"
+              ],
+              "scope": {
+                "catalog": "afa61b732a54524506a1608696e78b88",
+                "entity": "236deba9b4b010d49c8b15f30edec5e9",
+                "owner": "22052773bd7b9169fbf5ec331a3555f2"
+              },
+              "thesis_id": "a0a754b972bd4807b1d2284ce857de02",
+              "time_horizon": "year",
+              "title": "版本验收甲（合成） · 版本1",
+              "value_drivers": [
+                "版本保真"
+              ]
+            },
+            "id": "487701468d34ea524b91518624810c21",
+            "reason": "仅发布到原5600模拟器的独立合成验收资料",
+            "review_fingerprint": "2c885026d47bd2751b6948c77da89402696bf43800441617a82fa49b6b2d2a91",
+            "version": 1
+          },
+          "kind": "publication"
+        },
+        {
+          "fact": {
+            "assumptions": [
+              "合成样例"
+            ],
+            "author": {
+              "kind": "human",
+              "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "base_publication": "487701468d34ea524b91518624810c21",
+            "body": "这是版本验收甲（合成）的版本2正文，只用于隔离验收，不代表投资判断。",
+            "branch": "main",
+            "catalysts": [
+              "复核"
+            ],
+            "created_ms": 1793990176081,
+            "evidence": [
+              {
+                "anchor": {
+                  "evidence_id": "6444857a2f624c60b455b16637d196af",
+                  "fingerprint": "161fbf3dd380ccfce1c85fd45d37c7f51a3160dbddf73e6874c5232c220b1bfc"
+                },
+                "stance": "support"
+              }
+            ],
+            "id": "bf4938e1156d46ceb1a7d049f5142dc6",
+            "invalidation_conditions": [
+              "来源变化"
+            ],
+            "monitoring_metrics": [
+              "冻结版本"
+            ],
+            "risks": [
+              "不可用于投资"
+            ],
+            "scope": {
+              "catalog": "afa61b732a54524506a1608696e78b88",
+              "entity": "236deba9b4b010d49c8b15f30edec5e9",
+              "owner": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "thesis_id": "a0a754b972bd4807b1d2284ce857de02",
+            "time_horizon": "year",
+            "title": "版本验收甲（合成） · 版本2",
+            "value_drivers": [
+              "版本保真"
+            ]
+          },
+          "kind": "candidate"
+        },
+        {
+          "fact": {
+            "candidate_fingerprint": "7a665b05043220244e440a0495368988f7ce332ce20eece88e764ff9e2381faf",
+            "confirmed_by": "22052773bd7b9169fbf5ec331a3555f2",
+            "confirmed_ms": 1793990176086,
+            "evidence_set_fingerprint": "f2095d8fc0fee25e0d4450d9923e9ceae6bd45a78cc8a1623cbf368360ff6c9a",
+            "frozen_candidate": {
+              "assumptions": [
+                "合成样例"
+              ],
+              "author": {
+                "kind": "human",
+                "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+              },
+              "base_publication": "487701468d34ea524b91518624810c21",
+              "body": "这是版本验收甲（合成）的版本2正文，只用于隔离验收，不代表投资判断。",
+              "branch": "main",
+              "catalysts": [
+                "复核"
+              ],
+              "created_ms": 1793990176081,
+              "evidence": [
+                {
+                  "anchor": {
+                    "evidence_id": "6444857a2f624c60b455b16637d196af",
+                    "fingerprint": "161fbf3dd380ccfce1c85fd45d37c7f51a3160dbddf73e6874c5232c220b1bfc"
+                  },
+                  "stance": "support"
+                }
+              ],
+              "id": "bf4938e1156d46ceb1a7d049f5142dc6",
+              "invalidation_conditions": [
+                "来源变化"
+              ],
+              "monitoring_metrics": [
+                "冻结版本"
+              ],
+              "risks": [
+                "不可用于投资"
+              ],
+              "scope": {
+                "catalog": "afa61b732a54524506a1608696e78b88",
+                "entity": "236deba9b4b010d49c8b15f30edec5e9",
+                "owner": "22052773bd7b9169fbf5ec331a3555f2"
+              },
+              "thesis_id": "a0a754b972bd4807b1d2284ce857de02",
+              "time_horizon": "year",
+              "title": "版本验收甲（合成） · 版本2",
+              "value_drivers": [
+                "版本保真"
+              ]
+            },
+            "id": "d84cb05d7a53c5757fbaa51be5545ec5",
+            "reason": "仅发布到原5600模拟器的独立合成验收资料",
+            "review_fingerprint": "4cc31a1d16f1829d572b25cfff8e8cfdab5ef2a6b0a6b497b7e13b55bcce7669",
+            "version": 2
+          },
+          "kind": "publication"
+        },
+        {
+          "fact": {
+            "assumptions": [
+              "合成样例"
+            ],
+            "author": {
+              "kind": "human",
+              "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "base_publication": "d84cb05d7a53c5757fbaa51be5545ec5",
+            "body": "这是版本验收甲（合成）的版本3正文，只用于隔离验收，不代表投资判断。",
+            "branch": "main",
+            "catalysts": [
+              "复核"
+            ],
+            "created_ms": 1793990176092,
+            "evidence": [
+              {
+                "anchor": {
+                  "evidence_id": "6444857a2f624c60b455b16637d196af",
+                  "fingerprint": "161fbf3dd380ccfce1c85fd45d37c7f51a3160dbddf73e6874c5232c220b1bfc"
+                },
+                "stance": "support"
+              }
+            ],
+            "id": "c33612749a6b4e7fbc80f25359e4d091",
+            "invalidation_conditions": [
+              "来源变化"
+            ],
+            "monitoring_metrics": [
+              "冻结版本"
+            ],
+            "risks": [
+              "不可用于投资"
+            ],
+            "scope": {
+              "catalog": "afa61b732a54524506a1608696e78b88",
+              "entity": "236deba9b4b010d49c8b15f30edec5e9",
+              "owner": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "thesis_id": "a0a754b972bd4807b1d2284ce857de02",
+            "time_horizon": "year",
+            "title": "版本验收甲（合成） · 版本3",
+            "value_drivers": [
+              "版本保真"
+            ]
+          },
+          "kind": "candidate"
+        }
+      ],
+      "publication_fingerprints": {
+        "487701468d34ea524b91518624810c21": "c239935ad6bc027a26f7941fbde3fb9d9e53306ec0f5d3efe6ccfea661d7fecc",
+        "d84cb05d7a53c5757fbaa51be5545ec5": "42f07db0ea37bd4db793c17697da8abacf7c378fdf192cc6ca53361d59f07a27"
+      },
+      "questions": [],
+      "report": {
+        "candidates_pending": [
+          {
+            "assumptions": [
+              "合成样例"
+            ],
+            "author": {
+              "kind": "human",
+              "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "base_publication": "d84cb05d7a53c5757fbaa51be5545ec5",
+            "body": "这是版本验收甲（合成）的版本3正文，只用于隔离验收，不代表投资判断。",
+            "branch": "main",
+            "catalysts": [
+              "复核"
+            ],
+            "created_ms": 1793990176092,
+            "evidence": [
+              {
+                "anchor": {
+                  "evidence_id": "6444857a2f624c60b455b16637d196af",
+                  "fingerprint": "161fbf3dd380ccfce1c85fd45d37c7f51a3160dbddf73e6874c5232c220b1bfc"
+                },
+                "stance": "support"
+              }
+            ],
+            "id": "c33612749a6b4e7fbc80f25359e4d091",
+            "invalidation_conditions": [
+              "来源变化"
+            ],
+            "monitoring_metrics": [
+              "冻结版本"
+            ],
+            "risks": [
+              "不可用于投资"
+            ],
+            "scope": {
+              "catalog": "afa61b732a54524506a1608696e78b88",
+              "entity": "236deba9b4b010d49c8b15f30edec5e9",
+              "owner": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "thesis_id": "a0a754b972bd4807b1d2284ce857de02",
+            "time_horizon": "year",
+            "title": "版本验收甲（合成） · 版本3",
+            "value_drivers": [
+              "版本保真"
+            ]
+          }
+        ],
+        "decisions": [],
+        "evidence": [
+          {
+            "evidence_id": "6444857a2f624c60b455b16637d196af",
+            "independent_origin_key": "3050ddae3c7b812e6736e1087b97b13da6cdc6a3419eaae9403c98097943aa16",
+            "kind": "public_fact",
+            "original_report_id": "60ddbd0ebaaa45189f121098e7b55624"
+          }
+        ],
+        "evidence_sets": [
+          {
+            "counter_links": 0,
+            "evidence_links": 1,
+            "independent_reports": 1,
+            "neutral_links": 0,
+            "publication_id": "487701468d34ea524b91518624810c21",
+            "support_links": 1
+          },
+          {
+            "counter_links": 0,
+            "evidence_links": 1,
+            "independent_reports": 1,
+            "neutral_links": 0,
+            "publication_id": "d84cb05d7a53c5757fbaa51be5545ec5",
+            "support_links": 1
+          }
+        ],
+        "input_fingerprint": "5144756771d9588f10e26550510fd3b796c2e0a907a289a72a6098a5d95c4b79",
+        "latest_publication": {
+          "candidate_fingerprint": "7a665b05043220244e440a0495368988f7ce332ce20eece88e764ff9e2381faf",
+          "confirmed_by": "22052773bd7b9169fbf5ec331a3555f2",
+          "confirmed_ms": 1793990176086,
+          "evidence_set_fingerprint": "f2095d8fc0fee25e0d4450d9923e9ceae6bd45a78cc8a1623cbf368360ff6c9a",
+          "frozen_candidate": {
+            "assumptions": [
+              "合成样例"
+            ],
+            "author": {
+              "kind": "human",
+              "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "base_publication": "487701468d34ea524b91518624810c21",
+            "body": "这是版本验收甲（合成）的版本2正文，只用于隔离验收，不代表投资判断。",
+            "branch": "main",
+            "catalysts": [
+              "复核"
+            ],
+            "created_ms": 1793990176081,
+            "evidence": [
+              {
+                "anchor": {
+                  "evidence_id": "6444857a2f624c60b455b16637d196af",
+                  "fingerprint": "161fbf3dd380ccfce1c85fd45d37c7f51a3160dbddf73e6874c5232c220b1bfc"
+                },
+                "stance": "support"
+              }
+            ],
+            "id": "bf4938e1156d46ceb1a7d049f5142dc6",
+            "invalidation_conditions": [
+              "来源变化"
+            ],
+            "monitoring_metrics": [
+              "冻结版本"
+            ],
+            "risks": [
+              "不可用于投资"
+            ],
+            "scope": {
+              "catalog": "afa61b732a54524506a1608696e78b88",
+              "entity": "236deba9b4b010d49c8b15f30edec5e9",
+              "owner": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "thesis_id": "a0a754b972bd4807b1d2284ce857de02",
+            "time_horizon": "year",
+            "title": "版本验收甲（合成） · 版本2",
+            "value_drivers": [
+              "版本保真"
+            ]
+          },
+          "id": "d84cb05d7a53c5757fbaa51be5545ec5",
+          "reason": "仅发布到原5600模拟器的独立合成验收资料",
+          "review_fingerprint": "4cc31a1d16f1829d572b25cfff8e8cfdab5ef2a6b0a6b497b7e13b55bcce7669",
+          "version": 2
+        },
+        "pending_evidence_ids": [],
+        "publications": [
+          {
+            "candidate_fingerprint": "53fab1e1b8a4e5d7d07014198a654cdb35cf818141860597fc68923c1b976a25",
+            "confirmed_by": "22052773bd7b9169fbf5ec331a3555f2",
+            "confirmed_ms": 1793990176072,
+            "evidence_set_fingerprint": "f2095d8fc0fee25e0d4450d9923e9ceae6bd45a78cc8a1623cbf368360ff6c9a",
+            "frozen_candidate": {
+              "assumptions": [
+                "合成样例"
+              ],
+              "author": {
+                "kind": "human",
+                "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+              },
+              "base_publication": null,
+              "body": "这是版本验收甲（合成）的版本1正文，只用于隔离验收，不代表投资判断。",
+              "branch": "main",
+              "catalysts": [
+                "复核"
+              ],
+              "created_ms": 1793990176062,
+              "evidence": [
+                {
+                  "anchor": {
+                    "evidence_id": "6444857a2f624c60b455b16637d196af",
+                    "fingerprint": "161fbf3dd380ccfce1c85fd45d37c7f51a3160dbddf73e6874c5232c220b1bfc"
+                  },
+                  "stance": "support"
+                }
+              ],
+              "id": "9f52422c87384d9b97c0d0b7a1975d24",
+              "invalidation_conditions": [
+                "来源变化"
+              ],
+              "monitoring_metrics": [
+                "冻结版本"
+              ],
+              "risks": [
+                "不可用于投资"
+              ],
+              "scope": {
+                "catalog": "afa61b732a54524506a1608696e78b88",
+                "entity": "236deba9b4b010d49c8b15f30edec5e9",
+                "owner": "22052773bd7b9169fbf5ec331a3555f2"
+              },
+              "thesis_id": "a0a754b972bd4807b1d2284ce857de02",
+              "time_horizon": "year",
+              "title": "版本验收甲（合成） · 版本1",
+              "value_drivers": [
+                "版本保真"
+              ]
+            },
+            "id": "487701468d34ea524b91518624810c21",
+            "reason": "仅发布到原5600模拟器的独立合成验收资料",
+            "review_fingerprint": "2c885026d47bd2751b6948c77da89402696bf43800441617a82fa49b6b2d2a91",
+            "version": 1
+          },
+          {
+            "candidate_fingerprint": "7a665b05043220244e440a0495368988f7ce332ce20eece88e764ff9e2381faf",
+            "confirmed_by": "22052773bd7b9169fbf5ec331a3555f2",
+            "confirmed_ms": 1793990176086,
+            "evidence_set_fingerprint": "f2095d8fc0fee25e0d4450d9923e9ceae6bd45a78cc8a1623cbf368360ff6c9a",
+            "frozen_candidate": {
+              "assumptions": [
+                "合成样例"
+              ],
+              "author": {
+                "kind": "human",
+                "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+              },
+              "base_publication": "487701468d34ea524b91518624810c21",
+              "body": "这是版本验收甲（合成）的版本2正文，只用于隔离验收，不代表投资判断。",
+              "branch": "main",
+              "catalysts": [
+                "复核"
+              ],
+              "created_ms": 1793990176081,
+              "evidence": [
+                {
+                  "anchor": {
+                    "evidence_id": "6444857a2f624c60b455b16637d196af",
+                    "fingerprint": "161fbf3dd380ccfce1c85fd45d37c7f51a3160dbddf73e6874c5232c220b1bfc"
+                  },
+                  "stance": "support"
+                }
+              ],
+              "id": "bf4938e1156d46ceb1a7d049f5142dc6",
+              "invalidation_conditions": [
+                "来源变化"
+              ],
+              "monitoring_metrics": [
+                "冻结版本"
+              ],
+              "risks": [
+                "不可用于投资"
+              ],
+              "scope": {
+                "catalog": "afa61b732a54524506a1608696e78b88",
+                "entity": "236deba9b4b010d49c8b15f30edec5e9",
+                "owner": "22052773bd7b9169fbf5ec331a3555f2"
+              },
+              "thesis_id": "a0a754b972bd4807b1d2284ce857de02",
+              "time_horizon": "year",
+              "title": "版本验收甲（合成） · 版本2",
+              "value_drivers": [
+                "版本保真"
+              ]
+            },
+            "id": "d84cb05d7a53c5757fbaa51be5545ec5",
+            "reason": "仅发布到原5600模拟器的独立合成验收资料",
+            "review_fingerprint": "4cc31a1d16f1829d572b25cfff8e8cfdab5ef2a6b0a6b497b7e13b55bcce7669",
+            "version": 2
+          }
+        ],
+        "request": {
+          "as_of_ms": 1794028543297,
+          "branch": "main",
+          "scope": {
+            "catalog": "afa61b732a54524506a1608696e78b88",
+            "entity": "236deba9b4b010d49c8b15f30edec5e9",
+            "owner": "22052773bd7b9169fbf5ec331a3555f2"
+          },
+          "thesis_id": "a0a754b972bd4807b1d2284ce857de02"
+        },
+        "version": "research-evidence-chain-v1"
+      },
+      "scope": {
+        "catalog": "afa61b732a54524506a1608696e78b88",
+        "entity": "236deba9b4b010d49c8b15f30edec5e9",
+        "owner": "22052773bd7b9169fbf5ec331a3555f2"
+      }
+    },
+    "securities": [
+      {
+        "catalog": "afa61b732a54524506a1608696e78b88",
+        "currency": "USD",
+        "editable": false,
+        "from_ms": 0,
+        "instrument": "236deba9b4b010d49c8b15f30edec5e9",
+        "kind": "stock",
+        "listing": "",
+        "name": "版本验收甲（合成）",
+        "revision": 1,
+        "symbol": "ZQ56A",
+        "timezone": "",
+        "venue": "US"
+      }
+    ]
+  },
+  "captured_ms": 1794028543303,
+  "scope": "Original emulator5600 ZQ56A synthetic research, existing stored facts, current native read-only bridge; no create/save/publish; overview is the separate current read-only receipt native-research-overview.json",
+  "overview": {
+    "cash_capture_allowed": true,
+    "cash_view": {
+      "checked_ms": 1794028737820,
+      "scope": {
+        "catalog": "afa61b732a54524506a1608696e78b88",
+        "entity": "236deba9b4b010d49c8b15f30edec5e9",
+        "owner": "22052773bd7b9169fbf5ec331a3555f2"
+      },
+      "snapshots": []
+    },
+    "estimate_capture_allowed": true,
+    "estimate_view": {
+      "checked_ms": 1794028737820,
+      "scope": {
+        "catalog": "afa61b732a54524506a1608696e78b88",
+        "entity": "236deba9b4b010d49c8b15f30edec5e9",
+        "owner": "22052773bd7b9169fbf5ec331a3555f2"
+      },
+      "snapshots": []
+    },
+    "financial_capture_allowed": true,
+    "financial_view": {
+      "checked_ms": 1794028737820,
+      "scope": {
+        "catalog": "afa61b732a54524506a1608696e78b88",
+        "entity": "236deba9b4b010d49c8b15f30edec5e9",
+        "owner": "22052773bd7b9169fbf5ec331a3555f2"
+      },
+      "supplements": [],
+      "version": 1
+    },
+    "research_view": {
+      "evidence_fingerprints": {
+        "6444857a2f624c60b455b16637d196af": "161fbf3dd380ccfce1c85fd45d37c7f51a3160dbddf73e6874c5232c220b1bfc"
+      },
+      "facts": [
+        {
+          "fact": {
+            "canonical_source": {
+              "archive": "隔离Android合成验收，不是公司财报"
+            },
+            "collected_ms": 1793990176028,
+            "document": [
+              73,
+              115,
+              111,
+              108,
+              97,
+              116,
+              101,
+              100,
+              32,
+              65,
+              110,
+              100,
+              114,
+              111,
+              105,
+              100,
+              32,
+              118,
+              101,
+              114,
+              115,
+              105,
+              111,
+              110,
+              32,
+              97,
+              99,
+              99,
+              101,
+              112,
+              116,
+              97,
+              110,
+              99,
+              101,
+              32,
+              111,
+              110,
+              108,
+              121,
+              46
+            ],
+            "document_sha256": "14ce26ee795eafac1ddc255fdbf9682e1689d810a06fc1072b1f61d806465a1c",
+            "id": "60ddbd0ebaaa45189f121098e7b55624",
+            "published_ms": 1793990176027,
+            "scope": {
+              "catalog": "afa61b732a54524506a1608696e78b88",
+              "entity": "236deba9b4b010d49c8b15f30edec5e9",
+              "owner": "22052773bd7b9169fbf5ec331a3555f2"
+            }
+          },
+          "kind": "original"
+        },
+        {
+          "fact": {
+            "applicable_from_ms": 1793990176027,
+            "applicable_to_ms": null,
+            "author": "本地验收样例",
+            "collected_ms": 1793990176029,
+            "document": [
+              73,
+              115,
+              111,
+              108,
+              97,
+              116,
+              101,
+              100,
+              32,
+              65,
+              110,
+              100,
+              114,
+              111,
+              105,
+              100,
+              32,
+              118,
+              101,
+              114,
+              115,
+              105,
+              111,
+              110,
+              32,
+              97,
+              99,
+              99,
+              101,
+              112,
+              116,
+              97,
+              110,
+              99,
+              101,
+              32,
+              111,
+              110,
+              108,
+              121,
+              46
+            ],
+            "document_sha256": "14ce26ee795eafac1ddc255fdbf9682e1689d810a06fc1072b1f61d806465a1c",
+            "extraction": "manual",
+            "id": "6444857a2f624c60b455b16637d196af",
+            "kind": "public_fact",
+            "locator": {
+              "byte_end": 41,
+              "byte_start": 0,
+              "label": "全文"
+            },
+            "model": null,
+            "original_report_id": "60ddbd0ebaaa45189f121098e7b55624",
+            "published_ms": 1793990176027,
+            "scope": {
+              "catalog": "afa61b732a54524506a1608696e78b88",
+              "entity": "236deba9b4b010d49c8b15f30edec5e9",
+              "owner": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "source": {
+              "archive": "隔离Android合成验收，不是公司财报"
+            },
+            "supersedes": null,
+            "title": "隔离验收证据"
+          },
+          "kind": "evidence"
+        },
+        {
+          "fact": {
+            "assumptions": [
+              "合成样例"
+            ],
+            "author": {
+              "kind": "human",
+              "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "base_publication": null,
+            "body": "这是版本验收甲（合成）的版本1正文，只用于隔离验收，不代表投资判断。",
+            "branch": "main",
+            "catalysts": [
+              "复核"
+            ],
+            "created_ms": 1793990176062,
+            "evidence": [
+              {
+                "anchor": {
+                  "evidence_id": "6444857a2f624c60b455b16637d196af",
+                  "fingerprint": "161fbf3dd380ccfce1c85fd45d37c7f51a3160dbddf73e6874c5232c220b1bfc"
+                },
+                "stance": "support"
+              }
+            ],
+            "id": "9f52422c87384d9b97c0d0b7a1975d24",
+            "invalidation_conditions": [
+              "来源变化"
+            ],
+            "monitoring_metrics": [
+              "冻结版本"
+            ],
+            "risks": [
+              "不可用于投资"
+            ],
+            "scope": {
+              "catalog": "afa61b732a54524506a1608696e78b88",
+              "entity": "236deba9b4b010d49c8b15f30edec5e9",
+              "owner": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "thesis_id": "a0a754b972bd4807b1d2284ce857de02",
+            "time_horizon": "year",
+            "title": "版本验收甲（合成） · 版本1",
+            "value_drivers": [
+              "版本保真"
+            ]
+          },
+          "kind": "candidate"
+        },
+        {
+          "fact": {
+            "candidate_fingerprint": "53fab1e1b8a4e5d7d07014198a654cdb35cf818141860597fc68923c1b976a25",
+            "confirmed_by": "22052773bd7b9169fbf5ec331a3555f2",
+            "confirmed_ms": 1793990176072,
+            "evidence_set_fingerprint": "f2095d8fc0fee25e0d4450d9923e9ceae6bd45a78cc8a1623cbf368360ff6c9a",
+            "frozen_candidate": {
+              "assumptions": [
+                "合成样例"
+              ],
+              "author": {
+                "kind": "human",
+                "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+              },
+              "base_publication": null,
+              "body": "这是版本验收甲（合成）的版本1正文，只用于隔离验收，不代表投资判断。",
+              "branch": "main",
+              "catalysts": [
+                "复核"
+              ],
+              "created_ms": 1793990176062,
+              "evidence": [
+                {
+                  "anchor": {
+                    "evidence_id": "6444857a2f624c60b455b16637d196af",
+                    "fingerprint": "161fbf3dd380ccfce1c85fd45d37c7f51a3160dbddf73e6874c5232c220b1bfc"
+                  },
+                  "stance": "support"
+                }
+              ],
+              "id": "9f52422c87384d9b97c0d0b7a1975d24",
+              "invalidation_conditions": [
+                "来源变化"
+              ],
+              "monitoring_metrics": [
+                "冻结版本"
+              ],
+              "risks": [
+                "不可用于投资"
+              ],
+              "scope": {
+                "catalog": "afa61b732a54524506a1608696e78b88",
+                "entity": "236deba9b4b010d49c8b15f30edec5e9",
+                "owner": "22052773bd7b9169fbf5ec331a3555f2"
+              },
+              "thesis_id": "a0a754b972bd4807b1d2284ce857de02",
+              "time_horizon": "year",
+              "title": "版本验收甲（合成） · 版本1",
+              "value_drivers": [
+                "版本保真"
+              ]
+            },
+            "id": "487701468d34ea524b91518624810c21",
+            "reason": "仅发布到原5600模拟器的独立合成验收资料",
+            "review_fingerprint": "2c885026d47bd2751b6948c77da89402696bf43800441617a82fa49b6b2d2a91",
+            "version": 1
+          },
+          "kind": "publication"
+        },
+        {
+          "fact": {
+            "assumptions": [
+              "合成样例"
+            ],
+            "author": {
+              "kind": "human",
+              "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "base_publication": "487701468d34ea524b91518624810c21",
+            "body": "这是版本验收甲（合成）的版本2正文，只用于隔离验收，不代表投资判断。",
+            "branch": "main",
+            "catalysts": [
+              "复核"
+            ],
+            "created_ms": 1793990176081,
+            "evidence": [
+              {
+                "anchor": {
+                  "evidence_id": "6444857a2f624c60b455b16637d196af",
+                  "fingerprint": "161fbf3dd380ccfce1c85fd45d37c7f51a3160dbddf73e6874c5232c220b1bfc"
+                },
+                "stance": "support"
+              }
+            ],
+            "id": "bf4938e1156d46ceb1a7d049f5142dc6",
+            "invalidation_conditions": [
+              "来源变化"
+            ],
+            "monitoring_metrics": [
+              "冻结版本"
+            ],
+            "risks": [
+              "不可用于投资"
+            ],
+            "scope": {
+              "catalog": "afa61b732a54524506a1608696e78b88",
+              "entity": "236deba9b4b010d49c8b15f30edec5e9",
+              "owner": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "thesis_id": "a0a754b972bd4807b1d2284ce857de02",
+            "time_horizon": "year",
+            "title": "版本验收甲（合成） · 版本2",
+            "value_drivers": [
+              "版本保真"
+            ]
+          },
+          "kind": "candidate"
+        },
+        {
+          "fact": {
+            "candidate_fingerprint": "7a665b05043220244e440a0495368988f7ce332ce20eece88e764ff9e2381faf",
+            "confirmed_by": "22052773bd7b9169fbf5ec331a3555f2",
+            "confirmed_ms": 1793990176086,
+            "evidence_set_fingerprint": "f2095d8fc0fee25e0d4450d9923e9ceae6bd45a78cc8a1623cbf368360ff6c9a",
+            "frozen_candidate": {
+              "assumptions": [
+                "合成样例"
+              ],
+              "author": {
+                "kind": "human",
+                "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+              },
+              "base_publication": "487701468d34ea524b91518624810c21",
+              "body": "这是版本验收甲（合成）的版本2正文，只用于隔离验收，不代表投资判断。",
+              "branch": "main",
+              "catalysts": [
+                "复核"
+              ],
+              "created_ms": 1793990176081,
+              "evidence": [
+                {
+                  "anchor": {
+                    "evidence_id": "6444857a2f624c60b455b16637d196af",
+                    "fingerprint": "161fbf3dd380ccfce1c85fd45d37c7f51a3160dbddf73e6874c5232c220b1bfc"
+                  },
+                  "stance": "support"
+                }
+              ],
+              "id": "bf4938e1156d46ceb1a7d049f5142dc6",
+              "invalidation_conditions": [
+                "来源变化"
+              ],
+              "monitoring_metrics": [
+                "冻结版本"
+              ],
+              "risks": [
+                "不可用于投资"
+              ],
+              "scope": {
+                "catalog": "afa61b732a54524506a1608696e78b88",
+                "entity": "236deba9b4b010d49c8b15f30edec5e9",
+                "owner": "22052773bd7b9169fbf5ec331a3555f2"
+              },
+              "thesis_id": "a0a754b972bd4807b1d2284ce857de02",
+              "time_horizon": "year",
+              "title": "版本验收甲（合成） · 版本2",
+              "value_drivers": [
+                "版本保真"
+              ]
+            },
+            "id": "d84cb05d7a53c5757fbaa51be5545ec5",
+            "reason": "仅发布到原5600模拟器的独立合成验收资料",
+            "review_fingerprint": "4cc31a1d16f1829d572b25cfff8e8cfdab5ef2a6b0a6b497b7e13b55bcce7669",
+            "version": 2
+          },
+          "kind": "publication"
+        },
+        {
+          "fact": {
+            "assumptions": [
+              "合成样例"
+            ],
+            "author": {
+              "kind": "human",
+              "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "base_publication": "d84cb05d7a53c5757fbaa51be5545ec5",
+            "body": "这是版本验收甲（合成）的版本3正文，只用于隔离验收，不代表投资判断。",
+            "branch": "main",
+            "catalysts": [
+              "复核"
+            ],
+            "created_ms": 1793990176092,
+            "evidence": [
+              {
+                "anchor": {
+                  "evidence_id": "6444857a2f624c60b455b16637d196af",
+                  "fingerprint": "161fbf3dd380ccfce1c85fd45d37c7f51a3160dbddf73e6874c5232c220b1bfc"
+                },
+                "stance": "support"
+              }
+            ],
+            "id": "c33612749a6b4e7fbc80f25359e4d091",
+            "invalidation_conditions": [
+              "来源变化"
+            ],
+            "monitoring_metrics": [
+              "冻结版本"
+            ],
+            "risks": [
+              "不可用于投资"
+            ],
+            "scope": {
+              "catalog": "afa61b732a54524506a1608696e78b88",
+              "entity": "236deba9b4b010d49c8b15f30edec5e9",
+              "owner": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "thesis_id": "a0a754b972bd4807b1d2284ce857de02",
+            "time_horizon": "year",
+            "title": "版本验收甲（合成） · 版本3",
+            "value_drivers": [
+              "版本保真"
+            ]
+          },
+          "kind": "candidate"
+        }
+      ],
+      "publication_fingerprints": {
+        "487701468d34ea524b91518624810c21": "c239935ad6bc027a26f7941fbde3fb9d9e53306ec0f5d3efe6ccfea661d7fecc",
+        "d84cb05d7a53c5757fbaa51be5545ec5": "42f07db0ea37bd4db793c17697da8abacf7c378fdf192cc6ca53361d59f07a27"
+      },
+      "questions": [],
+      "report": {
+        "candidates_pending": [],
+        "decisions": [],
+        "evidence": [
+          {
+            "evidence_id": "6444857a2f624c60b455b16637d196af",
+            "independent_origin_key": "3050ddae3c7b812e6736e1087b97b13da6cdc6a3419eaae9403c98097943aa16",
+            "kind": "public_fact",
+            "original_report_id": "60ddbd0ebaaa45189f121098e7b55624"
+          }
+        ],
+        "evidence_sets": [],
+        "input_fingerprint": "7139a52b0f55827ea2e189c4e47dc3c8c4fb9a618466b1d6477e619b026700c3",
+        "latest_publication": null,
+        "pending_evidence_ids": [
+          "6444857a2f624c60b455b16637d196af"
+        ],
+        "publications": [],
+        "request": {
+          "as_of_ms": 1794028737820,
+          "branch": "main",
+          "scope": {
+            "catalog": "afa61b732a54524506a1608696e78b88",
+            "entity": "236deba9b4b010d49c8b15f30edec5e9",
+            "owner": "22052773bd7b9169fbf5ec331a3555f2"
+          },
+          "thesis_id": "00000000000000000000000000000000"
+        },
+        "version": "research-evidence-chain-v1"
+      },
+      "scope": {
+        "catalog": "afa61b732a54524506a1608696e78b88",
+        "entity": "236deba9b4b010d49c8b15f30edec5e9",
+        "owner": "22052773bd7b9169fbf5ec331a3555f2"
+      }
+    },
+    "securities": [
+      {
+        "catalog": "afa61b732a54524506a1608696e78b88",
+        "currency": "USD",
+        "editable": false,
+        "from_ms": 0,
+        "instrument": "236deba9b4b010d49c8b15f30edec5e9",
+        "kind": "stock",
+        "listing": "",
+        "name": "版本验收甲（合成）",
+        "revision": 1,
+        "symbol": "ZQ56A",
+        "timezone": "",
+        "venue": "US"
+      }
+    ],
+    "valuation_view": {
+      "calculations": [],
+      "evidence_fingerprints": {
+        "6444857a2f624c60b455b16637d196af": "161fbf3dd380ccfce1c85fd45d37c7f51a3160dbddf73e6874c5232c220b1bfc"
+      },
+      "facts": [],
+      "price_comparisons": [],
+      "publication_fingerprints": {},
+      "reports": [],
+      "research": [
+        {
+          "fact": {
+            "canonical_source": {
+              "archive": "隔离Android合成验收，不是公司财报"
+            },
+            "collected_ms": 1793990176028,
+            "document": [
+              73,
+              115,
+              111,
+              108,
+              97,
+              116,
+              101,
+              100,
+              32,
+              65,
+              110,
+              100,
+              114,
+              111,
+              105,
+              100,
+              32,
+              118,
+              101,
+              114,
+              115,
+              105,
+              111,
+              110,
+              32,
+              97,
+              99,
+              99,
+              101,
+              112,
+              116,
+              97,
+              110,
+              99,
+              101,
+              32,
+              111,
+              110,
+              108,
+              121,
+              46
+            ],
+            "document_sha256": "14ce26ee795eafac1ddc255fdbf9682e1689d810a06fc1072b1f61d806465a1c",
+            "id": "60ddbd0ebaaa45189f121098e7b55624",
+            "published_ms": 1793990176027,
+            "scope": {
+              "catalog": "afa61b732a54524506a1608696e78b88",
+              "entity": "236deba9b4b010d49c8b15f30edec5e9",
+              "owner": "22052773bd7b9169fbf5ec331a3555f2"
+            }
+          },
+          "kind": "original"
+        },
+        {
+          "fact": {
+            "applicable_from_ms": 1793990176027,
+            "applicable_to_ms": null,
+            "author": "本地验收样例",
+            "collected_ms": 1793990176029,
+            "document": [
+              73,
+              115,
+              111,
+              108,
+              97,
+              116,
+              101,
+              100,
+              32,
+              65,
+              110,
+              100,
+              114,
+              111,
+              105,
+              100,
+              32,
+              118,
+              101,
+              114,
+              115,
+              105,
+              111,
+              110,
+              32,
+              97,
+              99,
+              99,
+              101,
+              112,
+              116,
+              97,
+              110,
+              99,
+              101,
+              32,
+              111,
+              110,
+              108,
+              121,
+              46
+            ],
+            "document_sha256": "14ce26ee795eafac1ddc255fdbf9682e1689d810a06fc1072b1f61d806465a1c",
+            "extraction": "manual",
+            "id": "6444857a2f624c60b455b16637d196af",
+            "kind": "public_fact",
+            "locator": {
+              "byte_end": 41,
+              "byte_start": 0,
+              "label": "全文"
+            },
+            "model": null,
+            "original_report_id": "60ddbd0ebaaa45189f121098e7b55624",
+            "published_ms": 1793990176027,
+            "scope": {
+              "catalog": "afa61b732a54524506a1608696e78b88",
+              "entity": "236deba9b4b010d49c8b15f30edec5e9",
+              "owner": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "source": {
+              "archive": "隔离Android合成验收，不是公司财报"
+            },
+            "supersedes": null,
+            "title": "隔离验收证据"
+          },
+          "kind": "evidence"
+        },
+        {
+          "fact": {
+            "assumptions": [
+              "合成样例"
+            ],
+            "author": {
+              "kind": "human",
+              "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "base_publication": null,
+            "body": "这是版本验收甲（合成）的版本1正文，只用于隔离验收，不代表投资判断。",
+            "branch": "main",
+            "catalysts": [
+              "复核"
+            ],
+            "created_ms": 1793990176062,
+            "evidence": [
+              {
+                "anchor": {
+                  "evidence_id": "6444857a2f624c60b455b16637d196af",
+                  "fingerprint": "161fbf3dd380ccfce1c85fd45d37c7f51a3160dbddf73e6874c5232c220b1bfc"
+                },
+                "stance": "support"
+              }
+            ],
+            "id": "9f52422c87384d9b97c0d0b7a1975d24",
+            "invalidation_conditions": [
+              "来源变化"
+            ],
+            "monitoring_metrics": [
+              "冻结版本"
+            ],
+            "risks": [
+              "不可用于投资"
+            ],
+            "scope": {
+              "catalog": "afa61b732a54524506a1608696e78b88",
+              "entity": "236deba9b4b010d49c8b15f30edec5e9",
+              "owner": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "thesis_id": "a0a754b972bd4807b1d2284ce857de02",
+            "time_horizon": "year",
+            "title": "版本验收甲（合成） · 版本1",
+            "value_drivers": [
+              "版本保真"
+            ]
+          },
+          "kind": "candidate"
+        },
+        {
+          "fact": {
+            "candidate_fingerprint": "53fab1e1b8a4e5d7d07014198a654cdb35cf818141860597fc68923c1b976a25",
+            "confirmed_by": "22052773bd7b9169fbf5ec331a3555f2",
+            "confirmed_ms": 1793990176072,
+            "evidence_set_fingerprint": "f2095d8fc0fee25e0d4450d9923e9ceae6bd45a78cc8a1623cbf368360ff6c9a",
+            "frozen_candidate": {
+              "assumptions": [
+                "合成样例"
+              ],
+              "author": {
+                "kind": "human",
+                "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+              },
+              "base_publication": null,
+              "body": "这是版本验收甲（合成）的版本1正文，只用于隔离验收，不代表投资判断。",
+              "branch": "main",
+              "catalysts": [
+                "复核"
+              ],
+              "created_ms": 1793990176062,
+              "evidence": [
+                {
+                  "anchor": {
+                    "evidence_id": "6444857a2f624c60b455b16637d196af",
+                    "fingerprint": "161fbf3dd380ccfce1c85fd45d37c7f51a3160dbddf73e6874c5232c220b1bfc"
+                  },
+                  "stance": "support"
+                }
+              ],
+              "id": "9f52422c87384d9b97c0d0b7a1975d24",
+              "invalidation_conditions": [
+                "来源变化"
+              ],
+              "monitoring_metrics": [
+                "冻结版本"
+              ],
+              "risks": [
+                "不可用于投资"
+              ],
+              "scope": {
+                "catalog": "afa61b732a54524506a1608696e78b88",
+                "entity": "236deba9b4b010d49c8b15f30edec5e9",
+                "owner": "22052773bd7b9169fbf5ec331a3555f2"
+              },
+              "thesis_id": "a0a754b972bd4807b1d2284ce857de02",
+              "time_horizon": "year",
+              "title": "版本验收甲（合成） · 版本1",
+              "value_drivers": [
+                "版本保真"
+              ]
+            },
+            "id": "487701468d34ea524b91518624810c21",
+            "reason": "仅发布到原5600模拟器的独立合成验收资料",
+            "review_fingerprint": "2c885026d47bd2751b6948c77da89402696bf43800441617a82fa49b6b2d2a91",
+            "version": 1
+          },
+          "kind": "publication"
+        },
+        {
+          "fact": {
+            "assumptions": [
+              "合成样例"
+            ],
+            "author": {
+              "kind": "human",
+              "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "base_publication": "487701468d34ea524b91518624810c21",
+            "body": "这是版本验收甲（合成）的版本2正文，只用于隔离验收，不代表投资判断。",
+            "branch": "main",
+            "catalysts": [
+              "复核"
+            ],
+            "created_ms": 1793990176081,
+            "evidence": [
+              {
+                "anchor": {
+                  "evidence_id": "6444857a2f624c60b455b16637d196af",
+                  "fingerprint": "161fbf3dd380ccfce1c85fd45d37c7f51a3160dbddf73e6874c5232c220b1bfc"
+                },
+                "stance": "support"
+              }
+            ],
+            "id": "bf4938e1156d46ceb1a7d049f5142dc6",
+            "invalidation_conditions": [
+              "来源变化"
+            ],
+            "monitoring_metrics": [
+              "冻结版本"
+            ],
+            "risks": [
+              "不可用于投资"
+            ],
+            "scope": {
+              "catalog": "afa61b732a54524506a1608696e78b88",
+              "entity": "236deba9b4b010d49c8b15f30edec5e9",
+              "owner": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "thesis_id": "a0a754b972bd4807b1d2284ce857de02",
+            "time_horizon": "year",
+            "title": "版本验收甲（合成） · 版本2",
+            "value_drivers": [
+              "版本保真"
+            ]
+          },
+          "kind": "candidate"
+        },
+        {
+          "fact": {
+            "candidate_fingerprint": "7a665b05043220244e440a0495368988f7ce332ce20eece88e764ff9e2381faf",
+            "confirmed_by": "22052773bd7b9169fbf5ec331a3555f2",
+            "confirmed_ms": 1793990176086,
+            "evidence_set_fingerprint": "f2095d8fc0fee25e0d4450d9923e9ceae6bd45a78cc8a1623cbf368360ff6c9a",
+            "frozen_candidate": {
+              "assumptions": [
+                "合成样例"
+              ],
+              "author": {
+                "kind": "human",
+                "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+              },
+              "base_publication": "487701468d34ea524b91518624810c21",
+              "body": "这是版本验收甲（合成）的版本2正文，只用于隔离验收，不代表投资判断。",
+              "branch": "main",
+              "catalysts": [
+                "复核"
+              ],
+              "created_ms": 1793990176081,
+              "evidence": [
+                {
+                  "anchor": {
+                    "evidence_id": "6444857a2f624c60b455b16637d196af",
+                    "fingerprint": "161fbf3dd380ccfce1c85fd45d37c7f51a3160dbddf73e6874c5232c220b1bfc"
+                  },
+                  "stance": "support"
+                }
+              ],
+              "id": "bf4938e1156d46ceb1a7d049f5142dc6",
+              "invalidation_conditions": [
+                "来源变化"
+              ],
+              "monitoring_metrics": [
+                "冻结版本"
+              ],
+              "risks": [
+                "不可用于投资"
+              ],
+              "scope": {
+                "catalog": "afa61b732a54524506a1608696e78b88",
+                "entity": "236deba9b4b010d49c8b15f30edec5e9",
+                "owner": "22052773bd7b9169fbf5ec331a3555f2"
+              },
+              "thesis_id": "a0a754b972bd4807b1d2284ce857de02",
+              "time_horizon": "year",
+              "title": "版本验收甲（合成） · 版本2",
+              "value_drivers": [
+                "版本保真"
+              ]
+            },
+            "id": "d84cb05d7a53c5757fbaa51be5545ec5",
+            "reason": "仅发布到原5600模拟器的独立合成验收资料",
+            "review_fingerprint": "4cc31a1d16f1829d572b25cfff8e8cfdab5ef2a6b0a6b497b7e13b55bcce7669",
+            "version": 2
+          },
+          "kind": "publication"
+        },
+        {
+          "fact": {
+            "assumptions": [
+              "合成样例"
+            ],
+            "author": {
+              "kind": "human",
+              "user_id": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "base_publication": "d84cb05d7a53c5757fbaa51be5545ec5",
+            "body": "这是版本验收甲（合成）的版本3正文，只用于隔离验收，不代表投资判断。",
+            "branch": "main",
+            "catalysts": [
+              "复核"
+            ],
+            "created_ms": 1793990176092,
+            "evidence": [
+              {
+                "anchor": {
+                  "evidence_id": "6444857a2f624c60b455b16637d196af",
+                  "fingerprint": "161fbf3dd380ccfce1c85fd45d37c7f51a3160dbddf73e6874c5232c220b1bfc"
+                },
+                "stance": "support"
+              }
+            ],
+            "id": "c33612749a6b4e7fbc80f25359e4d091",
+            "invalidation_conditions": [
+              "来源变化"
+            ],
+            "monitoring_metrics": [
+              "冻结版本"
+            ],
+            "risks": [
+              "不可用于投资"
+            ],
+            "scope": {
+              "catalog": "afa61b732a54524506a1608696e78b88",
+              "entity": "236deba9b4b010d49c8b15f30edec5e9",
+              "owner": "22052773bd7b9169fbf5ec331a3555f2"
+            },
+            "thesis_id": "a0a754b972bd4807b1d2284ce857de02",
+            "time_horizon": "year",
+            "title": "版本验收甲（合成） · 版本3",
+            "value_drivers": [
+              "版本保真"
+            ]
+          },
+          "kind": "candidate"
+        }
+      ],
+      "scope": {
+        "catalog": "afa61b732a54524506a1608696e78b88",
+        "entity": "236deba9b4b010d49c8b15f30edec5e9",
+        "owner": "22052773bd7b9169fbf5ec331a3555f2"
+      },
+      "thesis_fingerprints": {
+        "487701468d34ea524b91518624810c21": "c239935ad6bc027a26f7941fbde3fb9d9e53306ec0f5d3efe6ccfea661d7fecc",
+        "d84cb05d7a53c5757fbaa51be5545ec5": "42f07db0ea37bd4db793c17697da8abacf7c378fdf192cc6ca53361d59f07a27"
+      }
+    }
+  },
+  "provenance": {
+    "description": "Archived read-only ordinary research responses from the pre-existing emulator5600 synthetic ZQ56A dataset; offline regression fixture, not live user-account evidence. No fixture data is submitted to Android.",
+    "original_receipts": {
+      "research-ordinary-native.json": "9562f821fe35b7cca266b9783b8434035226501ca836d6cd277235b859ae5719",
+      "native-research-overview.json": "702823c83d83a1342209bd3290b05dfabb69281ead487e3696aa77822f24b741"
+    },
+    "source": "account-analysis-implementation-20261105/thread90",
+    "platform": "Android release / ordinary namespace guest"
+  }
+}

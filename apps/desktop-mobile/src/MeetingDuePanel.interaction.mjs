@@ -89,7 +89,7 @@ test('lost meeting handling reply keeps the due item locked until history is rer
     assert.match(host.textContent, /结果尚未确定/);
     assert.equal(button().disabled, true, 'a lost receipt must not allow a blind second write');
     assert.equal(writes, 1);
-    await act(async () => host.querySelector('section[aria-label="月季会议到期"] > button').click());
+    await act(async () => host.querySelector('button[aria-label="重新读取会议到期期间"]').click());
     assert.match(host.textContent, /已确认/);
     assert.equal(writes, 1);
   } finally { await act(async () => root.unmount()); host.remove(); }

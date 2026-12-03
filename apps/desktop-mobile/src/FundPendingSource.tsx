@@ -1,3 +1,4 @@
+import {checkedSourceHistoryIds} from './fundSourceHistory';
 import {useContext,useEffect,useState} from 'react';
 import {useJournalDraft} from './JournalDraftState';
 import {sameFundDraft} from './fundDraftReceipt';
@@ -11,7 +12,7 @@ import {useWorkspaceSourceReading} from './useWorkspaceSourceReading';
 import {FundWorkspaceContext} from './FundAssetWorkspace';
 import './fund-pending-layout.css';
 import {FundPendingAdjudication} from './FundPendingAdjudication';
-import {pendingBasis,pendingAmount,pendingCutoff,validPendingPreview,validPendingItem,pendingReceiptMatches,pendingComparisonText,pendingAgreementText,validPendingProfiles,pendingTime,type PendingAmountSource,type PendingProfiles,type PendingDraft,type PendingPreview,type PendingReceipt,type PendingItem,type PendingPage} from './pendingSourceProtocol';
+import {pendingBasis,pendingAmount,pendingCutoff,validPendingPreview,validPendingItem,validPendingPage,pendingReceiptMatches,pendingComparisonText,pendingAgreementText,validPendingProfiles,pendingTime,type PendingAmountSource,type PendingProfiles,type PendingDraft,type PendingPreview,type PendingReceipt,type PendingItem,type PendingPage} from './pendingSourceProtocol';
 import type {LedgerResponse} from './Ledger';
 type Response=LedgerResponse&{fund_pending_source_preview?:PendingPreview;fund_pending_source_receipt?:PendingReceipt;fund_pending_source_page?:PendingPage;fund_pending_source_lookup?:{complete:boolean;item:PendingItem|null};fund_pending_source_profiles?:PendingProfiles};
 type Original={id:string;document_sha256:string;scope:{profile_id:string;account_reference:string};[key:string]:unknown};
@@ -19,7 +20,7 @@ export function FundPendingSource({profile,readonly,disabled,request,onDirtyChan
  const [originals,setOriginals]=useState<{id:string;sha256:string;label:string}[]>([]),[offset,setOffset]=useState<number|null>(null),[original,setOriginal]=useState<Original|null>(null);
  const [amount,setAmount]=useState(''),[cutoff,setCutoff]=useState(''),[currency,setCurrency]=useState(''),[locator,setLocator]=useState(''),[reason,setReason]=useState('');
  const [preview,setPreview]=useState<PendingPreview|null>(null),[reviewed,setReviewed]=useState(false),[pending,setPending]=useState<PendingPreview|null>(null),[working,setWorking]=useState(false),[message,setMessage]=useState('');
- const [page,setPage]=useState<PendingPage|null>(null),[cursors,setCursors]=useState<(string|null)[]>([null]),[lookupId,setLookupId]=useState('');
+ const [page,setPage]=useState<PendingPage|null>(null),[cursors,setCursors]=useState<(string|null)[]>([null]),[historyIds,setHistoryIds]=useState<string[][]>([]),[lookupId,setLookupId]=useState('');
  const [historyProfile,setHistoryProfile]=useState(profile.id);
  const [versions,setVersions]=useState<PendingProfiles|null>(null),[versionCursors,setVersionCursors]=useState<(string|null)[]>([null]);
  const [,setHistoryOriginal]=useState<Original|null>(null);
@@ -61,7 +62,7 @@ export function FundPendingSource({profile,readonly,disabled,request,onDirtyChan
   if(!p||!validPendingProfiles(p,profile.account_reference,before)||p.next_before!==null&&!back&&versionCursors.includes(p.next_before))throw Error('历史配置列表范围、内容或游标无效');
   setVersions(p);setVersionCursors(back?versionCursors.slice(0,-1):before?[...versionCursors,before]:[null]);setMessage('');
  }catch(e){setMessage('历史配置读取失败：'+String(e))}finally{setWorking(false)}}
- async function history(before:string|null=null,back=false){setWorking(true);try{const scope=historyScope(),r=await request({action:'fund_pending_source_page',profile_id:scope,account:profile.account_reference,before}) as Response,p=r.fund_pending_source_page;if(!p||!Array.isArray(p.rows)||p.rows.length>30||p.rows.some(i=>!validPendingItem(i,profile.account_reference,scope))||new Set(p.rows.map(i=>i.receipt.id)).size!==p.rows.length||p.next_before!==null&&(typeof p.next_before!=='string'||!p.next_before||p.next_before===before||!back&&cursors.includes(p.next_before)))throw Error('历史分页范围、内容或游标无效');setPage(p);setCursors(back?cursors.slice(0,-1):before?[...cursors,before]:[null]);setMessage('')}catch(e){setMessage('申购历史读取失败：'+String(e))}finally{setWorking(false)}}
+ async function history(before:string|null=null,back=false){setWorking(true);try{const scope=historyScope(),r=await request({action:'fund_pending_source_page',profile_id:scope,account:profile.account_reference,before}) as Response,p=r.fund_pending_source_page;if(!p||!validPendingPage(p,profile.account_reference,scope,before,back?[]:cursors))throw Error('历史分页范围、内容或游标无效');const nextIds=checkedSourceHistoryIds(p.rows,before,back,historyIds);setPage(p);setHistoryIds(nextIds);setCursors(back?cursors.slice(0,-1):before?[...cursors,before]:[null]);setMessage('')}catch(e){setMessage('申购历史读取失败：'+String(e))}finally{setWorking(false)}}
  async function exact(){setWorking(true);try{const scope=historyScope(),r=await request({action:'fund_pending_source_by_id',profile_id:scope,account:profile.account_reference,id:lookupId}) as Response,l=r.fund_pending_source_lookup;if(!l||l.complete!==true)throw Error('精确查询未完整返回');if(l.item===null){setPage({rows:[],next_before:null});setMessage('完整精确查询：未找到此来源ID。')}else{if(!validPendingItem(l.item,profile.account_reference,scope)||l.item.receipt.id!==lookupId)throw Error('精确查询内容或ID不一致');setPage({rows:[l.item],next_before:null});setMessage('')}setCursors([null])}catch(e){setMessage('精确查询失败：'+String(e))}finally{setWorking(false)}}
  return <details ref={reading.root} className="fund-pending-workspace workspace-form-layout" onToggle={e=>{if(e.target===e.currentTarget){setReadingAllowed(e.currentTarget.open);if(!e.currentTarget.open)reading.drop()}}} aria-label="待确认申购来源审阅"><summary>待确认申购申请来源审阅与历史</summary><div className="fund-pending-controller" hidden={reading.reading!==null}><p>本人抄录原件明确标注的待确认申购申请金额，仅核对待确认申购申请金额；估算、赎回份额、实际到账和现金独立核对。来源确认不记账。</p><details className="fund-pending-metadata"><summary>账户与来源配置</summary><WorkspaceRecordFields rows={[["本人账户",profile.account_reference],["当前配置",profile.id]]}/></details>
   {!readonly&&profile.enabled&&<><WorkspaceFormActions><button disabled={blocked} onClick={()=>void originalsPage()}>读取待确认申购来源原件</button>{offset!==null&&<button disabled={blocked} onClick={()=>void originalsPage(offset)}>读取更早申购来源原件</button>}

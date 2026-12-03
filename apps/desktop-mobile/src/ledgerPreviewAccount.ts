@@ -1,4 +1,4 @@
-type Account = { id: string; currency: string };
+type Account = { id: string; currency: string; label?: string; opening?: string; opening_ms?: number; evidence?: string };
 type Security = { listing: string; instrument: string; catalog: string; currency: string };
 type Trade = {
   id: string; listing?: string; instrument: string; catalog?: string; currency?: string;
@@ -65,12 +65,24 @@ export function ledgerPreviewAccountError(
   accounts: readonly Account[],
   listing?: string | null,
   securities: readonly Security[] = [],
+  requestedCurrency?: string,
 ): string | null {
   const mismatch = '账务预览回包与本次账户、原币或事件类型不一致；已保留草稿，请重新生成预览。';
   if (!candidate || typeof candidate.token !== 'string' || !candidate.token.trim()
     || !candidate.input || !candidate.result?.account
     || !sameInput(requestInput, candidate.input)) return mismatch;
-  if (requestInput.kind === 'account') return null;
+  if (requestInput.kind === 'account') {
+    const account = candidate.result.account;
+    // Native allocates the account ID from this preview token and trims only
+    // the name. The selected currency is outside Input and must be bound here.
+    return typeof requestedCurrency === 'string' && requestedCurrency.length > 0
+      && account.currency === requestedCurrency && account.id === candidate.token
+      && !accounts.some(existing => existing.id === account.id)
+      && typeof requestInput.label === 'string' && account.label === requestInput.label.trim()
+      && decimalText(requestInput.opening) !== null && decimalText(account.opening) === decimalText(requestInput.opening)
+      && account.opening_ms === requestInput.opening_ms && account.evidence === requestInput.evidence
+      ? null : mismatch;
+  }
   const accountId = requestInput.account;
   const expected = typeof accountId === 'string' ? accounts.find(account => account.id === accountId) : undefined;
   if (!expected || candidate.input.account !== accountId || candidate.result.account.id !== accountId

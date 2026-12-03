@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import {test,after} from 'node:test';
+import {spawn} from 'node:child_process';
+import {createInterface} from 'node:readline';
+import {writeFile} from 'node:fs/promises';
+import {Window} from 'happy-dom';
+import {createServer} from 'vite';
+const window=new Window({url:'http://fixture.local.invalid',settings:{enableJavaScriptEvaluation:false,disableJavaScriptFileLoading:true,disableCSSFileLoading:true,enableImageFileLoading:false}});
+for(const n of ['window','document','HTMLElement','HTMLInputElement','HTMLTextAreaElement','HTMLSelectElement','Event','Node'])globalThis[n]=n==='window'?window:window[n];
+globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+const {createElement:h,act}=await import('react'),{createRoot}=await import('react-dom/client');
+const server=await createServer({server:{middlewareMode:true,watch:null,hmr:false},appType:'custom'});
+const {ResearchQuestions}=await server.ssrLoadModule('/src/ResearchQuestions.tsx');
+after(async()=>{await server.close();await window.happyDOM.close()});
+const binary=process.env.NANFENG_ORDINARY_UI_RUNTIME;
+test('question answers and action revisions use real ordinary Runtime with exact receipt recovery and immutable history',{skip:!binary,timeout:60000},async()=>{
+ const child=spawn(binary,['--rpc'],{stdio:['pipe','pipe','pipe']});let stderr='',serial=Promise.resolve();const queue=[],waiters=[],trace=[];
+ child.stderr.on('data',v=>stderr+=v);const exited=new Promise(r=>child.once('exit',r));
+ createInterface({input:child.stdout}).on('line',line=>{const v=JSON.parse(line);if(waiters.length)waiters.shift()(v);else queue.push(v)});
+ const next=()=>queue.length?Promise.resolve(queue.shift()):new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('RPC timeout '+stderr)),15000);waiters.push(v=>{clearTimeout(timer);resolve(v)})});
+ const rpc=req=>{const task=serial.then(async()=>{child.stdin.write(JSON.stringify(req)+'\n');const reply=await next();trace.push({request:req,reply});if(reply.error)throw Error(reply.error);return reply.result});serial=task.catch(()=>{});return task};
+ const security={id:'US:SYNQUESTION:USD:stock',symbol:'SYNQUESTION',name:'隔离问题样本',venue:'US',currency:'USD',kind:'stock'};
+ const send=operation=>rpc({namespace:'guest',security,operation});
+ const host=document.createElement('div');document.body.append(host);let root=createRoot(host),view,selection,mode='',writes=0;
+ const request=async op=>{const r=await send(op);if(op.action==='research_question_revision_save'){writes++;if(mode==='lost')throw Error('transport drops committed revision reply')}
+  if(op.action==='research_view'&&mode==='wrong-scope')r.research_view.scope.owner='f'.repeat(32);
+  if(op.action==='research_view'&&mode==='wrong-body')r.research_view.questions[0].revisions.at(-1).answer='wrong answer';
+  return r;};
+ const render=()=>root.render(h(ResearchQuestions,{view,thesisId:selection.thesis_id,branch:selection.branch,readonly:false,storageKind:'ordinary',request,onRead:v=>{view=v;render()}}));
+ const click=async(text,twice=false)=>act(async()=>{const b=[...host.querySelectorAll('button')].find(b=>b.textContent===text);assert.ok(b,text);assert.equal(b.disabled,false,text);const detail=b.closest('details');if(detail&&!detail.open)detail.open=true;b.click();if(twice)b.click();await new Promise(r=>setTimeout(r,50))});
+ const change=async(label,value)=>act(async()=>{const e=host.querySelector(`[aria-label="${label}"]`);assert.ok(e,label);assert.equal(e.disabled,false,label);const proto=e.tagName==='SELECT'?window.HTMLSelectElement.prototype:window.HTMLTextAreaElement.prototype;Object.getOwnPropertyDescriptor(proto,'value').set.call(e,value);e.dispatchEvent(new window.Event(e.tagName==='SELECT'?'change':'input',{bubbles:true}))});
+ const check=async label=>act(async()=>{const e=host.querySelector(`[aria-label="${label}"]`);assert.ok(e,label);assert.equal(e.disabled,false);e.click()});
+ try{
+  assert.equal((await next()).ready,true);
+  const mapped=(await send({action:'accounts'})).securities[0];selection={catalog:mapped.catalog,entity:mapped.instrument,thesis_id:'6'.repeat(32),branch:'main'};
+  view=(await send({action:'research_view',selection})).research_view;
+  await act(async()=>render());await change('研究问题正文','现金回收能否支持收入增长？');await check('确认保存研究问题');await click('保存研究问题');
+  const original=structuredClone(view.questions[0]);assert.equal(original.revisions,undefined);
+  await click('修订问题与回答');await change('研究问题回答','待核对下一季现金流');await click('取消问题修订');assert.equal(writes,0);
+  await click('修订问题与回答');await change('修订研究问题','收入增长是否同步改善现金回收？');await change('研究问题回答','本期回收放缓，暂不能确认。');await change('研究问题行动','下一季核对现金回收与应收账款');await change('研究问题修订原因','补充本期现金流观察');await check('确认研究问题修订');mode='lost';await click('保存问题修订',true);assert.equal(writes,1);
+  mode='wrong-scope';await click('核对问题修订');assert.ok(host.querySelector('[aria-label="研究问题回答"]').disabled);
+  mode='wrong-body';await click('核对问题修订');assert.ok(host.querySelector('[aria-label="研究问题回答"]').disabled);
+  mode='';await click('核对问题修订');assert.equal(writes,1);assert.equal(host.querySelector('[aria-label="研究问题修订"]'),null);
+  const first=structuredClone(view.questions[0].revisions[0]);assert.equal(first.action_status,'planned');assert.equal(first.previous_id,original.id);assert.equal(view.questions[0].body,original.body);
+  await assert.rejects(send({action:'research_question_revision_save',draft:{...first,id:'a'.repeat(32)},authorized:false}));
+  await assert.rejects(send({action:'research_question_revision_save',draft:{...first,id:'b'.repeat(32)},authorized:true}));
+  await assert.rejects(send({action:'research_question_revision_save',draft:{...first,answer:'conflict'},authorized:true}));
+  await assert.rejects(send({action:'research_question_revision_save',draft:{...first,id:'c'.repeat(32),scope:{...first.scope,entity:'d'.repeat(32)}},authorized:true}));
+  assert.deepEqual((await send({action:'research_question_revision_save',draft:first,authorized:true})).research_question_revision,first);
+  await click('修订问题与回答');assert.equal(host.querySelector('[aria-label="研究问题行动"]').value,first.action);await change('研究问题回答','已核对新报告，现金回收仍低于收入。');await change('研究问题行动状态','completed');await change('研究问题修订原因','完成下一季核对');await check('确认研究问题修订');await click('保存问题修订');
+  assert.equal(writes,2);const expected=structuredClone(view.questions);assert.equal(expected[0].revisions.length,2);assert.deepEqual(expected[0].revisions[0],first);assert.equal(expected[0].revisions[1].previous_id,first.id);assert.equal(expected[0].revisions[1].action_status,'completed');
+  await act(async()=>root.unmount());await rpc({control:'reopen'});view=(await send({action:'research_view',selection})).research_view;assert.deepEqual(view.questions,expected);root=createRoot(host);await act(async()=>render());assert.match(host.textContent,/已核对新报告/);assert.match(host.textContent,/最初问题：现金回收能否支持收入增长/);assert.match(host.textContent,/第1次修订/);assert.match(host.textContent,/第2次修订/);
+ }finally{await act(async()=>root.unmount());host.remove();child.stdin.end();await exited;if(process.env.NANFENG_QUESTION_TRANSCRIPT)await writeFile(process.env.NANFENG_QUESTION_TRANSCRIPT,JSON.stringify({trace,stderr},null,2));}
+});

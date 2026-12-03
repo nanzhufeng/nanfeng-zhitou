@@ -1,0 +1,22 @@
+{
+  "url": "https://www.alibabagroup.com/en-US/faqs-investor-information",
+  "snippets": [
+    "\":\"Alibaba Group was listed on the New York Stock Exchange (NYSE) on September 19, 2014. Alibaba Group's American Depositary Shares (ADSs), each representing eight ordinary shares of Alibaba Group, are traded on the NYSE under the ticker symbol BABA. Alibaba Group dual listed on The Stock Exchange of Hong Kong Limited (SEHK) on November 26, 2019 and dual primary listed on August 2",
+    "\":\"Alibaba Group was listed on the New York Stock Exchange (NYSE) on September 19, 2014. Alibaba Group's American Depositary Shares (ADSs), each representing eight ordinary shares of Alibaba Group, are traded on the NYSE under the ticker symbol BABA. Alibaba Group dual listed on The Stock Exchange of Hong Kong Limited (SEHK) on November 26, 2019 and dual primary listed on August 2",
+    " November 26, 2019 and dual primary listed on August 28, 2024. Alibaba Group's ordinary shares are traded on the SEHK under the stock codes 9988 (HKD counter) and 89988 (RMB counter).\",\"documentType\":\"TEXT\",\"urls\":{\"cover\":\"\",\"pdf\":\"\"},\"multiAttachments\":{\"zhCn\":[],\"zhHk\":[],\"enUs\":[]},\"extFieldMap\":{\"dataJson\":{}},\"documentTitleWithNL\":\"When was Alibaba Group l",
+    "ual primary listed on August 28, 2024. Alibaba Group's ordinary shares are traded on the SEHK under the stock codes 9988 (HKD counter) and 89988 (RMB counter).\",\"documentType\":\"TEXT\",\"urls\":{\"cover\":\"\",\"pdf\":\"\"},\"multiAttachments\":{\"zhCn\":[],\"zhHk\":[],\"enUs\":[]},\"extFieldMap\":{\"dataJson\":{}},\"documentTitleWithNL\":\"When was Alibaba Group listed? Where is Alibaba ",
+    "dual primary listed on August 28, 2024. Alibaba Group's ordinary shares are traded on the SEHK under the stock codes 9988 (HKD counter) and 89988 (RMB counter).\",\"documentType\":\"TEXT\",\"urls\":{\"cover\":\"\",\"pdf\":\"\"},\"multiAttachments\":{\"zhCn\":[],\"zhHk\":[],\"enUs\":[]},\"extFieldMap\":{\"dataJson\":{}},\"documentTitleWithNL\":\"When was Alibaba Group listed? Where is Alibaba ",
+    "dual primary listed on August 28, 2024. Alibaba Group's ordinary shares are traded on the SEHK under the stock codes 9988 (HKD counter) and 89988 (RMB counter).\",\"documentType\":\"TEXT\",\"urls\":{\"cover\":\"\",\"pdf\":\"\"},\"multiAttachments\":{\"zhCn\":[],\"zhHk\":[],\"enUs\":[]},\"extFieldMap\":{\"dataJson\":{}},\"documentTitleWithNL\":\"When was Alibaba Group listed? Where is Alibaba "
+  ],
+  "binding": {
+    "cik": "0001577552",
+    "sec_ticker": "BABA",
+    "listing_symbol": "09988",
+    "venue": "HK",
+    "trading_currency": "HKD",
+    "reporting_currency": "CNY",
+    "per_share_basis": "ordinary share",
+    "ads_ordinary_ratio": 8,
+    "conversion_performed": false
+  }
+}

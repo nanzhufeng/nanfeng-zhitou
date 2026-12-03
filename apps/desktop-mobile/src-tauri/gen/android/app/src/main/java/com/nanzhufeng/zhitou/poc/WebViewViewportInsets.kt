@@ -8,6 +8,11 @@ data class ViewportEdges(val left: Int, val top: Int, val right: Int, val bottom
 
 /** Pixel overlaps still present in the parent; already-consumed insets stay zero. */
 object WebViewViewportInsets {
+  fun topCss(overlap: ViewportEdges, density: Double): Double =
+    if (density.isFinite() && density > 0.0) overlap.top / density else 0.0
+  fun contentMargins(original: ViewportEdges, overlap: ViewportEdges) = ViewportEdges(
+    original.left + overlap.left, original.top, original.right + overlap.right, original.bottom + overlap.bottom)
+
   fun calculate(window: ViewportFrame, parent: ViewportFrame, system: ViewportEdges, imeBottom: Int): ViewportEdges {
     // The keyboard and navigation bar occlude the same window edge, so take
     // their union. Parent bounds exclude any space already consumed by Android.

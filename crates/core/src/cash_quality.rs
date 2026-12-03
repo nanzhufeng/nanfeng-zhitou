@@ -79,7 +79,7 @@ pub struct CashHistoryPoint{pub gap_before:bool,pub outcome:CashOutcome}
 #[serde(deny_unknown_fields)]
 pub struct CashHistory{pub algorithm:String,pub from:String,pub three_year_from:String,pub to:String,pub points:Vec<CashHistoryPoint>}
 
-fn years_before(end:&str,years:i32)->Result<String,CashError>{
+pub(crate) fn years_before(end:&str,years:i32)->Result<String,CashError>{
  let year=end[..4].parse::<i32>().map_err(|_|CashError::InvalidQuery)?-years;
  if year<1970{return Ok("1970-01-01".into())}
  let candidate=format!("{year}{}",&end[4..]);
@@ -115,7 +115,7 @@ pub enum CashError{
 }
 fn text(s:&str,max:usize)->bool{!s.trim().is_empty()&&s.len()<=max&&!s.chars().any(char::is_control)}
 fn time(ms:i64)->bool{(0..=MAX_MS).contains(&ms)}
-fn date(s:&str)->Option<i64>{
+pub(crate) fn date(s:&str)->Option<i64>{
  if s.len()!=10{return None}let parsed=s.parse::<jiff::civil::Date>().ok()?;
  if parsed.year()<1970||parsed.to_string()!=s{return None}
  Some(format!("{s}T00:00:00Z").parse::<jiff::Timestamp>().ok()?.as_millisecond()/86400000)

@@ -52,7 +52,7 @@ pub async fn ordinary_backup_file(app:tauri::AppHandle,request:Request)->Result<
    ("status",json!({"namespace":namespace,"id":id.unwrap_or_default()}))
   },
   Request::Save{namespace,id}=>{
-   let result=crate::ordinary_backup::ordinary_backup_action(app.clone(),app.state(),crate::ordinary_backup::Request::ExportStatus{namespace:namespace.clone(),id:id.clone()})?;
+   let result=crate::ordinary_backup::ordinary_backup_action(app.clone(),crate::ordinary_backup::Request::ExportStatus{namespace:namespace.clone(),id:id.clone()}).await?;
    let export=result.get("export").ok_or("普通备份原回执缺失")?;
    if export.get("namespace").and_then(Value::as_str)!=Some(namespace.as_str())||export.get("id").and_then(Value::as_str)!=Some(id.as_str()){return Err("普通备份范围不一致".into())}
    ("save",json!({"namespace":namespace,"id":id,"path":export["package_path"],"bytes":export["bytes"],"sha256":export["sha256"]}))

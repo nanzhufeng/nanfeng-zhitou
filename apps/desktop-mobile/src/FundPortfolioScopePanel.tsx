@@ -1,9 +1,11 @@
+import {FundCalendarEvidenceForm} from './FundCalendarEvidenceForm';
+import {ScopePrincipalForm} from './ScopePrincipalForm';
 import {WorkspaceFormSection} from './WorkspaceFormSection';
 import {WorkspaceFormActions} from './WorkspaceFormActions';
 import {WorkspaceRecordFields} from './WorkspaceRecordFields';
 import {SavedFoundationRecord} from './FoundationHistory';
 import './fund-scope-layout.css';
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import {useJournalDraft} from "./JournalDraftState";
 import {sameFundDraft,uniqueFundReceipt} from "./fundDraftReceipt";
 import type {LedgerResponse} from "./Ledger";
@@ -13,10 +15,33 @@ export type PortfolioScope={id:string;owner:string;label:string;cash_accounts:st
 export type ScopeInventory={cash:{id:string;label:string;currency:string}[];groups:{group:FundGroup;sources:string[]}[];scopes:PortfolioScope[]};
 export type ScopePreview={id:string;draft:{label:string;cash_accounts:string[];groups:string[];reason:string};groups:FundGroup[];input_fingerprint:string};
 export type FundEvaluation={scope:PortfolioScope;excluded_cash:string[];excluded_groups:string[];nav_max_age_ms:number;rows:{group:FundGroup;sources:string[];currency:string|null;confirmed_shares:string|null;value:string|null;pending_distribution?:{amount:string;pending:unknown[];consumed:string[]};nav:{state:string;observation_id?:string;nav?:string;nav_date_ms?:number;disclosure_date_ms?:number;collected_ms?:number;reason?:string};converted:{amount:string|null;rate:string|null;issue:string|null}|null;issues:{code:string;order:string|null;known_amount:string|null}[]}[]};
-export function FundPortfolioScopePanel({readonly,scopeId,onSelect,request,initialInventory,receiptAccounts,active=false,embedded=false}:{readonly:boolean;scopeId:string;onSelect:(id:string)=>void;request:(r:Record<string,unknown>)=>Promise<LedgerResponse|undefined>;initialInventory?:ScopeInventory|null;receiptAccounts?:{ids:string[];revision:number}|null;active?:boolean;embedded?:boolean}){
+function checkedScopeInventory(inventory:ScopeInventory|null|undefined):ScopeInventory{
+ const text=(value:unknown)=>typeof value==='string';
+ const group=(value:FundGroup)=>value&&['id','account','catalog','fund','label','fund_code','anchor'].every(key=>text(value[key as keyof FundGroup]))&&typeof value.explicit_account==='boolean';
+ if(!inventory||!Array.isArray(inventory.cash)||!Array.isArray(inventory.groups)||!Array.isArray(inventory.scopes)||
+  !inventory.cash.every(row=>row&&text(row.id)&&text(row.label)&&text(row.currency))||
+  !inventory.groups.every(row=>row&&group(row.group)&&Array.isArray(row.sources)&&row.sources.every(text))||
+  !inventory.scopes.every(row=>row&&text(row.id)&&text(row.owner)&&text(row.label)&&text(row.reason)&&Number.isSafeInteger(row.confirmed_ms)&&Array.isArray(row.cash_accounts)&&row.cash_accounts.every(text)&&Array.isArray(row.groups)&&row.groups.every(group)))
+  throw new Error('统计范围历史不完整，保留原预览并重新核对。');
+ return inventory;
+}
+// Cancellation is established by a complete history without a published version.
+function checkedScopeCancellation(response:LedgerResponse,token:unknown){
+ const inventory=checkedScopeInventory(response.summary_scope_inventory);
+ if(response.summary_scope!=null||inventory.scopes.some(row=>row.id===token))
+  throw new Error('范围取消存在已发布冲突，请核对原统计范围预览。');
+}
+export function FundPortfolioScopePanel({onProtectionChange,readonly,scopeId,onSelect,request,initialInventory,receiptAccounts,active=false,embedded=false,onDraftChange}:{onProtectionChange?:(value:boolean)=>void;readonly:boolean;scopeId:string;onSelect:(id:string)=>void;request:(r:Record<string,unknown>)=>Promise<LedgerResponse|undefined>;initialInventory?:ScopeInventory|null;receiptAccounts?:{ids:string[];revision:number}|null;active?:boolean;embedded?:boolean;onDraftChange?:(dirty:boolean)=>void}){
  const [inventory,setInventory]=useState<ScopeInventory|null>(null),[cash,setCash]=useState<string[]>([]),[groups,setGroups]=useState<string[]>([]),[label,setLabel]=useState(""),[reason,setReason]=useState(""),[preview,setPreview]=useState<ScopePreview|null>(null),[confirmed,setConfirmed]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState("");
- const [uncertain,setUncertain]=useState(false);
+ const [uncertain,setUncertain]=useState(false),[principalDirty,setPrincipalDirty]=useState(false),[calendarDirty,setCalendarDirty]=useState(false);
+ const mutatingRequest=useRef(false);
+ useLayoutEffect(()=>()=>onProtectionChange?.(false),[]);
+ useLayoutEffect(()=>{onProtectionChange?.(busy&&mutatingRequest.current||Boolean(preview)||uncertain)});
+ const scopeLocked=principalDirty||calendarDirty||busy||uncertain;
+ useEffect(()=>{onDraftChange?.(scopeLocked)},[scopeLocked,onDraftChange]);
+ useEffect(()=>()=>onDraftChange?.(false),[onDraftChange]);
  useJournalDraft(Boolean(cash.length||groups.length||label||reason||preview||confirmed||uncertain),uncertain,'统计范围',embedded?'funds':'portfolio');
+ const principalScope=useRef(scopeId);principalScope.current=scopeId;
  const details=useRef<HTMLDetailsElement|null>(null);
  const handledReceipt=useRef(0);
  useEffect(()=>{if(active&&!scopeId&&details.current)details.current.open=true},[active,scopeId]);
@@ -32,24 +57,27 @@ export function FundPortfolioScopePanel({readonly,scopeId,onSelect,request,initi
  function savedScope(i:ScopeInventory,p:ScopePreview){const row=uniqueFundReceipt(i.scopes,row=>row.id===p.id);return row&&sameFundDraft({label:row.label,cash_accounts:row.cash_accounts,groups:row.groups,reason:row.reason},{label:p.draft.label,cash_accounts:p.draft.cash_accounts,groups:p.groups,reason:p.draft.reason})?row:null}
  function clearScope(){setCash([]);setGroups([]);setLabel("");setReason("");setPreview(null);setConfirmed(false);setUncertain(false)}
  async function run(op:Record<string,unknown>){
+  if(principalDirty&&(op.action==="summary_scope_prepare"||op.action==="summary_scope_finish")){setError("请先完成本金核对或清空本金草稿，再修改统计范围。");return}
   if(uncertain&&op.action!=="summary_scope_view"){setError("统计范围写入结果未确定，请先核对原预览。");return}
+  mutatingRequest.current=op.action!=="summary_scope_view";if(mutatingRequest.current)onProtectionChange?.(true);
   setBusy(true);setError("");try{
    const r=await request(op);if(!r)throw new Error("统计范围回包未返回");
-   if(r.summary_scope_inventory)setInventory(r.summary_scope_inventory);
+   if(op.action==="summary_scope_finish"&&!op.publish)checkedScopeCancellation(r,op.token);
+   if(r.summary_scope_inventory)setInventory(checkedScopeInventory(r.summary_scope_inventory));
    if(r.summary_scope_preview){setPreview(r.summary_scope_preview);setConfirmed(false)}
    if(op.action==="summary_scope_finish"){
-    if(op.publish){const read=await request({action:"summary_scope_view"});const saved=preview&&read?.summary_scope_inventory&&savedScope(read.summary_scope_inventory,preview);if(!saved)throw new Error("正常重读未取得唯一且内容一致的统计范围");setInventory(read!.summary_scope_inventory!);clearScope();onSelect(saved.id)}
+    if(op.publish){const read=await request({action:"summary_scope_view"});const readInventory=read?.summary_scope_inventory?checkedScopeInventory(read.summary_scope_inventory):null;const saved=preview&&readInventory&&savedScope(readInventory,preview);if(!saved)throw new Error("正常重读未取得唯一且内容一致的统计范围");setInventory(read!.summary_scope_inventory!);clearScope();onSelect(saved.id)}
     else {setPreview(null);setConfirmed(false)}
    }
    return r;
-  }catch(e){if(op.action==="summary_scope_finish"&&op.publish)setUncertain(true);setError(String(e))}finally{setBusy(false)}
+  }catch(e){if(op.action==="summary_scope_finish")setUncertain(true);setError(String(e))}finally{setBusy(false)}
  }
  async function recover(){if(!preview)return;const r=await run({action:"summary_scope_view"});if(!r?.summary_scope_inventory)return;const saved=savedScope(r.summary_scope_inventory,preview);
   if(saved){clearScope();onSelect(saved.id)}
   else if(r.summary_scope_inventory.scopes.some(row=>row.id===preview.id))setError("同一统计范围ID内容或唯一性不一致，继续锁定。");
   else {setUncertain(false);setPreview(null);setConfirmed(false);setError("正常重读未找到原范围，输入保留，请重新预览并审阅。")}
  }
- function edit(){if(uncertain)return;if(preview)void run({action:"summary_scope_finish",token:preview.id,publish:false,confirmed:false});setPreview(null);setConfirmed(false)}
+ function edit(){if(uncertain||busy)return;if(preview){void run({action:"summary_scope_finish",token:preview.id,publish:false,confirmed:false});return}setConfirmed(false)}
  const toggle=(list:string[],id:string)=>list.includes(id)?list.filter(v=>v!==id):[...list,id];
  return <details ref={details} className={`fund-scope-workspace workspace-form-layout ${embedded?'fund-scope-mapping':''}`} open={embedded||undefined} aria-label="统计范围映射"><summary hidden={embedded}>选择并审阅统计范围</summary>
  {uncertain&&<section className="scope-recovery" role="alert"><p>统计范围写入结果未确定。</p><WorkspaceFormActions><button type="button" disabled={busy} onClick={()=>void recover()}>核对原统计范围预览</button></WorkspaceFormActions></section>}
@@ -57,12 +85,16 @@ export function FundPortfolioScopePanel({readonly,scopeId,onSelect,request,initi
  {receiptAccounts&&<p role="status">来自本次文件确认回执的账户：{receiptIds.length?receiptIds.map(id=>shownInventory?.cash.find(account=>account.id===id)?.label??id).join("、"):"当前范围目录尚未列出这些账户"}。{selectedScope?receiptIds.some(id=>!selectedScope.cash_accounts.includes(id))?"当前已确认统计范围未包含全部上述账户；请核对范围版本。":"当前范围包含上述账户；仍须核对其他账户与基金覆盖。":"仅预选账户草稿；须本人核对范围、预览并确认保存，才可审阅范围收益。"}</p>}
  <WorkspaceFormActions><button disabled={busy||uncertain} onClick={()=>void run({action:"summary_scope_view"})}>读取全部可选账户与持仓</button></WorkspaceFormActions>
  {shownInventory&&<>
-  <WorkspaceFormSection title="使用已确认范围"><label>已确认的统计范围<select aria-label="已确认统计范围" value={scopeId} disabled={busy||uncertain} onChange={e=>{edit();onSelect(e.target.value)}}><option value="">全部现金与证券（不含基金）</option>{shownInventory.scopes.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}</select></label></WorkspaceFormSection>
+  <WorkspaceFormSection title="使用已确认范围"><label>已确认的统计范围<select aria-label="已确认统计范围" value={scopeId} disabled={busy||uncertain||Boolean(preview)||principalDirty||calendarDirty} onChange={e=>{edit();onSelect(e.target.value)}}><option value="">全部现金与证券（不含基金）</option>{shownInventory.scopes.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}</select></label></WorkspaceFormSection>
+  {selectedScope&&!readonly&&<FundCalendarEvidenceForm key={'calendar:'+selectedScope.id} groups={selectedScope.groups} request={request} onDraftChange={setCalendarDirty} onSaved={()=>{if(principalScope.current===selectedScope.id)onSelect(selectedScope.id)}}/>}
+  {calendarDirty&&<p>日期证据草稿尚未确认，完成核对或清空草稿后可切换范围。</p> }
+  {principalDirty&&<p>本金草稿尚未确认，完成核对或清空草稿后可切换范围。</p>}
+  {selectedScope&&!readonly&&<ScopePrincipalForm key={selectedScope.id} scopeId={selectedScope.id} onDraftChange={setPrincipalDirty} onSaved={()=>{if(principalScope.current===selectedScope.id)onSelect(selectedScope.id)}} request={request}/>}
   {!readonly&&<>
-   <WorkspaceFormSection title="范围名称与依据"><label>范围名称<input aria-label="统计范围名称" value={label} disabled={busy||uncertain} onChange={e=>{edit();setLabel(e.target.value)}}/></label><label>账户及份额类别核对理由<input aria-label="统计范围核对理由" value={reason} disabled={busy||uncertain} onChange={e=>{edit();setReason(e.target.value)}}/></label></WorkspaceFormSection>
-   <fieldset className="scope-choice-group"><legend>计入的现金与证券账户</legend>{!shownInventory.cash.length&&<p>暂无可选现金或证券账户。</p>}<div className="scope-choice-list">{shownInventory.cash.map(c=><label key={c.id}><input type="checkbox" aria-label={"范围现金 "+c.id} checked={cash.includes(c.id)} disabled={busy||uncertain} onChange={()=>{edit();setCash(toggle(cash,c.id))}}/><span>{c.label} · {c.currency}</span></label>)}</div></fieldset>
-   <fieldset className="scope-choice-group"><legend>计入的精确基金持仓</legend>{!shownInventory.groups.length&&<p>暂无可选基金持仓。</p>}<div className="scope-choice-list">{shownInventory.groups.map(({group:g,sources})=><label key={g.id}><input type="checkbox" aria-label={"范围基金 "+g.id} checked={groups.includes(g.id)} disabled={busy||uncertain||!g.explicit_account} onChange={()=>{edit();setGroups(toggle(groups,g.id))}}/><span>{g.label} · {g.fund_code}<small>{accountLabel(g.account)} · {sources.length} 份来源{!g.explicit_account&&" · 归属待核实，暂不计入"}</small></span></label>)}</div></fieldset>
-   <WorkspaceFormActions><button disabled={busy||!label.trim()||!reason.trim()||cash.length+groups.length===0} onClick={()=>void run({action:"summary_scope_prepare",draft:{label,cash_accounts:cash,groups,reason}})}>预览所选统计范围</button></WorkspaceFormActions>
+   <WorkspaceFormSection title="范围名称与依据"><label>范围名称<input aria-label="统计范围名称" value={label} disabled={busy||uncertain||Boolean(preview)} onChange={e=>{edit();setLabel(e.target.value)}}/></label><label>账户及份额类别核对理由<input aria-label="统计范围核对理由" value={reason} disabled={busy||uncertain||Boolean(preview)} onChange={e=>{edit();setReason(e.target.value)}}/></label></WorkspaceFormSection>
+   <fieldset className="scope-choice-group"><legend>计入的现金与证券账户</legend>{!shownInventory.cash.length&&<p>暂无可选现金或证券账户。</p>}<div className="scope-choice-list">{shownInventory.cash.map(c=><label key={c.id}><input type="checkbox" aria-label={"范围现金 "+c.id} checked={cash.includes(c.id)} disabled={busy||uncertain||Boolean(preview)} onChange={()=>{edit();setCash(toggle(cash,c.id))}}/><span>{c.label} · {c.currency}</span></label>)}</div></fieldset>
+   <fieldset className="scope-choice-group"><legend>计入的精确基金持仓</legend>{!shownInventory.groups.length&&<p>暂无可选基金持仓。</p>}<div className="scope-choice-list">{shownInventory.groups.map(({group:g,sources})=><label key={g.id}><input type="checkbox" aria-label={"范围基金 "+g.id} checked={groups.includes(g.id)} disabled={busy||uncertain||Boolean(preview)||!g.explicit_account} onChange={()=>{edit();setGroups(toggle(groups,g.id))}}/><span>{g.label} · {g.fund_code}<small>{accountLabel(g.account)} · {sources.length} 份来源{!g.explicit_account&&" · 归属待核实，暂不计入"}</small></span></label>)}</div></fieldset>
+   <WorkspaceFormActions><button disabled={busy||uncertain||Boolean(preview)||principalDirty||calendarDirty||!label.trim()||!reason.trim()||cash.length+groups.length===0} onClick={()=>void run({action:"summary_scope_prepare",draft:{label,cash_accounts:cash,groups,reason}})}>预览所选统计范围</button></WorkspaceFormActions>
   </>}
   {preview&&!readonly&&<section className="scope-preview" aria-label="统计范围确认预览"><h4>{preview.draft.label}</h4><WorkspaceRecordFields rows={[["现金与证券账户",preview.draft.cash_accounts.map(id=>shownInventory.cash.find(c=>c.id===id)?.label??'账户名称未提供').join("、")||"未选择"],["核对理由",preview.draft.reason]]}/><div className="scope-preview-groups">{preview.groups.map(g=><article key={g.id}><h5>{g.label} · {g.fund_code}</h5><p>{accountLabel(g.account)}</p></article>)}</div><p>未选择的资产不在本次覆盖范围，保存映射不更改余额。</p><details><summary>范围标识与来源指纹</summary><WorkspaceRecordFields rows={[["范围",preview.id],["来源指纹",preview.input_fingerprint]]}/></details><label className="review-check"><input type="checkbox" checked={confirmed} disabled={busy||uncertain} onChange={e=>setConfirmed(e.target.checked)}/>已核对真实账户、份额类别及去重范围</label><WorkspaceFormActions><button disabled={busy||uncertain||!confirmed} onClick={()=>void run({action:"summary_scope_finish",token:preview.id,publish:true,confirmed})}>确认保存统计范围</button><button disabled={busy||uncertain} onClick={edit}>取消范围预览</button></WorkspaceFormActions></section>}
  </>}

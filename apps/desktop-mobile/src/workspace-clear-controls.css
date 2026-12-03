@@ -1,11 +1,11 @@
-/* User revision 2026-10-21: white canvas, solid round icons, no resting gray buttons.
+/* Main workspace revision 2026-10-21 (settings follow their shared UI contract): white canvas, solid round icons, no resting gray buttons.
    Navigation keeps clear surfaces; shared forms own paired foreground/background colors. */
-body .investment-workspace.workspace-product button:not([role=switch]):not(.research-tool-card):not([data-research-tool-filter]):not(.workspace-form-layout button):not(.vol-periods > button),
-body .investment-workspace.workspace-product details > summary {
+body .investment-workspace.workspace-product:not([data-page=settings]) button:not([role=switch]):not(.watchlist-quick-edit-dialog button):not(:focus-visible):not(.personal-identity-card):not(.research-tool-card):not([data-research-tool-filter]):not(.workspace-form-layout button):not(.vol-periods > button):not(.account-analysis button):not(:where(.private-research-workbench .research-workbench-index button)),
+body .investment-workspace.workspace-product:not([data-page=settings]) details > summary:not(:focus-visible) {
  background-color:transparent !important;background-image:none !important;
  -webkit-tap-highlight-color:transparent;
 }
-body .investment-workspace.workspace-product button:not([role=switch])::before,
+body .investment-workspace.workspace-product:not([data-page=settings]) button:not([role=switch])::before,
 body .investment-workspace.workspace-product :is(nav.workspace-section-tabs,.capsule-tabs)::before {
  background:transparent !important;
 }
@@ -13,29 +13,33 @@ body .investment-workspace.workspace-product :is(nav.workspace-section-tabs,.cap
  background:transparent !important;box-shadow:none;
 }
 body .investment-workspace.workspace-product :is(nav.workspace-section-tabs,.capsule-tabs,.watchlist-primary-toolbar > nav,.asset-analysis-periods,.asset-analysis-mode-tabs) > button:is([aria-pressed=true],[aria-selected=true],[aria-current=page]) {
- color:var(--ui-accent,#c6540a);font-weight:600;
+ color:var(--skin-accent,var(--ui-accent,#c6540a));font-weight:600;
  text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px;
 }
-body .investment-workspace.workspace-product button:not([role=switch]):not(:disabled):active,
-body .investment-workspace.workspace-product details > summary:active {
- background-color:#f3f3f3 !important;
+body .investment-workspace.workspace-product:not([data-page=settings]) button:not([role=switch]):not(.personal-identity-card):not(:disabled):active,
+body .investment-workspace.workspace-product:not([data-page=settings]) details > summary:active {
+ background-color:var(--workspace-control-feedback,var(--skin-selected,#f3f3f3)) !important;
 }
+/* Keyboard focus uses a soft fill, never a black/gray outline around icons. */
 body .investment-workspace.workspace-product button:not([role=switch]):focus-visible,
 body .investment-workspace.workspace-product details > summary:focus-visible {
- outline:2px solid #929292;outline-offset:-2px;
+ outline:0 !important;box-shadow:none !important;
+ background-color:var(--workspace-control-feedback,var(--skin-selected,var(--ui-accent-soft,#fff1e6))) !important;
+ color:var(--workspace-control-feedback-ink,var(--skin-foreground,#242424)) !important;
 }
+body :where(.investment-workspace.workspace-product) :where(button:not([role=switch]),details > summary):is(:active,:focus-visible) {border-radius:var(--workspace-control-feedback-radius,12px)}
 body .investment-workspace.workspace-product .workspace-icon {
  flex-shrink:0;vertical-align:middle;overflow:visible;
 }
 body .investment-workspace.workspace-product .mobile-bottom-nav button .workspace-icon {width:24px;height:24px;}
 body .investment-workspace.workspace-product .mobile-bottom-nav button[aria-current=page] {font-weight:600;}
 body .investment-workspace.workspace-product .workspace-list-query {
- background:#fff;border:1px solid #dedede;border-radius:12px;
+ background:var(--skin-control,#fff);border:1px solid var(--skin-divider,#dedede);border-radius:999px;
 }
 body .investment-workspace.workspace-product .workspace-list-query > input {background:transparent;border:0;box-shadow:none;}
-body .investment-workspace.workspace-product .workspace-search {background:#fff;border:1px solid #dedede;border-radius:12px;box-shadow:none;}
+body .investment-workspace.workspace-product .workspace-search {background:var(--skin-control,#fff);border:1px solid var(--skin-divider,#dedede);border-radius:999px;box-shadow:none;}
 body .investment-workspace.workspace-product .home-followed-state {background:transparent;}
 @media(forced-colors:active){
  body .investment-workspace.workspace-product :is(nav.workspace-section-tabs,.capsule-tabs) > button:is([aria-pressed=true],[aria-selected=true],[aria-current=page]) {color:Highlight;}
- body .investment-workspace.workspace-product button:focus-visible {outline-color:Highlight;}
+ body .investment-workspace.workspace-product button:focus-visible {background:Highlight !important;color:HighlightText !important;}
 }

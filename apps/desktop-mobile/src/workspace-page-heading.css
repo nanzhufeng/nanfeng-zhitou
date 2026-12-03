@@ -1,14 +1,13 @@
-body .workspace-product .workspace-page-heading {display:flex;align-items:center;height:clamp(72px,8.04vw,105px);min-height:clamp(72px,8.04vw,105px);box-sizing:border-box;margin:0;padding:0 0 5px 8px;gap:8px;}
-body .workspace-product .workspace-page-heading > h1 {font-size:clamp(20px,1.84vw,24px);line-height:1.3;margin:0;font-weight:700;color:#242424;}
-body .workspace-product .workspace-page-heading > button {display:grid;place-items:center;padding:10px;min-width:44px;width:44px;min-height:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#242424;box-shadow:none;}
+body .workspace-product .workspace-page-heading {display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;min-height:72px;height:auto;box-sizing:border-box;margin:0;padding:8px 0 12px;gap:4px;}
+body .workspace-product .workspace-page-heading > h1 {font-size:20px;line-height:1.4;margin:0;min-width:0;text-align:center;overflow-wrap:anywhere;font-weight:700;color:#242424;}
+body .workspace-product .workspace-page-heading > button {display:grid;place-items:center;padding:12px;min-width:48px;width:48px;min-height:48px;height:48px;border:0;border-radius:50%;background:transparent;color:#242424;box-shadow:none;}
 .workspace-page-heading > button > svg {width:22px;height:22px;transform:rotate(180deg);}
 .workspace-page-heading > button > svg path:first-child {display:none;}
 body .workspace-product .workspace-page-heading > button:focus-visible {outline:0;box-shadow:inset 0 0 0 2px #c4c4c4;}
 body .workspace-product[data-layout=detail] .investment-topbar {display:none;}
 body .workspace-product .secondary-workspace-page {margin:0;padding:0 var(--canvas-gap) 28px;border:0;border-radius:0;background:transparent;box-shadow:none;min-width:0;}
-body .workspace-product .secondary-workspace-content {padding:var(--surface-pad);border-radius:var(--surface-radius);background:#fff;min-width:0;}
+body .workspace-product .secondary-workspace-content {padding:var(--surface-pad);border-radius:var(--surface-radius);background:var(--skin-surface,#fff);min-width:0;}
 body .workspace-product .secondary-workspace-content :is(.research-page-content,.ordinary-research-shell) {margin:0;padding:0;border:0;box-shadow:none;background:transparent;}
-@media(max-width:600px){body .workspace-product .workspace-page-heading {height:72px;min-height:72px;padding:0;gap:6px;}body .workspace-product .workspace-page-heading > h1 {font-size:20px;}}
 
 body .workspace-product[data-layout=detail] .investment-main {padding-bottom:0;}
 

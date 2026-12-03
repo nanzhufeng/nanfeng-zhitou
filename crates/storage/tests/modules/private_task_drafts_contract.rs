@@ -62,3 +62,71 @@ fn private_draft_reference_index_limit_is_atomic_and_cleared_scopes_release_capa
  drop(reopened);let mut final_read=TaskDrafts::open(&parent,keys,&p).unwrap();assert_eq!(final_read.draft_refs().unwrap(),released);
  assert_eq!(final_read.request(Request::Read{scope:cleared}).unwrap(),tombstone);
 }
+
+#[test]
+fn private_valuation_checkpoint_encrypted_cold_cas_owner_and_authority_contract(){
+ use nanfeng_storage::private_task_drafts::{ValuationScope,ValuationSnapshot};
+ let snapshot:ValuationSnapshot=serde_json::from_str(include_str!("../fixtures/private_valuation_pending.json")).unwrap();
+ let scope:ValuationScope=serde_json::from_value(snapshot.candidate["scope"].clone()).unwrap();
+ let root=tempfile::tempdir().unwrap();let keys=Arc::new(TestKeys::default());let p=profile(&scope.owner);std::fs::create_dir_all(root.path().join(p.key())).unwrap();
+ let mut workspace=TaskDrafts::open(root.path(),keys.clone(),&p).unwrap();
+ let saved=workspace.request_valuation(Request::SaveValuation{scope:scope.clone(),expected_revision:0,snapshot:Some(snapshot.clone())}).unwrap();
+ assert_eq!(saved.revision,1);assert_eq!(saved.snapshot,Some(snapshot.clone()));
+ assert!(workspace.request_valuation(Request::SaveValuation{scope:scope.clone(),expected_revision:0,snapshot:None}).is_err());
+ for field in ["confirmed","preview_token"]{let mut bad=snapshot.clone();bad.input[field]=true.into();assert!(workspace.request_valuation(Request::SaveValuation{scope:scope.clone(),expected_revision:1,snapshot:Some(bad)}).is_err());}
+ let mut bad=snapshot.clone();bad.candidate["confirmed"]=true.into();assert!(workspace.request_valuation(Request::SaveValuation{scope:scope.clone(),expected_revision:1,snapshot:Some(bad)}).is_err());
+ let mut foreign=scope.clone();foreign.owner="f".repeat(32);assert!(workspace.request_valuation(Request::ReadValuation{scope:foreign}).is_err());
+ assert!(workspace.draft_refs().unwrap().is_empty(),"valuation recovery must not appear as research draft");
+ drop(workspace);
+ fn inspect(path:&std::path::Path,needle:&[u8]){for entry in std::fs::read_dir(path).unwrap(){let path=entry.unwrap().path();if path.is_dir(){inspect(&path,needle)}else{let bytes=std::fs::read(path).unwrap();assert!(!bytes.windows(needle.len()).any(|w|w==needle),"plaintext leaked");assert!(!bytes.starts_with(b"SQLite format 3"));}}}
+ inspect(root.path(),snapshot.input["reason"].as_str().unwrap().as_bytes());
+ let mut reopened=TaskDrafts::open(root.path(),keys,&p).unwrap();let read=reopened.request_valuation(Request::ReadValuation{scope:scope.clone()}).unwrap();assert_eq!(read.snapshot,saved.snapshot);assert_eq!(read.revision,1);
+ let cleared=reopened.request_valuation(Request::SaveValuation{scope:scope.clone(),expected_revision:1,snapshot:None}).unwrap();assert_eq!(cleared.revision,2);assert_eq!(cleared.snapshot,None);
+ assert!(reopened.request_valuation(Request::SaveValuation{scope:scope.clone(),expected_revision:1,snapshot:Some(snapshot)}).is_err());
+ assert_eq!(reopened.request_valuation(Request::ReadValuation{scope}).unwrap().snapshot,None);
+}
+
+#[test]
+fn private_valuation_migrates_existing_v2_without_changing_research_and_bounds_live_records(){
+ use nanfeng_storage::{managed::ManagedVault,vault::Migration,private_task_drafts::{ValuationScope,ValuationSnapshot}};
+ let fixture:ValuationSnapshot=serde_json::from_str(include_str!("../fixtures/private_valuation_pending.json")).unwrap();
+ let vscope:ValuationScope=serde_json::from_value(fixture.candidate["scope"].clone()).unwrap();
+ let root=tempfile::tempdir().unwrap();let keys=Arc::new(TestKeys::default());let p=profile(&vscope.owner);let directory=root.path().join(p.key());std::fs::create_dir_all(&directory).unwrap();
+ let frozen:serde_json::Value=serde_json::from_str(include_str!("../fixtures/private_task_drafts_v2_schema.json")).unwrap();
+ let sql=format!("{} INSERT INTO private_task_owner(owner) VALUES('{}');",frozen["SCHEMA"].as_str().unwrap(),p.user_id);
+ let mut legacy=ManagedVault::create(&directory.join("task-drafts-v1"),keys.clone()).unwrap();
+ legacy.database().migrate(&[Migration{version:1,name:"encrypted private task checkpoints",sql:&sql},Migration{version:2,name:"typed economic pending checkpoint",sql:frozen["ECONOMIC_SCHEMA"].as_str().unwrap()}]).unwrap();
+ let scope=Scope{owner:p.user_id.clone(),catalog:vscope.catalog.clone(),entity:vscope.entity.clone(),thesis_id:"5".repeat(32),branch:"main".into()};let snapshot=Snapshot{version:1,input:input(),pending_fact:None};
+ legacy.database().write(|tx|tx.execute("INSERT INTO private_task_drafts(scope,revision,snapshot) VALUES(?1,7,?2)",rusqlite::params![serde_json::to_string(&scope).unwrap(),serde_json::to_string(&snapshot).unwrap()])).unwrap();drop(legacy);
+ let mut workspace=TaskDrafts::open(root.path(),keys,&p).unwrap();let research=workspace.request(Request::Read{scope:scope.clone()}).unwrap();assert_eq!(research.revision,7);assert_eq!(research.snapshot,Some(snapshot));
+ for i in 0..32{let mut scope=vscope.clone();scope.entity=format!("{:032x}",i+1);let mut snapshot=fixture.clone();snapshot.candidate["scope"]=serde_json::to_value(&scope).unwrap();workspace.request_valuation(Request::SaveValuation{scope,expected_revision:0,snapshot:Some(snapshot)}).unwrap();}
+ let mut extra=vscope.clone();extra.entity=format!("{:032x}",33);let mut snapshot=fixture.clone();snapshot.candidate["scope"]=serde_json::to_value(&extra).unwrap();assert!(workspace.request_valuation(Request::SaveValuation{scope:extra.clone(),expected_revision:0,snapshot:Some(snapshot.clone())}).is_err());
+ let first=ValuationScope{entity:format!("{:032x}",1),..vscope};workspace.request_valuation(Request::SaveValuation{scope:first,expected_revision:1,snapshot:None}).unwrap();workspace.request_valuation(Request::SaveValuation{scope:extra,expected_revision:0,snapshot:Some(snapshot)}).unwrap();
+ assert_eq!(workspace.request(Request::Read{scope}).unwrap(),research);
+}
+
+#[test]
+fn question_checkpoint_separates_new_revision_scope_and_reopens_without_authority(){
+ use nanfeng_storage::private_task_drafts::{QuestionScope,QuestionSnapshot,QuestionInput};
+ let root=tempfile::tempdir().unwrap();let keys=Arc::new(TestKeys::default());let parent=root.path().join("private");std::fs::create_dir_all(&parent).unwrap();let p=profile(&"1".repeat(32));
+ let mut cache=IdentityCache::open(&root.path().join("cache"),keys.clone()).unwrap();let grant=cache.save_verified(&p,"question-fixture",&session(&p)).unwrap();let _identity=PrivateWorkspace::open(&parent,keys.clone(),grant).unwrap();
+ let mut w=TaskDrafts::open(&parent,keys.clone(),&p).unwrap();
+ let scope=QuestionScope{owner:p.user_id.clone(),catalog:"2".repeat(32),entity:"3".repeat(32),thesis_id:"4".repeat(32),branch:"main".into(),question_id:None};
+ let input=QuestionInput{body:"原问题".into(),source:String::new(),answer:String::new(),action:String::new(),action_status:"none".into(),reason:String::new(),base_id:String::new(),original:None};
+ let pending=serde_json::json!({"id":"5".repeat(32),"scope":{"owner":scope.owner,"catalog":scope.catalog,"entity":scope.entity},"body":"原问题","source_fact_id":null,"created_ms":1000});
+ let snapshot=QuestionSnapshot{version:1,input:input.clone(),pending:Some(pending.clone())};
+ w.request_question(Request::SaveQuestion{scope:scope.clone(),expected_revision:0,snapshot:Some(snapshot.clone())}).unwrap();
+ assert!(w.request_question(Request::SaveQuestion{scope:scope.clone(),expected_revision:0,snapshot:None}).is_err());
+ let mut wrong=scope.clone();wrong.owner="a".repeat(32);assert!(w.request_question(Request::ReadQuestion{scope:wrong}).is_err());
+ for dimension in ["entity","thesis_id","branch"]{let mut other=scope.clone();match dimension{"entity"=>other.entity="a".repeat(32),"thesis_id"=>other.thesis_id="b".repeat(32),_=>other.branch="other".into()};assert!(w.request_question(Request::ReadQuestion{scope:other}).unwrap().snapshot.is_none());}
+ let revision_scope=QuestionScope{question_id:Some("5".repeat(32)),..scope.clone()};
+ let revision_input=QuestionInput{base_id:"5".repeat(32),original:Some(pending.clone()),answer:"回答草稿".into(),action:"待核对".into(),action_status:"planned".into(),reason:"补充".into(),..input};
+ let revision_pending=serde_json::json!({"id":"6".repeat(32),"scope":pending["scope"],"question_id":"5".repeat(32),"previous_id":"5".repeat(32),"body":"原问题","answer":"回答草稿","action":"待核对","action_status":"planned","reason":"补充","created_ms":2000});
+ let revised=QuestionSnapshot{version:1,input:revision_input,pending:Some(revision_pending)};
+ w.request_question(Request::SaveQuestion{scope:revision_scope.clone(),expected_revision:0,snapshot:Some(revised.clone())}).unwrap();drop(w);
+ let mut w=TaskDrafts::open(&parent,keys.clone(),&p).unwrap();assert_eq!(w.request_question(Request::ReadQuestion{scope:scope.clone()}).unwrap().snapshot,Some(snapshot.clone()));assert_eq!(w.request_question(Request::ReadQuestion{scope:revision_scope.clone()}).unwrap().snapshot,Some(revised.clone()));
+ for field in ["authorized","preview_token"]{let mut bad=snapshot.clone();bad.pending.as_mut().unwrap()[field]=true.into();assert!(w.request_question(Request::SaveQuestion{scope:scope.clone(),expected_revision:1,snapshot:Some(bad)}).is_err());}
+ let mut bad=revised.clone();bad.pending.as_mut().unwrap()["answer"]="wrong".into();assert!(w.request_question(Request::SaveQuestion{scope:revision_scope.clone(),expected_revision:1,snapshot:Some(bad)}).is_err());
+ w.request_question(Request::SaveQuestion{scope:revision_scope.clone(),expected_revision:1,snapshot:None}).unwrap();drop(w);
+ let mut w=TaskDrafts::open(&parent,keys,&p).unwrap();assert!(w.request_question(Request::ReadQuestion{scope:revision_scope.clone()}).unwrap().snapshot.is_none());assert!(w.request_question(Request::SaveQuestion{scope:revision_scope,expected_revision:1,snapshot:Some(revised)}).is_err());assert_eq!(w.request_question(Request::ReadQuestion{scope}).unwrap().snapshot,Some(snapshot));
+}

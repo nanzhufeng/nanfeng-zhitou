@@ -39,12 +39,14 @@ mod fund_session;
 mod research_session;
 #[cfg(all(feature = "windows-app", any(target_os = "windows", target_os = "android")))]
 mod ordinary_research;
+mod ordinary_overview_transport;
 #[cfg(all(feature = "windows-app", any(target_os = "windows", target_os = "android")))]
 mod ordinary_market;
 #[cfg(all(feature = "windows-app", any(target_os = "windows", target_os = "android")))]
 mod public_market;
 #[cfg(all(feature = "windows-app", any(target_os = "windows", target_os = "android")))]
 mod monitoring_rules;
+#[cfg(all(feature = "windows-app", any(target_os = "windows", target_os = "android")))]
 mod ordinary_backup;
 #[cfg(all(feature = "windows-app", any(target_os = "windows", target_os = "android")))]
 mod local_diagnostics;
@@ -257,8 +259,10 @@ pub fn run() {
         ordinary_research::ordinary_research_action,
         ordinary_market::ordinary_market_action,
         public_market::public_market_request,
+        public_market::public_market_background,
         monitoring_rules::monitoring_rules_action,
         ordinary_research::ordinary_security_overview,
+        ordinary_research::ordinary_valuation_attribution,
         ordinary_research::ordinary_estimate_capture,
         ordinary_research::ordinary_cash_capture,
         ordinary_research::ordinary_financial_capture,
@@ -294,8 +298,10 @@ pub fn run() {
         ordinary_research::ordinary_research_action,
         ordinary_market::ordinary_market_action,
         public_market::public_market_request,
+        public_market::public_market_background,
         monitoring_rules::monitoring_rules_action,
         ordinary_research::ordinary_security_overview,
+        ordinary_research::ordinary_valuation_attribution,
         ordinary_research::ordinary_estimate_capture,
         ordinary_research::ordinary_cash_capture,
         ordinary_research::ordinary_financial_capture,
@@ -323,12 +329,15 @@ pub fn run() {
         ordinary_research::ordinary_research_action,
         ordinary_market::ordinary_market_action,
         public_market::public_market_request,
+        public_market::public_market_background,
         monitoring_rules::monitoring_rules_action,
         ordinary_research::ordinary_security_overview,
+        ordinary_research::ordinary_valuation_attribution,
         ordinary_research::ordinary_estimate_capture,
         ordinary_research::ordinary_cash_capture,
         ordinary_research::ordinary_financial_capture,
         android_financial_file::financial_file_action,
+        android_financial_file::share_account_analysis_image,
         android_financial_file::financial_pdf_page,
         ordinary_backup::ordinary_backup_action,
         android_financial_file::financial_backup_file,
@@ -367,13 +376,16 @@ pub fn run() {
         ,ordinary_research::ordinary_research_action
         ,ordinary_market::ordinary_market_action
         ,public_market::public_market_request
+        ,public_market::public_market_background
         ,monitoring_rules::monitoring_rules_action
         ,ordinary_research::ordinary_security_overview
+        ,ordinary_research::ordinary_valuation_attribution
         ,ordinary_research::ordinary_estimate_capture
         ,ordinary_research::ordinary_cash_capture
         ,ordinary_research::ordinary_financial_capture
         ,ordinary_backup::ordinary_backup_action
         ,android_financial_file::financial_file_action
+        ,android_financial_file::share_account_analysis_image
         ,android_financial_file::financial_pdf_page
         ,android_financial_file::financial_backup_file
         ,android_ordinary_file::ordinary_backup_file

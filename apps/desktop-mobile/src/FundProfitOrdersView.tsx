@@ -27,7 +27,7 @@ export function FundProfitOrdersView({summary,groupId,masked,request,onBack,back
  const amount=(v:string|null)=>masked?'••••':v??'未知';
  const kind=(v:string)=>({opening_position:'期初持仓',subscribe:'申购',redeem:'赎回',cash_dividend:'现金分红',reinvest_dividend:'分红再投资'} as Record<string,string>)[v]??'订单类型待核对';
  const date=(v:number|null)=>v===null?'未知':new Date(v).toLocaleString('zh-CN');
- return <dialog ref={root} className="fund-profit-orders-page workspace-form-layout" aria-label="基金收益订单来源" onCancel={e=>{e.preventDefault();back()}}>
+ return <dialog ref={root} data-viewport-surface="page" className="fund-profit-orders-page workspace-form-layout" aria-label="基金收益订单来源" onCancel={e=>{e.preventDefault();back()}}>
   <WorkspacePageHeading title="收益订单来源" backLabel={backLabel} onBack={back}/>
   <section className="fund-profit-order-scope"><h2>{group?.label??'范围基金'}</h2><p>估值时点 {date(summary.query.at_ms)} · 只展示本次来源前缀中的订单及确认，包含更正链；申请金额不当作确认金额。</p></section>
   <section className="fund-profit-order-records" aria-label="收益计算订单" aria-busy={busy}>

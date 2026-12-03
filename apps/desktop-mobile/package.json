@@ -1,6 +1,6 @@
 {
   "name": "@nanfeng/desktop-mobile",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,6 +12,7 @@
     "test:diagnostic-preview": "node --max-old-space-size=2048 --test src/DiagnosticPreview.interaction.mjs",
     "test:account-fx-split": "node --max-old-space-size=2048 --experimental-strip-types --test src/contributionRead.contract.mjs && node --max-old-space-size=2048 src/FrozenContribution.contract.mjs",
     "test:workspace": "node src/InvestmentWorkspace.contract.mjs && node src/InvestmentWorkspace.interaction.mjs && node src/WorkspaceCompactNavigation.contract.mjs && node src/IdentityFinanceFailure.interaction.mjs && node src/WatchInbox.interaction.mjs && node src/HomeDuePanel.interaction.mjs && node src/TermDepositPanel.contract.mjs && node src/TermDepositUtc.interaction.mjs && node --experimental-strip-types --test src/reviewDue.contract.mjs && node src/ReviewDuePanel.interaction.mjs && node --experimental-strip-types --test src/decisionDue.contract.mjs && node src/DecisionDuePanel.interaction.mjs && node --experimental-strip-types --test src/sellFollowupDue.contract.mjs && node src/SellFollowupDuePanel.interaction.mjs && node src/SellFollowupTarget.interaction.mjs && node src/SellFollowupDecisionHandoff.interaction.mjs && node --experimental-strip-types --test src/meetingDue.contract.mjs && node src/MeetingDuePanel.interaction.mjs && node src/FundSettlementAlertPanel.interaction.mjs && node --max-old-space-size=2048 --test src/FundSettlementRecovery.interaction.mjs && node --max-old-space-size=2048 src/MeetingSaveRecovery.interaction.mjs && node src/MeetingTarget.interaction.mjs && node src/MeetingReturnLookup.interaction.mjs && node src/TypedDecisionTarget.interaction.mjs && node src/TradeProvenanceCard.interaction.mjs && node src/DecisionReviewBacklinks.interaction.mjs && node src/ReviewExecutionSources.contract.mjs && node src/ReviewDecisionHandoff.interaction.mjs && node src/DecisionReviewDraftHandoff.interaction.mjs && node src/OpportunityObservationForm.interaction.mjs && node src/ValuationDecisionHandoff.interaction.mjs && node --test src/ReviewResearchSources.interaction.mjs && node src/FileFlow.interaction.mjs && node src/ActivityCashImport.interaction.mjs && node src/PortfolioReturnsActivityCash.interaction.mjs && node src/HoldingsFlow.interaction.mjs && node src/MarketToolRegistry.contract.mjs && node src/researchStudyIndex.contract.mjs && node --max-old-space-size=2048 src/ResearchStudySources.contract.mjs && node src/ResearchQuestions.interaction.mjs && node --experimental-strip-types src/transferCostRead.contract.mjs && node --experimental-strip-types src/tradeCostRead.contract.mjs && node --experimental-strip-types src/termInterestRead.contract.mjs && node --max-old-space-size=2048 --experimental-strip-types src/dividendCashRead.contract.mjs && node --max-old-space-size=2048 --experimental-strip-types src/interestCashRead.contract.mjs && node --max-old-space-size=2048 src/FrozenContribution.contract.mjs",
+    "test:journal-resume": "node --test --test-concurrency=1 src/JournalDraftResume.interaction.mjs",
     "test:liability-overview": "node src/LiabilityOverview.interaction.mjs",
     "test:research-evidence-draft": "node src/researchEvidenceDraft.contract.mjs",
     "test:research-evidence-form": "node src/researchEvidenceUtc.contract.mjs && node src/ResearchEvidenceForm.contract.mjs",
@@ -35,7 +36,8 @@
     "test:valuation-form": "node src/ValuationCandidateForm.interaction.mjs",
     "test:valuation-version": "node src/ValuationVersionComparison.interaction.mjs",
     "build": "tsc --noEmit && vite build",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "test:workspace-chrome": "node src/WorkspaceChrome.contract.mjs && node src/WorkspaceChrome.browser.mjs && node src/ViewportOverlays.browser.mjs"
   },
   "dependencies": {
     "@tauri-apps/plugin-opener": "2.5.3",

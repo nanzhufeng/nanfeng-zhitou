@@ -22,7 +22,7 @@ export function useEconomicPendingCheckpoint(client:PrivateDraftClient|undefined
  const [state,setState]=useState<{key:string|null;ready:boolean;pending:EconomicPendingRecovery|null;notice:string}>({key:null,ready:!key,pending:null,notice:''});
  useEffect(()=>{
   const generation=++epoch.current;active.current=true;revision.current=0;authoritative.current=null;queue.current=Promise.resolve();
-  setState({key,ready:!key,pending:null,notice:key?'正在读取当前身份加密的待核对回执…':''});
+  setState({key,ready:!key,pending:null,notice:''});
   if(key&&enabled&&owner&&client?.economicRequest)void client.economicRequest({action:'read_economic_pending'}).then(r=>{
    if(!active.current||epoch.current!==generation||latest.current.key!==key||!latest.current.enabled)return;
    checked(r,owner);revision.current=r.revision;authoritative.current=r.pending;setState({key,ready:true,pending:r.pending,notice:r.pending?'已恢复原确认标识；仅核对原回执，不恢复入账许可。':''});

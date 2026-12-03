@@ -13,6 +13,49 @@ const {OpportunityObservationForm,createOpportunityObservation}=await server.ssr
 const {ValuationPanel}=await server.ssrLoadModule('/src/ValuationPanel.tsx');
 after(async()=>{await server.close();await window.happyDOM.close()});
 
+for(const trigger of ['edit','reload summaries','reload source','switch summary'])test(`private observation preserves preview and source after failed ${trigger} cancellation, and accepts native success`,async()=>{
+ const calls=[];let failCancel=true;
+ const request=async operation=>{
+  calls.push(operation);
+  if(operation.action==='valuation_view')return {valuation_view:{scope,publication_fingerprints:{[publication.id]:publication.reference_fingerprint},evidence_fingerprints:{[evidence.id]:evidence.reference_fingerprint},research:[{kind:'evidence',fact:evidence}],facts:[{kind:'publication',value:publication}],calculations:[],reports:[]}};
+  if(operation.action==='summary_history')return {summary_history:[{id:source.summary_id,created_ms:source.as_of_ms},{id:'8'.repeat(32),created_ms:source.as_of_ms}]};
+  if(operation.action==='valuation_portfolio_source')return {valuation_portfolio_source:source};
+  if(operation.action==='valuation_concentration_inventory')return {valuation_concentration_inventory:{positions:[]}};
+  if(operation.action==='valuation_observation_from_summary_prepare')return previewReply('private-preview',operation.observation);
+  if(operation.action==='valuation_observation_finish'){
+   assert.equal(operation.publish,false);assert.equal(operation.token,'private-preview');
+   if(failCancel)throw Error('private cancellation transport failed');
+   // Existing private Native response has no ordinary cancelled-token field.
+   return {};
+  }
+  throw Error(`unexpected ${operation.action}`);
+ };
+ const c=window.document.createElement('div');window.document.body.append(c);const root=createRoot(c);
+ const click=async label=>{const b=[...c.querySelectorAll('button')].find(b=>b.textContent.trim()===label);assert.ok(b,label);assert.equal(b.disabled,false,label);await act(async()=>{b.click();await new Promise(r=>setTimeout(r,20))})};
+ try{
+  await act(async()=>root.render(createElement(ValuationPanel,{readonly:false,storageKind:'identity',securities:[{catalog:scope.catalog,instrument:scope.entity,symbol:'FIX',currency:'USD'}],request})));
+  await change(c,'估值证券',scope.entity);await click('读取估值与机会');await click('读取本人冻结汇总');await change(c,'机会组合冻结汇总',source.summary_id);await click('读取所选证券的冻结组合来源');
+  await change(c,'观察所用正式估值',publication.id);await change(c,'机会观察审阅依据','original review');
+  await act(async()=>c.querySelector('[aria-label="确认人工机会条件"]').click());await click('预览人工机会观察条件');
+  const originalPreview=c.querySelector('[aria-label="机会观察预览"]').textContent;
+  const beforeCalls=calls.length;
+  if(trigger==='edit')await change(c,'机会观察审阅依据','edited review retained after failure');
+  else if(trigger==='switch summary')await change(c,'机会组合冻结汇总','8'.repeat(32));
+  else await click(trigger==='reload summaries'?'读取本人冻结汇总':'读取所选证券的冻结组合来源');
+  assert.equal(c.querySelector('[aria-label="机会观察预览"]')?.textContent,originalPreview,'cancel failure must retain the exact reviewed preview');
+  assert.equal(c.querySelector('[aria-label="机会观察审阅依据"]').value,trigger==='edit'?'edited review retained after failure':'original review');
+  assert.equal(c.querySelector('[aria-label="确认人工机会观察"]').checked,false);
+  assert.match(c.textContent,/取消结果未确认/);
+  assert.deepEqual(calls.slice(beforeCalls).map(o=>o.action),['valuation_observation_finish'],'a failed cancel must not read or replace the source');
+  assert.equal(c.querySelector('[aria-label="机会组合冻结汇总"]').value,source.summary_id,'source selection stays on the original frozen summary');
+  assert.match(c.textContent,new RegExp(`冻结组合来源：${source.summary_id}`));
+  failCancel=false;await click('取消机会观察');
+  assert.equal(c.querySelector('[aria-label="机会观察预览"]'),null);
+  assert.equal(c.querySelector('[aria-label="机会观察审阅依据"]').value,trigger==='edit'?'edited review retained after failure':'original review');
+  assert.equal(calls.filter(o=>o.action==='valuation_observation_finish').length,2);
+ }finally{await act(async()=>root.unmount());c.remove()}
+});
+
 const scope={owner:'1'.repeat(32),catalog:'2'.repeat(32),entity:'3'.repeat(32)};
 const publication={reference_fingerprint:'d'.repeat(64),id:'4'.repeat(32),version:1,frozen_candidate:{scope,currency:'USD'},calculation:{formula_version:'fixture',status:{status:'unknown',details:['missing quote']}}};
 const evidence={reference_fingerprint:'e'.repeat(64),id:'5'.repeat(32),kind:'public_fact',scope,title:'本人归档价格来源',applicable_from_ms:1,applicable_to_ms:null};
@@ -78,7 +121,7 @@ test('lost observation finish reply preserves inputs and exact reread clears onl
  try{
   await act(async()=>root.render(createElement(ValuationPanel,{readonly:false,securities:[{catalog:scope.catalog,instrument:scope.entity,symbol:'FIX',currency:'USD'}],request,onDraftStateChange:state=>states.push(state)})));
   await change(container,'估值证券',scope.entity);await click('读取估值与机会');await click('读取本人冻结汇总');await change(container,'机会组合冻结汇总',source.summary_id);await click('读取所选证券的冻结组合来源');
-  await change(container,'P/E 保存理由','unrelated candidate draft');
+  await change(container,'估值保存理由','unrelated candidate draft');
   await change(container,'观察所用正式估值',publication.id);await change(container,'观察价格','90.5');await change(container,'价格公共事实证据',evidence.id);await change(container,'机会观察审阅依据','preserve until exact read');
   await act(async()=>container.querySelector('[aria-label="确认人工机会条件"]').click());await click('预览人工机会观察条件');
   assert.equal(container.querySelector('[aria-label="机会观察审阅依据"]').value,'preserve until exact read');
@@ -88,7 +131,7 @@ test('lost observation finish reply preserves inputs and exact reread clears onl
   await click('核对估值与机会保存状态');assert.equal(states.at(-1).uncertain,true);assert.equal(finishes,1);
   wrong=false;await click('核对估值与机会保存状态');
   assert.equal(container.querySelector('[aria-label="机会观察审阅依据"]').value,'');
-  assert.equal(container.querySelector('[aria-label="P/E 保存理由"]').value,'unrelated candidate draft');
+  assert.equal(container.querySelector('[aria-label="估值保存理由"]').value,'unrelated candidate draft');
   assert.equal(states.at(-1).uncertain,false);assert.equal(states.at(-1).dirty,true);assert.equal(finishes,1);
  }finally{await act(async()=>root.unmount());container.remove()}
 });

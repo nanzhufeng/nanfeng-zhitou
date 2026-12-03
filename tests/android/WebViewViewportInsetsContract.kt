@@ -22,5 +22,9 @@ fun main() {
   expect("rotated display cutout and partial parent inset",
     WebViewViewportInsets.calculate(ViewportFrame(0, 0, 2092, 1080), ViewportFrame(50, 74, 2092, 1056), ViewportEdges(110, 74, 0, 24), 0),
     ViewportEdges(60, 0, 0, 0))
+  check(WebViewViewportInsets.contentMargins(ViewportEdges(1,2,3,4), ViewportEdges(5,110,6,800)) == ViewportEdges(6,2,9,804))
+  check(WebViewViewportInsets.topCss(ViewportEdges(0,110,0,24),2.75) == 40.0)
+  check(WebViewViewportInsets.topCss(ViewportEdges(0,0,0,0),2.75) == 0.0)
+  passed += 3
   println("WebView viewport contracts: $passed passed, 0 skipped")
 }

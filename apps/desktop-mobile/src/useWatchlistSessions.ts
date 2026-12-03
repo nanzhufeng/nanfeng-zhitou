@@ -22,5 +22,6 @@ export function useWatchlistSessions(entries:Pick<OrdinarySecurity,'symbol'|'ven
   },marketRefresh.intraday);
   return()=>{current=false;stop()};
  },[key,active]);
- return Object.fromEntries(entries.filter(e=>e.venue==='US').map(e=>[quoteKey(e),selectWatchlistSession(state.key===key?state.values[chartSymbol(e)]:undefined,state.key===key?state.now:Date.now())]));
+ const sessionNow=Date.now();
+ return Object.fromEntries(entries.filter(e=>e.venue==='US').map(e=>[quoteKey(e),selectWatchlistSession(state.key===key?state.values[chartSymbol(e)]:undefined,sessionNow)]));
 }

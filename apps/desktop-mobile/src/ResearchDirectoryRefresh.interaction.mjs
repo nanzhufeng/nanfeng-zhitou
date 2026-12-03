@@ -3,7 +3,8 @@ import {readFileSync} from 'node:fs';
 import {after,test} from 'node:test';
 import {Window} from 'happy-dom';
 import {createServer} from 'vite';
-const original=JSON.parse(readFileSync('../../.runtime/android-identity-qa/research-ordinary-native.json','utf8'));
+const receiptPath=process.env.NANFENG_RESEARCH_DIRECTORY_RECEIPT??'../../.runtime/android-identity-qa/research-ordinary-native.json';
+const original=JSON.parse(readFileSync(receiptPath,'utf8'));
 const window=new Window({url:'http://directory.local.invalid',settings:{enableJavaScriptEvaluation:false,disableJavaScriptFileLoading:true,disableCSSFileLoading:true}});
 for(const name of ['window','document','HTMLElement','Event','Node'])globalThis[name]=name==='window'?window:window[name];
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;
@@ -33,11 +34,12 @@ test('returning to the same research directory keeps rows during refresh and fai
  try{
   await render();assert.equal(row(),null);assert.equal(host.querySelector('[aria-busy]').getAttribute('aria-busy'),'true');
   await settle();assert.ok(row());const title=row().querySelector('.research-topic strong').textContent;assert.ok(title);
-  const recent=host.querySelector('.research-directory-recent').textContent;
+  const recent=row().querySelector('.research-directory-date').title;
+  assert.ok(recent);
   active=false;await render();active=true;await render();
   assert.ok(row(),'refresh must not blank the directory and collapse its rows');
   assert.equal(row().querySelector('.research-topic strong').textContent,title);
-  assert.equal(host.querySelector('.research-directory-recent').textContent,recent);
+  assert.equal(row().querySelector('.research-directory-date').title,recent);
   await settle('reject');assert.equal(row().querySelector('.research-topic strong').textContent,title);
   assert.match(row().textContent,/待重读/);assert.match(row().textContent,/上次/);
   active=false;await render();active=true;await render();assert.ok(row());

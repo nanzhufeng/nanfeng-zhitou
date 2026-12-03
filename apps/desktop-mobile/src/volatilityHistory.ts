@@ -39,7 +39,11 @@ export function rowAtOrBefore(rows:VolatilityRow[],day:number):VolatilityRow|und
  let lo=0,hi=rows.length;while(lo<hi){const mid=(lo+hi)>>>1;if(rows[mid].day<=day)lo=mid+1;else hi=mid;}return rows[lo-1];
 }
 export function latestDaily(chart:PublicChart|undefined){
- const valid=chart?.dailyHistory?.filter((p):p is {date:string;value:number}=>p.value!==null)??[],last=valid.at(-1),previous=valid.at(-2);
+ const points=chart?.dailyHistory??[];
+ let last:{date:string;value:number}|undefined,previous:{date:string;value:number}|undefined;
+ for(let i=points.length-1;i>=0;i--){const p=points[i];if(p.value===null)continue;
+  const valid={date:p.date,value:p.value};if(!last)last=valid;else{previous=valid;break;}
+ }
  return {last,previous,amount:last&&previous?last.value-previous.value:undefined,percent:last&&previous?(last.value/previous.value-1)*100:undefined};
 }
 export function volatilityStatistics(vix:PublicChart|undefined,vxn:PublicChart|undefined){

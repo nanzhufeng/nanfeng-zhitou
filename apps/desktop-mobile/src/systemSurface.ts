@@ -1,12 +1,19 @@
-type SurfaceBridge={setColor:(color:string)=>void};
+type SurfaceBridge={setColor:(color:string)=>void;topInsetCss?:()=>number};
 declare global{interface Window{NanfengSystemSurface?:SurfaceBridge}}
 
-/** Match native inset pixels to the rendered page; never move content/insets. */
+/** One native inset source; artwork pages draw through the status bar while controls stay safe. */
 export function startSystemSurfaceSync(){
  const bridge=window.NanfengSystemSurface;if(!bridge)return()=>{};
  let frame=0,last='';
+ const syncInsets=()=>{
+  const top=bridge.topInsetCss?.()??0;
+  const ready=Number.isFinite(top)&&top>=0;
+  document.documentElement.dataset.nativeInsetsReady=ready?'true':'false';
+  if(ready){const topValue=`${top}px`;if(document.documentElement.style.getPropertyValue('--native-header-top')!==topValue)document.documentElement.style.setProperty('--native-header-top',topValue);}
+ };
  const update=()=>{
-  frame=0;const layers:number[][]=[];
+  frame=0;
+  const layers:number[][]=[];
   const x=Math.min(innerWidth-1,12),y=1;
   let hit=document.elementFromPoint(x,y);
   const modal=[...document.querySelectorAll<HTMLDialogElement>('dialog[open]')].at(-1);
@@ -31,7 +38,9 @@ export function startSystemSurfaceSync(){
   if(color!==last){last=color;bridge.setColor(color);}
  };
  const schedule=()=>{if(!frame)frame=requestAnimationFrame(update)};
- const observer=new MutationObserver(schedule);observer.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden','data-page','open']});
- window.addEventListener('resize',schedule);window.addEventListener('focus',schedule);document.addEventListener('visibilitychange',schedule);schedule();
- return()=>{observer.disconnect();cancelAnimationFrame(frame);window.removeEventListener('resize',schedule);window.removeEventListener('focus',schedule);document.removeEventListener('visibilitychange',schedule)};
+ const refresh=()=>{syncInsets();schedule();};
+ const insetsChanged=()=>{syncInsets();cancelAnimationFrame(frame);frame=0;update();};
+ const observer=new MutationObserver(schedule);observer.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden','data-page','data-skin','data-layout','open']});
+ window.addEventListener('nanfeng-viewport-insets',insetsChanged);window.addEventListener('resize',refresh);window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);syncInsets();update();
+ return()=>{observer.disconnect();cancelAnimationFrame(frame);window.removeEventListener('nanfeng-viewport-insets',insetsChanged);window.removeEventListener('resize',refresh);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh)};
 }

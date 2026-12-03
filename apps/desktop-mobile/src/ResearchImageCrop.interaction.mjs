@@ -8,7 +8,7 @@ const window=new Window({url:'http://fixture.local.invalid',settings:{enableJava
 for(const name of ['window','document','HTMLElement','HTMLInputElement','HTMLTextAreaElement','HTMLSelectElement','Event','Node'])globalThis[name]=name==='window'?window:window[name];globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 const {createElement,act}=await import('react');const {createRoot}=await import('react-dom/client');const server=await createServer({server:{middlewareMode:true,watch:null},appType:'custom'});after(async()=>{await server.close();await window.happyDOM.close()});
 const {ResearchOriginalForm}=await server.ssrLoadModule('/src/ResearchOriginalForm.tsx'),{ResearchImageContext}=await server.ssrLoadModule('/src/researchImage.ts');
-const raw=readFileSync('../../.runtime/g11-crop-fixtures/upright.png');
+const raw=readFileSync(new URL('./testFixtures/research-crop-synthetic.png',import.meta.url));
 const x={format:'png',parser_version:'windows-media-ocr-png-crop-v4',text:'合成',text_sha256:createHash('sha256').update('合成').digest('hex'),paragraphs:[{number:1,byte_start:0,byte_end:6}],image_ocr:{candidate_id:'a'.repeat(32),width:1601,height:451,language:'zh-Hans-CN',reviewed:false,words:[{line:1,text:'合成',bounds:[120,90,161,111]}],processing:{rotation_quarters:0,scale_divisor:2,crop_bounds:[100,70,1501,411],processed_width:700,processed_height:170,processed_bounds:[[10,10,30,20]]}}};
 test('explicit crop input clears candidate/authority, defaults stay old, and scope rejects late output',async()=>{
  const c=document.createElement('div');document.body.append(c);const root=createRoot(c);let resolve,chosen,calls=0,authority=false,prepared=0;

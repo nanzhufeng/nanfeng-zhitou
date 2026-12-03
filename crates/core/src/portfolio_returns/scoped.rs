@@ -56,6 +56,12 @@ pub struct Result {
 pub fn calculate(i: &Input) -> Result {
     calculate_versioned(i, strict_xirr::solve_current)
 }
+/// Read-only account series use v4; previously frozen v1-v3 retain replay identity.
+pub fn calculate_account_v4(i: &Input) -> Result {
+    let mut result = calculate_versioned(i, strict_xirr::solve_account_v4);
+    result.version = "identity-scope-account-return-v4".into();
+    result
+}
 pub fn calculate_legacy_xirr(i: &Input) -> Result {
     calculate_versioned(i, strict_xirr::solve_legacy)
 }

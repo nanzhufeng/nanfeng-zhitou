@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'vite';
+const server=await createServer({server:{watch:null,hmr:false}});
+try{
+ const {snapshotMetrics}=await server.ssrLoadModule('/src/fundSnapshotMetrics.ts');
+ const {validateSnapshot}=await server.ssrLoadModule('/src/fundSnapshot.ts');
+ const {currentFundSnapshots}=await server.ssrLoadModule('/src/fundSnapshotStore.ts');
+ const base={version:'fund-assets-screenshot-v1',channel:'合成建信渠道',asOf:'2026-10-10',unchanged:true,total:'200.00',sources:[{name:'synthetic',sha256:'a'.repeat(64)}],rows:[{code:'000001',name:'合成基金',amount:'200.00',navDate:'2026-10-10'}],profitSummary:{held:'30.00',cumulative:'45.00',cumulativeCapital:'160.00'}};
+ const saved=s=>({snapshot:s,id:'new',account:'ccb',profile:'p',collected:2,sha256:'a'.repeat(64)});
+ const h={'000001':{code:'000001',points:[{date:'2026-10-10',nav:'2',event:''},{date:'2026-10-11',nav:'2.2',event:''},{date:'2026-10-12',nav:'2.4',event:''}]}};
+ let m=snapshotMetrics([saved(validateSnapshot(base))],h);
+ assert.equal(m.held,'70.00','channel holding profit uses its verified summary plus NAV change');
+ assert.equal(m.cumulative,'85.00','cumulative profit retains realized historical profit and adds current value change once');
+ assert.equal(m.rows[0].price.held,'70.00','one missing position can be reconciled from an exact holding-profit total');
+ assert.equal(m.rows[0].price.cumulative,undefined,'account lifetime cumulative profit is not assigned to one position');
+ assert.equal(m.total,'240.00');assert.equal(m.heldRate,'41.18');assert.equal(m.cumulativeRate,'53.13');
+ const two={...base,rows:[{...base.rows[0],amount:'100.00',held:'10.00'},{...base.rows[0],code:'000002',amount:'100.00'}]};
+ const histories={...h,'000002':{code:'000002',points:[{date:'2026-10-10',nav:'2',event:''},{date:'2026-10-11',nav:'2',event:''},{date:'2026-10-12',nav:'2',event:''}]}};
+ m=snapshotMetrics([saved(two)],histories);assert.equal(m.rows[1].price.held,'20.00');assert.equal(m.held,'50.00');assert.equal(m.cumulative,'65.00');
+ m=snapshotMetrics([saved({...two,rows:two.rows.map(r=>({...r,held:undefined}))})],histories);assert.equal(m.held,'50.00');assert.ok(m.rows.every(r=>r.price.held===undefined),'do not allocate an account total arbitrarily across multiple missing positions');
+ const old={...base,profitSummary:undefined,rows:[{...base.rows[0],held:'20.00',cumulative:'25.00'}]};m=snapshotMetrics([saved(old)],h);assert.equal(m.held,'60.00');assert.equal(m.cumulative,'65.00');
+ const missing={...base,profitSummary:undefined};m=snapshotMetrics([saved(missing)],h);assert.equal(m.held,undefined);assert.equal(m.cumulative,undefined,'no source is not a zero profit');
+ m=snapshotMetrics([saved({...base,unchanged:false})],h);assert.equal(m.total,'200.00');assert.equal(m.held,'30.00');assert.equal(m.cumulative,'45.00','changed holdings do not project profit forward');
+ m=snapshotMetrics([saved({...two,unallocated:'50.00',total:'250.00'})],histories);assert.equal(m.rows[1].price.held,undefined,'unidentified positions prevent single-position residual allocation');assert.equal(m.held,'50.00');
+ assert.throws(()=>validateSnapshot({...base,profitSummary:{held:'not-money'}}));
+ assert.throws(()=>validateSnapshot({...base,profitSummary:{cumulativeCapital:'-1'}}));
+ assert.throws(()=>validateSnapshot({...base,rows:[{...base.rows[0],held:'10.00'}]}),'a conflicting channel total must not silently replace verified position profit');
+ const zero={...base,profitSummary:{held:'0.00',cumulative:'0.00'}};m=snapshotMetrics([saved(zero)],{});assert.equal(m.held,'0.00');assert.equal(m.cumulative,'0.00');
+ const current=saved(base),previous={...saved({...base,profitSummary:{held:'999',cumulative:'999'}}),id:'old',collected:1};assert.deepEqual(currentFundSnapshots([previous,current]).map(s=>s.id),['new']);
+ console.log('PASS fund screenshot profit: channel totals, one residual position, lifetime cumulative, NAV update, missing/zero, validation, current revision');
+}finally{await server.close();}

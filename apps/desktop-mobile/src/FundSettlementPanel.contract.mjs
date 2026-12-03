@@ -10,7 +10,7 @@ for(const text of [
   "未查询到资料不代表不存在结算，不能按零处理",
   "action:\"fund_settlement_prepare\"",
   "明确保存基金现金衔接",
-  "不自动修改 TWR/XIRR 分类"
+  "现金衔接不自动改变收益分类"
 ]) assert.ok(source.includes(text),`missing settlement presentation contract: ${text}`);
 assert.ok(!source.includes("当前状态 {r.cash_status}"),"raw settlement status must not be the only user-facing status");
 console.log("fund settlement panel contract passed");

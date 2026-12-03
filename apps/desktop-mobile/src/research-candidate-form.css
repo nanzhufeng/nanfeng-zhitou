@@ -1,0 +1,8 @@
+/* Group the complete candidate without introducing a second draft owner. */
+body .workspace-product .research-candidate-form > fieldset {display:block;min-width:0;padding:0;border:0;}
+body .workspace-product .research-candidate-form > fieldset > legend {padding:0;margin-block:16px 0;font-weight:600;}
+body .workspace-product .research-candidate-form .workspace-form-fields > small,
+body .workspace-product .research-candidate-form .workspace-form-fields > .research-candidate-body {grid-column:1/-1;}
+body .workspace-product .research-candidate-form .workspace-form-fields > small {line-height:1.65;color:var(--skin-muted,#666);}
+body .workspace-product .research-candidate-form .research-candidate-body textarea {min-height:160px;}
+body .workspace-product .research-candidate-form {--form-field-background:var(--skin-surface,#fff);--form-control-radius:999px;}

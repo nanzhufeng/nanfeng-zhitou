@@ -1,13 +1,15 @@
 import {createContext,useContext,useState,type ReactNode} from 'react';
+import {WorkspaceMenuAction} from './WorkspaceEntryMenu';
+import {AssetSourceContext} from './AssetSourceContext';
 import {createPortal} from 'react-dom';
 /** Presentation only: preserve the same Ledger/FileFlow owners when reading an archived file. */
 export const SourceFileReadingContext=createContext(false);
 export const SettingsSourceReturnContext=createContext(false);
 /** UI placement and permission read projection only. Ledger retains readers and authorization. */
-export const SettingsSourceHostContext=createContext<{target:HTMLElement|null;dataTarget?:HTMLElement|null;brokerTarget?:HTMLElement|null;sessionTarget?:HTMLElement|null;aiTarget?:HTMLElement|null;aiActive?:boolean;onNotificationPermission?:(permission:string)=>void}|null>(null);
-export function SettingsSourcePortal({children}:{children:ReactNode}){
+export const SettingsSourceHostContext=createContext<{target:HTMLElement|null;dataTarget?:HTMLElement|null;brokerTarget?:HTMLElement|null;sessionTarget?:HTMLElement|null;aiTarget?:HTMLElement|null;aiActive?:boolean;onBrokerSettings?:(trigger:HTMLButtonElement)=>void;onNotificationPermission?:(permission:string)=>void}|null>(null);
+export function SettingsSourcePortal({children,enabled=true}:{children:ReactNode;enabled?:boolean}){
  const host=useContext(SettingsSourceHostContext);
- return host?host.target?createPortal(children,host.target):null:children;
+ return !enabled||!host?children:host.target?createPortal(children,host.target):null;
 }
 
 /** The ledger owns these components; settings owns their persistent DOM destination. */
@@ -32,3 +34,6 @@ export function SettingsAiPortal({children}:{children:ReactNode}){
  if(active&&!visited)setVisited(true);
  return !host?children:visited&&host.aiTarget?createPortal(children,host.aiTarget):null;
 }
+
+/** Existing protected connection configuration, entered from its asset business. */
+export function BrokerConnectionEntry(){const host=useContext(SettingsSourceHostContext),source=useContext(AssetSourceContext);return source==='ibkr'&&host?.onBrokerSettings?<WorkspaceMenuAction label="连接设置" icon="shield" order={55} onOpen={host.onBrokerSettings}/>:null;}

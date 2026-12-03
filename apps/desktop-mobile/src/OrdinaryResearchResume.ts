@@ -43,12 +43,23 @@ export function useOrdinaryResearchResume({active,untouched,directoryKey,knownSc
     if(saved.thesisId&&!index.studies.some(s=>s.thesisId===saved.thesisId&&s.branch===saved.branch)&&!drafts.some(d=>d.scope.owner===view.scope.owner&&d.scope.catalog===saved.catalog&&d.scope.entity===saved.entity&&d.scope.thesis_id===saved.thesisId&&d.scope.branch===saved.branch))throw Error('原研究分支已无法核对。');
     const source=saved.source&&index.sources.some(s=>s.key===saved.source)?saved.source:'';
     latest.current.onResume({...saved,source},view);
-    setState({scope,ready:true,notice:source!==saved.source?'已重读原研究；原来源筛选不可核对，显示全部来源。':'已重读上次普通研究位置；候选草稿另行核对，确认勾选和预览不会恢复。'});
+    setState({scope,ready:true,notice:source!==saved.source?'原来源筛选已无法核对，现显示全部来源。':''});
    }catch(error){if(alive&&latest.current.scope===scope&&latest.current.untouched)setState({scope,ready:true,notice:`普通研究阅读位置未恢复：${String(error)} 原资料保留，请手动选择。`});}
    finally{if(alive&&latest.current.scope===scope)setState(s=>s.ready?s:{scope,ready:true,notice:''});}
   })();
   return()=>{alive=false};
  },[scope,directoryKey]);
+ // New drafts are created after the initial resume read. Refresh their local
+ // directory when navigating so a preserved unpublished study can be selected
+ // without rebuilding the page. Never resume or execute a business operation here.
+ useEffect(()=>{
+  let alive=true;
+  if(!scope)return;
+  void draftClient?.list?.().then(refs=>{
+   if(alive&&latest.current.scope===scope)setDraftRefs({scope,refs});
+  }).catch(()=>{if(alive&&latest.current.scope===scope)setState(s=>({...s,notice:'普通草稿目录未能更新，请保留当前输入后重读。'}));});
+  return()=>{alive=false};
+ },[scope,draftClient,position?.catalog,position?.entity,position?.thesisId,position?.branch]);
  useEffect(()=>{
   if(!scope||state.scope!==scope||!state.ready||!position)return;
   if(position.query.length>256||position.source.length>1024)return;

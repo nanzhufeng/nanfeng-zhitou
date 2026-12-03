@@ -34,7 +34,7 @@ export function OpportunityObservationForm({scope,publications,research,source,d
  const [draft,setDraft]=useState<Draft>(empty),[reviewed,setReviewed]=useState(false),[message,setMessage]=useState("");
  const baseline=useRef(draft);
  useJournalDraft(!sameValuationDraft(draft,baseline.current)||reviewed);
- useEffect(()=>{if(savedRevision){const cleared=empty();baseline.current=cleared;setDraft(cleared);setReviewed(false);setMessage("机会观察已精确重读，当前表单已清空。")}},[savedRevision]);
+ useEffect(()=>{if(savedRevision){const cleared=empty();baseline.current=cleared;setDraft(cleared);setReviewed(false);setMessage("")}},[savedRevision]);
  useEffect(()=>{setReviewed(false)},[source?.summary_id,source?.summary_fingerprint]);
  function edit<K extends keyof Draft>(key:K,value:Draft[K]){setDraft(previous=>({...previous,[key]:value}));setReviewed(false);setMessage("");onEdit()}
  async function submit(){try{if(!source&&storageKind==="identity")throw Error("请先读取已冻结组合及当前证券的精确来源");const observation=await createOpportunityObservation(draft,scope,publications,research,source,Date.now(),storageKind);await onPrepare(observation)}catch(error){setMessage(String(error))}}

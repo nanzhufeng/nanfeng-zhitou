@@ -1,3 +1,4 @@
+import {safeViewportBounds} from './safeViewport';
 import {useLayoutEffect,useRef,type RefObject} from 'react';
 import './workspace-action-menu.css';
 
@@ -11,8 +12,8 @@ export function useAnchoredDisclosure(ref:RefObject<HTMLDetailsElement|null>,ope
   const originalStyle=menu.getAttribute('style');
   const position=()=>{
    if(!root.open||!anchor.getClientRects().length)return;
-   const viewport=window.visualViewport,left=viewport?.offsetLeft??0,top=viewport?.offsetTop??0,width=viewport?.width??window.innerWidth,height=viewport?.height??window.innerHeight;
-   menu.style.position='fixed';menu.style.right='auto';menu.style.bottom='auto';menu.style.maxWidth=Math.max(0,width-32)+'px';menu.style.maxHeight=Math.max(48,height-32)+'px';menu.style.overflow='auto';
+   const {left,top,width,height}=safeViewportBounds();
+   menu.style.position='fixed';menu.style.right='auto';menu.style.bottom='auto';menu.style.maxWidth=Math.max(0,width-32)+'px';menu.style.maxHeight=Math.max(0,height-32)+'px';menu.style.overflow='auto';
    const trigger=anchor.getBoundingClientRect(),size=menu.getBoundingClientRect();
    menu.style.left=Math.max(left+16,Math.min(trigger.right-size.width,left+width-size.width-16))+'px';
    const y=trigger.bottom+8+size.height<=top+height-16?trigger.bottom+8:trigger.top-size.height-8;
@@ -35,9 +36,10 @@ export function useAnchoredDisclosure(ref:RefObject<HTMLDetailsElement|null>,ope
    const next=event.key==='Home'?0:event.key==='End'?rows.length-1:event.key==='ArrowDown'?(i+1)%rows.length:i<0?rows.length-1:(i-1+rows.length)%rows.length;
    rows[next].focus();
   };
+  const changes=new MutationObserver(position);changes.observe(root,{attributes:true,attributeFilter:['open']});
   position();const observer=typeof window.ResizeObserver==='function'?new window.ResizeObserver(position):null;observer?.observe(menu);
   document.addEventListener('pointerdown',outside,true);root.addEventListener('keydown',key);root.addEventListener('toggle',position);
-  window.addEventListener('resize',position);window.addEventListener('scroll',position,true);window.visualViewport?.addEventListener('resize',position);window.visualViewport?.addEventListener('scroll',position);
-  return()=>{observer?.disconnect();document.removeEventListener('pointerdown',outside,true);root.removeEventListener('keydown',key);root.removeEventListener('toggle',position);window.removeEventListener('resize',position);window.removeEventListener('scroll',position,true);window.visualViewport?.removeEventListener('resize',position);window.visualViewport?.removeEventListener('scroll',position);if(originalStyle===null)menu.removeAttribute('style');else menu.setAttribute('style',originalStyle);};
+  window.addEventListener('resize',position);window.addEventListener('nanfeng-viewport-insets',position);window.addEventListener('scroll',position,true);window.visualViewport?.addEventListener('resize',position);window.visualViewport?.addEventListener('scroll',position);
+  return()=>{changes.disconnect();observer?.disconnect();document.removeEventListener('pointerdown',outside,true);root.removeEventListener('keydown',key);root.removeEventListener('toggle',position);window.removeEventListener('resize',position);window.removeEventListener('nanfeng-viewport-insets',position);window.removeEventListener('scroll',position,true);window.visualViewport?.removeEventListener('resize',position);window.visualViewport?.removeEventListener('scroll',position);if(originalStyle===null)menu.removeAttribute('style');else menu.setAttribute('style',originalStyle);};
  },[ref,open,enabled,selector]);
 }

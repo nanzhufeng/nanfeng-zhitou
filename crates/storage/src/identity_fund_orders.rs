@@ -457,7 +457,7 @@ fn make_order(owner: &str, id: &str, d: &Draft, a: &Anchor, now: i64) -> Result<
     {
         return Err("申购/现金分红/再投明确金额；赎回明确申请份额".into());
     }
-    if d.kind == FundOrderKind::ReinvestDividend {
+    if d.kind == FundOrderKind::ReinvestDividend || (d.kind == FundOrderKind::CashDividend && d.distribution_ref.is_some()) {
         let reference = d.distribution_ref.as_deref().unwrap_or("");
         if reference.is_empty()
             || reference.len() > 128
@@ -468,7 +468,7 @@ fn make_order(owner: &str, id: &str, d: &Draft, a: &Anchor, now: i64) -> Result<
             return Err("再投需要稳定分红来源编号（ASCII字母、数字及-_:./）".into());
         }
     } else if d.distribution_ref.is_some() {
-        return Err("仅再投使用分红来源编号".into());
+        return Err("仅分红或再投使用分红来源编号".into());
     }
     if d.corrects.is_some() && d.kind != FundOrderKind::OpeningPosition {
         return Err("只有期初持仓可作成本更正".into());
@@ -494,7 +494,7 @@ fn make_order(owner: &str, id: &str, d: &Draft, a: &Anchor, now: i64) -> Result<
         order_date_ms: d.order_ms,
         disclosure_date_ms: None,
         source: if d.corrects.is_some() { OPENING_CORRECTION_SOURCE } else if d.kind == FundOrderKind::OpeningPosition { OPENING_SOURCE } else { SOURCE }.into(),
-        source_dedup: if d.kind == FundOrderKind::ReinvestDividend {
+        source_dedup: if d.kind == FundOrderKind::ReinvestDividend || (d.kind == FundOrderKind::CashDividend && d.distribution_ref.is_some()) {
             hash(&("distribution", &a.statement.fund, &d.distribution_ref))?
         } else if d.corrects.is_some() {
             id.into()
@@ -595,7 +595,7 @@ fn parse(raw: &[u8], order: &FundOrder, now: i64) -> (Option<Wire>, Vec<String>)
             issues.push("期初份额或账面成本与已审阅候选不一致".into());
         }
     }
-    if order.kind == FundOrderKind::ReinvestDividend {
+    if order.kind == FundOrderKind::ReinvestDividend || (order.kind == FundOrderKind::CashDividend && w.distribution_ref.is_some()) {
         if w.distribution_ref
             .as_ref()
             .map(|reference| hash(&("distribution", &order.fund, Some(reference))))
@@ -608,11 +608,11 @@ fn parse(raw: &[u8], order: &FundOrder, now: i64) -> (Option<Wire>, Vec<String>)
             issues.push("独立确认的分红来源编号不匹配".into());
         }
     } else if w.distribution_ref.is_some() {
-        issues.push("非再投确认不得携带分红来源编号".into());
+        issues.push("非分红确认不得携带分红来源编号".into());
     }
     if let Some(rights)=&w.distribution_rights {
         let zero="0".parse::<D>().unwrap();
-        if order.kind!=FundOrderKind::ReinvestDividend
+        if !matches!(order.kind,FundOrderKind::ReinvestDividend|FundOrderKind::CashDividend)
             || Some(&rights.distribution_ref)!=w.distribution_ref.as_ref()
             || rights.currency!=order.currency || !rights.amount.is_positive()
             || (rights.fee!=zero && !rights.fee.is_positive()) || (rights.tax!=zero && !rights.tax.is_positive())
@@ -621,7 +621,7 @@ fn parse(raw: &[u8], order: &FundOrder, now: i64) -> (Option<Wire>, Vec<String>)
             || rights.effective_ms>now || rights.source.trim().is_empty() || rights.source.len()>2048
             || rights.source.chars().any(char::is_control)
             || rights.amount.checked_sub_exact(rights.fee).ok().and_then(|v|v.checked_sub_exact(rights.tax).ok())!=w.value
-            || w.shares.and_then(|v|v.checked_mul_lossless(w.nav?).ok())!=w.value {
+            || (order.kind==FundOrderKind::ReinvestDividend && w.shares.and_then(|v|v.checked_mul_lossless(w.nav?).ok())!=w.value) {
             issues.push("独立分红权益的编号、币种、金额、费税、日期或净再投额无效".into());
         }
     }

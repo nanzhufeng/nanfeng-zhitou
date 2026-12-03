@@ -1,24 +1,30 @@
 import {WorkspaceFormActions} from './WorkspaceFormActions';
 import './session-settings-layout.css';
-import {useRef,useState} from "react";
+import {useLayoutEffect,useRef,useState} from "react";
 import type {LedgerResponse} from "./Ledger";
 import {SessionNotificationControl} from "./SessionNotificationControl";
 type SchedulerReceipt={owner:string;platform?:string;session_only:true;poll_ms:number;maximum_jobs:number;last_poll_ms:number;jobs:Record<string,{enabled:boolean;authorized_ms:number;checked_ms:number;error:string|null}>};
 export function SessionSchedulerSettings({owner,request,platform="windows"}:{owner?:string;platform?:"windows"|"android";request:(operation:Record<string,unknown>)=>Promise<LedgerResponse>}){
  const [state,setState]=useState<SchedulerReceipt|null>(null),[readAt,setReadAt]=useState(0),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
  const running=useRef(false);
+ const generation=useRef(0);
+ useLayoutEffect(()=>{
+  generation.current++;running.current=false;setState(null);setReadAt(0);setBusy(false);setMessage("");
+  return()=>{generation.current++;running.current=false};
+ },[owner,platform]);
  async function send(stop=false){
-  if(running.current)return;running.current=true;setBusy(true);setState(null);setMessage("");
+  if(running.current)return;const ticket=generation.current;running.current=true;setBusy(true);setState(null);setMessage("");
   try{
    if(!owner)throw Error("当前身份未核实，不能读取会话调度");
    const response=await request({action:stop?"watch_scheduler_stop_all":"watch_scheduler_state"}) as LedgerResponse&{watch_scheduler?:SchedulerReceipt};
+   if(ticket!==generation.current)return;
    const next=response.watch_scheduler;
    if(platform==="android"&&next?.platform!=="android")throw Error("Android调度平台回执无法核实，请重新读取");
    if(!next||next.owner!==owner||next.session_only!==true||next.poll_ms!==5000||next.maximum_jobs!==32||!Number.isSafeInteger(next.last_poll_ms)||next.last_poll_ms<0||!next.jobs||typeof next.jobs!=="object"||Array.isArray(next.jobs))throw Error("调度回执身份或字段缺失，请重新读取");
    if(Object.values(next.jobs).some(entry=>typeof entry.enabled!=="boolean"||!Number.isSafeInteger(entry.authorized_ms)||!Number.isSafeInteger(entry.checked_ms)||entry.error!==null&&typeof entry.error!=="string"))throw Error("调度任务状态无法核实，请重新读取");
    if(stop&&Object.values(next.jobs).some(entry=>entry.enabled))throw Error("集中停止尚未核实，先重新读取状态");
    setState(next);setReadAt(Date.now());if(stop)setMessage("当前身份本次会话的全部自动跟踪已停止；历史保留，恢复须在原任务再次明确授权。");
-  }catch(value){setMessage(`${stop?"集中停止结果尚未核实，请先重新读取状态。":""}${value instanceof Error?value.message:String(value)}`)}finally{running.current=false;setBusy(false)}
+  }catch(value){if(ticket===generation.current)setMessage(`${stop?"集中停止结果尚未核实，请先重新读取状态。":""}${value instanceof Error?value.message:String(value)}`)}finally{if(ticket===generation.current){running.current=false;setBusy(false)}}
  }
  const entries=Object.entries(state?.jobs??{}),enabled=entries.filter(([,entry])=>entry.enabled).length;
  return <details className="session-scheduler-settings workspace-form-layout" aria-label="自动化与通知实际状态"><summary>本次会话自动观察</summary>

@@ -51,7 +51,7 @@ export function ExactOpportunityPriceComparison({opportunity,comparisons}:{oppor
   const comparison=comparisons?.find(item=>item.observation_id===observationId);
   if(!comparison)return <section aria-label={`机会价格比较 ${observationId||"未提供"}`} role="status"><h4>价格与估值情景比较</h4><p>当前读取未返回该精确机会观察的价格比较；不能以其他机会、当前价格或空值补写。</p></section>;
   const evidence=opportunity.observation?.price_evidence;
-  const sameEvidence=(left:unknown,right:unknown)=>!!left&&!!right&&typeof left==="object"&&typeof right==="object"&&(left as any).evidence_id===(right as any).evidence_id&&(left as any).fingerprint===(right as any).fingerprint;
+  const sameEvidence=(left:unknown,right:unknown)=>(left===null&&right===null&&comparison.status.status==="unavailable"&&comparison.status.details==="sourced_price_required")||!!left&&!!right&&typeof left==="object"&&typeof right==="object"&&(left as any).evidence_id===(right as any).evidence_id&&(left as any).fingerprint===(right as any).fingerprint;
   if(comparison.valuation.id!==opportunity.valuation?.id||comparison.valuation.fingerprint!==opportunity.observation?.valuation?.fingerprint||comparison.report_fingerprint!==opportunity.input_fingerprint||!sameEvidence(comparison.price_evidence,evidence))return <section aria-label={`机会价格比较 ${observationId||"未提供"}`} role="status"><h4>价格与估值情景比较</h4><p>当前价格比较与精确机会报告的估值、证据指纹或报告指纹不一致；保留机会与历史引用，不显示可能错属的比较结果。</p></section>;
   return <ValuationPriceComparison comparison={comparison}/>;
 }

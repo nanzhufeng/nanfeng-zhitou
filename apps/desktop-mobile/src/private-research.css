@@ -1,0 +1,43 @@
+/* Private research uses the same heading geometry and semantic surfaces as the
+ * ordinary workspace, while retaining its own scope and encrypted drafts. */
+body .workspace-product .private-research-workbench {container-type:inline-size;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible;color:var(--skin-foreground,#242424);}
+.private-research-workbench > summary {display:none;}
+body .workspace-product .private-research-workbench .research-workbench-grid {display:grid;grid-template-columns:minmax(0,1fr);gap:24px;min-height:0;}
+body .workspace-product .private-research-workbench :is(.research-workbench-index,.research-workbench-content) {min-width:0;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+body .workspace-product .private-research-workbench.research-detail-visible .research-workbench-index,body .workspace-product .private-research-workbench.research-directory-visible .research-workbench-content {display:none;}
+body .workspace-product .private-research-workbench .research-workbench-index {flex-direction:column;gap:20px;}
+body .workspace-product .private-research-workbench .workspace-section-heading {display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:4px;align-items:center;min-height:56px;margin:12px 0 20px;padding:0;border:0;background:transparent;}
+body .workspace-product .private-research-workbench .workspace-section-heading > h2 {margin:0;text-align:center;font-size:18px;line-height:1.6;color:var(--skin-foreground,#242424);}
+body .workspace-product .private-research-workbench .workspace-section-heading > :is(button,div) {min-width:0;}
+body .workspace-product .private-research-workbench .workspace-section-heading button {display:inline-flex;align-items:center;justify-content:center;min-width:48px;width:48px;min-height:48px;height:48px;padding:12px;border:0;border-radius:999px;background:transparent;color:var(--skin-foreground,#242424);box-shadow:none;}
+body .workspace-product .private-research-workbench .workspace-section-heading button:is(:hover,:active,:focus-visible) {outline:0;background:var(--skin-control,#f1f1f1);box-shadow:none;}
+body .workspace-product .private-research-workbench .research-scope-note {margin:0 0 12px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+body .workspace-product .private-research-workbench :is(.research-scope-note,.research-workbench-index details) > summary {padding:12px 0;border:0;color:var(--skin-muted,#737373);font-size:13px;}
+body .workspace-product .private-research-workbench :is(.research-scope-note p,.research-workbench-index small,.private-research-context) {margin:0;color:var(--skin-muted,#737373);font-size:13px;line-height:1.7;overflow-wrap:anywhere;}
+body .workspace-product .private-research-workbench .private-research-context {margin:0 0 24px;text-align:center;}
+/* Collection/detail nodes are navigation structure, not additional cards. */
+body .workspace-product .private-research-workbench :is(.research-reader,.research-reading-collection,.research-reading-record-detail) {min-width:0;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+body .workspace-product .private-research-workbench .research-workbench-index label {display:flex;flex-direction:column;gap:10px;min-width:0;color:var(--skin-muted,#737373);font-size:13px;line-height:1.7;}
+body .workspace-product .private-research-workbench .research-workbench-index details {display:block;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+body .workspace-product .private-research-workbench .research-workbench-index details label {margin:12px 0;}
+body .workspace-product .private-research-workbench .research-workbench-index :is(input:not([type=checkbox]),select,.research-choice-trigger) {box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:12px 16px;border:0;border-radius:999px;background:var(--skin-control,#f1f1f1);color:var(--skin-foreground,#242424);font:inherit;box-shadow:none;}
+body .workspace-product .private-research-workbench .research-workbench-index .research-choice-trigger {display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;}
+body .workspace-product .private-research-workbench .research-workbench-index button:not(.research-choice-trigger):not(:where(.workspace-section-heading button,.research-directory-list button)) {min-height:44px;padding:10px 16px;border:0;border-radius:999px;background:var(--skin-control,#f1f1f1);color:var(--skin-foreground,#242424);font:inherit;box-shadow:none;}
+body .workspace-product .private-research-workbench .research-workbench-index button:disabled {opacity:.5;}
+body .workspace-product .private-research-workbench .research-workbench-index :is(input,button):focus-visible {outline:0;background:var(--skin-selected,#e5e5e5);box-shadow:none;}
+body .workspace-product .private-research-workbench .research-directory-list {display:grid;gap:12px;}
+body .workspace-product .private-research-workbench .research-directory-list button {position:relative;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) 24px;gap:8px 14px;align-items:center;width:100%;min-width:0;min-height:72px;padding:16px;border:0;border-radius:16px;background:var(--skin-surface,#fff);color:var(--skin-foreground,#242424);text-align:left;font:inherit;box-shadow:0 2px 8px #00000006;white-space:normal;overflow-wrap:anywhere;}
+body .workspace-product .private-research-workbench .research-directory-list button[aria-pressed=true] {background:var(--skin-selected,#eee8e2);}
+.private-research-workbench .research-directory-list :is(strong,small) {grid-column:1;min-width:0;}
+.private-research-workbench .research-directory-list strong {font-size:15px;line-height:1.7;}
+.private-research-workbench .research-directory-list button > svg {grid-column:2;grid-row:1 / span 2;width:22px;height:22px;color:var(--skin-muted,#737373);}
+.private-research-workbench .research-directory-list button > svg path:first-child {display:none;}
+body .workspace-product .private-research-workbench .research-reading-tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;margin:0 0 24px;padding:0;border:0;background:transparent;}
+body .investment-workspace.workspace-product .private-research-workbench .research-reader nav.research-reading-tabs {gap:8px;}
+body .investment-workspace.workspace-product .private-research-workbench .research-reader nav.research-reading-tabs > button {min-width:0;min-height:44px;padding:10px 8px;border:0;border-radius:999px;background:var(--skin-control,#f1f1f1);color:var(--skin-foreground,#242424);font:inherit;box-shadow:none;}
+body .workspace-product .private-research-workbench .research-reading-tabs button[aria-pressed=true] {background:var(--skin-selected,#e5e5e5);font-weight:600;}
+@container (min-width:1000px) {
+ body .workspace-product .private-research-workbench .research-workbench-grid {grid-template-columns:minmax(280px,28%) minmax(0,1fr);gap:32px;}
+ body .workspace-product .private-research-workbench.research-detail-visible .research-workbench-index {display:flex;}
+ body .workspace-product .private-research-workbench.research-directory-visible .research-workbench-content {display:block;}
+}

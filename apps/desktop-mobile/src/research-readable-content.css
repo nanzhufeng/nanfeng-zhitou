@@ -1,0 +1,18 @@
+/* Saved research shares one readable body in ordinary and private entries. */
+body .workspace-product .research-reading-groups {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;margin:18px 0;min-width:0;}
+body .workspace-product .research-reading-groups > :is(section,div) {min-width:0;margin:0;padding:14px 16px;border:0;border-radius:12px;background:var(--skin-surface,#f6f6f6);box-shadow:none;}
+body .workspace-product .research-reading-groups h4 {margin:0 0 6px;font-size:14px;line-height:24px;color:var(--skin-foreground,#242424);}
+body .workspace-product .research-reading-groups ul {margin:0;padding-left:18px;}
+body .workspace-product .research-reading-groups li {display:list-item;margin:0;padding:0;border:0;font-size:14px;line-height:25px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--skin-foreground,#242424);}
+body .workspace-product .research-reading-groups li + li {margin-top:6px;}
+body .workspace-product .research-reading-groups p {margin:0;}
+body .workspace-product .research-reader {min-width:0;}
+body .workspace-product .research-reader .research-reading-pane {max-height:none;overflow:visible;scrollbar-gutter:auto;}
+body .workspace-product .research-reader .research-reading-record-detail {min-width:0;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+body .workspace-product .research-reader .research-reading-record-detail > section {min-width:0;margin:0;padding:0;border:0;background:transparent;box-shadow:none;color:var(--skin-foreground,#242424);}
+body .workspace-product .research-reader .research-reading-record-detail :is(p,li) {font-size:14px;line-height:25px;overflow-wrap:anywhere;}
+body .workspace-product .research-reader .research-reading-record-detail small {font-size:12px;line-height:21px;color:var(--skin-muted,#737373);}
+body .workspace-product .research-reader .research-reading-tabs {display:flex;flex-wrap:wrap;gap:4px;min-width:0;}
+body .workspace-product .research-reader .research-reading-tabs > button {min-height:44px;min-width:0;border:0;border-radius:999px;background:var(--skin-control,#f1f1f1);color:var(--skin-foreground,#242424);}
+body .workspace-product .research-reader .research-reading-tabs > button[aria-pressed=true] {background:var(--skin-selected,#e7e7e7);font-weight:600;}
+@media(max-width:600px){body .workspace-product .research-reading-groups {grid-template-columns:minmax(0,1fr);gap:10px;}body .workspace-product .research-reader .research-reading-tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));}}

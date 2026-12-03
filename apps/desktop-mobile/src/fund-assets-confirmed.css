@@ -1,38 +1,38 @@
 @import './broker-assets-confirmed.css';
 body .workspace-product .fund-asset-workspace {display:grid;gap:var(--section-gap);min-width:0;}
-body .workspace-product .fund-asset-summary,body .workspace-product .fund-asset-business {margin:0;padding:var(--surface-pad,21px);border:0;border-radius:var(--surface-radius,18px);background:#fff;box-shadow:none;min-width:0;box-sizing:border-box;}
+body .workspace-product .fund-asset-summary,body .workspace-product .fund-asset-business {margin:0;padding:var(--surface-pad,21px);border:0;border-radius:var(--surface-radius,18px);background:var(--skin-surface,#fff);box-shadow:none;min-width:0;box-sizing:border-box;}
 body .workspace-product .fund-asset-summary {padding-bottom:14px;}
 body .workspace-product .fund-asset-business {min-height:clamp(320px,38.13vw,498px);position:relative;padding-top:16px;}
 body .workspace-product .fund-asset-workspace .confirmed-asset-actions {grid-template-columns:repeat(5,var(--asset-action-width));}
 .confirmed-fund-account > header {display:flex;align-items:center;gap:26px;}
 body .workspace-product .confirmed-fund-account > header h2 {margin-bottom:clamp(10px,1.3vw,17px);}
-.confirmed-fund-account > header span {font-size:clamp(12px,1.07vw,14px);color:#737373;margin-bottom:clamp(10px,1.3vw,17px);}
+.confirmed-fund-account > header span {font-size:clamp(12px,1.07vw,14px);color:var(--skin-muted,#666);margin-bottom:clamp(10px,1.3vw,17px);}
 .confirmed-fund-holdings {min-width:0;}
 .confirmed-fund-holdings > header {display:flex;align-items:center;gap:48px;}
-body .workspace-product .confirmed-fund-holdings h2 {margin:0;font-size:clamp(18px,1.61vw,21px);line-height:1.4;color:#242424;}
-.confirmed-fund-holdings > header > span {font-size:clamp(12px,1.07vw,14px);color:#737373;}
+body .workspace-product .confirmed-fund-holdings h2 {margin:0;font-size:clamp(18px,1.61vw,21px);line-height:1.4;color:var(--skin-foreground,#242424);}
+.confirmed-fund-holdings > header > span {font-size:clamp(12px,1.07vw,14px);color:var(--skin-muted,#666);}
 .confirmed-fund-platform-tools {position:absolute;right:var(--surface-pad,21px);top:16px;display:flex;align-items:center;gap:18px;}
 body .workspace-product .fund-asset-business .confirmed-fund-platform-tools > .fund-platform-filter {position:relative;display:flex;flex-direction:row;align-items:center;gap:0;width:140px;min-width:0;}
-body .workspace-product .confirmed-fund-platform-tools select,body .workspace-product .confirmed-fund-platform-tools button {display:flex;align-items:center;justify-content:center;min-height:34px;box-sizing:border-box;border:0;border-radius:999px;background:#f1f1f1;color:#242424;font-size:14px;font-weight:400;box-shadow:none;}
-body .workspace-product .fund-asset-business .confirmed-fund-platform-tools .fund-platform-filter :is(select,button) {appearance:none;width:100%;padding:6px 38px 6px 18px;text-align:center;background:#f1f1f1;}
-.confirmed-fund-platform-tools .fund-platform-filter > svg {position:absolute;right:11px;top:50%;transform:translateY(-50%);width:13px;height:13px;pointer-events:none;color:#737373;}
+body .workspace-product .confirmed-fund-platform-tools select,body .workspace-product .confirmed-fund-platform-tools button {display:flex;align-items:center;justify-content:center;min-height:34px;box-sizing:border-box;border:0;border-radius:999px;background:var(--skin-control,#f1f1f1);color:var(--skin-foreground,#242424);font-size:14px;font-weight:400;box-shadow:none;}
+body .workspace-product .fund-asset-business .confirmed-fund-platform-tools .fund-platform-filter :is(select,button) {appearance:none;width:100%;padding:6px 38px 6px 18px;text-align:center;background:var(--skin-control,#f1f1f1);}
+.confirmed-fund-platform-tools .fund-platform-filter > svg {position:absolute;right:11px;top:50%;transform:translateY(-50%);width:13px;height:13px;pointer-events:none;color:var(--skin-muted,#666);}
 body .workspace-product .confirmed-fund-platform-tools button {gap:10px;padding:6px 12px;width:142px;}
 .confirmed-fund-platform-tools button svg {width:18px;height:18px;color:#78539e;}
-.confirmed-fund-platform-tools button > span:last-child {margin-left:auto;color:#737373;}
+.confirmed-fund-platform-tools button > span:last-child {margin-left:auto;color:var(--skin-muted,#666);}
 .confirmed-fund-scroll {overflow-x:auto;min-width:0;}
 body .workspace-product .confirmed-fund-scroll table {width:100%;table-layout:fixed;margin:0;border-collapse:collapse;}
 .confirmed-fund-scroll col.fund-identity {width:33%;}
 .confirmed-fund-scroll col:not(.fund-identity) {width:13.4%;}
-body .workspace-product .confirmed-fund-scroll th {height:43px;padding:10px 0;font-size:14px;line-height:22px;font-weight:400;color:#737373;text-align:center;background:transparent;border-bottom:1px solid #e9e9e9;box-sizing:border-box;}
+body .workspace-product .confirmed-fund-scroll th {height:43px;padding:10px 0;font-size:14px;line-height:22px;font-weight:400;color:var(--skin-muted,#666);text-align:center;background:transparent;border-bottom:1px solid var(--skin-divider,#e9e9e9);box-sizing:border-box;}
 body .workspace-product .confirmed-fund-scroll th:first-child {text-align:left;}
-body .workspace-product .confirmed-fund-scroll td {position:relative;height:40px;padding:3px 0;border-bottom:1px solid #e9e9e9;text-align:center;color:#242424;font-size:16px;font-weight:700;line-height:20px;box-sizing:border-box;overflow-wrap:anywhere;}
+body .workspace-product .confirmed-fund-scroll td {position:relative;height:40px;padding:3px 0;border-bottom:1px solid var(--skin-divider,#e9e9e9);text-align:center;color:var(--skin-foreground,#242424);font-size:16px;font-weight:700;line-height:20px;box-sizing:border-box;overflow-wrap:anywhere;}
 body .workspace-product .confirmed-fund-scroll tr:first-child td {height:52px;padding-top:10px;}
 body .workspace-product .confirmed-fund-scroll td:first-child {text-align:left;}
-body .workspace-product .confirmed-fund-scroll td small {display:block;color:#737373;font-size:12px;line-height:16px;font-weight:400;}
-body .workspace-product .confirmed-fund-scroll td > button:not(.fund-holding-open) {display:block;min-height:34px;width:100%;padding:0;border:0;border-radius:6px;background:transparent;text-align:left;color:#242424;line-height:20px;}
+body .workspace-product .confirmed-fund-scroll td small {display:block;color:var(--skin-muted,#666);font-size:12px;line-height:16px;font-weight:400;}
+body .workspace-product .confirmed-fund-scroll td > button:not(.fund-holding-open) {display:block;min-height:34px;width:100%;padding:0;border:0;border-radius:6px;background:transparent;text-align:left;color:var(--skin-foreground,#242424);line-height:20px;}
 body .workspace-product .confirmed-fund-scroll td strong {font-size:16px;font-weight:700;}
-body .workspace-product .confirmed-fund-scroll .fund-holding-open {position:absolute;right:0;top:50%;transform:translateY(-50%);width:20px;min-height:40px;border:0;border-radius:8px;padding:0;background:transparent;color:#737373;font-size:18px;}
-.fund-summary-reading > p,.fund-summary-reading > small {font-size:12px;color:#737373;}
+body .workspace-product .confirmed-fund-scroll .fund-holding-open {position:absolute;right:0;top:50%;transform:translateY(-50%);width:20px;min-height:40px;border:0;border-radius:8px;padding:0;background:transparent;color:var(--skin-muted,#666);font-size:18px;}
+.fund-summary-reading > p,.fund-summary-reading > small {font-size:12px;color:var(--skin-muted,#666);}
 .confirmed-fund-preview {margin:0 var(--canvas-gap);}
 @media(max-width:600px){
  body .workspace-product .fund-asset-workspace {gap:var(--section-gap);}
@@ -59,46 +59,46 @@ body .workspace-product .confirmed-fund-scroll td strong {display:block;line-hei
 
 body .workspace-product .confirmed-fund-scroll td small {line-height:15px;}
 body .workspace-product .confirmed-fund-scroll td > button:not(.fund-holding-open) {min-height:33px;line-height:18px;}
-body .workspace-product .fund-holding-valuation {margin:18px 0;padding:16px;border:0;border-radius:12px;background:#f6f6f6;box-shadow:none;}
-.fund-holding-valuation h3 {margin:0 0 8px;color:#737373;font-size:12px;font-weight:400;}
-.fund-holding-valuation > strong {color:#242424;font-size:22px;}
-.fund-holding-valuation p,.fund-holding-valuation small {color:#737373;font-size:12px;line-height:1.8;}
+body .workspace-product .fund-holding-valuation {margin:18px 0;padding:16px;border:0;border-radius:12px;background:var(--skin-control,#f6f6f6);box-shadow:none;}
+.fund-holding-valuation h3 {margin:0 0 8px;color:var(--skin-muted,#666);font-size:12px;font-weight:400;}
+.fund-holding-valuation > strong {color:var(--skin-foreground,#242424);font-size:22px;}
+.fund-holding-valuation p,.fund-holding-valuation small {color:var(--skin-muted,#666);font-size:12px;line-height:1.8;}
 body .workspace-product .fund-holdings-embedded {margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
-body .workspace-product .fund-holdings-embedded > button {min-height:38px;padding:9px 14px;border:0;border-radius:10px;background:#ededed;color:#242424;font-size:13px;font-weight:400;box-shadow:none;overflow:hidden;}
+body .workspace-product .fund-holdings-embedded > button {min-height:38px;padding:9px 14px;border:0;border-radius:10px;background:var(--skin-divider,#ededed);color:var(--skin-foreground,#242424);font-size:13px;font-weight:400;box-shadow:none;overflow:hidden;}
 body .workspace-product .fund-holdings-embedded > button:active {box-shadow:inset 0 0 0 100px #00000008;}
-.fund-holdings-embedded > p,.fund-holdings-embedded .fund-holding-sources {color:#737373;font-size:12px;line-height:1.8;}
+.fund-holdings-embedded > p,.fund-holdings-embedded .fund-holding-sources {color:var(--skin-muted,#666);font-size:12px;line-height:1.8;}
 .fund-holdings-embedded .fund-holdings-scroll {max-width:100%;overflow:auto;padding-bottom:12px;}
 .fund-holdings-embedded .fund-holdings-table {min-width:760px;width:100%;}
 body .workspace-product .fund-valuation-sources {margin:20px 0;padding:0;border:0;background:transparent;box-shadow:none;}
 .fund-valuation-sources > header,.fund-source-row-grid article > header {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
-.fund-valuation-sources h3,.fund-valuation-sources h4 {margin:0;color:#242424;font-size:15px;line-height:1.6;}
-.fund-valuation-sources header > span,.fund-source-nav-state {color:#737373;font-size:12px;}
+.fund-valuation-sources h3,.fund-valuation-sources h4 {margin:0;color:var(--skin-foreground,#242424);font-size:15px;line-height:1.6;}
+.fund-valuation-sources header > span,.fund-source-nav-state {color:var(--skin-muted,#666);font-size:12px;}
 .fund-source-row-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px;}
-body .workspace-product .fund-source-row-grid article {min-width:0;padding:16px;border:0;border-radius:12px;background:#f6f6f6;}
+body .workspace-product .fund-source-row-grid article {min-width:0;padding:16px;border:0;border-radius:12px;background:var(--skin-control,#f6f6f6);}
 .fund-source-row-grid dl {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0;}
-.fund-source-row-grid dt {margin:0 0 6px;color:#737373;font-size:12px;}.fund-source-row-grid dd {margin:0;color:#242424;font-size:17px;overflow-wrap:anywhere;}
+.fund-source-row-grid dt {margin:0 0 6px;color:var(--skin-muted,#666);font-size:12px;}.fund-source-row-grid dd {margin:0;color:var(--skin-foreground,#242424);font-size:17px;overflow-wrap:anywhere;}
 body .workspace-product .fund-valuation-sources details {margin:12px 0 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
-.fund-valuation-sources summary,.fund-scope-editor summary {width:fit-content;padding:6px 0;color:#737373;font-size:12px;cursor:pointer;}
-.fund-valuation-sources p,.fund-valuation-sources small {color:#737373;font-size:12px;line-height:1.8;overflow-wrap:anywhere;}
-body .workspace-product .fund-scope-editor {margin:20px 0 0;padding:18px;border:0;border-radius:12px;background:#f7f7f7;}
+.fund-valuation-sources summary,.fund-scope-editor summary {width:fit-content;padding:6px 0;color:var(--skin-muted,#666);font-size:12px;cursor:pointer;}
+.fund-valuation-sources p,.fund-valuation-sources small {color:var(--skin-muted,#666);font-size:12px;line-height:1.8;overflow-wrap:anywhere;}
+body .workspace-product .fund-scope-editor {margin:20px 0 0;padding:18px;border:0;border-radius:12px;background:var(--skin-control,#f7f7f7);}
 body .workspace-product .fund-scope-mapping {margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
 .fund-scope-mapping > summary[hidden] {display:none;}
 body .workspace-product .fund-scope-mapping details {margin:12px 0;padding:0;border:0;background:transparent;box-shadow:none;}
-.fund-scope-mapping > .fund-platform-filter {display:flex;flex-direction:column;gap:8px;margin:16px 0;color:#737373;font-size:12px;}
-body .workspace-product .fund-scope-mapping input:not([type=checkbox]),body .workspace-product .fund-scope-mapping select {width:100%;min-width:0;min-height:40px;padding:10px 12px;border:0;border-radius:10px;background:#fff;color:#242424;font:inherit;box-sizing:border-box;box-shadow:none;}
+.fund-scope-mapping > .fund-platform-filter {display:flex;flex-direction:column;gap:8px;margin:16px 0;color:var(--skin-muted,#666);font-size:12px;}
+body .workspace-product .fund-scope-mapping input:not([type=checkbox]),body .workspace-product .fund-scope-mapping select {width:100%;min-width:0;min-height:40px;padding:10px 12px;border:0;border-radius:10px;background:var(--skin-surface,#fff);color:var(--skin-foreground,#242424);font:inherit;box-sizing:border-box;box-shadow:none;}
 .fund-scope-mapping fieldset {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0;padding:0;border:0;}
-.fund-scope-mapping legend {padding:0 0 12px;color:#737373;font-size:12px;}
-.fund-scope-mapping fieldset > .fund-platform-filter {display:flex;align-items:flex-start;gap:10px;min-width:0;color:#242424;font-size:13px;line-height:1.7;overflow-wrap:anywhere;}
+.fund-scope-mapping legend {padding:0 0 12px;color:var(--skin-muted,#666);font-size:12px;}
+.fund-scope-mapping fieldset > .fund-platform-filter {display:flex;align-items:flex-start;gap:10px;min-width:0;color:var(--skin-foreground,#242424);font-size:13px;line-height:1.7;overflow-wrap:anywhere;}
 .fund-scope-mapping input[type=checkbox] {flex:0 0 auto;width:18px;height:18px;accent-color:var(--ui-accent,#d45a00);}
-body .workspace-product .fund-scope-mapping button,body .workspace-product .fund-summary-reading > button {min-height:38px;margin:6px 10px 6px 0;padding:9px 14px;border:0;border-radius:10px;background:#eaeaea;color:#242424;font-size:13px;font-weight:400;box-shadow:none;overflow:hidden;}
+body .workspace-product .fund-scope-mapping button,body .workspace-product .fund-summary-reading > button {min-height:38px;margin:6px 10px 6px 0;padding:9px 14px;border:0;border-radius:10px;background:#eaeaea;color:var(--skin-foreground,#242424);font-size:13px;font-weight:400;box-shadow:none;overflow:hidden;}
 body .workspace-product .fund-scope-mapping button:active,body .workspace-product .fund-summary-reading > button:active {box-shadow:inset 0 0 0 100px #00000008;}
-body .workspace-product .fund-scope-mapping section {margin:18px 0;padding:16px;border:0;border-radius:12px;background:#fff;box-shadow:none;}
-.fund-scope-mapping p,.fund-scope-mapping small {color:#737373;font-size:12px;line-height:1.8;overflow-wrap:anywhere;}
+body .workspace-product .fund-scope-mapping section {margin:18px 0;padding:16px;border:0;border-radius:12px;background:var(--skin-surface,#fff);box-shadow:none;}
+.fund-scope-mapping p,.fund-scope-mapping small {color:var(--skin-muted,#666);font-size:12px;line-height:1.8;overflow-wrap:anywhere;}
 @media(max-width:600px){.fund-source-row-grid,.fund-scope-mapping fieldset {grid-template-columns:minmax(0,1fr);}.fund-source-row-grid dl {gap:10px;}}
 body .workspace-product .fund-summary-scope {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0;}
-.fund-summary-scope > .fund-platform-filter {display:flex;flex-direction:column;gap:8px;min-width:0;color:#737373;font-size:12px;}
-body .workspace-product .fund-summary-scope select {width:100%;min-width:0;min-height:var(--form-field-height,38px);padding:8px 12px;border:0;border-radius:10px;background:#f1f1f1;color:#242424;font-family:inherit;font-size:14px;line-height:20px;box-shadow:none;box-sizing:border-box;}
-.fund-scope-mapping [aria-label="统计范围确认预览"] > .fund-platform-filter {display:flex;align-items:flex-start;gap:10px;color:#242424;font-size:13px;line-height:1.7;}
+.fund-summary-scope > .fund-platform-filter {display:flex;flex-direction:column;gap:8px;min-width:0;color:var(--skin-muted,#666);font-size:12px;}
+body .workspace-product .fund-summary-scope select {width:100%;min-width:0;min-height:var(--form-field-height,38px);padding:8px 12px;border:0;border-radius:10px;background:var(--skin-control,#f1f1f1);color:var(--skin-foreground,#242424);font-family:inherit;font-size:14px;line-height:20px;box-shadow:none;box-sizing:border-box;}
+.fund-scope-mapping [aria-label="统计范围确认预览"] > .fund-platform-filter {display:flex;align-items:flex-start;gap:10px;color:var(--skin-foreground,#242424);font-size:13px;line-height:1.7;}
 @media(max-width:600px){body .workspace-product .fund-summary-scope {grid-template-columns:minmax(0,1fr);}}
 body .workspace-product .fund-summary-scope > .fund-platform-filter {align-items:stretch;text-align:left;}
 body .workspace-product .fund-summary-scope select {max-width:none;}
@@ -109,49 +109,53 @@ body .workspace-product .fund-asset-business > .workspace-domain-panel button {m
 @media(max-width:600px){body .workspace-product .fund-business-tabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;margin-bottom:12px;}body .workspace-product .fund-business-tabs > button {padding:6px 4px;}}
 
 /* Business forms share the same field density and neutral control surfaces. */
-body .workspace-product .fund-asset-business > .workspace-domain-panel {min-width:0;color:#242424;font-size:13px;line-height:1.8;}
+body .workspace-product .fund-asset-business > .workspace-domain-panel {min-width:0;color:var(--skin-foreground,#242424);font-size:13px;line-height:1.8;}
 body .workspace-product .fund-asset-business > .workspace-domain-panel details {border:0;border-radius:0;background:transparent;box-shadow:none;padding:0;min-width:0;}
 body .workspace-product .fund-asset-business > .workspace-domain-panel > details {margin:0;}
-body .workspace-product .fund-asset-business > .workspace-domain-panel p {font-size:13px;line-height:1.8;color:#737373;overflow-wrap:anywhere;}
-body .workspace-product .fund-asset-business > .workspace-domain-panel button {padding:8px 14px;border:0;border-radius:var(--form-control-radius);background:#ededed;color:#242424;font-size:13px;font-weight:400;line-height:20px;overflow:hidden;-webkit-tap-highlight-color:transparent;}
+body .workspace-product .fund-asset-business > .workspace-domain-panel p {font-size:13px;line-height:1.8;color:var(--skin-muted,#666);overflow-wrap:anywhere;}
+body .workspace-product .fund-asset-business > .workspace-domain-panel button {padding:8px 14px;border:0;border-radius:var(--form-control-radius);background:var(--skin-divider,#ededed);color:var(--skin-foreground,#242424);font-size:13px;font-weight:400;line-height:20px;overflow:hidden;-webkit-tap-highlight-color:transparent;}
 body .workspace-product .fund-asset-business > .workspace-domain-panel button:active {box-shadow:inset 0 0 0 100px #00000008;}
 body .workspace-product .fund-asset-business > .workspace-domain-panel button:focus-visible {outline:0;box-shadow:inset 0 0 0 2px #c4c4c4;}
-body .workspace-product .fund-asset-business > .workspace-domain-panel label {min-width:0;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;color:#242424;font-size:13px;}
+body .workspace-product .fund-asset-business > .workspace-domain-panel label {min-width:0;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;color:var(--skin-foreground,#242424);font-size:13px;}
 body .workspace-product .fund-asset-business > .workspace-domain-panel details > .fund-platform-filter {display:inline-flex;width:calc((100% - 24px)/2);vertical-align:top;margin:8px 24px 12px 0;}
 body .workspace-product .fund-asset-business > .workspace-domain-panel details > .fund-platform-filter:nth-of-type(even) {margin-right:0;}
 body .workspace-product .fund-asset-business > .workspace-domain-panel label:has(>textarea),body .workspace-product .fund-asset-business > .workspace-domain-panel label:has(>input[type=checkbox]) {width:100%;margin-right:0;}
 body .workspace-product .fund-asset-business > .workspace-domain-panel label:has(>input[type=checkbox]) {flex-direction:row;align-items:center;}
-body .workspace-product .fund-asset-business > .workspace-domain-panel :is(input,select,textarea):not([type=checkbox]):not([type=radio]) {box-sizing:border-box;max-width:100%;width:100%;min-width:0;padding:8px 12px;border:0;border-radius:var(--form-control-radius);background:#f3f3f3;color:#242424;font:inherit;}
+body .workspace-product .fund-asset-business > .workspace-domain-panel :is(input,select,textarea):not([type=checkbox]):not([type=radio]) {box-sizing:border-box;max-width:100%;width:100%;min-width:0;padding:8px 12px;border:0;border-radius:var(--form-control-radius);background:#f3f3f3;color:var(--skin-foreground,#242424);font:inherit;}
 body .workspace-product .fund-asset-business > .workspace-domain-panel input:is([type=checkbox],[type=radio]) {width:18px;height:18px;min-height:18px;flex-shrink:0;}
-body .workspace-product .fund-asset-business > .workspace-domain-panel fieldset {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;padding:16px 0;border:0;margin:12px 0;min-width:0;}
-body .workspace-product .fund-asset-business > .workspace-domain-panel fieldset > :is(legend,p,small,button,details),body .workspace-product .fund-asset-business > .workspace-domain-panel fieldset > .fund-platform-filter:has(textarea),body .workspace-product .fund-asset-business > .workspace-domain-panel fieldset > .fund-platform-filter:has(input[type=checkbox]) {grid-column:1 / -1;}
+body .workspace-product .fund-asset-business > .workspace-domain-panel fieldset:not(.fund-snapshot-fields) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;padding:16px 0;border:0;margin:12px 0;min-width:0;}
+body .workspace-product .fund-asset-business > .workspace-domain-panel fieldset > :is(legend,p,small,button,details,.workspace-form-section,.workspace-form-actions,.scope-choice-list),body .workspace-product .fund-asset-business > .workspace-domain-panel fieldset > .fund-platform-filter:has(textarea),body .workspace-product .fund-asset-business > .workspace-domain-panel fieldset > .fund-platform-filter:has(input[type=checkbox]) {grid-column:1 / -1;}
 body .workspace-product .fund-asset-business > .workspace-domain-panel details > button {margin:8px 10px 12px 0;}
 @media(max-width:600px){
  body .workspace-product .fund-asset-business > .workspace-domain-panel details > .fund-platform-filter {display:flex;width:100%;margin:8px 0 12px;}
  body .workspace-product .fund-asset-business > .workspace-domain-panel fieldset {grid-template-columns:minmax(0,1fr);gap:18px;}
  body .workspace-product .fund-asset-business > .workspace-domain-panel details > button {max-width:100%;}
 }
-body .workspace-product .fund-profit-sources {margin:20px 0;padding:16px;border:0;border-radius:12px;background:#f7f7f7;min-width:0;}
-.fund-profit-sources h3 {margin:0;font-size:15px;color:#242424;}
-.fund-profit-sources p,.fund-profit-sources small {font-size:12px;line-height:1.8;color:#737373;overflow-wrap:anywhere;}
+body .workspace-product .fund-profit-sources {margin:20px 0;padding:16px;border:0;border-radius:12px;background:var(--skin-control,#f7f7f7);min-width:0;}
+.fund-profit-sources h3 {margin:0;font-size:15px;color:var(--skin-foreground,#242424);}
+.fund-profit-sources p,.fund-profit-sources small {font-size:12px;line-height:1.8;color:var(--skin-muted,#666);overflow-wrap:anywhere;}
 .fund-profit-sources > div {margin-top:16px;}
-.fund-profit-sources > div > strong {font-size:13px;font-weight:500;color:#242424;}
+.fund-profit-sources > div > strong {font-size:13px;font-weight:500;color:var(--skin-foreground,#242424);}
 body .workspace-product .fund-profit-sources details {border:0;padding:0;margin:8px 0;background:transparent;box-shadow:none;}
-body .workspace-product .fund-profit-sources summary {min-height:36px;box-sizing:border-box;padding:8px;border-radius:10px;color:#737373;font-size:12px;line-height:20px;cursor:pointer;}
+body .workspace-product .fund-profit-sources summary {min-height:36px;box-sizing:border-box;padding:8px;border-radius:10px;color:var(--skin-muted,#666);font-size:12px;line-height:20px;cursor:pointer;}
 body .workspace-product .fund-profit-sources summary:focus-visible {outline:0;box-shadow:inset 0 0 0 2px #c4c4c4;}
 @media(max-width:600px){body .workspace-product .fund-profit-sources summary{min-height:44px;padding-block:12px;}}
 body .workspace-product .fund-profit-breakdown {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;margin:16px 0;}
 .fund-profit-breakdown > div {min-width:0;}
-.fund-profit-breakdown dt {font-size:12px;color:#737373;line-height:1.6;}
-.fund-profit-breakdown dd {margin:5px 0 0;font-size:14px;color:#242424;line-height:1.6;overflow-wrap:anywhere;}
+.fund-profit-breakdown dt {font-size:12px;color:var(--skin-muted,#666);line-height:1.6;}
+.fund-profit-breakdown dd {margin:5px 0 0;font-size:14px;color:var(--skin-foreground,#242424);line-height:1.6;overflow-wrap:anywhere;}
 @media(max-width:600px){body .workspace-product .fund-profit-breakdown {grid-template-columns:minmax(0,1fr);gap:14px;}}
-body .workspace-product .fund-profit-sources button {min-height:36px;padding:8px 14px;border:0;border-radius:10px;background:#ededed;color:#242424;font-size:13px;font-weight:400;}
+body .workspace-product .fund-profit-sources button {min-height:36px;padding:8px 14px;border:0;border-radius:10px;background:var(--skin-divider,#ededed);color:var(--skin-foreground,#242424);font-size:13px;font-weight:400;}
 body .workspace-product .fund-profit-sources button:focus-visible {outline:0;box-shadow:inset 0 0 0 2px #c4c4c4;}
 @media(max-width:600px){body .workspace-product .fund-profit-sources button{min-height:44px;}}
 
 
-body .workspace-product .confirmed-fund-account .fund-profit-date {font-size:11px;line-height:18px;min-height:18px;margin-top:3px;color:#737373;}
+body .workspace-product .confirmed-fund-account .fund-profit-date {font-size:11px;line-height:18px;min-height:18px;margin-top:3px;color:var(--skin-muted,#666);}
 
-body .workspace-product .fund-sources-reading > .workspace-form-actions > button {min-height:var(--form-control-height);padding:8px 14px;border:0;border-radius:10px;background:#ededed;color:#242424;font-size:13px;line-height:20px;font-weight:400;overflow:hidden;}
+body .workspace-product .fund-sources-reading > .workspace-form-actions > button {min-height:var(--form-control-height);padding:8px 14px;border:0;border-radius:10px;background:var(--skin-divider,#ededed);color:var(--skin-foreground,#242424);font-size:13px;line-height:20px;font-weight:400;overflow:hidden;}
 
 body .workspace-product .fund-summary-reading > p:empty {display:none;}
+
+/* Fund summaries share semantic neutrals with their own filled/nested pages. */
+body .investment-workspace.workspace-product .fund-asset-workspace .confirmed-asset-actions>button {color:var(--skin-foreground,#242424);}
+body .investment-workspace.workspace-product[data-chrome-layout] .fund-asset-workspace .confirmed-fund-platform-tools .research-choice-trigger {color:var(--skin-foreground,#242424);background:var(--skin-control,#f1f1f1);}

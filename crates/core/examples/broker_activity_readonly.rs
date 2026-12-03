@@ -1,0 +1,2 @@
+//! Parse real user PDFs locally without an identity store or financial writes.
+fn main()->Result<(),Box<dyn std::error::Error>>{let a:Vec<_>=std::env::args().collect();if a.len()!=4{return Err("usage: broker_activity_readonly INPUT.pdf PERIOD PRIVATE_OUTPUT.json".into())}let raw=std::fs::read(&a[1])?;let v=nanfeng_core::broker_activity_pdf::inspect(&raw,&a[2])?;std::fs::write(&a[3],serde_json::to_vec_pretty(&v)?)?;println!("period={} positions={} stock_profit={} daily_nav={}",v.period,v.positions.len(),v.stock_profit.len(),v.daily_nav_available);Ok(())}

@@ -158,13 +158,13 @@ pub(crate) fn apply_with_income(db:&crate::vault::EncryptedDatabase,owner:&str,p
         let identity=core::Identity{owner:owner.into(),account:row.group.account.clone(),catalog:row.group.catalog.clone(),fund:row.group.fund.clone()};
         let result=(||{
             let currency=row.currency.as_ref().ok_or("distribution_currency_missing")?;
-            let mut consumed=vec![];
+            let mut consumed=vec![];let mut reinvested=std::collections::BTreeSet::new();
             for fact in &facts {
                 let crate::identity_fund_orders::Fact::Confirmed{preview,recorded_ms,..}=fact else{continue};
                 if *recorded_ms>known || preview.confirmation.confirmation_date_ms>at{continue}
                 let candidate=facts.iter().find_map(|f|match f{crate::identity_fund_orders::Fact::Candidate{preview:p,recorded_ms:r}if p.order.id==preview.confirmation.order_id && *r<=known && p.prepared_ms<=known=>Some(p),_=>None}).ok_or("distribution_confirmation_candidate_missing")?;
                 let order=&candidate.order;
-                if order.kind!=nanfeng_core::fund_orders::FundOrderKind::ReinvestDividend || order.account!=identity.account || order.catalog!=identity.catalog || order.fund!=identity.fund{continue}
+                if !matches!(order.kind,nanfeng_core::fund_orders::FundOrderKind::ReinvestDividend|nanfeng_core::fund_orders::FundOrderKind::CashDividend) || (order.kind==nanfeng_core::fund_orders::FundOrderKind::CashDividend&&candidate.draft.distribution_ref.is_none()) || order.account!=identity.account || order.catalog!=identity.catalog || order.fund!=identity.fund{continue}
                 let (order_seq,confirmation_seq)=db.read(|cn|Ok((cn.query_row("SELECT rowid FROM fund_orders WHERE id=?1",[&order.id],|r|r.get::<_,i64>(0))?,cn.query_row("SELECT rowid FROM fund_order_confirmations WHERE id=?1",[&preview.confirmation.id],|r|r.get::<_,i64>(0))?))).map_err(err)?;
                 if order_seq>prefix.orders || confirmation_seq>prefix.confirmations{return Err("distribution_confirmation_prefix_invalid".into())}
                 let reference=candidate.draft.distribution_ref.as_ref().ok_or("distribution_confirmation_reference_missing")?;
@@ -178,12 +178,13 @@ pub(crate) fn apply_with_income(db:&crate::vault::EncryptedDatabase,owner:&str,p
                     || rights.amount!=proof.rights.amount || rights.effective_ms!=proof.rights.effective_ms || rights.fee!=proof.rights.fee || rights.tax!=proof.rights.tax
                     || rights.fee_effective_ms!=proof.rights.fee_effective_ms || rights.tax_effective_ms!=proof.rights.tax_effective_ms
                     || order.reverses.is_some() {return Err("distribution_confirmation_original_conflict".into())}
+                if order.kind==nanfeng_core::fund_orders::FundOrderKind::ReinvestDividend{reinvested.insert(order.id.clone());}
                 consumed.push(core::Consumption{identity:identity.clone(),distribution_ref:reference.clone(),currency:order.currency.clone(),net:preview.confirmation.confirmed_value.ok_or("distribution_confirmation_net_missing")?,confirmation_ms:preview.confirmation.confirmation_date_ms,known_ms:*recorded_ms,order_id:order.id.clone()});
             }
             let evaluation=core::evaluate(&identity,currency,&sources,&consumed,at,known,end)?;
-            let accepted=consumed.iter().filter(|c|evaluation.consumed.contains(&c.order_id)).map(|c|c.net).collect::<Vec<_>>();
+            let accepted=consumed.iter().filter(|c|evaluation.consumed.contains(&c.order_id)&&reinvested.contains(&c.order_id)).map(|c|c.net).collect::<Vec<_>>();
             // Never treat a confirmation omitted by the rights evaluator as income.
-            let income=if accepted.len()==consumed.len(){nanfeng_core::decimal::DecimalValue::checked_sum_exact(&accepted).ok()}else{None};
+            let income=if consumed.iter().all(|c|evaluation.consumed.contains(&c.order_id)){nanfeng_core::decimal::DecimalValue::checked_sum_exact(&accepted).ok()}else{None};
             Ok::<_,String>((evaluation,income))
         })();
         match result {

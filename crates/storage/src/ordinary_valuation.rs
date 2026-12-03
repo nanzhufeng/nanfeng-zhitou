@@ -4,6 +4,20 @@ use nanfeng_core::{research::{ResearchActor,ResearchFact,fingerprint,require_hum
 use rusqlite::{TransactionBehavior,OptionalExtension};
 fn err(e:impl std::fmt::Display)->String {e.to_string()}
 fn id()->Result<String,String>{crate::credentials::KeyId::generate().map(|x|x.to_string()).map_err(err)}
+// An untouched ordinary workspace has no valuation table yet. Reads and decision
+// previews share this check without creating schema or treating corruption as empty.
+pub(crate) fn read_validated_facts(cn:&rusqlite::Connection,scope:&nanfeng_core::research::ResearchScope,book:&nanfeng_core::securities::IdentitySnapshot)->Result<Vec<ValuationFact>,String>{
+    let kind:Option<String>=cn.query_row("SELECT type FROM sqlite_schema WHERE name='valuation_facts'",[],|r|r.get(0)).optional().map_err(err)?;
+    match kind.as_deref(){
+        None=>Ok(Vec::new()),
+        Some("table")=>{
+            let foreign:i64=cn.query_row("SELECT count(*) FROM valuation_facts WHERE owner!=?1 OR catalog!=?2 OR entity!=?3",rusqlite::params![scope.owner,scope.catalog,scope.entity],|r|r.get(0)).map_err(err)?;
+            if foreign!=0{return Err("普通估值包含异范围事实，原资料保留".into())}
+            facts::validated_facts_with_book(cn,scope,book).map_err(err)
+        },
+        _=>Err("普通估值资料结构不匹配，原文件保留".into()),
+    }
+}
 impl Store {
     pub(crate) fn ordinary_observation_scope(&self,o:&OpportunityObservation,now:i64)->Result<(),String>{
         if o.scope!=self.scope||o.recorded_by!=self.scope.owner||o.recorded_ms>now {
@@ -63,19 +77,15 @@ impl Store {
     pub fn valuation_view(&mut self,selection:&Selection,now:i64)->Result<View,String>{
         if selection.catalog!=self.scope.catalog||selection.entity!=self.scope.entity{return Err("普通估值读取范围变化".into())}
         let tx=self.cn.unchecked_transaction().map_err(err)?;
-        let kind:Option<String>=tx.query_row("SELECT type FROM sqlite_schema WHERE name='valuation_facts'",[],|r|r.get(0)).optional().map_err(err)?;
-        let values=match kind.as_deref(){
-            None=>Vec::new(),
-            Some("table")=>{
-                let foreign:i64=tx.query_row("SELECT count(*) FROM valuation_facts WHERE owner!=?1 OR catalog!=?2 OR entity!=?3",rusqlite::params![self.scope.owner,self.scope.catalog,self.scope.entity],|r|r.get(0)).map_err(err)?;
-                if foreign!=0{return Err("普通估值包含异范围事实，原资料保留".into())}
-                facts::validated_facts_with_book(&tx,&self.scope,&self.book).map_err(err)?
-            },
-            _=>return Err("普通估值资料结构不匹配，原文件保留".into()),
-        };
-        let research:Vec<ResearchFact>=crate::research::history_with_book(&tx,&self.scope,&self.book).map_err(err)?.into_iter().map(|(_,f)|f).collect();
-        let view=crate::identity_valuation::build_view(&self.scope,values,research,&self.book,now)?;
+        let view=self.valuation_view_with_facts(selection,now,None)?;
         tx.commit().map_err(err)?;Ok(view)
+    }
+    pub(crate) fn valuation_view_with_facts(&self,selection:&Selection,now:i64,snapshot:Option<&Result<Vec<ResearchFact>,String>>)->Result<View,String>{
+        if selection.catalog!=self.scope.catalog||selection.entity!=self.scope.entity{return Err("普通估值读取范围变化".into())}
+        let values=read_validated_facts(&self.cn,&self.scope,&self.book)?;
+        let research=self.read_facts(snapshot)?.into_owned();
+        let view=crate::identity_valuation::build_view(&self.scope,values,research,&self.book,now)?;
+        Ok(view)
     }
     pub fn valuation_candidate(&mut self,c:&ValuationCandidate,confirmed:bool,now:i64)->Result<ValuationCalculation,String>{
         if !confirmed||c.scope!=self.scope||c.created_ms>now{return Err("需要明确确认普通估值输入与范围".into())}

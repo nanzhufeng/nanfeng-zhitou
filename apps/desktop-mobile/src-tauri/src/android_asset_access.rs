@@ -18,6 +18,7 @@ pub enum Request {
     Status,
     Unlock,
     Lock,
+    ForgetWindow,
     Configure,
     SetAutoLock { minutes: u32 },
     SetEntryActive { active: bool },
@@ -30,6 +31,7 @@ pub struct Status {
     auto_lock_minutes: u32,
     device_secure: bool,
     unlocked: bool,
+    remaining_ms: Option<u64>,
     generation: String,
     scope_generation: String,
     authenticating: bool,
@@ -52,6 +54,7 @@ pub async fn asset_access_action(app: tauri::AppHandle, request: Request) -> Res
         Request::Status => ("status", serde_json::json!({})),
         Request::Unlock => ("unlock", serde_json::json!({})),
         Request::Lock => ("lock", serde_json::json!({})),
+        Request::ForgetWindow => ("forgetWindow", serde_json::json!({})),
         Request::SetAutoLock { minutes } => {
             if ![30,60,120,240,480,720,1440].contains(&minutes) { return Err("锁定时间必须为30分钟至24小时的可选档位。".into()); }
             ("setAutoLock", serde_json::json!({"minutes":minutes}))

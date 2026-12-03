@@ -8,8 +8,10 @@ const MAX_TEXT:usize=200*1024;
 #[serde(rename_all="snake_case")]
 pub enum Classification{Matched,AccountMismatch,PeriodMismatch,Unrecognized,UnsafeOrUnsupported}
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
+pub struct TextPage{pub page:u32,pub text:String}
+#[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct Inspection{pub sha256:String,pub parser_version:String,pub classification:Classification,pub recognized_account:Option<String>,pub recognized_period:Option<String>,pub page_count:u32,pub template_matched:bool,pub authenticity_verified:bool,pub text:String}
+pub struct Inspection{pub sha256:String,pub parser_version:String,pub classification:Classification,pub recognized_account:Option<String>,pub recognized_period:Option<String>,pub page_count:u32,pub template_matched:bool,pub authenticity_verified:bool,pub text:String,#[serde(default)]pub text_pages:Vec<TextPage>}
 fn bad()->String{"BROKER_PDF_INVALID_OR_LIMIT".into()}
 fn active(o:&Object,depth:usize)->bool{
  if depth>32{return true}
@@ -67,7 +69,7 @@ pub fn inspect(raw:&[u8],expected_account:&str,expected_period:&str)->Result<Ins
  if raw.is_empty()||raw.len()>MAX_BYTES||!raw.starts_with(b"%PDF-")||!valid_account(expected_account)||crate::broker_flex_month::month_dates(expected_period).is_err(){return Err(bad())}
  // Bound eagerly expanded xref/object streams before handing bytes to the loader.
  if raw.windows(6).filter(|s|*s==b"stream").count()>32{return Err(bad())}
- let mut result=Inspection{sha256:crate::research::bytes_hash(raw),parser_version:PARSER_VERSION.into(),classification:Classification::UnsafeOrUnsupported,recognized_account:None,recognized_period:None,page_count:0,template_matched:false,authenticity_verified:false,text:String::new()};
+ let mut result=Inspection{sha256:crate::research::bytes_hash(raw),parser_version:PARSER_VERSION.into(),classification:Classification::UnsafeOrUnsupported,recognized_account:None,recognized_period:None,page_count:0,template_matched:false,authenticity_verified:false,text:String::new(),text_pages:vec![]};
  let options=LoadOptions{strict:true,max_decompressed_size:Some(2*1024*1024),..Default::default()};
  let Ok(doc)=Document::load_mem_with_options(raw,options)else{return Ok(result)};
  if doc.is_encrypted()||doc.objects.len()>4096||doc.objects.values().any(|o|active(o,0)){return Ok(result)}
@@ -78,6 +80,9 @@ pub fn inspect(raw:&[u8],expected_account:&str,expected_period:&str)->Result<Ins
  let numbers:Vec<_>=pages.keys().copied().collect();
  let Ok(text)=doc.extract_text_with_limit(&numbers,200*1024)else{return Ok(result)};
  if text.len()>MAX_TEXT||text.contains('\0'){return Ok(result)}
+ let mut text_pages=Vec::new();let mut page_text_bytes=0usize;
+ for page in &numbers{let Ok(text)=doc.extract_text_with_limit(&[*page],MAX_TEXT)else{return Ok(result)};page_text_bytes=page_text_bytes.saturating_add(text.len());if page_text_bytes>MAX_TEXT||text.contains('\0'){return Ok(result)}text_pages.push(TextPage{page:*page,text});}
+ result.text_pages=text_pages;
  result.page_count=pages.len() as u32;
  result.template_matched=text.contains("Interactive Brokers")&&text.contains("Activity Statement");
  result.recognized_account=account_from(&text);result.recognized_period=period_from(&text);

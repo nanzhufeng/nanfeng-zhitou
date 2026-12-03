@@ -4,6 +4,7 @@ import {Window} from 'happy-dom';
 import {createServer} from 'vite';
 const window=new Window({url:'http://fixture.local.invalid',settings:{enableJavaScriptEvaluation:false,disableJavaScriptFileLoading:true,disableCSSFileLoading:true,enableImageFileLoading:false}});
 for(const name of ['window','document','HTMLElement','HTMLInputElement','HTMLTextAreaElement','HTMLSelectElement','Event','Node'])globalThis[name]=name==='window'?window:window[name];
+globalThis.getComputedStyle=window.getComputedStyle.bind(window);globalThis.innerWidth=1024;globalThis.innerHeight=768;
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 const {createElement,act}=await import('react');
 const {createRoot}=await import('react-dom/client');
@@ -11,7 +12,7 @@ const server=await createServer({server:{middlewareMode:true,watch:null},appType
 const {ResearchPanel}=await server.ssrLoadModule('/src/ResearchPanel.tsx');
 const {WorkspacePanel}=await server.ssrLoadModule('/src/WorkspacePanel.tsx');
 after(async()=>{await server.close();await window.happyDOM.close()});
-async function change(c,label,value){const e=c.querySelector(`[aria-label="${label}"]`);assert.ok(e,label);await act(async()=>{const proto=e.tagName==='SELECT'?window.HTMLSelectElement.prototype:e.tagName==='TEXTAREA'?window.HTMLTextAreaElement.prototype:window.HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(proto,'value').set.call(e,value);e.dispatchEvent(new window.Event(e.tagName==='SELECT'?'change':'input',{bubbles:true}))})}
+async function change(c,label,value){const e=c.querySelector(`[aria-label="${label}"]`);assert.ok(e,label);if(e.tagName==='BUTTON'){await act(async()=>e.click());const row=document.querySelector(`dialog[aria-label="${label}选项"] [role="option"][value="${value}"]`);assert.ok(row,`${label}: requested option exists`);await act(async()=>{row.click();await new Promise(r=>setTimeout(r,15))});return;}await act(async()=>{const proto=e.tagName==='SELECT'?window.HTMLSelectElement.prototype:e.tagName==='TEXTAREA'?window.HTMLTextAreaElement.prototype:window.HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(proto,'value').set.call(e,value);e.dispatchEvent(new window.Event(e.tagName==='SELECT'?'change':'input',{bubbles:true}))})}
 test('original draft survives module changes and save failure, clears only after successful save and on unmount',async()=>{
  const scope={owner:'1'.repeat(32),catalog:'2'.repeat(32),entity:'3'.repeat(32)};
  const view={scope,facts:[],questions:[],evidence_fingerprints:{},report:{publications:[],latest_publication:null,candidates_pending:[],pending_evidence_ids:[],evidence_sets:[],decisions:[]}};

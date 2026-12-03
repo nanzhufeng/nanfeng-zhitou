@@ -80,6 +80,6 @@ test('unknown question save reaches the normal window close guard and returns to
   assert.equal(writes,1);await act(async()=>closeRequested({preventDefault(){prevented=true}}));assert.equal(prevented,true);
   assert.ok([...host.querySelectorAll('button')].some(b=>b.textContent==='返回核对回执'));
   await click(host,'返回核对回执');const editor=panel.querySelector('.research-editor-layer');assert.ok(editor);assert.equal(editor.closest('[hidden]'),null,'readback must open the actual research editor');assert.match(panel.textContent,/保存状态待核对/);await click(panel,'核对保存状态');
-  assert.equal(writes,1);assert.match(panel.textContent,/已读回同一研究问题，未重复保存/);
+  assert.equal(writes,1);assert.ok([...panel.querySelectorAll('.research-question-body')].some(row=>row.textContent==='同一问题只读恢复'));assert.equal(panel.querySelector('[aria-label="研究问题正文"]').value,'');
  }finally{await act(async()=>root.unmount());host.remove();delete window.__TAURI_INTERNALS__;delete globalThis.isTauri;}
 });

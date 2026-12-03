@@ -76,7 +76,7 @@ test('archived activity handoff opens exact file without selecting CSV again',as
   try{
     await act(async()=>root.render(h(HoldingsFlow,{accounts:[],securities:[],readonly:false,requestedActivitySource:{fileId:'activity-1',rawSha256:'activity-hash',name:'activity.csv',revision:1},request:async operation=>{calls.push(operation);return {holding_source:source};}})));
     for(const [label,value] of [['持仓来源当地截止时点','2026-09-27T10:00'],['持仓来源 UTC 偏移（分钟）','0']]){
-      await act(async()=>{const input=[...host.querySelectorAll('input')].find(item=>item.parentElement?.textContent.includes(label));assert.ok(input,label);Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set.call(input,value);input.dispatchEvent(new Event('input',{bubbles:true}));});
+      await act(async()=>{const input=[...host.querySelectorAll('input')].find(item=>item.closest('label')?.textContent.includes(label));assert.ok(input,label);Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set.call(input,value);input.dispatchEvent(new Event('input',{bubbles:true}));});
     }
     await act(async()=>{const button=[...host.querySelectorAll('button')].find(item=>item.textContent.includes('使用已归档活动报表'));assert.ok(button);button.click();});
     assert.deepEqual(calls,[{action:'holding_archive_from_file',file_id:'activity-1',cutoff_ms:1790503200000,offset_minutes:0}]);

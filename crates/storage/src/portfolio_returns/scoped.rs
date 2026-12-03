@@ -221,7 +221,7 @@ fn component_flow(frozen: &Frozen, flow: &Flow) -> Result<Option<(D, D)>, String
         _ => Ok(None),
     }
 }
-fn source(
+pub(crate) fn source(
     db: &EncryptedDatabase,
     owner: &str,
     q: &Query,
@@ -229,7 +229,7 @@ fn source(
 ) -> Result<Sources, String> {
     if q.from_ms < 0
         || q.from_ms >= q.summary.at_ms
-        || !matches!(q.summary.valuation_policy,summary::ValuationPolicy::FundAssetsV3|summary::ValuationPolicy::FundEntitlementsV4)
+        || !q.summary.valuation_policy.fund_assets()
         || q.summary.fund_scope.is_none()
     {
         return Err("请选择明确组合范围及有效起止区间".into());
@@ -1118,7 +1118,7 @@ impl<K: KeyRepository> Ledger<K> {
         let sources = self.portfolio_return_sources(&draft.query)?;
         let (proofs, issues) = fee_tax_proofs(self.vault.database(), &self.owner, &draft, &sources);
         let report = calculate(&draft, sources, proofs, issues, None)?;
-        let period_source_refs=if draft.query.summary.valuation_policy==summary::ValuationPolicy::FundEntitlementsV4 {
+        let period_source_refs=if draft.query.summary.valuation_policy.fund_entitlements() {
             Some(mixed_factors::independent_refs(self.vault.database(),&self.owner,&report)?)
         }else{None};
         Ok(Preview {

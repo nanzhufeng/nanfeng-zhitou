@@ -1,0 +1,40 @@
+{
+  "backup_cancel_published_zero": true,
+  "backup_readonly_reopen_exact": true,
+  "cash_exact": true,
+  "current_source_unchanged": true,
+  "input_sha256": "eb550922d96cc5e0c1aa3a5180c746427c94fdb0ea8e261839430d0460baf750",
+  "original_exact": true,
+  "original_history": 2,
+  "passed": true,
+  "readonly_writer_rejected": true,
+  "reimport_inserted": false,
+  "reopened_records": 4,
+  "restored_summary": {
+    "decisions": 0,
+    "handling": 0,
+    "questions": 0,
+    "research_facts": 1,
+    "securities": 1,
+    "table_rows": {
+      "investment_decisions": 0,
+      "investment_execution_links": 0,
+      "investment_reviews": 0,
+      "ordinary_cash_snapshots": 1,
+      "ordinary_financial_supplements": 4,
+      "ordinary_research_metadata": 1,
+      "research_facts": 1,
+      "research_questions": 0,
+      "security_catalogs": 1,
+      "sqlite_sequence": 1,
+      "valuation_facts": 0,
+      "watch_job_facts": 0,
+      "watch_notification_handling": 0
+    },
+    "valuation_facts": 0,
+    "watch_facts": 0,
+    "watchlist_entries": 1
+  },
+  "scope": "isolated temporary real ordinary Store and newly exported public backup; original79 quarter only; new manual revisions synthetic; no inherited backup, Android/private/real financial writes",
+  "synthetic_revisions": 2
+}

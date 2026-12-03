@@ -5,7 +5,7 @@
   margin-bottom: 18px;
   border: 1px solid #dce3df;
   border-radius: 12px;
-  background: #fff;
+  background: var(--skin-surface,#fff);
 }
 
 .decision-stats > div,
@@ -48,7 +48,7 @@
   overflow: hidden;
   border: 1px solid #dce3df;
   border-radius: 12px;
-  background: #fff;
+  background: var(--skin-surface,#fff);
 }
 
 .decision-list,
@@ -66,7 +66,7 @@
   border-radius: 10px;
   padding: 14px;
   color: #45564d;
-  background: #fff;
+  background: var(--skin-surface,#fff);
   font: inherit;
   text-align: left;
   cursor: pointer;

@@ -4,14 +4,15 @@ package com.nanzhufeng.zhitou.poc
 internal class FinancialFileCandidate {
     companion object {
         fun limit(kind: String): Int? = when (kind) {
-            "trade", "activity", "holding" -> 2 * 1024 * 1024
+            "trade", "activity", "holding", "broker_daily" -> 2 * 1024 * 1024
+            "broker_flex_daily" -> 32 * 1024 * 1024
             "broker_pdf" -> 2 * 1024 * 1024
             "fund_confirmation", "fund_settlement" -> 16 * 1024
             "backup" -> 64 * 1024 * 1024
             else -> null
         }
         fun accepts(kind: String, name: String): Boolean = limit(kind) != null && name.length <= 200 &&
-            name.endsWith(if (kind == "backup") ".nfzbkp" else if (kind == "broker_pdf") ".pdf" else if (kind.startsWith("fund_")) ".json" else ".csv", ignoreCase = true)
+            name.endsWith(if (kind == "backup") ".nfzbkp" else if (kind == "broker_flex_daily") ".xml" else if (kind == "broker_pdf") ".pdf" else if (kind.startsWith("fund_")) ".json" else ".csv", ignoreCase = true)
     }
     data class Candidate(val id: String, val owner: String, val kind: String,
         val name: String, val raw: ByteArray, val expires: Long)

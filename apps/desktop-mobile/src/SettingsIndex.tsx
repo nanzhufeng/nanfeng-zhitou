@@ -4,13 +4,13 @@ import {WorkspaceIcon} from './WorkspaceIcon';
 import './settings-confirmed.css';
 import {appSkin,defaultAppSkin,type AppSkinId} from './appSkins';
 export const settingGroups=[
- {name:'通用',items:[['security','账号与安全','shield'],['appearance','外观与行情','palette'],['notifications','通知设置','bell']]},
- {name:'数据与监测',items:[['sources','数据与同步','sync'],['monitoring','指标监测','trend'],['data','数据与备份','backup']]},
- {name:'AI与隐私',items:[['ai','AI服务与模型','brain'],['privacy','隐私与授权','eye-off']]},
+ {name:'账号与显示',items:[['security','账号与安全','shield'],['appearance','外观与显示','palette']]},
+ {name:'通知与资料',items:[['notifications','通知与后台','bell'],['data','数据与备份','backup']]},
+ {name:'服务与应用',items:[['ai','AI与服务','brain'],['about','关于与功能审阅','info']]},
 ] as const;
-export function settingsTitle(id:string):string {for(const group of settingGroups)for(const item of group.items)if(item[0]===id)return item[1];return ({devices:'登录设备',recovery:'账号恢复',login:'账号登录',currency:'报表口径',broker:'盈透连接'} as Record<string,string>)[id]??'设置';}
+export function settingsTitle(id:string):string {for(const group of settingGroups)for(const item of group.items)if(item[0]===id)return item[1];return ({sources:'数据与备份',privacy:'隐私与授权',monitoring:'监测规则',devices:'登录设备',recovery:'账号恢复',login:'南枫账号',currency:'报表口径',broker:'盈透连接'} as Record<string,string>)[id]??'设置';}
 export function SettingsIndex({onOpen}:{onOpen:(id:string,trigger?:HTMLButtonElement)=>void}){
- return <div className="settings-index">{settingGroups.map(group=><section key={group.name} className="settings-index-group"><h2>{group.name}</h2>{group.items.map(([id,label,icon])=><button type="button" key={id} data-settings-entry={id} onClick={event=>onOpen(id,event.currentTarget)}><WorkspaceIcon name={icon}/><span>{label}</span><WorkspaceIcon name="arrow"/></button>)}</section>)}</div>;
+ return <div className="settings-index">{settingGroups.map(group=><section key={group.name} className="settings-index-group"><h2>{group.name}</h2><div className="settings-index-items">{group.items.map(([id,label,icon])=><button type="button" key={id} data-settings-entry={id} onClick={event=>onOpen(id,event.currentTarget)}><WorkspaceIcon name={icon}/><span>{label}</span><WorkspaceIcon name="arrow"/></button>)}</div></section>)}</div>;
 }
 export type DisplayPreferences={theme:string;density:'comfortable'|'compact';up:'red'|'green';skin?:AppSkinId};
 export const displayDefaults:DisplayPreferences={theme:'orange',density:'comfortable',up:'red',skin:defaultAppSkin};

@@ -1,0 +1,676 @@
+{
+  "parents": [
+    {
+      "amount_scale": "units",
+      "cash_capex": null,
+      "diluted_shares": "19235000000",
+      "document_sha256": "675c196cb509bf29d77a84572f06652d2710f70220ec1d0300e4f15d53012c53",
+      "id": "7d7bb1e8f5adda88353e60f53abc9dd6",
+      "net_income": "103592000000",
+      "observed_ms": 1793990443076,
+      "operating": "76213000000",
+      "period": {
+        "end": "2026-03-31",
+        "fiscal_year": "期末2026-03-31",
+        "kind": "annual",
+        "start": "2025-04-01"
+      },
+      "published_ms": 1779278195000,
+      "quality": "available",
+      "recorded_ms": 1793990443236,
+      "revenue": "1023670000000",
+      "series": {
+        "accounting_basis": "US GAAP consolidated",
+        "currency": "CNY",
+        "fiscal_definition": "reported annual interval; March year end",
+        "income_comparable": false,
+        "provider": "SEC EDGAR · CIK0001577552",
+        "scope": {
+          "catalog": "afa61b732a54524506a1608696e78b88",
+          "entity": "14ca537b755086587dbaed89b29d9ec8",
+          "owner": "22052773bd7b9169fbf5ec331a3555f2"
+        },
+        "share_basis": "reported diluted weighted-average ordinary shares; HK09988 ordinary listing; no ADS or FX conversion"
+      },
+      "share_compensation": null,
+      "share_scale": "units",
+      "source_record": "cec4983d86299793eddd0a16cbdc980b"
+    },
+    {
+      "amount_scale": "units",
+      "cash_capex": null,
+      "diluted_shares": "19318000000",
+      "document_sha256": "675c196cb509bf29d77a84572f06652d2710f70220ec1d0300e4f15d53012c53",
+      "id": "d69c5c774a5c08947cfaf45f1073e1ef",
+      "net_income": "130109000000",
+      "observed_ms": 1793990443076,
+      "operating": "163509000000",
+      "period": {
+        "end": "2025-03-31",
+        "fiscal_year": "期末2025-03-31",
+        "kind": "annual",
+        "start": "2024-04-01"
+      },
+      "published_ms": 1779278195000,
+      "quality": "available",
+      "recorded_ms": 1793990443387,
+      "revenue": "996347000000",
+      "series": {
+        "accounting_basis": "US GAAP consolidated",
+        "currency": "CNY",
+        "fiscal_definition": "reported annual interval; March year end",
+        "income_comparable": false,
+        "provider": "SEC EDGAR · CIK0001577552",
+        "scope": {
+          "catalog": "afa61b732a54524506a1608696e78b88",
+          "entity": "14ca537b755086587dbaed89b29d9ec8",
+          "owner": "22052773bd7b9169fbf5ec331a3555f2"
+        },
+        "share_basis": "reported diluted weighted-average ordinary shares; HK09988 ordinary listing; no ADS or FX conversion"
+      },
+      "share_compensation": null,
+      "share_scale": "units",
+      "source_record": "cec4983d86299793eddd0a16cbdc980b"
+    },
+    {
+      "amount_scale": "units",
+      "cash_capex": null,
+      "diluted_shares": "20359000000",
+      "document_sha256": "675c196cb509bf29d77a84572f06652d2710f70220ec1d0300e4f15d53012c53",
+      "id": "c2b16cbdf95e97dad19132a16021de4e",
+      "net_income": "80009000000",
+      "observed_ms": 1793990443076,
+      "operating": "182593000000",
+      "period": {
+        "end": "2024-03-31",
+        "fiscal_year": "期末2024-03-31",
+        "kind": "annual",
+        "start": "2023-04-01"
+      },
+      "published_ms": 1779278195000,
+      "quality": "available",
+      "recorded_ms": 1793990443533,
+      "revenue": "941168000000",
+      "series": {
+        "accounting_basis": "US GAAP consolidated",
+        "currency": "CNY",
+        "fiscal_definition": "reported annual interval; March year end",
+        "income_comparable": false,
+        "provider": "SEC EDGAR · CIK0001577552",
+        "scope": {
+          "catalog": "afa61b732a54524506a1608696e78b88",
+          "entity": "14ca537b755086587dbaed89b29d9ec8",
+          "owner": "22052773bd7b9169fbf5ec331a3555f2"
+        },
+        "share_basis": "reported diluted weighted-average ordinary shares; HK09988 ordinary listing; no ADS or FX conversion"
+      },
+      "share_compensation": null,
+      "share_scale": "units",
+      "source_record": "cec4983d86299793eddd0a16cbdc980b"
+    },
+    {
+      "amount_scale": "units",
+      "cash_capex": null,
+      "diluted_shares": "21114000000",
+      "document_sha256": "675c196cb509bf29d77a84572f06652d2710f70220ec1d0300e4f15d53012c53",
+      "id": "7d7443f0920e620fef497f158111d350",
+      "net_income": "72783000000",
+      "observed_ms": 1793990443076,
+      "operating": "199752000000",
+      "period": {
+        "end": "2023-03-31",
+        "fiscal_year": "期末2023-03-31",
+        "kind": "annual",
+        "start": "2022-04-01"
+      },
+      "published_ms": 1750933911000,
+      "quality": "available",
+      "recorded_ms": 1793990443685,
+      "revenue": "868687000000",
+      "series": {
+        "accounting_basis": "US GAAP consolidated",
+        "currency": "CNY",
+        "fiscal_definition": "reported annual interval; March year end",
+        "income_comparable": false,
+        "provider": "SEC EDGAR · CIK0001577552",
+        "scope": {
+          "catalog": "afa61b732a54524506a1608696e78b88",
+          "entity": "14ca537b755086587dbaed89b29d9ec8",
+          "owner": "22052773bd7b9169fbf5ec331a3555f2"
+        },
+        "share_basis": "reported diluted weighted-average ordinary shares; HK09988 ordinary listing; no ADS or FX conversion"
+      },
+      "share_compensation": null,
+      "share_scale": "units",
+      "source_record": "cec4983d86299793eddd0a16cbdc980b"
+    },
+    {
+      "amount_scale": "units",
+      "cash_capex": null,
+      "diluted_shares": "21787000000",
+      "document_sha256": "675c196cb509bf29d77a84572f06652d2710f70220ec1d0300e4f15d53012c53",
+      "id": "ff789bd4fbba2cca906ef58de2f599e3",
+      "net_income": "62249000000",
+      "observed_ms": 1793990443076,
+      "operating": "142759000000",
+      "period": {
+        "end": "2022-03-31",
+        "fiscal_year": "期末2022-03-31",
+        "kind": "annual",
+        "start": "2021-04-01"
+      },
+      "published_ms": 1716470089000,
+      "quality": "available",
+      "recorded_ms": 1793990443831,
+      "revenue": "853062000000",
+      "series": {
+        "accounting_basis": "US GAAP consolidated",
+        "currency": "CNY",
+        "fiscal_definition": "reported annual interval; March year end",
+        "income_comparable": false,
+        "provider": "SEC EDGAR · CIK0001577552",
+        "scope": {
+          "catalog": "afa61b732a54524506a1608696e78b88",
+          "entity": "14ca537b755086587dbaed89b29d9ec8",
+          "owner": "22052773bd7b9169fbf5ec331a3555f2"
+        },
+        "share_basis": "reported diluted weighted-average ordinary shares; HK09988 ordinary listing; no ADS or FX conversion"
+      },
+      "share_compensation": null,
+      "share_scale": "units",
+      "source_record": "cec4983d86299793eddd0a16cbdc980b"
+    },
+    {
+      "amount_scale": "units",
+      "cash_capex": "126063000000",
+      "diluted_shares": "19235000000",
+      "document_sha256": "ab4db4bf5c8cd913992023690ca56b5368781dba94d7343a05d17fdc657364fb",
+      "id": "09c4ed85847db3ddc88f8fc6df673703",
+      "net_income": "103592000000",
+      "observed_ms": 1793993530035,
+      "operating": "76213000000",
+      "period": {
+        "end": "2026-03-31",
+        "fiscal_year": "期末2026-03-31",
+        "kind": "annual",
+        "start": "2025-04-01"
+      },
+      "published_ms": 1779278195000,
+      "quality": "available",
+      "recorded_ms": 1793993530936,
+      "revenue": "1023670000000",
+      "series": {
+        "accounting_basis": "US GAAP consolidated",
+        "currency": "CNY",
+        "fiscal_definition": "reported annual interval; March year end",
+        "income_comparable": false,
+        "provider": "SEC EDGAR · CIK0001577552",
+        "scope": {
+          "catalog": "afa61b732a54524506a1608696e78b88",
+          "entity": "14ca537b755086587dbaed89b29d9ec8",
+          "owner": "22052773bd7b9169fbf5ec331a3555f2"
+        },
+        "share_basis": "reported diluted weighted-average ordinary shares; HK09988 ordinary listing; no ADS or FX conversion"
+      },
+      "share_compensation": "14821000000",
+      "share_scale": "units",
+      "source_record": "043492ace291fd2b021636eccbd57ee8"
+    },
+    {
+      "amount_scale": "units",
+      "cash_capex": "85972000000",
+      "diluted_shares": "19318000000",
+      "document_sha256": "ab4db4bf5c8cd913992023690ca56b5368781dba94d7343a05d17fdc657364fb",
+      "id": "f531b325d71bb67ca32a4bd6c6053f31",
+      "net_income": "130109000000",
+      "observed_ms": 1793993530035,
+      "operating": "163509000000",
+      "period": {
+        "end": "2025-03-31",
+        "fiscal_year": "期末2025-03-31",
+        "kind": "annual",
+        "start": "2024-04-01"
+      },
+      "published_ms": 1779278195000,
+      "quality": "available",
+      "recorded_ms": 1793993531559,
+      "revenue": "996347000000",
+      "series": {
+        "accounting_basis": "US GAAP consolidated",
+        "currency": "CNY",
+        "fiscal_definition": "reported annual interval; March year end",
+        "income_comparable": false,
+        "provider": "SEC EDGAR · CIK0001577552",
+        "scope": {
+          "catalog": "afa61b732a54524506a1608696e78b88",
+          "entity": "14ca537b755086587dbaed89b29d9ec8",
+          "owner": "22052773bd7b9169fbf5ec331a3555f2"
+        },
+        "share_basis": "reported diluted weighted-average ordinary shares; HK09988 ordinary listing; no ADS or FX conversion"
+      },
+      "share_compensation": "15577000000",
+      "share_scale": "units",
+      "source_record": "043492ace291fd2b021636eccbd57ee8"
+    },
+    {
+      "amount_scale": "units",
+      "cash_capex": "32087000000",
+      "diluted_shares": "20359000000",
+      "document_sha256": "ab4db4bf5c8cd913992023690ca56b5368781dba94d7343a05d17fdc657364fb",
+      "id": "087124396708928fdaf693512187ee65",
+      "net_income": "80009000000",
+      "observed_ms": 1793993530035,
+      "operating": "182593000000",
+      "period": {
+        "end": "2024-03-31",
+        "fiscal_year": "期末2024-03-31",
+        "kind": "annual",
+        "start": "2023-04-01"
+      },
+      "published_ms": 1779278195000,
+      "quality": "available",
+      "recorded_ms": 1793993532177,
+      "revenue": "941168000000",
+      "series": {
+        "accounting_basis": "US GAAP consolidated",
+        "currency": "CNY",
+        "fiscal_definition": "reported annual interval; March year end",
+        "income_comparable": false,
+        "provider": "SEC EDGAR · CIK0001577552",
+        "scope": {
+          "catalog": "afa61b732a54524506a1608696e78b88",
+          "entity": "14ca537b755086587dbaed89b29d9ec8",
+          "owner": "22052773bd7b9169fbf5ec331a3555f2"
+        },
+        "share_basis": "reported diluted weighted-average ordinary shares; HK09988 ordinary listing; no ADS or FX conversion"
+      },
+      "share_compensation": "18546000000",
+      "share_scale": "units",
+      "source_record": "043492ace291fd2b021636eccbd57ee8"
+    },
+    {
+      "amount_scale": "units",
+      "cash_capex": null,
+      "diluted_shares": "21114000000",
+      "document_sha256": "ab4db4bf5c8cd913992023690ca56b5368781dba94d7343a05d17fdc657364fb",
+      "id": "cf9f22033c2f4f91e7ac64f515e24e3d",
+      "net_income": "72783000000",
+      "observed_ms": 1793993530035,
+      "operating": "199752000000",
+      "period": {
+        "end": "2023-03-31",
+        "fiscal_year": "期末2023-03-31",
+        "kind": "annual",
+        "start": "2022-04-01"
+      },
+      "published_ms": 1750933911000,
+      "quality": "available",
+      "recorded_ms": 1793993532795,
+      "revenue": "868687000000",
+      "series": {
+        "accounting_basis": "US GAAP consolidated",
+        "currency": "CNY",
+        "fiscal_definition": "reported annual interval; March year end",
+        "income_comparable": false,
+        "provider": "SEC EDGAR · CIK0001577552",
+        "scope": {
+          "catalog": "afa61b732a54524506a1608696e78b88",
+          "entity": "14ca537b755086587dbaed89b29d9ec8",
+          "owner": "22052773bd7b9169fbf5ec331a3555f2"
+        },
+        "share_basis": "reported diluted weighted-average ordinary shares; HK09988 ordinary listing; no ADS or FX conversion"
+      },
+      "share_compensation": null,
+      "share_scale": "units",
+      "source_record": "043492ace291fd2b021636eccbd57ee8"
+    },
+    {
+      "amount_scale": "units",
+      "cash_capex": null,
+      "diluted_shares": "21787000000",
+      "document_sha256": "ab4db4bf5c8cd913992023690ca56b5368781dba94d7343a05d17fdc657364fb",
+      "id": "0b3cd051927a5177c03b641e477d8cd4",
+      "net_income": "62249000000",
+      "observed_ms": 1793993530035,
+      "operating": "142759000000",
+      "period": {
+        "end": "2022-03-31",
+        "fiscal_year": "期末2022-03-31",
+        "kind": "annual",
+        "start": "2021-04-01"
+      },
+      "published_ms": 1716470089000,
+      "quality": "available",
+      "recorded_ms": 1793993533415,
+      "revenue": "853062000000",
+      "series": {
+        "accounting_basis": "US GAAP consolidated",
+        "currency": "CNY",
+        "fiscal_definition": "reported annual interval; March year end",
+        "income_comparable": false,
+        "provider": "SEC EDGAR · CIK0001577552",
+        "scope": {
+          "catalog": "afa61b732a54524506a1608696e78b88",
+          "entity": "14ca537b755086587dbaed89b29d9ec8",
+          "owner": "22052773bd7b9169fbf5ec331a3555f2"
+        },
+        "share_basis": "reported diluted weighted-average ordinary shares; HK09988 ordinary listing; no ADS or FX conversion"
+      },
+      "share_compensation": null,
+      "share_scale": "units",
+      "source_record": "043492ace291fd2b021636eccbd57ee8"
+    }
+  ],
+  "supplements": [
+    {
+      "draft": {
+        "cash_snapshot_id": "7d7bb1e8f5adda88353e60f53abc9dd6",
+        "eps": {
+          "accounting": "reported",
+          "unit": "currency_per_share"
+        },
+        "id": "10922fdee64ca208d2255e85aad14cc0",
+        "previous_id": null,
+        "scope": {
+          "catalog": "afa61b732a54524506a1608696e78b88",
+          "entity": "14ca537b755086587dbaed89b29d9ec8",
+          "owner": "22052773bd7b9169fbf5ec331a3555f2"
+        },
+        "values": {
+          "basic_eps": "5.7",
+          "diluted_eps": "5.5",
+          "operating_income": "50150000000",
+          "total_assets": "1909570000000",
+          "total_equity": "1060886000000",
+          "total_liabilities": "783300000000"
+        }
+      },
+      "recorded_ms": 1793990443300
+    },
+    {
+      "draft": {
+        "cash_snapshot_id": "d69c5c774a5c08947cfaf45f1073e1ef",
+        "eps": {
+          "accounting": "reported",
+          "unit": "currency_per_share"
+        },
+        "id": "2649e428f36e4bd9092df9577cf75f99",
+        "previous_id": null,
+        "scope": {
+          "catalog": "afa61b732a54524506a1608696e78b88",
+          "entity": "14ca537b755086587dbaed89b29d9ec8",
+          "owner": "22052773bd7b9169fbf5ec331a3555f2"
+        },
+        "values": {
+          "basic_eps": "6.89",
+          "diluted_eps": "6.7",
+          "operating_income": "140905000000",
+          "total_assets": "1804227000000",
+          "total_equity": "1009858000000",
+          "total_liabilities": "714121000000"
+        }
+      },
+      "recorded_ms": 1793990443446
+    },
+    {
+      "draft": {
+        "cash_snapshot_id": "c2b16cbdf95e97dad19132a16021de4e",
+        "eps": {
+          "accounting": "reported",
+          "unit": "currency_per_share"
+        },
+        "id": "2019a45631a3ebda8edae686f437a6f1",
+        "previous_id": null,
+        "scope": {
+          "catalog": "afa61b732a54524506a1608696e78b88",
+          "entity": "14ca537b755086587dbaed89b29d9ec8",
+          "owner": "22052773bd7b9169fbf5ec331a3555f2"
+        },
+        "values": {
+          "basic_eps": "3.95",
+          "diluted_eps": "3.91",
+          "operating_income": "113350000000"
+        }
+      },
+      "recorded_ms": 1793990443594
+    },
+    {
+      "draft": {
+        "cash_snapshot_id": "7d7443f0920e620fef497f158111d350",
+        "eps": {
+          "accounting": "reported",
+          "unit": "currency_per_share"
+        },
+        "id": "4216cf44c515903cb25d725aa9e68a59",
+        "previous_id": null,
+        "scope": {
+          "catalog": "afa61b732a54524506a1608696e78b88",
+          "entity": "14ca537b755086587dbaed89b29d9ec8",
+          "owner": "22052773bd7b9169fbf5ec331a3555f2"
+        },
+        "values": {
+          "basic_eps": "3.46",
+          "diluted_eps": "3.43",
+          "operating_income": "100351000000"
+        }
+      },
+      "recorded_ms": 1793990443743
+    },
+    {
+      "draft": {
+        "cash_snapshot_id": "ff789bd4fbba2cca906ef58de2f599e3",
+        "eps": {
+          "accounting": "reported",
+          "unit": "currency_per_share"
+        },
+        "id": "ca45d5de3073feb125224494bb6d3790",
+        "previous_id": null,
+        "scope": {
+          "catalog": "afa61b732a54524506a1608696e78b88",
+          "entity": "14ca537b755086587dbaed89b29d9ec8",
+          "owner": "22052773bd7b9169fbf5ec331a3555f2"
+        },
+        "values": {
+          "basic_eps": "2.87",
+          "diluted_eps": "2.84",
+          "operating_income": "69638000000"
+        }
+      },
+      "recorded_ms": 1793990443889
+    },
+    {
+      "draft": {
+        "cash_snapshot_id": "09c4ed85847db3ddc88f8fc6df673703",
+        "eps": {
+          "accounting": "reported",
+          "unit": "currency_per_share"
+        },
+        "id": "49f26ef2a9f13bc82d3e89b59a55fb6d",
+        "previous_id": null,
+        "scope": {
+          "catalog": "afa61b732a54524506a1608696e78b88",
+          "entity": "14ca537b755086587dbaed89b29d9ec8",
+          "owner": "22052773bd7b9169fbf5ec331a3555f2"
+        },
+        "values": {
+          "basic_eps": "5.7",
+          "diluted_eps": "5.5",
+          "operating_income": "50150000000",
+          "total_assets": "1909570000000",
+          "total_equity": "1060886000000",
+          "total_liabilities": "783300000000"
+        }
+      },
+      "recorded_ms": 1793993531187
+    },
+    {
+      "draft": {
+        "cash_snapshot_id": "f531b325d71bb67ca32a4bd6c6053f31",
+        "eps": {
+          "accounting": "reported",
+          "unit": "currency_per_share"
+        },
+        "id": "e27929c029ff338245b6cf088746328f",
+        "previous_id": null,
+        "scope": {
+          "catalog": "afa61b732a54524506a1608696e78b88",
+          "entity": "14ca537b755086587dbaed89b29d9ec8",
+          "owner": "22052773bd7b9169fbf5ec331a3555f2"
+        },
+        "values": {
+          "basic_eps": "6.89",
+          "diluted_eps": "6.7",
+          "operating_income": "140905000000",
+          "total_assets": "1804227000000",
+          "total_equity": "1009858000000",
+          "total_liabilities": "714121000000"
+        }
+      },
+      "recorded_ms": 1793993531806
+    },
+    {
+      "draft": {
+        "cash_snapshot_id": "087124396708928fdaf693512187ee65",
+        "eps": {
+          "accounting": "reported",
+          "unit": "currency_per_share"
+        },
+        "id": "7b920ee819e018895e84be24c2990c28",
+        "previous_id": null,
+        "scope": {
+          "catalog": "afa61b732a54524506a1608696e78b88",
+          "entity": "14ca537b755086587dbaed89b29d9ec8",
+          "owner": "22052773bd7b9169fbf5ec331a3555f2"
+        },
+        "values": {
+          "basic_eps": "3.95",
+          "diluted_eps": "3.91",
+          "operating_income": "113350000000"
+        }
+      },
+      "recorded_ms": 1793993532425
+    },
+    {
+      "draft": {
+        "cash_snapshot_id": "cf9f22033c2f4f91e7ac64f515e24e3d",
+        "eps": {
+          "accounting": "reported",
+          "unit": "currency_per_share"
+        },
+        "id": "037d05d0b34e50d42cdb26738fcee338",
+        "previous_id": null,
+        "scope": {
+          "catalog": "afa61b732a54524506a1608696e78b88",
+          "entity": "14ca537b755086587dbaed89b29d9ec8",
+          "owner": "22052773bd7b9169fbf5ec331a3555f2"
+        },
+        "values": {
+          "basic_eps": "3.46",
+          "diluted_eps": "3.43",
+          "operating_income": "100351000000"
+        }
+      },
+      "recorded_ms": 1793993533042
+    },
+    {
+      "draft": {
+        "cash_snapshot_id": "0b3cd051927a5177c03b641e477d8cd4",
+        "eps": {
+          "accounting": "reported",
+          "unit": "currency_per_share"
+        },
+        "id": "e803b011d2a322f7749bac8017f139d3",
+        "previous_id": null,
+        "scope": {
+          "catalog": "afa61b732a54524506a1608696e78b88",
+          "entity": "14ca537b755086587dbaed89b29d9ec8",
+          "owner": "22052773bd7b9169fbf5ec331a3555f2"
+        },
+        "values": {
+          "basic_eps": "2.87",
+          "diluted_eps": "2.84",
+          "operating_income": "69638000000"
+        }
+      },
+      "recorded_ms": 1793993533668
+    },
+    {
+      "draft": {
+        "cash_snapshot_id": "09c4ed85847db3ddc88f8fc6df673703",
+        "eps": {
+          "accounting": "reported",
+          "unit": "currency_per_share"
+        },
+        "id": "5cd65d707c94e3d6e3d6801d9d0a163c",
+        "previous_id": "49f26ef2a9f13bc82d3e89b59a55fb6d",
+        "scope": {
+          "catalog": "afa61b732a54524506a1608696e78b88",
+          "entity": "14ca537b755086587dbaed89b29d9ec8",
+          "owner": "22052773bd7b9169fbf5ec331a3555f2"
+        },
+        "values": {
+          "basic_eps": "5.7",
+          "cost_of_revenue": "616136000000",
+          "diluted_eps": "5.5",
+          "income_tax": "30045000000",
+          "operating_income": "50150000000",
+          "total_assets": "1909570000000",
+          "total_equity": "1060886000000",
+          "total_liabilities": "783300000000"
+        }
+      },
+      "recorded_ms": 1794012766215
+    },
+    {
+      "draft": {
+        "cash_snapshot_id": "f531b325d71bb67ca32a4bd6c6053f31",
+        "eps": {
+          "accounting": "reported",
+          "unit": "currency_per_share"
+        },
+        "id": "2eaf6a5327ca5a9ed9e2545ff3dd8d77",
+        "previous_id": "e27929c029ff338245b6cf088746328f",
+        "scope": {
+          "catalog": "afa61b732a54524506a1608696e78b88",
+          "entity": "14ca537b755086587dbaed89b29d9ec8",
+          "owner": "22052773bd7b9169fbf5ec331a3555f2"
+        },
+        "values": {
+          "basic_eps": "6.89",
+          "cost_of_revenue": "598285000000",
+          "diluted_eps": "6.7",
+          "income_tax": "35445000000",
+          "operating_income": "140905000000",
+          "total_assets": "1804227000000",
+          "total_equity": "1009858000000",
+          "total_liabilities": "714121000000"
+        }
+      },
+      "recorded_ms": 1794012766600
+    },
+    {
+      "draft": {
+        "cash_snapshot_id": "087124396708928fdaf693512187ee65",
+        "eps": {
+          "accounting": "reported",
+          "unit": "currency_per_share"
+        },
+        "id": "73b9443905d5c359bdca38c77e5d20d7",
+        "previous_id": "7b920ee819e018895e84be24c2990c28",
+        "scope": {
+          "catalog": "afa61b732a54524506a1608696e78b88",
+          "entity": "14ca537b755086587dbaed89b29d9ec8",
+          "owner": "22052773bd7b9169fbf5ec331a3555f2"
+        },
+        "values": {
+          "basic_eps": "3.95",
+          "cost_of_revenue": "586323000000",
+          "diluted_eps": "3.91",
+          "income_tax": "22529000000",
+          "operating_income": "113350000000"
+        }
+      },
+      "recorded_ms": 1794012766975
+    }
+  ]
+}

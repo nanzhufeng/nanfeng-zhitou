@@ -1,0 +1,15 @@
+/* Monthly source evidence uses the same account-analysis tokens and controls. */
+body .investment-workspace.workspace-product .activity-account-analysis .activity-period-caption{color:var(--aa-muted);font-size:12px;line-height:1.6;text-align:center;overflow-wrap:anywhere}
+body .investment-workspace.workspace-product .activity-account-analysis .activity-monthly-hero h3{font-size:13px;font-weight:500;color:var(--aa-muted);margin:0 0 14px}
+body .investment-workspace.workspace-product .activity-account-analysis .activity-monthly-hero>strong{display:block;font-size:32px;font-weight:650;line-height:1.3;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+body .investment-workspace.workspace-product .activity-account-analysis .activity-monthly-hero>p{font-size:11px;margin:10px 0 0}
+body .investment-workspace.workspace-product .activity-account-analysis .workspace-record-fields{margin:0;gap:16px 20px}
+body .investment-workspace.workspace-product .activity-account-analysis .workspace-record-fields dt{color:var(--aa-muted);font-size:12px}
+body .investment-workspace.workspace-product .activity-account-analysis .workspace-record-fields dd{margin:5px 0 0;font-size:16px;font-weight:550;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+body .investment-workspace.workspace-product .activity-account-analysis .activity-position-row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:70px;padding:12px 0}
+body .investment-workspace.workspace-product .activity-account-analysis .activity-position-row+ .activity-position-row{background:linear-gradient(var(--aa-inset),var(--aa-inset)) top/100% 1px no-repeat}
+body .investment-workspace.workspace-product .activity-account-analysis .activity-position-row>span{display:flex;flex-direction:column;gap:5px;min-width:0;overflow-wrap:anywhere}
+body .investment-workspace.workspace-product .activity-account-analysis .activity-position-row>span:last-child{text-align:right;max-width:60%;font-variant-numeric:tabular-nums}
+body .investment-workspace.workspace-product .activity-account-analysis .activity-position-row small{font-size:11px;color:var(--aa-muted)}
+body .investment-workspace.workspace-product .activity-account-analysis .analysis-source-details{overflow-wrap:anywhere}
+body .investment-workspace.workspace-product .activity-account-analysis p{font-size:12px;margin:0}

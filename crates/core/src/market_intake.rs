@@ -14,6 +14,7 @@ use crate::{
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 pub const INTAKE_VERSION: &str = "local-market-intake-v1";
+pub const INSTANT_SESSION_VERSION: &str = "local-market-intake-v4-effective-instant";
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum DataKind {
@@ -668,6 +669,23 @@ pub fn preview(
     book: &IdentitySnapshot,
     q: &MarketQuery,
 ) -> Result<MarketView> {
+    preview_with_session_time(records, book, q, false)
+}
+/// Read-model semantics chosen by a versioned owner. Existing snapshot confirmation
+/// and validation continue to call `preview`, preserving their frozen fingerprints.
+pub fn preview_at_instant(
+    records: &[MarketRecord],
+    book: &IdentitySnapshot,
+    q: &MarketQuery,
+) -> Result<MarketView> {
+    preview_with_session_time(records, book, q, true)
+}
+fn preview_with_session_time(
+    records: &[MarketRecord],
+    book: &IdentitySnapshot,
+    q: &MarketQuery,
+    at_instant: bool,
+) -> Result<MarketView> {
     if [&q.owner, &q.catalog, &q.listing]
         .iter()
         .any(|v| !valid_id(v))
@@ -748,10 +766,18 @@ pub fn preview(
             blocked = true;
             issues.extend(r.issues.clone());
         }
+        let offset_matches = if at_instant {
+            match &r.observation {
+                Some(Observation::Session(session)) => session.validate().is_ok(),
+                Some(Observation::Quote(quote)) => market_sessions::iana_market_date_at(quote.effective_ms, &x.timezone)
+                    .is_ok_and(|(date, offset)| date == x.market_date && offset == x.utc_offset_minutes),
+                _ => x.utc_offset_minutes == q.utc_offset_minutes,
+            }
+        } else { x.utc_offset_minutes == q.utc_offset_minutes };
         if x.instrument != instrument.id
             || x.currency != q.currency
             || x.timezone != q.timezone
-            || x.utc_offset_minutes != q.utc_offset_minutes
+            || !offset_matches
             || x.received_ms < listing.recorded_ms
         {
             blocked = true;
@@ -789,6 +815,7 @@ pub fn preview(
             coverage = Coverage::Partial
         }
     }
+    let version = if at_instant { INSTANT_SESSION_VERSION } else { version };
     let sessions: Vec<_> = selected
         .iter()
         .filter_map(|r| match &r.observation {
@@ -796,7 +823,8 @@ pub fn preview(
             _ => None,
         })
         .collect();
-    let session = market_sessions::resolve(
+    let resolve = if at_instant { market_sessions::resolve_at_instant } else { market_sessions::resolve };
+    let session = resolve(
         &sessions,
         MarketSessionQuery {
             catalog: &q.catalog,
@@ -814,7 +842,7 @@ pub fn preview(
         MarketSessionResolution::Conflict { .. } => (None, true),
         _ => (None, false),
     };
-    let input_fingerprint = if q.input_ids.is_some(){if let Some(proof)=&unselected_input_proof{fingerprint(&(version,q,&selected,proof,&instrument,&listing))}else{fingerprint(&(version,q,&selected,&unselected_input_ids,&instrument,&listing))}}else{fingerprint(&(INTAKE_VERSION, q, &selected, &instrument, &listing))};
+    let input_fingerprint = if q.input_ids.is_some(){if let Some(proof)=&unselected_input_proof{fingerprint(&(version,q,&selected,proof,&instrument,&listing))}else{fingerprint(&(version,q,&selected,&unselected_input_ids,&instrument,&listing))}}else{fingerprint(&(version, q, &selected, &instrument, &listing))};
     let mut v = MarketView {
         unselected_input_ids,
         unselected_input_proof,

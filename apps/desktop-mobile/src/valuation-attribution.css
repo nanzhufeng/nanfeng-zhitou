@@ -1,0 +1,23 @@
+.valuation-attribution{min-width:0}
+.attribution-layout{display:grid;gap:16px}
+.attribution-result,.attribution-evidence{background:var(--surface,#fff);border-radius:20px;padding:16px;min-width:0}
+.attribution-result dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 16px}
+.attribution-result dl>div{padding:12px;border-radius:14px;background:var(--control-bg,#f5f6f5)}
+.attribution-result dt{font-size:12px;color:var(--text-muted,#666)}
+.attribution-result dd{margin:6px 0 0;font-size:19px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.attribution-result dd small{display:block;font-size:13px;color:var(--text-muted,#666)}
+.attribution-evidence p{overflow-wrap:anywhere}
+.attribution-bridge>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 8px;margin:12px 0}
+.attribution-bridge strong{text-align:end;font-size:13px;overflow-wrap:anywhere}
+.attribution-controls fieldset,.valuation-attribution>details fieldset{display:grid;gap:12px;border:0;padding:0}
+@media(min-width:700px){.attribution-layout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+body .workspace-product .valuation-attribution :is(select,input:not([type=checkbox])){width:100%;min-width:0;min-height:44px;box-sizing:border-box;border:0;border-radius:16px;padding:10px 14px;background:var(--control-bg,#f5f6f5);color:inherit;font:inherit}
+body .workspace-product .valuation-attribution label{display:grid;gap:7px;font-size:13px}
+body .workspace-product .valuation-attribution label:has(input[type=checkbox]){display:flex;align-items:flex-start;gap:8px}
+body .workspace-product .valuation-attribution input[type=checkbox]{width:18px;height:18px;min-height:18px}
+body .workspace-product .valuation-attribution button{border-radius:999px;min-height:44px;padding:10px 16px}
+body .workspace-product .valuation-attribution>details{margin-top:16px}
+body .workspace-product .valuation-attribution summary{cursor:pointer;min-height:44px;padding:10px 0}
+.attribution-bridge meter{grid-column:1/-1;width:100%;height:12px;align-self:center}
+.attribution-bridge meter::-webkit-meter-bar{border:0;background:var(--control-bg,#f1f2f1)}
+.attribution-bridge meter::-webkit-meter-optimum-value{background:#98704a}

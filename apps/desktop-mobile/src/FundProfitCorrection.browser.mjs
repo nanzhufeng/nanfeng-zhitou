@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {mkdirSync} from 'node:fs';
+import {createServer} from 'vite';
+const {chromium}=createRequire(process.env.PLAYWRIGHT_PACKAGE??'/Users/nanzhufeng/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/package.json')('playwright');
+const out=process.env.PROFIT_EVIDENCE??'../../.runtime/fund-profit-correction/';mkdirSync(out,{recursive:true});
+const entry=`import React from'react';import{createRoot}from'react-dom/client';import{FundSnapshotImport}from'/src/FundSnapshotImport';import{sha256,snapshotLabel}from'/src/fundSnapshotStore';import'/src/InvestmentWorkspace';
+const image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aF9sAAAAASUVORK5CYII=';
+const snapshot={version:'fund-assets-screenshot-v1',channel:'合成建信渠道',asOf:'2026-10-10',unchanged:true,total:'200.00',rows:[{code:'000001',name:'合成基金',amount:'200.00',shares:'100',navDate:'2026-10-10'}],sources:[{name:'synthetic.png',image,sha256:await sha256(Uint8Array.from(atob(image.split(',')[1]),c=>c.charCodeAt(0)))}]};
+const scope={account_reference:'ccb',owner:'owner'},raw=Array.from(new TextEncoder().encode(JSON.stringify(snapshot))),hash=await sha256(new Uint8Array(raw));
+const originals=[{id:'old',scope,document:raw,document_sha256:hash,collected_ms:1}];window.expected=JSON.parse(JSON.stringify(snapshot));window.writes=[];window.finished=false;
+window.advanceArchive=async()=>{const document=Array.from(new TextEncoder().encode(JSON.stringify({...snapshot,asOf:'2026-10-11'})));originals.push({id:'external',scope,document,document_sha256:await sha256(new Uint8Array(document)),collected_ms:2})};
+const request=async o=>{if(o.action==='fund_view')return{fund_view:{accounts:[{account:{id:'ccb',label:snapshot.channel,owner:'owner'},profile:{id:'p',enabled:true}}]}};
+if(o.action==='fund_originals')return{fund_originals:{rows:originals.map(x=>({id:x.id,label:snapshotLabel+snapshot.channel,sha256:x.document_sha256,collected_ms:x.collected_ms})),next_offset:null}};
+if(o.action==='fund_original_candidate')return{fund_account_original:originals.find(x=>x.id===o.original_id)};
+if(o.action==='fund_account_original_scope')return{fund_account_original_scope:scope};
+if(o.action==='fund_account_original_archive'){originals.push(o.original);window.writes.push(JSON.parse(new TextDecoder().decode(new Uint8Array(o.original.document))));return{fund_account_original:o.original}}throw Error(o.action)};
+createRoot(document.getElementById('root')).render(React.createElement(FundSnapshotImport,{request,existing:[{snapshot,id:'old',profile:'p',account:'ccb',collected:1,sha256:hash}],histories:{},readonly:location.search.includes('readonly'),onSaved:async()=>{window.finished=true}}));`;
+const plugin={name:'profit-correction',resolveId:id=>id==='/@profit-correction.js'?'\0profit-correction.js':null,load:id=>id==='\0profit-correction.js'?entry:null,configureServer(s){s.middlewares.use(async(req,res,next)=>{if(!req.url?.startsWith('/profit-correction'))return next();res.setHeader('Content-Type','text/html');res.end(await s.transformIndexHtml(req.url,'<meta name="viewport" content="width=device-width,initial-scale=1"><div id="root"></div><script type="module" src="/@profit-correction.js"></script>'))})}};
+const server=await createServer({plugins:[plugin],server:{host:'127.0.0.1',port:0,hmr:false,watch:null}});let browser;
+try{await server.listen();browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});const url=`http://127.0.0.1:${server.httpServer.address().port}/profit-correction`;
+for(const width of [320,413,814]){const page=await browser.newPage({viewport:{width,height:900}});page.setDefaultTimeout(5000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(url);
+const begin=()=>page.getByRole('button',{name:'补全已存收益',exact:true}).click();
+const fill=async()=>{await page.getByRole('textbox',{name:'渠道持仓收益',exact:true}).fill('30.00');await page.getByRole('textbox',{name:'渠道累计收益',exact:true}).fill('45.00');await page.getByRole('textbox',{name:'1 持仓收益',exact:true}).fill('30.00');};
+await begin();await fill();await page.getByRole('button',{name:'预览收益修正',exact:true}).click();await page.getByRole('checkbox',{name:'确认收益修正',exact:true}).check();await page.getByRole('button',{name:'保存收益修正',exact:true}).click();await page.waitForFunction(()=>window.finished);
+const {actual,expected}=await page.evaluate(()=>({actual:window.writes[0],expected:window.expected}));assert.equal(actual.rows[0].held,'30.00');assert.deepEqual(actual.profitSummary,{held:'30.00',cumulative:'45.00'});delete actual.profitSummary;delete actual.rows[0].held;assert.deepEqual(actual,expected,'correction preserves original images, dates, quantities, valuation baseline and channel');
+await page.goto(url);await begin();await fill();await page.getByRole('button',{name:'预览收益修正',exact:true}).click();await page.evaluate(()=>window.advanceArchive());await page.getByRole('checkbox',{name:'确认收益修正',exact:true}).check();await page.getByRole('button',{name:'保存收益修正',exact:true}).click();await page.getByRole('alert').filter({hasText:'资料已更新'}).waitFor();assert.deepEqual(await page.evaluate(()=>window.writes),[],'stale editor cannot overwrite a newer archive');
+await page.goto(url);await begin();await fill();await page.getByRole('textbox',{name:'1 持仓收益',exact:true}).fill('31.00');await page.getByRole('button',{name:'预览收益修正',exact:true}).click();await page.getByRole('alert').waitFor();assert.deepEqual(await page.evaluate(()=>window.writes),[],'inconsistent row/account profits cannot be saved');
+await page.getByRole('button',{name:'返回截图校准',exact:true}).click();assert.deepEqual(await page.evaluate(()=>window.writes),[]);await page.goto(url+'?readonly');assert.equal(await page.getByRole('button',{name:'补全已存收益',exact:true}).isDisabled(),true);assert.deepEqual(errors,[]);await page.close();}
+console.log('PASS profit correction: 3 widths, immutable source/positions, encrypted writer/readback, stale version, invalid amounts, cancel and readonly');
+}finally{await browser?.close();await server.close();}

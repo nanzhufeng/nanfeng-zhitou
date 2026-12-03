@@ -174,7 +174,37 @@ impl<K:crate::credentials::KeyRepository> crate::ledger_workflow::Ledger<K>{
   let Some(id)=id else{return Ok(None)};
   let raw=self.broker_month_metadata(&id)?.ok_or("BROKER_MONTH_RAW_UNAVAILABLE")?;
   let data=self.broker_month_display_read(&id)?;
-  Ok(Some(DisplayBootstrap{raw,data}))
+  let archive_account=self.broker_archive_account_id(&raw.account);
+  Ok(Some(DisplayBootstrap{raw,data,archive_account}))
+ }
+ /// A source grouping scoped to the verified broker account, without a journal or opening balance.
+ fn broker_archive_account_id(&self,broker:&str)->String{
+  nanfeng_core::research::bytes_hash(format!("broker-analysis-account-v1:{}:{broker}",self.owner).as_bytes())[..32].to_owned()
+ }
+ pub(crate) fn broker_archive_account_matches(&self,account:&str,broker:&str)->bool{
+  nanfeng_core::broker_pdf::valid_account(broker)&&account==self.broker_archive_account_id(broker)
+ }
+ /// Reload the verified report account without reopening the vault or reading positions.
+ pub fn broker_archive_account(&mut self)->Result<Option<ArchiveAccount>,String>{
+  self.broker_month_read_identity()?;
+  let broker:Option<String>=self.vault.database().read(|db|db.query_row(
+   "WITH accounts AS (SELECT DISTINCT account FROM broker_month_raw WHERE owner=?1 LIMIT 2)
+    SELECT account FROM accounts WHERE (SELECT COUNT(*) FROM accounts)=1",
+   [&self.owner],|r|r.get(0)).optional()
+  ).map_err(|_|"BROKER_DISPLAY_CACHE_READ")?;
+  let Some(broker)=broker.filter(|broker|nanfeng_core::broker_pdf::valid_account(broker)) else{return Ok(None)};
+  let id=self.broker_archive_account_id(&broker);
+  Ok(self.broker_archive_account_available(&id,&broker)?.then_some(ArchiveAccount{id,broker}))
+ }
+ pub(crate) fn broker_archive_account_available(&mut self,account:&str,broker:&str)->Result<bool,String>{
+  if !self.broker_archive_account_matches(account,broker){
+   return Ok(self.accounts()?.iter().any(|a|a.id==account))
+  }
+  self.broker_month_read_identity()?;
+  self.vault.database().read(|db|db.query_row(
+   "SELECT EXISTS(SELECT 1 FROM broker_month_raw r JOIN broker_month_display_cache c ON c.owner=r.owner AND c.raw_id=r.id AND c.raw_sha256=r.sha256 WHERE r.owner=?1 AND r.account=?2 AND json_extract(r.metadata,'$.envelope_accepted')=1)",
+   params![self.owner,broker],|r|r.get(0)
+  )).map_err(|_|"BROKER_DISPLAY_CACHE_READ".into())
  }
  pub fn broker_month_display_read(&mut self,id:&str)->Result<StatementRead,String>{
   let meta=self.broker_month_metadata(id)?.ok_or("BROKER_MONTH_RAW_UNAVAILABLE")?;
@@ -214,7 +244,10 @@ impl<K:crate::credentials::KeyRepository> crate::ledger_workflow::Ledger<K>{
 }
 
 #[derive(Clone,Debug,serde::Serialize,serde::Deserialize)]
-pub struct DisplayBootstrap {pub raw:RawMetadata,pub data:StatementRead}
+pub struct DisplayBootstrap {pub raw:RawMetadata,pub data:StatementRead,#[serde(default)]pub archive_account:String}
+
+#[derive(Clone,Debug,Serialize)]
+pub struct ArchiveAccount {pub id:String,pub broker:String}
 
 #[derive(Clone,Debug,serde::Serialize,serde::Deserialize)]
 pub struct StatementRead {

@@ -72,7 +72,7 @@ fn run_dividend_case_with_period(legacy_first:bool,first_source_cash:bool,negati
   let mut observation=action_fixture::observation(1,CorporateActionKind::CashDividend,ex);observation.terms.ratio_numerator=None;observation.terms.ratio_denominator=None;observation.terms.cash_per_unit=Some(d("5"));
   let original=serde_json::to_vec(&serde_json::json!({"events":[{"event_key":"SYN_DIV_ENTITLEMENT_1","kind":observation.kind,"state":observation.state,"terms":observation.terms,"effective_ms":ex,"order":1,"date_basis":"ex_entitlement","payment_ms":paid,"cash_currency":"USD"}]})).unwrap();
   let archived=ledger.prepare_corporate_source(source::Input{listing:security.listing.clone(),source:"SYNTHETIC independently supplied exact ex-date/gross/tax/net terms".into(),source_namespace:"broker-dividend-contract".into(),version:"1".into(),from_ms:from,to_ms:through,coverage:source::Coverage::Complete,raw:original,reason:"Human archive, no guessed source values".into()},now+10).unwrap();let archived=ledger.finish_corporate_source(&archived,true,now+11).unwrap().unwrap();
-  let application=ledger.prepare_corporate_application(application::Draft{source_id:archived.body.context.id,event_key:"SYN_DIV_ENTITLEMENT_1".into(),account:account.clone(),flat_at_ms:from,history_through_ms:through,history_evidence:"Explicit complete synthetic position history".into(),withholding_tax:Some(d("1.25")),reason:"Human reviewed exact security entitlement".into()},now+12).unwrap();let application=ledger.finish_corporate_application(&application.token,true,now+13).unwrap().unwrap();
+  let application=ledger.prepare_corporate_application(application::Draft{spin_off:None,source_id:archived.body.context.id,event_key:"SYN_DIV_ENTITLEMENT_1".into(),account:account.clone(),flat_at_ms:from,history_through_ms:through,history_evidence:"Explicit complete synthetic position history".into(),withholding_tax:Some(d("1.25")),reason:"Human reviewed exact security entitlement".into()},now+12).unwrap();let application=ledger.finish_corporate_application(&application.token,true,now+13).unwrap().unwrap();
   let cash_root=if first_source_cash {String::new()} else {let cash=ledger.preview(Input::Cash{account:account.clone(),amount:d("8.75"),effective_ms:paid,order:1,evidence:"Independent source-confirmed net cash already recorded; do not post twice".into()},now+14).unwrap();let cash=ledger.confirm(&cash.token,now+15).unwrap();cash.result.cash_events.last().unwrap().root.clone()};
   let mapping=Mapping{account:account.clone(),offset_minutes:0,boundary:FlowKind::Internal,security:Some(security),evidence:"Human reviewed source Conid100700/symbol, original account, USD, net amount and funds nature".into()};
   let draft=bridge::Draft{raw_id:meta.id.clone(),stable_id:record.stable_id.clone(),mapping,application_id:application.record.id,cash_root:cash_root.clone(),business_ms:through,ex_entitlement_ms:ex,gross:d("10"),tax:d("1.25"),net:d("8.75"),financial_values_reviewed:true,cash_mode:None,cash_legs:vec![]};
@@ -140,6 +140,17 @@ fn run_dividend_case_with_period(legacy_first:bool,first_source_cash:bool,negati
   let complete=ledger.prepare_portfolio_return(complete_draft,now+45).unwrap();
   if negative_correction{private_dividend_trace("positive-prepared",serde_json::json!(complete));}
   assert_eq!(complete.report.result.external_total,Some(d("0")),"actual return calculation must not treat the confirmed net dividend as external capital");assert_eq!(complete.report.result.money_pnl,Some(d("7.75")),"net dividend 8.75 less original trade fee 1, with unchanged synthetic quote");assert!(complete.report.result.issues.is_empty(),"{:?}",complete.report.result.issues);
+  // Public formal-security reader: one net Journal leg, original entitlement breakdown.
+  let analysis_source=complete.report.sources.closing.clone();
+  let analysis=ledger.ledger_security_account_analysis(&analysis_source,&[account.clone()],"2026-09-02","2026-09-30").unwrap();
+  assert_eq!(analysis.rows[0].profit,Some(d("7.75")),"{:?}",analysis.rows[0].issues);
+  assert_eq!(analysis.rows[0].dividends,Some(d("10")),"gross comes from the original verified entitlement");
+  assert_eq!(analysis.rows[0].taxes,Some(d("1.25")));
+  assert_eq!(analysis.rows[0].fees,Some(d("1")));
+  assert_eq!(analysis.cash.len(),1,"presentation must not invent gross/tax cash legs");
+  assert_eq!(analysis.cash[0].amount,d("8.75"));
+  assert!(analysis.rows[0].issues.is_empty(),"{:?}",analysis.rows[0].issues);
+  assert_eq!(ledger.read(&account,now+45).unwrap().cash_events,expected_cash);
   let complete=ledger.finish_portfolio_return(&complete,true,now+46).unwrap().unwrap();let contribution=ledger.portfolio_return_contribution(&complete.id).unwrap().security_attribution.unwrap();assert!(contribution.issue.is_none(),"{:?}",contribution.issue);assert_eq!(contribution.dividend,Some(d("8.75")));assert_eq!(contribution.fee,Some(d("-1")));assert_eq!(contribution.total,Some(d("7.75")));
   if period_checks{
    let wire=std::thread::scope(|scope|std::thread::Builder::new().name("paid-period-source-chain".into()).stack_size(8*1024*1024).spawn_scoped(scope,||period_assertions::run(&mut ledger,&receipt,request.clone(),&account,&complete,now)).unwrap().join().unwrap());
@@ -187,6 +198,14 @@ fn run_dividend_case_with_period(legacy_first:bool,first_source_cash:bool,negati
    let corrected=ledger.finish_broker_dividend(&preview.token,true,now+69).unwrap().unwrap();assert_eq!(ledger.finish_broker_dividend(&preview.token,true,now+70).unwrap(),Some(corrected.clone()));let after=ledger.read(&account,now+71).unwrap();assert_eq!(after.view.cash.to_string(),"799");assert_eq!(after.cash_events.len(),2);assert_eq!(&after.cash_events[..1],&original_cash);assert_eq!(ledger.read_broker_dividend(&original.token).unwrap(),Some(original));assert_eq!(ledger.read_broker_dividend(&corrected.token).unwrap(),Some(corrected.clone()));assert!(ledger.prepare_broker_dividend(draft,now+72).is_err());assert_eq!(ledger.read(&account,now+73).unwrap().cash_events,after.cash_events);
    let mut corrected_query=frozen.report.draft.query.clone();corrected_query.summary.known_ms=now+75;
    let corrected_sources=ledger.portfolio_return_sources(&corrected_query).unwrap();assert_eq!(corrected_sources.flows.len(),2);
+   let corrected_source=ledger.reporting_summary(&corrected_query.summary).unwrap();
+   let corrected_analysis=ledger.ledger_security_account_analysis(&corrected_source,&[account.clone()],"2026-09-02","2026-09-30").unwrap();
+   assert_eq!(corrected_analysis.rows[0].profit,Some(d("-1")),"reviewed original-paid-receipt adjustment is internal income correction: {:?}",corrected_analysis.rows[0].issues);
+   assert_eq!(corrected_analysis.rows[0].dividends,Some(d("10")));
+   assert_eq!(corrected_analysis.rows[0].taxes,Some(d("1.25")));
+   assert_eq!(corrected_analysis.cash.len(),2);
+   assert_eq!(serde_json::to_value(ledger.ledger_security_account_analysis(&analysis_source,&[account.clone()],"2026-09-02","2026-09-30").unwrap()).unwrap(),serde_json::to_value(&analysis).unwrap(),"later correction cannot alter old source analysis");
+
    private_dividend_trace("corrected-before-confirm",serde_json::json!({"query":corrected_query,"sources":corrected_sources}));
    // A cash-only correction does not change the already confirmed quote basis.
    // Both valuations are already known; a second confirmation is unnecessary.

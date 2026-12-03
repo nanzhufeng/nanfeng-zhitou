@@ -1,0 +1,783 @@
+{
+  "apk_sha256": "5a0dcf89bdda6caf8ad3756db66746f274104e93f54735dd8d4d6f92801e6294",
+  "certificate_sha256": "d00718f9e34fa2f0162b5eb57c52e0d9e25a9e3756f63cc761f9f5263d28dd25",
+  "migrations": [
+    {
+      "file": "cash_source_bindings.sql",
+      "current_sha256": "6f293addcf73e513b249019057406fb67c5ac43c1bb076b319f082d2158bdbec",
+      "released_sha256": "10e52a0991202bbdf78cf91bb6c08f362a10140f9fbf63075d13fb73723d7c21",
+      "crlf_lines": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "file": "corporate_actions.sql",
+      "current_sha256": "f3bddf04c86bb52863846c8826b0b3e1a2143f1c6a620706f9fe14df9bad83bd",
+      "released_sha256": "4b5117da589e4a70125f8049e33df1f5bcc840810bfd5887b62d5da389883131",
+      "crlf_lines": [
+        17
+      ]
+    },
+    {
+      "file": "corporate_return_sources.sql",
+      "current_sha256": "de35d21a70db1d62c3be2ec2613c38b8e360a2e141143211d51164135e8ef3a0",
+      "released_sha256": "efd2ca9ab162784c534d92aa77b8f682723830793df82f22bf06f502ea42a69d",
+      "crlf_lines": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "file": "declared_cash_balances.sql",
+      "current_sha256": "6630d78485612a4cf1300c2e986578d45978ac587c192121472f4df56a336027",
+      "released_sha256": "43bf48f38c11db10a5d39539c164f4a0eb52c230873fa1e4804734dbb754b85b",
+      "crlf_lines": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "file": "financial_files.sql",
+      "current_sha256": "3f09708100944ee03ba32b66ebc0704cc679ffd39aef1c90998735bd8aa5f023",
+      "released_sha256": "ee01e3f524565504b31beac93b7f51d7f9db393d15ebcfe3641e2af3e5d41e47",
+      "crlf_lines": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ]
+    },
+    {
+      "file": "financial_summary.sql",
+      "current_sha256": "b0404baa76fd2bc2d4d398c272d5b61683a12ad1cb9829ddadfb03ab7a76a5ec",
+      "released_sha256": "7195a9b23082a95f9be9d52e9df63792e9a5dfbe39532a017ecdd2d246ce9310",
+      "crlf_lines": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "file": "fund_order_terminations.sql",
+      "current_sha256": "9ef3cd567a6e0cbf38da82c8a667ec2edd17506c0afa2540527c9794b4df6a77",
+      "released_sha256": "9701d77e2478b3221959f659d1726379931edc7bd5ac79b12e72cef03409611c",
+      "crlf_lines": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "file": "fund_settlements.sql",
+      "current_sha256": "5a71241653ee55554e7f595410d55de1fed72f1d5a2f929a0b9d250f93c03325",
+      "released_sha256": "e3597708affd19bb9a4870fa26703b9733f4352b278dc6f3144736ec45a168fb",
+      "crlf_lines": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "fund_statement_snapshots.sql",
+      "current_sha256": "d0585d4e6b6864292da77dfb102604938cb60abbe3de153be2aaf97e6e61b1ae",
+      "released_sha256": "19830016203f46848ce05e702bd217d5545ea3e9acc469143f765d49922985cd",
+      "crlf_lines": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ]
+    },
+    {
+      "file": "fx_rates.sql",
+      "current_sha256": "da8cc5cc4c1bb1cd9c19ce367a918373d3a0139e32c78f2cf95ecc3a73e4eea9",
+      "released_sha256": "b80f3d79653050c9a9962089a8027017f7def1c9c2fdf894138d9d56c64600ee",
+      "crlf_lines": [
+        15
+      ]
+    },
+    {
+      "file": "holding_checks.sql",
+      "current_sha256": "3753634cd2d35f0b0d155ea295d6f2a839a5b9330d04513d4d8d558b9e5e0bca",
+      "released_sha256": "70b882030b6debde8128f487071e8ef6b410c50557a723de901e0e240417e85d",
+      "crlf_lines": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "identity_fund_orders.sql",
+      "current_sha256": "260c8faa253f1bf9623cd3262cb8a325c483e1e5b96d2835ebd826d350b280fa",
+      "released_sha256": "647d7ef20894985321a56d7201b35f6d0c3e3ed302daa9ee1cd849f387eabfae",
+      "crlf_lines": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "file": "identity_funds.sql",
+      "current_sha256": "e38fe8155f3dc8164ee20f92258871857d6983152f39a94292594893a4d6d7a8",
+      "released_sha256": "ddf16855a3722997c6e02a8fb62eb19b607aaf04baf69edc4860443bdf42404c",
+      "crlf_lines": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "file": "market_prices.sql",
+      "current_sha256": "87821e91c68c71770538458fa027d78f6d86b0b221e98370dfacdbfcac0aaa7f",
+      "released_sha256": "c2504048691334b889c6c04c32cb216698f3525905ced69c9f6a96a481ce973c",
+      "crlf_lines": [
+        15
+      ]
+    },
+    {
+      "file": "market_review.sql",
+      "current_sha256": "3f0caab809e205e782d919793789d6fa4c8f8cebe59966923034fc973164cb61",
+      "released_sha256": "10952ea418a2489c00cba67d85e971332a8e8ad8a6a99978e8a59a4fab6ca226",
+      "crlf_lines": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "file": "market_sessions.sql",
+      "current_sha256": "46368ba23d787faba6e72ca00101a44635c20c70b3a670076424fd5b782469f2",
+      "released_sha256": "fd3f06fcb7f1e64bfa391920e678a49af883da18d5166b452c45fc554766aecc",
+      "crlf_lines": [
+        15
+      ]
+    },
+    {
+      "file": "ordinary_estimates.sql",
+      "current_sha256": "10ac4408479440c1e7883f6df8086bd9b5b75582cf3f6b7dea4816a9fb5e6c1c",
+      "released_sha256": "1700f763d757bfa98a57e50a4c9ff072886ecdbea6a94e7fb2f31cd65659569b",
+      "crlf_lines": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "file": "portfolio_returns/scoped.sql",
+      "current_sha256": "fa660add4cd74de68262ca6ce06695746aa62c8bd88dc4aa221621c80f77af36",
+      "released_sha256": "ccc42ad108dfc97e209820aec02ef3b5fad9aeee7d901099fe102ecb158a1d90",
+      "crlf_lines": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "file": "research/meeting_calendar_lifecycle.sql",
+      "current_sha256": "48f553b5629110849fd8e5c7491a5f25dc06ab5290b91c06c52aeb496d490a48",
+      "released_sha256": "24cb703fca4ea50fd44d041c59b769bb630a718c6def6d2715a334b77a3117a3",
+      "crlf_lines": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "research/sell_followup_lifecycle.sql",
+      "current_sha256": "05767cae4ae83346470e320f5cef91248895b491a5727623393e30ddc605d6c5",
+      "released_sha256": "72d66c7c1e5fe2c8bb30240e726bc8609795d8da114a637f1a5ba151641fa5a3",
+      "crlf_lines": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "sync_notes.sql",
+      "current_sha256": "5b5b4d3cdcba4a3b23345ae32a0209986db9164c4307b4c092adbfe0ff03b4ac",
+      "released_sha256": "ad1932be2a5e8349c9351e6a42d4d540a96c7d070c3152f266d6fedaa06e91e9",
+      "crlf_lines": [
+        3
+      ]
+    },
+    {
+      "file": "trade_executions.sql",
+      "current_sha256": "89b43422d28c08a1c9f1ec8c78445542d8cb00a9e93a14596c72ba31ceb46300",
+      "released_sha256": "bdc50ad82d2aca97e4269afc4a210117a71d3e3861458fc0c9c0ab233ea8c622",
+      "crlf_lines": [
+        23
+      ]
+    },
+    {
+      "file": "runtime financial migration 28",
+      "current_sha256": "7d3284009eae678f684602374e2f06c3b9de529ffa20596c0368dfb0a595e079",
+      "released_sha256": "aefa1b0f27f8eab58d7c032f783a695e069165b73e171933c03f77ba11249f66",
+      "crlf_lines": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ]
+    },
+    {
+      "file": "runtime financial migration 39",
+      "current_sha256": "066d40b4ff5251120f52e52437e924f246018f72ba8743bbcf7136ad0e32c0f2",
+      "released_sha256": "777e99046630dcbce17b196083bdabaa3a09410a60d54328a0f08dd4b5412374",
+      "crlf_lines": [
+        17,
+        19,
+        20,
+        21,
+        22
+      ]
+    }
+  ],
+  "financial_catalog": [
+    {
+      "version": 1,
+      "name": "isolated ledger events",
+      "released_sha256": "696e331243d117bfd5357144295f62216e829b7399b7c0044f2a0ab4babd79d5",
+      "current_sha256": "696e331243d117bfd5357144295f62216e829b7399b7c0044f2a0ab4babd79d5"
+    },
+    {
+      "version": 2,
+      "name": "isolated ledger accounts",
+      "released_sha256": "df692079f0d21e0e2fb37f95bdeda882e246a926e982b33897986e702f72d661",
+      "current_sha256": "df692079f0d21e0e2fb37f95bdeda882e246a926e982b33897986e702f72d661"
+    },
+    {
+      "version": 3,
+      "name": "isolated ledger securities",
+      "released_sha256": "6ab32341c4679f42ebc9c6d075fd7dd6b7c223f9232f43c9ff230d68a1bc0509",
+      "current_sha256": "6ab32341c4679f42ebc9c6d075fd7dd6b7c223f9232f43c9ff230d68a1bc0509"
+    },
+    {
+      "version": 4,
+      "name": "isolated ledger trades",
+      "released_sha256": "bdc50ad82d2aca97e4269afc4a210117a71d3e3861458fc0c9c0ab233ea8c622",
+      "current_sha256": "89b43422d28c08a1c9f1ec8c78445542d8cb00a9e93a14596c72ba31ceb46300"
+    },
+    {
+      "version": 5,
+      "name": "isolated ledger workspace",
+      "released_sha256": "1fb372d8470631042f1564214ccad10e3011dd36002a8d2cd6c577730f3b864c",
+      "current_sha256": "1fb372d8470631042f1564214ccad10e3011dd36002a8d2cd6c577730f3b864c"
+    },
+    {
+      "version": 6,
+      "name": "financial identity binding v1",
+      "released_sha256": "5f040f19e89cd402f6f0a9ca1ea6b9653195fc58fcfb117a1dd55e176452343c",
+      "current_sha256": "5f040f19e89cd402f6f0a9ca1ea6b9653195fc58fcfb117a1dd55e176452343c"
+    },
+    {
+      "version": 7,
+      "name": "financial import batch facts",
+      "released_sha256": "ccdecf7cc4343af3b37f3cda478dda9234d4a235b433ce19382fe85906c8b6ce",
+      "current_sha256": "ccdecf7cc4343af3b37f3cda478dda9234d4a235b433ce19382fe85906c8b6ce"
+    },
+    {
+      "version": 8,
+      "name": "financial import batch cache",
+      "released_sha256": "2e1be05284eda8d52d0a1d67a2befa59060a09540627b76908236cee6f91b3f7",
+      "current_sha256": "2e1be05284eda8d52d0a1d67a2befa59060a09540627b76908236cee6f91b3f7"
+    },
+    {
+      "version": 9,
+      "name": "financial source files v2",
+      "released_sha256": "ee01e3f524565504b31beac93b7f51d7f9db393d15ebcfe3641e2af3e5d41e47",
+      "current_sha256": "3f09708100944ee03ba32b66ebc0704cc679ffd39aef1c90998735bd8aa5f023"
+    },
+    {
+      "version": 10,
+      "name": "holding source checks",
+      "released_sha256": "70b882030b6debde8128f487071e8ef6b410c50557a723de901e0e240417e85d",
+      "current_sha256": "3753634cd2d35f0b0d155ea295d6f2a839a5b9330d04513d4d8d558b9e5e0bca"
+    },
+    {
+      "version": 11,
+      "name": "identity market input evidence",
+      "released_sha256": "5a410870a640930a11c5522e9413f9973ea22455e94b366712f31de23aff65b4",
+      "current_sha256": "5a410870a640930a11c5522e9413f9973ea22455e94b366712f31de23aff65b4"
+    },
+    {
+      "version": 12,
+      "name": "human market input reviews",
+      "released_sha256": "10952ea418a2489c00cba67d85e971332a8e8ad8a6a99978e8a59a4fab6ca226",
+      "current_sha256": "3f0caab809e205e782d919793789d6fa4c8f8cebe59966923034fc973164cb61"
+    },
+    {
+      "version": 13,
+      "name": "identity canonical FX observations",
+      "released_sha256": "b80f3d79653050c9a9962089a8027017f7def1c9c2fdf894138d9d56c64600ee",
+      "current_sha256": "da8cc5cc4c1bb1cd9c19ce367a918373d3a0139e32c78f2cf95ecc3a73e4eea9"
+    },
+    {
+      "version": 14,
+      "name": "identity FX Human context",
+      "released_sha256": "438678f21ce82c56b674db18adca321c198c9a342d763a48250f1c1998007fdb",
+      "current_sha256": "438678f21ce82c56b674db18adca321c198c9a342d763a48250f1c1998007fdb"
+    },
+    {
+      "version": 15,
+      "name": "identity frozen reporting currency views",
+      "released_sha256": "7195a9b23082a95f9be9d52e9df63792e9a5dfbe39532a017ecdd2d246ce9310",
+      "current_sha256": "b0404baa76fd2bc2d4d398c272d5b61683a12ad1cb9829ddadfb03ab7a76a5ec"
+    },
+    {
+      "version": 16,
+      "name": "identity fund profiles",
+      "released_sha256": "19fbabf0a074589a29635a435ccc2c3eaaccd3d9223da3b6a04fa25e11dc224e",
+      "current_sha256": "19fbabf0a074589a29635a435ccc2c3eaaccd3d9223da3b6a04fa25e11dc224e"
+    },
+    {
+      "version": 17,
+      "name": "identity fund order facts",
+      "released_sha256": "78ce5ca4eeb82e6704985e7483d7cffd186ae9daaeb5661c6bb974ac6f47998e",
+      "current_sha256": "78ce5ca4eeb82e6704985e7483d7cffd186ae9daaeb5661c6bb974ac6f47998e"
+    },
+    {
+      "version": 18,
+      "name": "identity fund statements",
+      "released_sha256": "19830016203f46848ce05e702bd217d5545ea3e9acc469143f765d49922985cd",
+      "current_sha256": "d0585d4e6b6864292da77dfb102604938cb60abbe3de153be2aaf97e6e61b1ae"
+    },
+    {
+      "version": 19,
+      "name": "identity fund local sources",
+      "released_sha256": "ddf16855a3722997c6e02a8fb62eb19b607aaf04baf69edc4860443bdf42404c",
+      "current_sha256": "e38fe8155f3dc8164ee20f92258871857d6983152f39a94292594893a4d6d7a8"
+    },
+    {
+      "version": 20,
+      "name": "identity fund order workflow",
+      "released_sha256": "647d7ef20894985321a56d7201b35f6d0c3e3ed302daa9ee1cd849f387eabfae",
+      "current_sha256": "260c8faa253f1bf9623cd3262cb8a325c483e1e5b96d2835ebd826d350b280fa"
+    },
+    {
+      "version": 21,
+      "name": "identity research evidence facts",
+      "released_sha256": "7760dde12cf166d14f7b13e1ba239dfa0c1d600b4d7b8f63240c0a101d94f60b",
+      "current_sha256": "7760dde12cf166d14f7b13e1ba239dfa0c1d600b4d7b8f63240c0a101d94f60b"
+    },
+    {
+      "version": 22,
+      "name": "identity transparent valuation facts",
+      "released_sha256": "ea3cf9e62c82741143af0624dd0e7652653151af8f15d82672fbdfa46beec589",
+      "current_sha256": "ea3cf9e62c82741143af0624dd0e7652653151af8f15d82672fbdfa46beec589"
+    },
+    {
+      "version": 23,
+      "name": "identity local AI workflow facts",
+      "released_sha256": "a837d09e600cb43f32a28d54a88d85b140610c37f347ab951e10a5b96ca1674b",
+      "current_sha256": "a837d09e600cb43f32a28d54a88d85b140610c37f347ab951e10a5b96ca1674b"
+    },
+    {
+      "version": 24,
+      "name": "identity local market calendar",
+      "released_sha256": "fd3f06fcb7f1e64bfa391920e678a49af883da18d5166b452c45fc554766aecc",
+      "current_sha256": "46368ba23d787faba6e72ca00101a44635c20c70b3a670076424fd5b782469f2"
+    },
+    {
+      "version": 25,
+      "name": "identity local watch facts",
+      "released_sha256": "683fd1e4b1cf26ecf743d9d7acf5ec44dbc678acef7026c6511dfc68606071f9",
+      "current_sha256": "683fd1e4b1cf26ecf743d9d7acf5ec44dbc678acef7026c6511dfc68606071f9"
+    },
+    {
+      "version": 26,
+      "name": "identity encrypted research annotation replicas",
+      "released_sha256": "ad1932be2a5e8349c9351e6a42d4d540a96c7d070c3152f266d6fedaa06e91e9",
+      "current_sha256": "5b5b4d3cdcba4a3b23345ae32a0209986db9164c4307b4c092adbfe0ff03b4ac"
+    },
+    {
+      "version": 27,
+      "name": "identity fund order terminations",
+      "released_sha256": "9701d77e2478b3221959f659d1726379931edc7bd5ac79b12e72cef03409611c",
+      "current_sha256": "9ef3cd567a6e0cbf38da82c8a667ec2edd17506c0afa2540527c9794b4df6a77"
+    },
+    {
+      "version": 28,
+      "name": "identity independent fund settlement cash bindings",
+      "released_sha256": "aefa1b0f27f8eab58d7c032f783a695e069165b73e171933c03f77ba11249f66",
+      "current_sha256": "7d3284009eae678f684602374e2f06c3b9de529ffa20596c0368dfb0a595e079"
+    },
+    {
+      "version": 29,
+      "name": "identity explicit local fund accounts",
+      "released_sha256": "a02fcd293cb97368d4048f6507099abbe93848dcd40822bb4be36b803bd83320",
+      "current_sha256": "a02fcd293cb97368d4048f6507099abbe93848dcd40822bb4be36b803bd83320"
+    },
+    {
+      "version": 30,
+      "name": "identity explicit fund portfolio scopes",
+      "released_sha256": "415db49d40a1a2aaf7f6deaa11a8d5baae4051c5b23dd65bcc50d1ccc4dd3f72",
+      "current_sha256": "415db49d40a1a2aaf7f6deaa11a8d5baae4051c5b23dd65bcc50d1ccc4dd3f72"
+    },
+    {
+      "version": 31,
+      "name": "identity scope returns",
+      "released_sha256": "ccc42ad108dfc97e209820aec02ef3b5fad9aeee7d901099fe102ecb158a1d90",
+      "current_sha256": "fa660add4cd74de68262ca6ce06695746aa62c8bd88dc4aa221621c80f77af36"
+    },
+    {
+      "version": 32,
+      "name": "identity investment review versions",
+      "released_sha256": "deca3742389a9f577331353dddbb03f8c9f5416dbffe98735e53f3f7e0309d37",
+      "current_sha256": "deca3742389a9f577331353dddbb03f8c9f5416dbffe98735e53f3f7e0309d37"
+    },
+    {
+      "version": 33,
+      "name": "identity typed decisions and execution associations",
+      "released_sha256": "29eed81844630bae804100637ca619d7139ecc402143166571753aaef4ba092c",
+      "current_sha256": "29eed81844630bae804100637ca619d7139ecc402143166571753aaef4ba092c"
+    },
+    {
+      "version": 34,
+      "name": "identity natural-month sell followups",
+      "released_sha256": "b31795fa6cdcebf019e84a4d07b1a0925cf0730c2c59b1eb690fa4c02165f4b7",
+      "current_sha256": "b31795fa6cdcebf019e84a4d07b1a0925cf0730c2c59b1eb690fa4c02165f4b7"
+    },
+    {
+      "version": 35,
+      "name": "identity calendar meeting associations",
+      "released_sha256": "b3e9dbecff470479a0d4af4aba508bc123a7f13d0b4b99272a322d5f14b36c92",
+      "current_sha256": "b3e9dbecff470479a0d4af4aba508bc123a7f13d0b4b99272a322d5f14b36c92"
+    },
+    {
+      "version": 36,
+      "name": "identity calendar plan lifecycle",
+      "released_sha256": "24cb703fca4ea50fd44d041c59b769bb630a718c6def6d2715a334b77a3117a3",
+      "current_sha256": "48f553b5629110849fd8e5c7491a5f25dc06ab5290b91c06c52aeb496d490a48"
+    },
+    {
+      "version": 37,
+      "name": "identity sell plan lifecycle",
+      "released_sha256": "72d66c7c1e5fe2c8bb30240e726bc8609795d8da114a637f1a5ba151641fa5a3",
+      "current_sha256": "05767cae4ae83346470e320f5cef91248895b491a5727623393e30ddc605d6c5"
+    },
+    {
+      "version": 38,
+      "name": "identity canonical quote snapshots",
+      "released_sha256": "c2504048691334b889c6c04c32cb216698f3525905ced69c9f6a96a481ce973c",
+      "current_sha256": "87821e91c68c71770538458fa027d78f6d86b0b221e98370dfacdbfcac0aaa7f"
+    },
+    {
+      "version": 39,
+      "name": "identity corporate return sources",
+      "released_sha256": "777e99046630dcbce17b196083bdabaa3a09410a60d54328a0f08dd4b5412374",
+      "current_sha256": "066d40b4ff5251120f52e52437e924f246018f72ba8743bbcf7136ad0e32c0f2"
+    },
+    {
+      "version": 40,
+      "name": "identity liability events",
+      "released_sha256": "980e7d520fd79cca59a97c037e5d82440474469f673f15760d27ba2f16d3037b",
+      "current_sha256": "980e7d520fd79cca59a97c037e5d82440474469f673f15760d27ba2f16d3037b"
+    },
+    {
+      "version": 41,
+      "name": "identity zero liability history events",
+      "released_sha256": "027f460604c1f85c747efe6fec1754808fa16c03490d6cd4e075e37098ef230b",
+      "current_sha256": "027f460604c1f85c747efe6fec1754808fa16c03490d6cd4e075e37098ef230b"
+    },
+    {
+      "version": 42,
+      "name": "identity liability cash bindings",
+      "released_sha256": "5095727fd9505c3cde09ffd86e5ef7ab4ae93de4bef4cb4b5f3ea17dfd11b838",
+      "current_sha256": "5095727fd9505c3cde09ffd86e5ef7ab4ae93de4bef4cb4b5f3ea17dfd11b838"
+    },
+    {
+      "version": 43,
+      "name": "identity trade cash bindings",
+      "released_sha256": "77f2dcbc66a597af3c75aa7bd21a2d03cfaa032fd036506498f30e253c40224f",
+      "current_sha256": "77f2dcbc66a597af3c75aa7bd21a2d03cfaa032fd036506498f30e253c40224f"
+    },
+    {
+      "version": 44,
+      "name": "identity fund overlap facts",
+      "released_sha256": "e285b426e660f1bd13a8ca1aa3e4bcabad86361e90a751e181957c9a69a39cbc",
+      "current_sha256": "e285b426e660f1bd13a8ca1aa3e4bcabad86361e90a751e181957c9a69a39cbc"
+    },
+    {
+      "version": 45,
+      "name": "identity fund overlap reports",
+      "released_sha256": "af1cbdd1e8790c25cd5bc5795f299767b516fd0b3c3ddd052cd1a60b73df6470",
+      "current_sha256": "af1cbdd1e8790c25cd5bc5795f299767b516fd0b3c3ddd052cd1a60b73df6470"
+    },
+    {
+      "version": 46,
+      "name": "identity corporate action application facts",
+      "released_sha256": "fa99adef9ef38339502aeaf9b0f3a4af6cdcae404bc421bf47ad24b404c648fa",
+      "current_sha256": "fa99adef9ef38339502aeaf9b0f3a4af6cdcae404bc421bf47ad24b404c648fa"
+    },
+    {
+      "version": 47,
+      "name": "identity corporate action projection cache",
+      "released_sha256": "74059f954cf11cffe53993d991c6ad5c2960c0e2f0794ebdd4ad2a5bb7af0b2e",
+      "current_sha256": "74059f954cf11cffe53993d991c6ad5c2960c0e2f0794ebdd4ad2a5bb7af0b2e"
+    },
+    {
+      "version": 48,
+      "name": "identity reversible fund decision execution links",
+      "released_sha256": "08a3e7008e85f0e61d2c47f90f9e4a853ca688d6bff43363aa7486afb694cda9",
+      "current_sha256": "08a3e7008e85f0e61d2c47f90f9e4a853ca688d6bff43363aa7486afb694cda9"
+    },
+    {
+      "version": 49,
+      "name": "identity immutable watch notification handling",
+      "released_sha256": "aa6e82adea0db378322bc1209a0951ad8c006c7cbc26a776d1ce1c558096c802",
+      "current_sha256": "aa6e82adea0db378322bc1209a0951ad8c006c7cbc26a776d1ce1c558096c802"
+    },
+    {
+      "version": 50,
+      "name": "identity confirmed term deposits",
+      "released_sha256": "08d9074aa63b2b1e597d634685b2405179a3839c9752823e9bc9f4d38cb24323",
+      "current_sha256": "08d9074aa63b2b1e597d634685b2405179a3839c9752823e9bc9f4d38cb24323"
+    },
+    {
+      "version": 51,
+      "name": "identity human market insight candidates",
+      "released_sha256": "329fee2e9a9e95f3f536850f483e55dd08a2a989327867fc61c3231bcc856aad",
+      "current_sha256": "329fee2e9a9e95f3f536850f483e55dd08a2a989327867fc61c3231bcc856aad"
+    },
+    {
+      "version": 52,
+      "name": "identity human market insight reviews",
+      "released_sha256": "c4f584f8547a5d33e32001629f3465476ef88175b3d76f8a76cf254c92d0fcc1",
+      "current_sha256": "c4f584f8547a5d33e32001629f3465476ef88175b3d76f8a76cf254c92d0fcc1"
+    },
+    {
+      "version": 53,
+      "name": "identity human insight original links",
+      "released_sha256": "5c54c8e57e4c4755edd60d4cd656fca047eac847725aa83db035beb4aabe919e",
+      "current_sha256": "5c54c8e57e4c4755edd60d4cd656fca047eac847725aa83db035beb4aabe919e"
+    },
+    {
+      "version": 54,
+      "name": "identity business alert handling",
+      "released_sha256": "a196b037b728be0652711612ba5029f4f423cf16a0f8dd77e4c66e70d9246f56",
+      "current_sha256": "a196b037b728be0652711612ba5029f4f423cf16a0f8dd77e4c66e70d9246f56"
+    },
+    {
+      "version": 55,
+      "name": "identity append-only term deposit maturity revisions",
+      "released_sha256": "6be61f35bb0b2810530b8a3d0e40f38648f0a16bf231e89f2ff376ce2976b61e",
+      "current_sha256": "6be61f35bb0b2810530b8a3d0e40f38648f0a16bf231e89f2ff376ce2976b61e"
+    },
+    {
+      "version": 56,
+      "name": "identity append-only term deposit settlement allocation revisions",
+      "released_sha256": "f9dc25035eb07ad59244531b21726e37608878eee8415b7e7e2a4cf2df8c9f90",
+      "current_sha256": "f9dc25035eb07ad59244531b21726e37608878eee8415b7e7e2a4cf2df8c9f90"
+    },
+    {
+      "version": 57,
+      "name": "identity encrypted external tool notes",
+      "released_sha256": "5226484308c41f7ac13b9505c6722af80e4f22d9420a9758ed13748d2b50e959",
+      "current_sha256": "5226484308c41f7ac13b9505c6722af80e4f22d9420a9758ed13748d2b50e959"
+    },
+    {
+      "version": 58,
+      "name": "identity unique activity cash source across accounts",
+      "released_sha256": "5e0e1344093f3e362564327e8673abd89272dd2191e21376b3621e43dc2aa41e",
+      "current_sha256": "5e0e1344093f3e362564327e8673abd89272dd2191e21376b3621e43dc2aa41e"
+    },
+    {
+      "version": 59,
+      "name": "identity append-only term deposit funding corrections",
+      "released_sha256": "b7aa8d2fd29e57e983e3c64fc43f0336fa38ad1ca2ac0ca74f9c7ffe986b130d",
+      "current_sha256": "b7aa8d2fd29e57e983e3c64fc43f0336fa38ad1ca2ac0ca74f9c7ffe986b130d"
+    },
+    {
+      "version": 60,
+      "name": "identity append-only settled term deposit cash corrections",
+      "released_sha256": "20d0a9523e13b0e3d3946a4dd0038c57194e0b434310a7173d4c565a7e0ac282",
+      "current_sha256": "20d0a9523e13b0e3d3946a4dd0038c57194e0b434310a7173d4c565a7e0ac282"
+    },
+    {
+      "version": 61,
+      "name": "identity append-only research questions",
+      "released_sha256": "9041390bde62da5b32d94f097408ddd1a04fdb638d20deab611921aec2d6f72d",
+      "current_sha256": "9041390bde62da5b32d94f097408ddd1a04fdb638d20deab611921aec2d6f72d"
+    },
+    {
+      "version": 62,
+      "name": "identity multiple independent fund settlement receipts",
+      "released_sha256": "b2de102c12711196ac726e846fb8209ef44910a7b9c6273f3efa501f9af534dd",
+      "current_sha256": "b2de102c12711196ac726e846fb8209ef44910a7b9c6273f3efa501f9af534dd"
+    },
+    {
+      "version": 63,
+      "name": "identity one cash root with explicit fund order allocations",
+      "released_sha256": "d41c9e97c4af9702c58a3c5b62f302a0d93988003f23f636499c4114c4d10d4f",
+      "current_sha256": "d41c9e97c4af9702c58a3c5b62f302a0d93988003f23f636499c4114c4d10d4f"
+    },
+    {
+      "version": 64,
+      "name": "identity append-only securities watchlist",
+      "released_sha256": "b447ce0f1b7d0e6122a179bc3866c708af7f0d00f20664006f2000bb6d12c5b5",
+      "current_sha256": "b447ce0f1b7d0e6122a179bc3866c708af7f0d00f20664006f2000bb6d12c5b5"
+    },
+    {
+      "version": 65,
+      "name": "identity immutable broker months and request journal",
+      "released_sha256": "591ac4935b27f28cf831242bd05ff97e7b4f294066ae0cfcabc87b332e4b39be",
+      "current_sha256": "591ac4935b27f28cf831242bd05ff97e7b4f294066ae0cfcabc87b332e4b39be"
+    },
+    {
+      "version": 66,
+      "name": "identity broker month parser version rebuilds from immutable raw",
+      "released_sha256": "f6d897c1a69573d21c619f71f7e7f448f761c76922649779212852da7a448c84",
+      "current_sha256": "f6d897c1a69573d21c619f71f7e7f448f761c76922649779212852da7a448c84"
+    },
+    {
+      "version": 67,
+      "name": "identity immutable manual broker PDF archives",
+      "released_sha256": "aaac9c85d43b473b9b4733b7a03a0fcbc9b14ef679a83c76572ac2aa7baeac9d",
+      "current_sha256": "aaac9c85d43b473b9b4733b7a03a0fcbc9b14ef679a83c76572ac2aa7baeac9d"
+    },
+    {
+      "version": 68,
+      "name": "identity immutable source position comparison receipts",
+      "released_sha256": "71dc507370d1f8d97af756a8dbc859254121f9002d84951e8c9ae18fcb89e5ef",
+      "current_sha256": "71dc507370d1f8d97af756a8dbc859254121f9002d84951e8c9ae18fcb89e5ef"
+    },
+    {
+      "version": 69,
+      "name": "identity immutable source NAV comparison receipts",
+      "released_sha256": "78d5816b10124448d9e490ec9c52869e2168d68f19a331ec09ffeabd1bbd9990",
+      "current_sha256": "78d5816b10124448d9e490ec9c52869e2168d68f19a331ec09ffeabd1bbd9990"
+    },
+    {
+      "version": 70,
+      "name": "identity immutable fund sales channel registry",
+      "released_sha256": "3001188a36f0626a6b692f4377fca1301091be8cd2d282cdfa99c4db61f43ae7",
+      "current_sha256": "3001188a36f0626a6b692f4377fca1301091be8cd2d282cdfa99c4db61f43ae7"
+    },
+    {
+      "version": 71,
+      "name": "identity encrypted monthly broker schedule",
+      "released_sha256": "7102ca9c09216d8d2ff709a557300f2a8d4ef94a1e4fe8449431bbe9c26c9266",
+      "current_sha256": "7102ca9c09216d8d2ff709a557300f2a8d4ef94a1e4fe8449431bbe9c26c9266"
+    },
+    {
+      "version": 72,
+      "name": "identity broker screenshot asset records",
+      "released_sha256": "4a38d22f99e24c70503bc2509f35b0fc0ca7fc08dc4b53620c5ebec95f02706b",
+      "current_sha256": "4a38d22f99e24c70503bc2509f35b0fc0ca7fc08dc4b53620c5ebec95f02706b"
+    },
+    {
+      "version": 73,
+      "name": "identity verified broker display cache",
+      "released_sha256": "b31a1c19bce69699a941448ca0883478304b5486d95394293988d846d57a6d48",
+      "current_sha256": "b31a1c19bce69699a941448ca0883478304b5486d95394293988d846d57a6d48"
+    }
+  ],
+  "catalog_evidence": "Read all 73 Migration entries directly from financial_migrations in original signed Android APK and current signed diagnostic APK, on isolated ARM64 AVD; not inferred from SQL-file substrings."
+}

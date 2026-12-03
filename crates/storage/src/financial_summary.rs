@@ -30,13 +30,26 @@ pub enum ValuationPolicy {
     TradeDateV2,
     FundAssetsV3,
     FundEntitlementsV4,
+    FundSessionInstantV5,
+    TradeSessionInstantV6,
+}
+impl ValuationPolicy {
+    pub fn fund_entitlements(self) -> bool {
+        matches!(self, Self::FundEntitlementsV4 | Self::FundSessionInstantV5)
+    }
+    pub fn fund_assets(self) -> bool {
+        self == Self::FundAssetsV3 || self.fund_entitlements()
+    }
+    pub fn session_at_instant(self) -> bool {
+        matches!(self, Self::FundSessionInstantV5 | Self::TradeSessionInstantV6)
+    }
 }
 fn legacy_policy(policy: &ValuationPolicy) -> bool {
     *policy == ValuationPolicy::LegacyV1
 }
 pub(crate) fn capture_query(db:&EncryptedDatabase,owner:&str,q:&Query)->Result<Cursor,String>{
-    let mut c=capture(db,owner,matches!(q.valuation_policy,ValuationPolicy::FundAssetsV3|ValuationPolicy::FundEntitlementsV4))?;
-    if q.valuation_policy==ValuationPolicy::FundEntitlementsV4 {
+    let mut c=capture(db,owner,q.valuation_policy.fund_assets())?;
+    if q.valuation_policy.fund_entitlements() {
         let end=db.read(|cn|Ok(crate::fund_distribution_entitlements::boundary(cn))).map_err(err)??;
         c.funds.as_mut().ok_or("缺基金来源前缀")?.distribution_entitlements=Some(end);
     } Ok(c)
@@ -73,6 +86,10 @@ pub struct Cursor {
     pub decisions: i64,
     pub fx: i64,
     pub contexts: i64,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    pub asset_classifications:Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fund_disclosures:Option<i64>,
     pub cash: BTreeMap<String, i64>,
     #[serde(default)]
     pub term_deposits: i64,
@@ -289,6 +306,8 @@ pub(crate) fn capture(db: &EncryptedDatabase, owner: &str, funds: bool) -> Resul
         decisions: scalar(db, "market_input_decisions", "seq")?,
         fx: scalar(db, "fx_rate_observations", "rowid")?,
         contexts: scalar(db, "fx_reporting_contexts", "rowid")?,
+        asset_classifications:db.read(|cn|{let installed:bool=cn.query_row("SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE name='asset_classification_evidence')",[],|r|r.get(0))?;if installed{cn.query_row("SELECT COALESCE(MAX(rowid),0) FROM asset_classification_evidence",[],|r|r.get(0)).map(Some)}else{Ok(None)}}).map_err(err)?,
+        fund_disclosures:db.read(crate::fund_overlap::publication_boundary).map_err(err)?,
         cash,
         term_deposits: db.read(|cn| {
             let installed: i64 = cn.query_row("SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE type='table' AND name='term_deposit_terms')", [], |r| r.get(0))?;
@@ -330,6 +349,9 @@ pub(crate) fn cursor_matches(
     owner: &str,
     c: &Cursor,
 ) -> rusqlite::Result<bool> {
+    if let Some(expected) = c.fund_disclosures {
+        if crate::fund_overlap::publication_boundary(cn)? != Some(expected) { return Ok(false); }
+    }
     if let Some(prefix) = &c.corporate_actions {
         if prefix.trades != c.trades || *prefix != crate::action_application::FinancialPrefix::capture(cn)? {
             return Ok(false);
@@ -479,8 +501,8 @@ pub(crate) fn compute(
     }
     let end = capture_query(db,owner,q)?;
     let mut fund_portfolio = match (&q.fund_scope, &c.funds, q.valuation_policy) {
-        (Some(scope), Some(prefix), ValuationPolicy::FundAssetsV3 | ValuationPolicy::FundEntitlementsV4) => {
-            if (q.valuation_policy==ValuationPolicy::FundEntitlementsV4)!=prefix.distribution_entitlements.is_some(){return Err("估值版本与权益来源前缀不一致".into())}
+        (Some(scope), Some(prefix), policy) if policy.fund_assets() => {
+            if q.valuation_policy.fund_entitlements()!=prefix.distribution_entitlements.is_some(){return Err("估值版本与权益来源前缀不一致".into())}
             Some(crate::fund_portfolio::evaluate(
                 db,
                 owner,
@@ -492,10 +514,10 @@ pub(crate) fn compute(
                 &c.cash,
             )?)
         }
-        (None, None, ValuationPolicy::LegacyV1 | ValuationPolicy::TradeDateV2) => None,
+        (None, None, ValuationPolicy::LegacyV1 | ValuationPolicy::TradeDateV2 | ValuationPolicy::TradeSessionInstantV6) => None,
         _ => return Err("汇总口径、明确范围与基金来源前缀不一致".into()),
     };
-    if q.valuation_policy==ValuationPolicy::FundEntitlementsV4 {
+    if q.valuation_policy.fund_entitlements() {
         crate::fund_distribution_entitlements::apply(db,owner,c.funds.as_ref().ok_or("缺基金来源前缀")?,q.at_ms,q.known_ms,fund_portfolio.as_mut().ok_or("缺基金范围")?)?;
     }
     if [
@@ -516,6 +538,8 @@ pub(crate) fn compute(
         || c.decisions > end.decisions
         || c.fx > end.fx
         || c.contexts > end.contexts
+        || c.asset_classifications.is_some_and(|n|n<0||end.asset_classifications.is_none_or(|last|n>last))
+        || c.fund_disclosures.is_some_and(|n|n<0||end.fund_disclosures.is_none_or(|last|n>last))
     {
         return Err("冻结来源前缀无效".into());
     }
@@ -764,7 +788,8 @@ pub(crate) fn compute(
                         .filter(|e| !e.excluded)
                         .map(|e| e.input)
                         .collect();
-                    let market = match nanfeng_core::market_intake::preview(&inputs, &book, &query) {
+                    let preview = if q.valuation_policy.session_at_instant() { nanfeng_core::market_intake::preview_at_instant } else { nanfeng_core::market_intake::preview };
+                    let market = match preview(&inputs, &book, &query) {
                         Ok(market) => market,
                         Err(_) => {
                             complete = false;
@@ -1328,6 +1353,13 @@ impl<K: KeyRepository> Ledger<K> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn legacy_cursor_without_disclosures_keeps_its_canonical_bytes() {
+        let original=br#"{"accounts":0,"trades":0,"listings":0,"market":0,"decisions":0,"fx":0,"contexts":0,"cash":{},"term_deposits":0,"term_settlements":0,"term_maturity_revisions":0,"term_settlement_revisions":0}"#;
+        let cursor:Cursor=serde_json::from_slice(original).unwrap();
+        assert!(cursor.fund_disclosures.is_none());
+        assert_eq!(serde_json::to_vec(&cursor).unwrap(),original);
+    }
     #[test]
     fn old_catalog_audit_is_readonly_then_explicit_migration() {
         let dir = tempfile::tempdir().unwrap();

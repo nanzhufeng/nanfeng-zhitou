@@ -8,9 +8,12 @@ const window = new Window({ url: 'http://fixture.local.invalid', settings: {
   enableJavaScriptEvaluation: false, disableJavaScriptFileLoading: true,
   disableCSSFileLoading: true, enableImageFileLoading: false,
 } });
-for (const name of ['window', 'document', 'HTMLElement', 'HTMLInputElement', 'HTMLSelectElement', 'HTMLTextAreaElement', 'Event', 'MouseEvent', 'Node']) {
+for (const name of ['window', 'document', 'HTMLElement', 'HTMLInputElement', 'HTMLSelectElement', 'HTMLTextAreaElement', 'Event', 'MouseEvent', 'Node', 'MutationObserver']) {
   globalThis[name] = name === 'window' ? window : window[name];
 }
+globalThis.requestAnimationFrame = window.requestAnimationFrame.bind(window);
+globalThis.cancelAnimationFrame = window.cancelAnimationFrame.bind(window);
+globalThis.getComputedStyle = window.getComputedStyle.bind(window);
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const { createElement: h, act } = await import('react');
 const { createRoot } = await import('react-dom/client');
@@ -110,6 +113,11 @@ function button(container, label) {
   return found;
 }
 async function click(container, label) { await act(async () => button(container, label).click()); }
+async function openPortfolioSources(container) {
+  await click(container, '资产');
+  await click(container, '更多');
+  await click(container, '身份多币种汇总与历史审阅');
+}
 async function input(element, value) {
   assert.ok(element, 'input must be available');
   await act(async () => {
@@ -300,7 +308,7 @@ test('a signed-in file receipt leads to the actual account ledger and portfolio 
     assert.equal(calls.filter(operation=>operation.action==='read').length,readsBefore+1);
     assert.ok(mounted.container.querySelector('[aria-label="当前账本"]'));
     const summariesBefore=calls.filter(operation=>operation.action==='summary_read').length;
-    await click(mounted.container,'读取组合估算');
+    await openPortfolioSources(mounted.container);
     assert.equal(mounted.container.querySelector('button[aria-label="资产"]').getAttribute('aria-current'),'page');
     assert.ok(calls.filter(operation=>operation.action==='summary_read').length>summariesBefore,'portfolio route must reread its current estimate');
     assert.deepEqual(calls.filter(operation=>operation.action==='file_confirm'),[],'navigation never recommits the source');
@@ -446,24 +454,28 @@ test('a fund finish response without the matching persisted candidate keeps conf
   } finally { await act(async () => root.unmount()); container.remove(); }
 });
 
-test('compact navigation reaches every first-level module and stays in sync with the desktop route', async () => {
-  const container = window.document.createElement('div');
-  window.document.body.append(container);
+test('five primary navigation routes and research subpages keep the active route in sync', async () => {
+  const container = document.createElement('div'); document.body.append(container);
   const root = createRoot(container);
   try {
     await act(async () => root.render(h(InvestmentWorkspace, {
       ...props, ledger: page => h('section', { 'aria-label': '当前模块' }, page),
     })));
-    const compact = container.querySelector('select[aria-label="切换功能模块"]');
-    assert.ok(compact, 'small-window navigation must have an accessible route selector');
-    assert.deepEqual([...compact.options].map(option => option.value),
-      ['overview', 'holdings', 'funds', 'portfolio', 'market', 'research', 'valuation', 'opportunities', 'journal', 'alerts', 'settings']);
-    await input(compact, 'alerts');
-    assert.equal(container.querySelector('[aria-label="当前模块"]').textContent, 'alerts');
-    assert.equal(container.querySelector('button[aria-label="提醒中心"]').getAttribute('aria-current'), 'page');
-    await click(container, '资产');
-    assert.equal(compact.value, 'portfolio');
-    assert.equal(container.querySelector('[aria-label="当前模块"]').textContent, 'portfolio');
+    const navigation = container.querySelector('nav[aria-label="常用功能导航"]');
+    assert.ok(navigation, 'five primary routes remain accessible');
+    assert.deepEqual([...navigation.querySelectorAll('button')].map(item => item.textContent.trim()), ['首页', '市场', '自选', '研究', '资产']);
+    for (const label of ['市场', '自选', '研究', '资产', '首页']) {
+      await click(navigation, label);
+      assert.equal(button(navigation, label).getAttribute('aria-current'), 'page');
+      assert.equal(navigation.querySelectorAll('[aria-current="page"]').length, 1);
+    }
+    await click(navigation, '研究');
+    for (const [label, route] of [['估值', 'valuation'], ['机会观察', 'opportunities'], ['日志与会议', 'journal'], ['公司研究', 'research']]) {
+      await click(container.querySelector('[aria-label="研究分类"]'), label);
+      assert.equal(container.querySelector('[aria-label="当前模块"]').textContent, route);
+      assert.equal(button(navigation, '研究').getAttribute('aria-current'), 'page');
+    }
+    assert.equal(container.querySelector('select[aria-label="切换功能模块"]'), null, 'retired duplicate selector is not restored');
   } finally { await act(async () => root.unmount()); container.remove(); }
 });
 
@@ -473,6 +485,7 @@ test('module navigation retains an unsaved account draft and does not reopen the
     calls.push(request.action);
     assert.ok(['open', 'fund_view', 'fund_orders_view', 'summary_scope_view', 'portfolio_return_history_page'].includes(request.action) ||
       homeDueReadActions.has(request.action), 'navigation must not issue financial mutations');
+    if (request.action === 'fund_view') return { ...response(), fund_view: { accounts: [], platforms: [], files: [] } };
     const background = portfolioRead(request, response());
     if (background) return background;
     return response();
@@ -505,7 +518,8 @@ test('fund uncertainty reaches native close and logout guards and returns to the
  },{onLogout:()=>logoutCalls++,windowLifecycle:lifecycle});
  try{
   await click(app.container,'基金');
-    await click(app.container, '导入记录');
+    await click(app.container.querySelector('[aria-label="基金资产与操作"]'), '更多');
+    await click(app.container, '平台与对账');
   await input(app.container.querySelector('[aria-label="基金账户本地别名"]'),'隔离基金账户');
   await input(app.container.querySelector('[aria-label="基金配置理由"]'),'原配置草稿');
   await act(async()=>[...app.container.querySelectorAll('label')].find(e=>e.textContent.includes('明确追加本地配置版本')).querySelector('input').click());
@@ -642,6 +656,7 @@ test('liability draft account replacement waits for explicit discard and cancel 
  const app=await mount(async request=>{calls.push(request.action);const base=response([account,other]);if(request.action==='read')return {...base,snapshot:{...snapshot,account:request.account===other.id?other:account}};return portfolioRead(request,base)??base});
  try{
   await click(app.container,'资产');const selector=app.container.querySelector('[aria-label="当前账户"]');await input(selector,account.id);
+  await click(app.container, '负债');
   const basis=[...app.container.querySelector('[aria-label="负债事实与只读计算"]').querySelectorAll('label')].find(label=>label.textContent==='单行起点依据').querySelector('input');await input(basis,'保留负债起点依据');
   await input(selector,other.id);assert.equal(selector.value,account.id);await click(app.container,'继续编辑当前账户');assert.equal(basis.value,'保留负债起点依据');
   await input(selector,other.id);await click(app.container,'丢弃负债草稿并切换账户');assert.equal(selector.value,other.id);assert.equal(app.container.querySelector('[aria-label="负债事实与只读计算"] input[value="保留负债起点依据"]'),null);assert.ok(!calls.includes('liability_history_confirm'));
@@ -939,19 +954,22 @@ test('an uncertain file confirmation cannot be discarded by locking before its e
   } finally { await app.close(); }
 });
 
-test('an empty real vault leads from the home page into account creation without a sample balance', async () => {
+test('an empty vault opens the normal account creation form without a sample balance', async () => {
   const calls = [];
   const app = await mount(async request => { calls.push(request); return portfolioRead(request, response()) ?? response(); });
   try {
     assert.equal(app.container.querySelector('[aria-label="当前账本"]'), null);
-    await click(app.container, '建立账户并导入来源');
+    await click(app.container, '投资终端');
+    await click(app.container, '新建账户');
     assert.equal(button(app.container, '投资终端').getAttribute('aria-current'), 'page');
     assert.ok([...app.container.querySelectorAll('label')].some(label => label.textContent === '账户名称'));
-    assert.deepEqual(calls.map(call => call.action).filter(action => !homeDueReadActions.has(action)), ['open', 'summary_scope_view']);
+    assert.equal(calls.filter(call => call.action === 'open').length, 1);
+    assert.equal(calls.some(call => ['preview', 'confirm'].includes(call.action)), false, 'opening the form must not write or create a sample balance');
+    assert.equal(app.container.querySelector('[aria-label="当前账本"]'), null);
   } finally { await app.close(); }
 });
 
-test('one HKD ledger defaults home summary to its real currency without inventing FX', async () => {
+test('one HKD ledger defaults the asset summary to its real currency without inventing FX', async () => {
   const hkd = { ...account, id: 'hkd-account', currency: 'HKD', label: '港币账户' };
   const calls = [];
   const app = await mount(async request => {
@@ -969,12 +987,15 @@ test('one HKD ledger defaults home summary to its real currency without inventin
     throw Error(`unexpected ${request.action}`);
   });
   try {
+    await openPortfolioSources(app.container);
     assert.equal(calls.find(call => call.action === 'summary_read')?.query.currency, 'HKD');
-    const home=app.container.querySelector('[aria-label="首页真实组合汇总"]').textContent;
+    const home=app.container.querySelector('[aria-label="当前资产报表"]').textContent;
     assert.match(home, /150\.25 HKD/);
-    assert.match(home, /范围净资产估算 Unknown HKD[\s\S]*资产 150\.25 · 负债 Unknown HKD/,
-      'a complete gross asset without a matching liability read cannot become a net asset');
-    await click(app.container, '资产');
+    await click(app.container, '返回更多');
+    await click(app.container, '净资产与负债来源');
+    assert.match(app.container.querySelector('[aria-label="范围净资产与负债来源"]').textContent, /范围净资产估算 未知/);
+    await click(app.container, '返回更多');
+    await click(app.container, '身份多币种汇总与历史审阅');
     await input(app.container.querySelector('[aria-label="报告币"]'), 'USD');
     await click(app.container, '读取跨币汇总');
     assert.equal(calls.findLast(call => call.action === 'summary_read').query.currency, 'USD', 'explicit report currency must win over the single-account default');
@@ -1096,11 +1117,13 @@ test('home identifies exact account source gaps and routes to existing verificat
       onOpenPortfolio: id => opened.push(['portfolio', id]),
     })));
     const quality = container.querySelector('[aria-label="首页数据质量"]');
-    assert.match(quality.textContent, /原币账户.*market_quote_missing.*负债.*liability_history_missing/);
+    assert.match(quality.textContent, /原币账户.*持仓估值缺少可核对结果.*负债.*liability_history_missing/);
+    const original = JSON.parse(container.querySelector('[aria-label="当前资产报表"] pre').textContent);
+    assert.deepEqual(original.rows[0].issues, ['market_quote_missing']);
     await click(quality, '核对原币账户行情证据');
     await click(quality, '核对原币账户组合与负债');
     assert.deepEqual(opened, [['market', 'account-1'], ['portfolio', 'account-1']]);
-    assert.match(container.querySelector('[aria-label="首页真实组合汇总"]').textContent, /范围净资产估算 Unknown/);
+    assert.match(container.querySelector('[aria-label="首页资产汇总"]').textContent, /范围净资产估算 未知/);
   } finally { await act(async () => root.unmount()); container.remove(); }
 });
 
@@ -1124,7 +1147,7 @@ test('home keeps a missing account liability row visible as an unresolved source
     await act(async () => root.render(h(CurrencySummaryPanel, { accounts: [{ id: 'account-1', currency: 'USD' }],
       readonly: false, request, revision: 0, autoRead: true, home: true })));
     assert.match(container.querySelector('[aria-label="首页数据质量"]').textContent, /原币账户.*缺少该账户负债行/);
-    assert.match(container.querySelector('[aria-label="首页真实组合汇总"]').textContent, /范围净资产估算 Unknown/);
+    assert.match(container.querySelector('[aria-label="首页资产汇总"]').textContent, /范围净资产估算 未知/);
   } finally { await act(async () => root.unmount()); container.remove(); }
 });
 
@@ -1148,10 +1171,10 @@ test('home shows included fund valuation gaps and routes to fund and scope revie
       onOpenFunds: () => opened.push('funds'), onOpenPortfolio: () => opened.push('portfolio') })));
     const quality = container.querySelector('[aria-label="首页数据质量"]');
     assert.match(quality.textContent, /基金：基金持仓.*缺少有效净值/);
-    await click(quality, '前往基金核对来源');
+    await click(quality, '前往资产中的基金核对来源');
     await click(quality, '核对当前基金组合范围');
     assert.deepEqual(opened, ['funds', 'portfolio']);
-    assert.match(container.querySelector('[aria-label="首页真实组合汇总"]').textContent, /范围净资产估算 Unknown/);
+    assert.match(container.querySelector('[aria-label="首页资产汇总"]').textContent, /范围净资产估算 未知/);
   } finally { await act(async () => root.unmount()); container.remove(); }
 });
 
@@ -1189,8 +1212,8 @@ test('current FX summary exposes the exact authorized source without showing arc
   try {
     await act(async () => root.render(h(CurrencySummaryPanel, { accounts: [{ id: 'hkd-account', currency: 'HKD' }], readonly: false, request, revision: 0, autoRead: true })));
     const current = container.querySelector('[aria-label="本次换算的FX原始来源"]');
-    assert.match(current.textContent, /HKD→USD.*0\.125.*local fixture/);
-    assert.match(current.textContent, /原始文件 SHA-256 a{64}.*本地授权 已声明.*归档理由 isolated test/);
+    assert.match(current.textContent, /HKD → USD · local fixture.*汇率0\.125/);
+    assert.match(current.textContent, /本地授权已声明.*归档理由isolated test.*原始文件 SHA-256a{64}/);
     assert.match(current.textContent, /不代表外部机构已核验/);
     assert.doesNotMatch(current.textContent, /"base"/);
     await act(async () => root.render(h(CurrencySummaryPanel, { accounts: [{ id: 'hkd-account', currency: 'HKD' }], readonly: false, request, revision: 1, autoRead: false })));
@@ -1264,7 +1287,7 @@ test('a late account inventory refreshes the home summary in its real currency',
   try {
     await act(async () => root.render(h(CurrencySummaryPanel, { ...props, accounts: [] })));
     assert.equal(calls.some(call => call.action === 'summary_read'), false, 'empty vault must not request a misleading asset total');
-    assert.match(container.querySelector('[aria-label="首页真实组合汇总"]').textContent, /尚未建立账户或确认组合范围/);
+    assert.match(container.querySelector('[aria-label="首页资产汇总"]').textContent, /尚未建立账户或确认组合范围/);
     await act(async () => root.render(h(CurrencySummaryPanel, { ...props, accounts: [{ currency: 'HKD' }] })));
     assert.equal(calls.findLast(call => call.action === 'summary_read').query.currency, 'HKD', 'late account facts must supersede the empty-vault default');
   } finally {
@@ -1293,7 +1316,7 @@ test('a portfolio row with unknown holdings opens market evidence for that exact
       accounts: [account], readonly: false, request, revision: 0, autoRead: true,
       onOpenMarket: id => opened.push(id),
     })));
-    assert.match(container.querySelector('[aria-label="当前跨币汇总"]').textContent, /账本范围估算总值：Unknown USD/);
+    assert.match(container.querySelector('[aria-label="当前跨币汇总"]').textContent, /账本范围估算总值：未知 USD/);
     await click(container, '核对证券账户行情证据');
     assert.deepEqual(opened, [account.id]);
     await act(async () => root.render(h(CurrencySummaryPanel, {
@@ -1370,7 +1393,7 @@ test('choosing a confirmed portfolio scope reads that exact scope without an ext
       accounts: [], readonly: false, request, revision: 0, autoRead: true,
     })));
     assert.equal(calls.some(call => call.action === 'summary_read'), false, 'multiple fund scopes without a ledger account need an explicit choice');
-    await input(container.querySelector('select[aria-label="已确认组合范围"]'), 'scope-b');
+    await input(container.querySelector('select[aria-label="已确认统计范围"]'), 'scope-b');
     assert.equal(calls.findLast(call => call.action === 'summary_read').query.fund_scope?.id, 'scope-b');
     assert.match(container.querySelector('[aria-label="身份多币种汇总"]').textContent, /200 USD/);
   } finally {
@@ -1421,75 +1444,88 @@ test('an explicit all-account choice is not replaced by the only saved portfolio
   try {
     await act(async()=>root.render(h(CurrencySummaryPanel,{accounts,readonly:false,request,revision:0,autoRead:true})));
     assert.equal(reads.at(-1),'older-usd-scope');
-    await input(host.querySelector('select[aria-label="已确认组合范围"]'),'');
+    await input(host.querySelector('select[aria-label="已确认统计范围"]'),'');
     await act(async()=>{await new Promise(resolve=>setTimeout(resolve,0))});
-    assert.equal(host.querySelector('select[aria-label="已确认组合范围"]').value,'');
+    assert.equal(host.querySelector('select[aria-label="已确认统计范围"]').value,'');
     assert.equal(reads.at(-1),'all-accounts');
   } finally {await act(async()=>root.unmount());host.remove()}
 });
 
-test('account opening is previewed and confirmed before it appears on the real home page', async () => {
+// Synthetic native account previews bind the allocated account to the token and exact submitted fields.
+function accountPreview(request, token) {
+  const { kind: _kind, ...fields } = request.input;
+  const result = { ...snapshot, account: { ...fields, id: token, currency: request.currency } };
+  return { token, input: request.input, result };
+}
+
+test('account opening is previewed and confirmed before appearing in the ledger and after reopen', async () => {
+  let prepared;
   let committed = false;
   const calls = [];
   const transport = async request => {
     calls.push(request);
-    if (request.action === 'open') return response(committed ? [account] : []);
+    if (request.action === 'open') return response(committed ? [prepared.result.account] : []);
     if (request.action === 'preview') {
       assert.equal(request.input.kind, 'account');
       assert.equal(request.input.opening, account.opening);
-      return { ...response(), preview: { token: 'account-token', input: request.input, result: snapshot } };
+      prepared = accountPreview(request, 'account-token');
+      return { ...response(), preview: prepared };
     }
     if (request.action === 'confirm') {
       assert.equal(request.token, 'account-token');
       committed = true;
-      return { ...response([account]), snapshot, receipt: { token: request.token, committed: true } };
+      return { ...response([prepared.result.account]), snapshot: prepared.result, receipt: { token: request.token, committed: true } };
     }
-    if (request.action === 'read') return { ...response([account]), snapshot };
+    if (request.action === 'read') return { ...response([prepared.result.account]), snapshot: prepared.result };
     throw new Error(`unexpected finance action: ${request.action}`);
   };
   const app = await mount(transport);
   try {
-    await click(app.container, '建立账户并导入来源');
+    await click(app.container, '投资终端');
+    await click(app.container, '新建账户');
     const labels = [...app.container.querySelectorAll('label')];
     await input(labels.find(label => label.textContent === '账户名称')?.querySelector('input'), account.label);
     await input(labels.find(label => label.textContent.startsWith('明确期初现金'))?.querySelector('input'), account.opening);
     await input(labels.find(label => label.textContent.startsWith('来源依据'))?.querySelector('input'), '隔离期初依据');
     await click(app.container, '生成预览');
-    assert.ok(app.container.querySelector('[aria-label="确认预览"]').textContent.includes('尚未写入'));
+    assert.match(app.container.querySelector('[aria-label="确认预览"]')?.textContent ?? '', /尚未写入/);
     assert.equal(calls.some(call => call.action === 'confirm'), false);
     await act(async () => app.container.querySelector('[aria-label="确认预览"] input[type="checkbox"]').click());
     await click(app.container, '确认写入');
-    await click(app.container, '首页');
     assert.ok(app.container.querySelector('[aria-label="当前账本"]').textContent.includes(account.opening));
+    await click(app.container, '首页');
     await click(app.container, '投资终端');
-    assert.equal(app.container.querySelector('select[aria-label="终端账户"]').value, account.id, 'newly confirmed account is the same terminal account');
+    assert.equal(app.container.querySelector('select[aria-label="终端账户"]').value, prepared.result.account.id, 'newly confirmed account is the same terminal account');
   } finally { await app.close(); }
   const reopened = await mount(transport);
   try {
+    await click(reopened.container, '投资终端');
     assert.ok(reopened.container.querySelector('[aria-label="当前账本"]').textContent.includes(account.opening));
     assert.equal(calls.filter(call => call.action === 'confirm').length, 1);
   } finally { await reopened.close(); }
 });
 
 test('reading an account confirmation ignores another token recent receipt', async () => {
+  let prepared;
   const other = { ...account, id: 'other-account', label: '另一账户', opening: '999.00' };
   const otherSnapshot = { ...snapshot, account: other, view: { ...snapshot.view, cash: '999.00', cash_fact_balance: '999.00' } };
   let wrongReceipt = true;
   const transport = async request => {
     if (request.action === 'open') return response();
-    if (request.action === 'preview') return { ...response(), preview: { token: 'account-token', input: request.input, result: snapshot } };
+    if (request.action === 'preview') { prepared = accountPreview(request, 'account-token'); return { ...response(), preview: prepared }; }
     if (request.action === 'confirm') {
       assert.equal(request.token, 'account-token');
-      return { ...response([account]), snapshot, receipt: { token: request.token, committed: true } };
+      return { ...response([prepared.result.account]), snapshot: prepared.result, receipt: { token: request.token, committed: true } };
     }
     if (request.action === 'receipt') return wrongReceipt
       ? { ...response([account, other]), snapshot: otherSnapshot, receipt: { token: 'other-token', committed: true } }
-      : { ...response([account]), snapshot, receipt: { token: 'account-token', committed: true } };
+      : { ...response([prepared.result.account]), snapshot: prepared.result, receipt: { token: 'account-token', committed: true } };
     throw new Error(`unexpected finance action: ${request.action}`);
   };
   const app = await mount(transport);
   try {
-    await click(app.container, '建立账户并导入来源');
+    await click(app.container, '投资终端');
+    await click(app.container, '新建账户');
     const labels = [...app.container.querySelectorAll('label')];
     await input(labels.find(label => label.textContent === '账户名称')?.querySelector('input'), account.label);
     await input(labels.find(label => label.textContent.startsWith('明确期初现金'))?.querySelector('input'), account.opening);
@@ -1504,30 +1540,33 @@ test('reading an account confirmation ignores another token recent receipt', asy
     assert.match(app.container.textContent, /回执.*不属于|令牌.*不一致/);
     wrongReceipt = false;
     await click(app.container, '读取上次确认回执');
-    assert.match(app.container.textContent, /已读取原回执与账本/);
+    assert.match(app.container.querySelector('[aria-label="当前账本"]')?.textContent ?? '', /150\.25/);
+    assert.doesNotMatch(app.container.textContent, /回执.*不属于|令牌.*不一致/);
   } finally { await app.close(); }
 });
 
 test('account confirmation rejects another token receipt and keeps the same-token retry', async () => {
+  let prepared;
   const other = { ...account, id: 'other-account', label: '另一账户', opening: '999.00' };
   const otherSnapshot = { ...snapshot, account: other, view: { ...snapshot.view, cash: '999.00', cash_fact_balance: '999.00' } };
   let wrongReceipt = true;
   let confirms = 0;
   const transport = async request => {
     if (request.action === 'open') return response();
-    if (request.action === 'preview') return { ...response(), preview: { token: 'account-token', input: request.input, result: snapshot } };
+    if (request.action === 'preview') { prepared = accountPreview(request, 'account-token'); return { ...response(), preview: prepared }; }
     if (request.action === 'confirm') {
       confirms++;
       assert.equal(request.token, 'account-token');
       return wrongReceipt
         ? { ...response([account, other]), snapshot: otherSnapshot, receipt: { token: 'other-token', committed: true } }
-        : { ...response([account]), snapshot, receipt: { token: request.token, committed: true } };
+        : { ...response([prepared.result.account]), snapshot: prepared.result, receipt: { token: request.token, committed: true } };
     }
     throw new Error(`unexpected finance action: ${request.action}`);
   };
   const app = await mount(transport);
   try {
-    await click(app.container, '建立账户并导入来源');
+    await click(app.container, '投资终端');
+    await click(app.container, '新建账户');
     const labels = [...app.container.querySelectorAll('label')];
     await input(labels.find(label => label.textContent === '账户名称')?.querySelector('input'), account.label);
     await input(labels.find(label => label.textContent.startsWith('明确期初现金'))?.querySelector('input'), account.opening);
@@ -1543,7 +1582,7 @@ test('account confirmation rejects another token receipt and keeps the same-toke
     await click(app.container, '确认写入');
     assert.equal(confirms, 2);
     assert.match(app.container.querySelector('[aria-label="当前账本"]')?.textContent ?? '', /150\.25/);
-    assert.match(app.container.textContent, /已确认并持久化/);
+    assert.equal(app.container.querySelector('[aria-label="确认预览"]'), null, 'matching receipt clears the pending confirmation');
   } finally { await app.close(); }
 });
 
@@ -1558,6 +1597,7 @@ test('reading one account refuses another account snapshot and retries the selec
   };
   const app = await mount(transport);
   try {
+    await click(app.container, '投资终端');
     const selector = app.container.querySelector('select[aria-label="当前账户"]');
     await input(selector, account.id);
     assert.equal(selector.value, account.id);
@@ -1572,20 +1612,22 @@ test('reading one account refuses another account snapshot and retries the selec
 });
 
 test('rapid duplicate confirmation submits one financial write while the first response is pending', async () => {
+  let prepared;
   let confirmCalls = 0;
   let finishConfirm;
   const transport = async request => {
     if (request.action === 'open') return response();
-    if (request.action === 'preview') return { ...response(), preview: { token: 'single-write', input: request.input, result: snapshot } };
+    if (request.action === 'preview') { prepared = accountPreview(request, 'single-write'); return { ...response(), preview: prepared }; }
     if (request.action === 'confirm') {
       confirmCalls++;
-      return new Promise(resolve => { finishConfirm = () => resolve({ ...response([account]), snapshot, receipt: { token: request.token, committed: true } }); });
+      return new Promise(resolve => { finishConfirm = () => resolve({ ...response([prepared.result.account]), snapshot: prepared.result, receipt: { token: request.token, committed: true } }); });
     }
     throw new Error(`unexpected finance action: ${request.action}`);
   };
   const app = await mount(transport);
   try {
-    await click(app.container, '建立账户并导入来源');
+    await click(app.container, '投资终端');
+    await click(app.container, '新建账户');
     const labels = [...app.container.querySelectorAll('label')];
     await input(labels.find(label => label.textContent === '账户名称')?.querySelector('input'), account.label);
     await input(labels.find(label => label.textContent.startsWith('明确期初现金'))?.querySelector('input'), account.opening);
@@ -1616,7 +1658,7 @@ test('canonical timestamped CSV can be selected without irrelevant Flex policy f
   } finally { await app.close(); }
 });
 
-test('a single account opens its real snapshot on the home page and survives module navigation', async () => {
+test('a single account opens its exact ledger snapshot and survives module navigation', async () => {
   const calls = [];
   const app = await mount(async request => {
     calls.push(request);
@@ -1627,18 +1669,19 @@ test('a single account opens its real snapshot on the home page and survives mod
     return { ...response([account]), snapshot };
   });
   try {
+    await click(app.container, '投资终端');
     assert.equal(app.container.querySelector('select[aria-label="当前账户"]').value, account.id);
     const live = app.container.querySelector('[aria-label="当前账本"]');
     assert.ok(live.textContent.includes('150.25'));
     assert.ok(live.textContent.includes('USD'));
     assert.ok(!live.textContent.includes('1,268,350'));
-    assert.equal(app.container.querySelector('[aria-label="身份多币种汇总"]').closest('[hidden]'), null, 'home must expose the real source-backed summary workflow');
     await click(app.container, '公司研究');
     await click(app.container, '首页');
-    assert.equal(app.container.querySelector('[aria-label="当前账本"]'), live);
+    await click(app.container, '投资终端');
+    assert.match(app.container.querySelector('[aria-label="当前账本"]')?.textContent ?? '', /150\.25/);
+    assert.equal(app.container.querySelector('select[aria-label="当前账户"]').value, account.id);
     assert.equal(calls.filter(call => call.action === 'open').length, 1);
     assert.equal(calls.filter(call => call.action === 'read').length, 1, 'navigation should not duplicate an account ledger read');
-    assert.equal(calls.filter(call => call.action === 'summary_read').length, 2, 'returning home refreshes the source-backed portfolio summary');
   } finally { await app.close(); }
 });
 
@@ -1658,16 +1701,16 @@ test('multiple accounts require an explicit selection rather than guessing which
     return request.action === 'read' ? { ...response([account, other]), snapshot: { ...snapshot, account: request.account === other.id ? other : account } } : response([account, other]);
   });
   try {
+    await click(app.container, '投资终端');
     assert.equal(app.container.querySelector('select[aria-label="当前账户"]').value, '');
     assert.equal(app.container.querySelector('[aria-label="当前账本"]'), null);
     assert.ok(app.container.querySelector('[aria-label="真实账户概览"]').textContent.includes('尚未选择账户'));
-    assert.deepEqual(calls.map(call => call.action).filter(action => !homeDueReadActions.has(action)),
-      ['open', 'summary_scope_view', 'summary_read'],
-      'the summary owns the same-scope debt projection without guessing an account ledger');
+    assert.equal(calls.some(call => call.action === 'read'), false, 'no account ledger is guessed before explicit selection');
     await click(app.container, '隔离账户 · USD');
     assert.equal(app.container.querySelector('select[aria-label="当前账户"]').value, account.id);
     assert.ok(app.container.querySelector('[aria-label="当前账本"]').textContent.includes('150.25'));
     assert.deepEqual(calls.find(call => call.action === 'read'), { action: 'read', account: account.id });
+    await openPortfolioSources(app.container);
     await click(app.container, '查看另一账户负债事实与现金核对');
     assert.equal(button(app.container, '资产').getAttribute('aria-current'), 'page');
     assert.equal(app.container.querySelector('select[aria-label="当前账户"]').value, other.id);
@@ -1693,8 +1736,8 @@ test('investment terminal shares the explicit ledger account choice across home 
     await click(app.container, '投资终端');
     assert.equal(app.container.querySelector('select[aria-label="终端账户"]').value, '', 'multiple accounts require an explicit selection');
     assert.equal(button(app.container, '读取账户持仓与行情状态').disabled, true);
+    await input(app.container.querySelector('select[aria-label="当前账户"]'), hkd.id);
     await click(app.container, '首页');
-    await click(app.container, '港币账户 · HKD');
     await click(app.container, '投资终端');
     assert.equal(app.container.querySelector('select[aria-label="终端账户"]').value, hkd.id);
     await click(app.container, '读取账户持仓与行情状态');
@@ -1828,8 +1871,10 @@ test('confirmed CSV rows update holdings and the same real snapshot returns afte
     await act(async () => app.container.querySelector('[aria-label="已导入成交明细"] button').click());
     assert.match(app.container.querySelector('[aria-label="原成交来源 trade-1"]')?.textContent ?? '', /synthetic\.csv · 来源行 2/);
     assert.ok(app.container.querySelector('[aria-label="原成交来源 trade-1"] button')?.textContent.includes('查看原始来源第 2 行'));
-    await click(app.container, '读取组合估算');
-    const scopeDraft = app.container.querySelector('[aria-label="组合范围映射"]');
+    await click(app.container, '读取资产估算');
+    await click(app.container, '更多');
+    await click(app.container, '身份多币种汇总与历史审阅');
+    const scopeDraft = app.container.querySelector('[aria-label="统计范围映射"]');
     assert.match(scopeDraft?.textContent ?? '', /来自本次文件确认回执的账户/);
     assert.equal(scopeDraft?.querySelector(`input[aria-label="范围现金 ${account.id}"]`)?.checked, true,
       'the confirmed account should be suggested in the unsaved scope draft');
@@ -1853,18 +1898,21 @@ test('confirmed CSV rows update holdings and the same real snapshot returns afte
     assert.equal([...app.container.querySelectorAll('label')].find(label => label.textContent.startsWith('补充余额来源依据'))?.querySelector('input').value, '', 'source evidence must not carry to another file');
     assert.equal(app.container.querySelector('select[aria-label="对账账户"]').value, '', 'account selection must be explicit for the next file');
     await click(app.container, '首页');
+    await click(app.container, '投资终端');
     assert.ok(app.container.querySelector('[aria-label="当前账本"]').textContent.includes('100.25'));
     assert.ok(app.container.querySelector('[aria-label="当前账本"]').textContent.includes('AAPL'));
-    assert.match(app.container.querySelector('[aria-label="首页真实组合汇总"]').textContent, /Unknown USD/,
+    await openPortfolioSources(app.container);
+    assert.match(app.container.querySelector('[aria-label="当前资产报表"]').textContent, /未知 USD/,
       'an imported position without a price must not become a complete home asset total');
-    await click(app.container, '查看组合来源与收益');
-    assert.match(app.container.querySelector('[aria-label="身份多币种汇总"]').textContent, /现金（按交收时点推算） 100\.25/,
+    assert.match(app.container.querySelector('[aria-label="身份多币种汇总"]').textContent, /现金（按交收时点推算）100\.25/,
       'portfolio must reread the confirmed file cash rather than the opening balance');
   } finally { await app.close(); }
   const reopened = await mount(transport);
   try {
+    await click(reopened.container, '投资终端');
     assert.ok(reopened.container.querySelector('[aria-label="当前账本"]').textContent.includes('100.25'));
-    assert.match(reopened.container.querySelector('[aria-label="首页真实组合汇总"]').textContent, /Unknown USD/);
+    await openPortfolioSources(reopened.container);
+    assert.match(reopened.container.querySelector('[aria-label="当前资产报表"]').textContent, /未知 USD/);
     await click(reopened.container, '投资终端');
     await input(reopened.container.querySelector('select[aria-label="已保存来源"]'), file.id);
     assert.match(reopened.container.querySelector('[aria-label="文件导入与对账"]').textContent, /文件已确认：导入 1 条/,
@@ -2106,7 +2154,7 @@ test('a confirmed cash event expires the displayed file reconciliation in the re
   } finally { await app.close(); }
 });
 
-test('home summary reads a source-backed report and keeps missing valuation evidence as Unknown', async () => {
+test('portfolio summary reads a source-backed report and keeps missing valuation evidence as unknown', async () => {
   const calls = [];
   const app = await mount(async request => {
     calls.push(request);
@@ -2128,27 +2176,33 @@ test('home summary reads a source-backed report and keeps missing valuation evid
     throw new Error(`unexpected finance action: ${request.action}`);
   });
   try {
+    // Current navigation places account totals under Assets → More, while Home is the market workspace.
+    await click(app.container, '资产');
+    await click(app.container, '更多');
+    await click(app.container, '身份多币种汇总与历史审阅');
     const details = app.container.querySelector('[aria-label="身份多币种汇总"]');
-    const home = app.container.querySelector('[aria-label="首页真实组合汇总"]');
-    assert.ok(home.textContent.includes('Unknown'));
-    assert.ok(home.textContent.includes('来源有缺口'));
-    assert.match(home.textContent, /隔离账户 · USD[\s\S]*现金（按交收时点推算） 150\.25 USD[\s\S]*持仓估值 Unknown USD/,
-      'home must expose the same account-currency cash and missing holding value as the confirmed report');
-    assert.ok(!home.textContent.includes('999'), 'an inconsistent partial response cannot publish a total');
-    assert.match(home.textContent, /范围净资产估算 Unknown USD/, 'a missing matching liability read must not become a zero-liability net asset');
-    assert.ok(!app.container.textContent.includes('999999'), 'a net-worth result from a different asset fingerprint is not rendered');
-    assert.match(app.container.textContent, /负债读模型.*尚未|未返回同源负债读模型/);
-    await act(async () => details.querySelector('summary').click());
     assert.equal(details.open, true);
+    const report = details.querySelector('[aria-label="当前资产报表"]');
+    assert.ok(report, 'the current normal asset entry exposes the source-backed report');
+    assert.match(report.querySelector('h3').textContent, /账本范围估算总值：未知 USD/);
+    const row = report.querySelector('.financial-account-read');
+    assert.match(row.textContent, /隔离账户 · USD[\s\S]*现金（按交收时点推算）150\.25[\s\S]*成交口径持仓估算未知/);
+    assert.doesNotMatch(row.textContent, /999/);
+    const original = JSON.parse(report.querySelector('pre').textContent);
+    assert.equal(original.total, '999', 'the contradictory source value is retained in its original record, never presented as an accepted total');
+    assert.equal(original.rows[0].holdings, null);
+    assert.deepEqual(original.rows[0].issues, ['missing_quote_evidence']);
     assert.equal(calls.filter(call => call.action === 'summary_read').length, 1);
-    assert.ok(details.textContent.includes('Unknown'));
-    assert.ok(!details.textContent.includes('999'));
-    assert.ok(details.textContent.includes('missing_quote_evidence'));
-    assert.ok(!details.textContent.includes('1,268,350'));
+    await click(details.closest('.workspace-entry-page'), '返回更多');
+    await click(app.container, '净资产与负债来源');
+    const netWorth = app.container.querySelector('[aria-label="范围净资产与负债来源"]');
+    assert.match(netWorth.textContent, /范围净资产估算 未知/);
+    assert.match(netWorth.textContent, /未返回同源负债读模型/);
+    assert.doesNotMatch(netWorth.textContent, /999999/, 'a net-worth result from another asset fingerprint is rejected');
   } finally { await app.close(); }
 });
 
-test('a complete home estimate opens its current portfolio sources', async () => {
+test('a complete portfolio estimate opens its matching liability sources and exact ledger', async () => {
   const calls = [];
   const app = await mount(async request => {
     calls.push(request);
@@ -2170,13 +2224,20 @@ test('a complete home estimate opens its current portfolio sources', async () =>
     throw new Error(`unexpected finance action: ${request.action}`);
   });
   try {
-    const home = app.container.querySelector('[aria-label="首页真实组合汇总"]');
+    await openPortfolioSources(app.container);
+    const home = app.container.querySelector('[aria-label="当前资产报表"]');
     assert.ok(home.textContent.includes('账本范围估算总值：150.25 USD'));
-    assert.match(home.textContent, /范围净资产估算 140\.25 USD[\s\S]*资产 150\.25 · 负债 10 USD/);
-    assert.ok(home.textContent.includes('所选范围内估算完整'));
-    await click(home, '查看组合来源与收益');
+    assert.match(home.textContent, /该次口径内全部分项可换算/);
+    await click(app.container, '返回更多');
+    await click(app.container, '净资产与负债来源');
+    const net = app.container.querySelector('[aria-label="范围净资产与负债来源"]');
+    assert.match(net.textContent, /140\.25/);
+    assert.match(net.textContent, /150\.25/);
+    assert.match(net.textContent, /10/);
+    await click(app.container, '返回更多');
+    await click(app.container, '身份多币种汇总与历史审阅');
     assert.equal(button(app.container, '资产').getAttribute('aria-current'), 'page');
-    assert.equal(calls.filter(call => call.action === 'summary_read').length, 2);
+    assert.equal(calls.filter(call => call.action === 'summary_read').length, 1);
     assert.ok(app.container.querySelector('[aria-label="身份多币种汇总"]').textContent.includes('150.25 USD'));
     await click(app.container, '查看隔离账户原币账本');
     assert.equal(button(app.container, '投资终端').getAttribute('aria-current'), 'page');
@@ -2206,15 +2267,14 @@ test('a current portfolio account row opens its exact original-currency ledger, 
     throw new Error(`unexpected finance action: ${request.action}`);
   });
   try {
-    await click(app.container, '查看组合来源与收益');
+    await openPortfolioSources(app.container);
     assert.ok(!app.container.querySelector('[aria-label="查看其他身份账户原币账本"]'),
       'a report row not in the current identity inventory is read-only text');
     await click(app.container, '查看第二账户原币账本');
     assert.equal(button(app.container, '投资终端').getAttribute('aria-current'), 'page');
     assert.equal(app.container.querySelector('select[aria-label="当前账户"]').value, other.id);
     assert.match(app.container.querySelector('[aria-label="当前账本"]').textContent, /第二账户.*80\.5/s);
-    assert.equal(calls.at(-1).account, other.id);
-    assert.equal(calls.at(-1).action, 'read');
+    assert.equal(calls.findLast(call => call.action === 'read').account, other.id);
   } finally { await app.close(); }
 });
 
@@ -2268,6 +2328,7 @@ test('portfolio summary waits for a deposit write before rereading the committed
 });
 
 test('confirmed fund cash settlement invalidates the prior portfolio summary', async () => {
+  let prepared, savedSettlement;
   let committed = false;
   const summaryReads = [];
   const wire = { order_id: 'fund-order-1', confirmation_id: 'confirmation-1',
@@ -2295,15 +2356,21 @@ test('confirmed fund cash settlement invalidates the prior portfolio summary', a
     }
     if (request.action === 'fund_orders_view') return { ...base, fund_orders_view: { rows: [] } };
     if (request.action === 'fund_settlement_view') return { ...base,
-      fund_settlement_view: { files: [file], receipts: [] } };
-    if (request.action === 'fund_settlement_prepare') return { ...base,
-      fund_settlement_preview: { id: 'settlement-preview', file,
+      fund_settlement_view: { files: [file], receipts: savedSettlement ? [savedSettlement] : [] } };
+    if (request.action === 'fund_settlement_prepare') { prepared = { id: 'settlement-preview', owner: 'fixture', file,
         context: { owner: 'fixture', account: account.id, currency: 'USD' },
-        draft: { choice: { mode: 'create', business_order: 1, order_domain: 'fixture' }, reason: '合成结算' },
+        draft: structuredClone(request.draft),
         amounts: { confirmed_amount: '100', actual_amount: '100', cash_amount: '-100', fee_amount: '0',
           difference_from_confirmation: '0', unexplained_difference: '0', settlement_ms: 2000,
-          confirmation_ms: 1000, cash_account_flow: '-100', portfolio_flow: '0' }, prepared_ms: 2000 } };
-    if (request.action === 'fund_settlement_finish') { committed = true; return base; }
+          confirmation_ms: 1000, cash_account_flow: '-100', portfolio_flow: '0' }, prepared_ms: 2000 };
+      return { ...base, fund_settlement_preview: prepared };
+    }
+    if (request.action === 'fund_settlement_finish') {
+      assert.equal(request.token, prepared.id);
+      if (request.publish) savedSettlement = { receipt: { preview: structuredClone(prepared), cash_record: { event: { id: 'cash-settlement' }, seq: '1', recorded_ms: '2000' }, recorded_ms: 2000 }, cash_status: 'linked_current' };
+      committed = request.publish;
+      return { ...base, fund_settlement_view: { files: [file], receipts: savedSettlement ? [savedSettlement] : [] } };
+    }
     return base;
   });
   try {
@@ -2333,6 +2400,7 @@ test('confirmed fund cash settlement invalidates the prior portfolio summary', a
 });
 
 test('reviewing and confirming another fund cash account preserves the workspace account', async () => {
+  let prepared, savedSettlement;
   const cashAccount = { ...account, id: 'fund-cash-account', label: '基金结算现金账户', opening: '0' };
   const cashSnapshot = { ...snapshot, account: cashAccount,
     view: { ...snapshot.view, cash: '0', cash_fact_balance: '0' } };
@@ -2354,15 +2422,20 @@ test('reviewing and confirming another fund cash account preserves the workspace
       query: request.query, fingerprint: 'two-account-summary', total: null, status: 'partial', rows: [] } };
     if (request.action === 'fund_orders_view') return { ...base, fund_orders_view: { rows: [] } };
     if (request.action === 'fund_settlement_view') return { ...base,
-      fund_settlement_view: { files: [file], receipts: [] } };
-    if (request.action === 'fund_settlement_prepare') return { ...base,
-      fund_settlement_preview: { id: 'second-account-preview', file,
+      fund_settlement_view: { files: [file], receipts: savedSettlement ? [savedSettlement] : [] } };
+    if (request.action === 'fund_settlement_prepare') { prepared = { id: 'second-account-preview', owner: 'fixture', file,
         context: { owner: 'fixture', account: cashAccount.id, currency: 'USD' },
-        draft: { choice: { mode: 'create', business_order: 1, order_domain: 'fixture' }, reason: '跨账户核对' },
+        draft: structuredClone(request.draft),
         amounts: { confirmed_amount: '100', actual_amount: '100', cash_amount: '-100', fee_amount: '0',
           difference_from_confirmation: '0', unexplained_difference: '0', settlement_ms: 2000,
-          confirmation_ms: 1000, cash_account_flow: '-100', portfolio_flow: '0' }, prepared_ms: 2000 } };
-    if (request.action === 'fund_settlement_finish') return { ...base, snapshot: cashSnapshot };
+          confirmation_ms: 1000, cash_account_flow: '-100', portfolio_flow: '0' }, prepared_ms: 2000 };
+      return { ...base, fund_settlement_preview: prepared };
+    }
+    if (request.action === 'fund_settlement_finish') {
+      assert.equal(request.token, prepared.id);
+      if (request.publish) savedSettlement = { receipt: { preview: structuredClone(prepared), cash_record: { event: { id: 'cash-settlement' }, seq: '1', recorded_ms: '2000' }, recorded_ms: 2000 }, cash_status: 'linked_current' };
+      return { ...base, snapshot: cashSnapshot, fund_settlement_view: { files: [file], receipts: savedSettlement ? [savedSettlement] : [] } };
+    }
     return base;
   });
   try {
@@ -2389,6 +2462,7 @@ test('reviewing and confirming another fund cash account preserves the workspace
     assert.equal(app.container.querySelector('[aria-label="当前账户"]').value, account.id,
       'a settlement receipt for another account must not replace the selected workspace account');
     await click(app.container, '首页');
+    await click(app.container, '投资终端');
     assert.equal(app.container.querySelector('[aria-label="当前账本"]').textContent.includes(account.label), true);
   } finally { await app.close(); }
 });
@@ -2442,18 +2516,19 @@ test('confirming a fund statement invalidates the selected fund portfolio summar
     return base;
   });
   try {
-    await click(app.container, '资产');
-    assert.equal(app.container.querySelector('select[aria-label="已确认组合范围"]').value, scope.id);
+    await openPortfolioSources(app.container);
+    assert.equal(app.container.querySelector('select[aria-label="已确认统计范围"]').value, scope.id);
     assert.equal(reads.at(-1), 'unconfirmed');
     await click(app.container, '基金');
-    await click(app.container, '导入记录');
+    await click(app.container.querySelector('[aria-label="基金资产与操作"]'), '更多');
+    await click(app.container, '平台与对账');
     const panel = app.container.querySelector('[aria-label="基金平台资料与只读对账"]');
     await click(panel, '预览此基金声明');
     await act(async () => panel.querySelector('[aria-label="基金声明确认预览"] input[type="checkbox"]').click());
     await click(panel, '明确确认基金声明');
     assert.ok(app.container.querySelector('[aria-label="过期跨币汇总"]'),
       'newly confirmed fund source must invalidate the old scoped report immediately');
-    await click(app.container, '资产');
+    await openPortfolioSources(app.container);
     assert.equal(reads.at(-1), 'confirmed');
     assert.match(app.container.querySelector('[aria-label="身份多币种汇总"]').textContent, /120 USD/);
   } finally { await app.close(); }
@@ -2472,7 +2547,7 @@ test('portfolio page automatically presents a source-backed summary without inve
       if (historyFails) throw new Error('隔离历史暂不可读');
       return { ...base, portfolio_return_history: [{ id: 'frozen-return-1', created_ms: 2000, report: {
       draft: { query: { summary: { currency: 'USD', fund_scope: { id: 'scope-1' }, at_ms: 2000, known_ms: 2000 }, from_ms: 1000 } },
-      sources: { opening: { total: '100' }, closing: { total: '110' } },
+      sources: { opening: { total: '100' }, closing: { total: '110' }, flows: [], issues: [] },
       result: { money_pnl: '10', external_total: '0', twr: { status: 'certified', numerator: '1', denominator: '10', interval: { lower: '0.1', upper: '0.1' } }, xirr: { status: { status: 'no_root_in_range' } }, issues: [] },
       } }] };
     }
@@ -2485,11 +2560,11 @@ test('portfolio page automatically presents a source-backed summary without inve
     throw new Error(`unexpected finance action: ${request.action}`);
   });
   try {
-    await click(app.container, '资产');
+    await openPortfolioSources(app.container);
     const details = app.container.querySelector('[aria-label="身份多币种汇总"]');
     assert.equal(details.open, true);
-    assert.equal(calls.filter(call => call.action === 'summary_read').length, 2, 'portfolio navigation refreshes the home summary before presenting it');
-    assert.ok(details.textContent.includes('Unknown'));
+    assert.ok(calls.some(call => call.action === 'summary_read'), 'the asset source view reads a current summary');
+    assert.ok(details.textContent.includes('未知'));
     assert.ok(details.textContent.includes('missing_quote_evidence'));
     assert.equal(calls.filter(call => call.action === 'portfolio_return_history_page').length, 1);
     assert.ok(details.textContent.includes('已读取 1 条冻结收益历史（所有范围）'));
@@ -2503,7 +2578,7 @@ test('portfolio page automatically presents a source-backed summary without inve
   } finally { await app.close(); }
 });
 
-test('portfolio reads recover when navigation interrupts an in-flight home summary', async () => {
+test('portfolio reads recover after leaving and reopening an in-flight asset summary', async () => {
   const calls = [];
   const financeQueue = createIdentityFinanceQueue();
   let releaseHomeSummary;
@@ -2526,13 +2601,15 @@ test('portfolio reads recover when navigation interrupts an in-flight home summa
   };
   const app = await mount(request => financeQueue.enqueue(() => transport(request)));
   try {
-    assert.ok(releaseHomeSummary, 'home summary is still pending');
-    await click(app.container, '资产');
+    await openPortfolioSources(app.container);
+    assert.ok(releaseHomeSummary, 'asset summary is still pending');
+    await click(app.container, '首页');
+    await openPortfolioSources(app.container);
     await act(async () => { releaseHomeSummary(); await Promise.resolve(); });
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
     assert.equal(calls.filter(action => action === 'summary_scope_view').length, 2, 'portfolio route rechecks scope after the home request');
     assert.equal(calls.filter(action => action === 'summary_read').length, 2, 'portfolio route reads its own current summary');
-    assert.equal(calls.filter(action => action === 'portfolio_return_history_page').length, 1, 'frozen returns are read despite the old request');
+    assert.equal(calls.filter(action => action === 'portfolio_return_history_page').length, 2, 'each asset entry reads frozen history despite the interrupted summary');
     assert.ok(app.container.querySelector('[aria-label="身份多币种汇总"]').textContent.includes('已读取 0 条冻结收益历史'));
     assert.ok(!app.container.textContent.includes('操作未完成，请查看账本错误'));
   } finally { await app.close(); }
@@ -2562,53 +2639,60 @@ test('one confirmed portfolio scope is restored on reopen; multiple scopes requi
   };
   const first = await mount(transport);
   try {
-    assert.ok(first.container.querySelector('[aria-label="首页真实组合汇总"]').textContent.includes(`基金范围 ${scope.id}`));
-    await click(first.container, '资产');
+    await openPortfolioSources(first.container);
     assert.equal(calls.findLast(call => call.action === 'summary_read').query.fund_scope.id, scope.id);
-    assert.equal(first.container.querySelector('select[aria-label="已确认组合范围"]').value, scope.id);
+    assert.equal(first.container.querySelector('select[aria-label="已确认统计范围"]').value, scope.id);
     assert.ok(first.container.textContent.includes('隔离完整范围'));
   } finally { await first.close(); }
   const reopened = await mount(transport);
   try {
-    await click(reopened.container, '资产');
+    await openPortfolioSources(reopened.container);
     assert.equal(calls.findLast(call => call.action === 'summary_read').query.fund_scope.id, scope.id);
   } finally { await reopened.close(); }
   scopes = [scope, other];
   const multiple = await mount(transport);
   try {
-    assert.ok(multiple.container.querySelector('[aria-label="首页真实组合汇总"]').textContent.includes('当前不含独立基金份额'));
-    assert.ok(multiple.container.querySelector('[aria-label="首页真实组合汇总"]').textContent.includes('有多个已确认组合范围'));
-    await click(multiple.container, '资产');
+    await openPortfolioSources(multiple.container);
+    assert.match(multiple.container.querySelector('[aria-label="当前资产报表"]').textContent, /不含独立基金份额/);
     assert.equal(calls.findLast(call => call.action === 'summary_read').query.fund_scope, null);
     assert.ok(multiple.container.textContent.includes('有多个已确认组合范围；当前汇总不含基金'));
-    await input(multiple.container.querySelector('select[aria-label="已确认组合范围"]'), other.id);
+    await input(multiple.container.querySelector('select[aria-label="已确认统计范围"]'), other.id);
     await click(multiple.container, '读取跨币汇总');
     assert.equal(calls.findLast(call => call.action === 'summary_read').query.fund_scope.id, other.id);
   } finally { await multiple.close(); }
   scopes = [scope]; inventoryFails = true;
   const unavailable = await mount(transport);
   try {
-    assert.ok(unavailable.container.querySelector('[aria-label="首页真实组合汇总"]').textContent.includes('组合范围目录读取失败'));
-    await click(unavailable.container, '资产');
+    await openPortfolioSources(unavailable.container);
     assert.equal(calls.findLast(call => call.action === 'summary_read').query.fund_scope, null);
     assert.ok(unavailable.container.textContent.includes('组合范围目录读取失败；当前仅显示不含基金的汇总'));
     inventoryFails = false;
     await click(unavailable.container, '读取全部可选账户与持仓');
-    await input(unavailable.container.querySelector('select[aria-label="已确认组合范围"]'), scope.id);
+    await input(unavailable.container.querySelector('select[aria-label="已确认统计范围"]'), scope.id);
     await click(unavailable.container, '读取跨币汇总');
     assert.equal(calls.findLast(call => call.action === 'summary_read').query.fund_scope.id, scope.id);
   } finally { await unavailable.close(); }
 });
 
-test('home shows only a dated frozen return for its exact confirmed scope and report currency', async () => {
+async function mountCompactSummary(transport) {
+  const container = document.createElement('div'); document.body.append(container);
+  const root = createRoot(container);
+  await act(async () => root.render(h(CurrencySummaryPanel, {
+    accounts: [account], readonly: false, revision: 0, home: true, autoRead: true, request: transport,
+  })));
+  return { container, async close() { await act(async () => root.unmount()); container.remove(); } };
+}
+
+test('compact summary component shows only a dated frozen return for its exact confirmed scope and report currency', async () => {
   const scope = { id: 'scope-home-return', owner: '1'.repeat(32), label: '本人组合范围', cash_accounts: [account.id], groups: [], reason: '人工确认', confirmed_ms: 1000 };
   const calls = [];
   const frozen = (id, scopeId, currency, created, twr) => ({ id, created_ms: created, report: {
     draft: { query: { summary: { currency, valuation_policy: 'fund_assets_v3', fund_scope: { id: scopeId }, at_ms: 2000, known_ms: 2000 }, from_ms: 1000 } },
-    result: { twr: { status: 'certified', numerator: twr, denominator: '10', interval: { lower: '0.1', upper: '0.1' } },
+    sources: { opening: { total: '100' }, closing: { total: '110' }, flows: [], issues: [] },
+    result: { issues: [], twr: { status: 'certified', numerator: twr, denominator: '10', interval: { lower: '0.1', upper: '0.1' } },
       xirr: { status: { status: 'no_root_in_range' } } },
   } });
-  const app = await mount(async request => {
+  const app = await mountCompactSummary(async request => {
     calls.push(request.action);
     const base = response([account]);
     if (request.action === 'open') return base;
@@ -2624,7 +2708,7 @@ test('home shows only a dated frozen return for its exact confirmed scope and re
     throw new Error(`unexpected finance action: ${request.action}`);
   });
   try {
-    const home = app.container.querySelector('[aria-label="首页真实组合汇总"]');
+    const home = app.container.querySelector('[aria-label="首页资产汇总"]');
     assert.ok(home);
     assert.match(home.textContent, /历史冻结收益/);
     assert.match(home.textContent, /TWR.*1\/10/);
@@ -2635,9 +2719,9 @@ test('home shows only a dated frozen return for its exact confirmed scope and re
   } finally { await app.close(); }
 });
 
-test('unreadable frozen returns leave the home asset report available without claiming a return', async () => {
+test('unreadable frozen returns leave the compact summary component asset report available without claiming a return', async () => {
   const scope = { id: 'scope-return-error', owner: '1'.repeat(32), label: '合成范围', cash_accounts: [account.id], groups: [], reason: '人工确认', confirmed_ms: 1000 };
-  const app = await mount(async request => {
+  const app = await mountCompactSummary(async request => {
     const base = response([account]);
     if (request.action === 'open') return base;
     if (request.action === 'read') return { ...base, snapshot };
@@ -2648,7 +2732,7 @@ test('unreadable frozen returns leave the home asset report available without cl
     throw new Error(`unexpected finance action: ${request.action}`);
   });
   try {
-    const home = app.container.querySelector('[aria-label="首页真实组合汇总"]');
+    const home = app.container.querySelector('[aria-label="首页资产汇总"]');
     assert.match(home.textContent, /账本范围估算总值：110 USD/);
     assert.match(home.textContent, /收益冻结历史读取失败.*隔离收益历史不可读/);
     assert.equal(home.querySelector('[aria-label="首页历史冻结收益"]'), null);
@@ -2676,20 +2760,20 @@ test('portfolio can confirm an account-only scope and use that exact scope for r
     throw new Error(`unexpected finance action: ${request.action}`);
   });
   try {
-    await click(app.container, '资产');
-    const mapping = app.container.querySelector('[aria-label="组合范围映射"]');
-    assert.equal(mapping.open, true, 'portfolio should expose the scope path when no confirmed scope exists');
+    await openPortfolioSources(app.container);
+    const mapping = app.container.querySelector('[aria-label="统计范围映射"]');
+    assert.equal(mapping.open, true, 'the existing scope form opens for explicit review');
     assert.match(mapping.textContent, /没有基金也可以只选账户/);
-    await input(mapping.querySelector('[aria-label="组合范围名称"]'), scope.label);
+    await input(mapping.querySelector('[aria-label="统计范围名称"]'), scope.label);
     await act(async () => mapping.querySelector(`[aria-label="范围现金 ${account.id}"]`).click());
-    await input(mapping.querySelector('[aria-label="组合范围核对理由"]'), scope.reason);
-    await click(mapping, '预览所选组合范围');
+    await input(mapping.querySelector('[aria-label="统计范围核对理由"]'), scope.reason);
+    await click(mapping, '预览所选统计范围');
     assert.deepEqual(calls.find(call => call.action === 'summary_scope_prepare').draft, {
       label: scope.label, cash_accounts: [account.id], groups: [], reason: scope.reason,
     });
-    await act(async () => mapping.querySelector('[aria-label="组合范围确认预览"] input[type="checkbox"]').click());
-    await click(mapping, '确认保存组合范围');
-    assert.equal(mapping.querySelector('[aria-label="已确认组合范围"]').value, scope.id);
+    await act(async () => mapping.querySelector('[aria-label="统计范围确认预览"] input[type="checkbox"]').click());
+    await click(mapping, '确认保存统计范围');
+    assert.equal(mapping.querySelector('[aria-label="已确认统计范围"]').value, scope.id);
     const businessTime = app.container.querySelector('[aria-label="汇总业务时点"]');
     assert.equal(businessTime.type, 'datetime-local', 'the closing date must also be usable without epoch milliseconds');
     await input(businessTime, '');
@@ -2711,7 +2795,7 @@ test('portfolio can confirm an account-only scope and use that exact scope for r
   } finally { await app.close(); }
 });
 
-test('asset fund import opens the original platform state without inventing a connection', async () => {
+test('fund platform review opens the original platform state without inventing a connection', async () => {
   const calls = [];
   const platforms = ['southern', 'ccb', 'huaan', 'invesco_great_wall', 'gf'].map(platform => ({
     platform, configured: false, enabled: false, connected: false, verified: false, profile: null,
@@ -2725,13 +2809,15 @@ test('asset fund import opens the original platform state without inventing a co
   });
   try {
     await click(app.container, '基金');
-    await click(app.container, '导入记录');
+    await click(app.container.querySelector('[aria-label="基金资产与操作"]'), '更多');
+    await click(app.container, '平台与对账');
     const panel = app.container.querySelector('[aria-label="基金平台资料与只读对账"]');
     assert.equal(panel.open, true);
-    assert.equal(calls.filter(call => call.action === 'fund_view').length, 1);
-    assert.ok(panel.textContent.includes('南方 · 未配置'));
-    assert.ok(panel.textContent.includes('广发 · 未配置'));
-    assert.ok(panel.textContent.includes('未连接 · 未验证'));
+    assert.ok(calls.some(call => call.action === 'fund_view'));
+    assert.equal(calls.some(call => ['fund_account_configure', 'fund_confirm'].includes(call.action)), false);
+    assert.match(panel.textContent, /南方.*未配置/);
+    assert.match(panel.textContent, /广发.*未配置/);
+    assert.match(panel.textContent, /未连接.*未验证/);
   } finally { await app.close(); }
 });
 
@@ -2747,7 +2833,8 @@ test('slow background fund inventory does not block account entry', async () => 
   });
   try {
     await click(app.container, '基金');
-    await click(app.container, '导入记录');
+    await click(app.container.querySelector('[aria-label="基金资产与操作"]'), '更多');
+    await click(app.container, '平台与对账');
     assert.ok(releaseFundView, 'fund inventory is pending');
     await click(app.container, '投资终端');
     assert.equal(button(app.container, '新建账户').disabled, false, 'a background inventory read must not block account work');
@@ -2769,7 +2856,7 @@ test('a confirmed holding offers an exact research handoff without silently repl
     if (operation.action === 'read') return { ...base, snapshot: holding };
     const background = portfolioRead(operation, base);
     if (background) return background;
-    if (operation.action === 'research_view') return { ...base, research_view: { scope: { owner: '1'.repeat(32), catalog, entity }, facts: [],
+    if (operation.action === 'research_view') return { ...base, research_view: { questions: [], scope: { owner: '1'.repeat(32), catalog, entity }, facts: [],
       report: { publications: [], latest_publication: null, candidates_pending: [], pending_evidence_ids: [], evidence_sets: [], decisions: [], input_fingerprint: '' } } };
     throw new Error(`unexpected finance action: ${operation.action}`);
   });
@@ -2780,9 +2867,11 @@ test('a confirmed holding offers an exact research handoff without silently repl
     await click(app.container, '研究 AAPL');
     assert.ok(app.container.querySelector('[aria-label="持仓研究交接"]'), 'the exact holding is handed to the real research page');
     assert.equal(calls.filter(call => call.action === 'research_view').length, 0, 'navigation alone must preserve an unsaved research draft');
-    await click(app.container, '读取此证券研究');
+    const archive = app.container.querySelector('[aria-label="身份私有研究档案"]');
+    await act(async () => archive.querySelector('summary').click());
+    await click(archive, '读取此证券研究');
     assert.deepEqual(calls.findLast(call => call.action === 'research_view').selection, { catalog, entity, thesis_id: '0'.repeat(32), branch: 'main' });
-    assert.equal(app.container.querySelector('select[aria-label="研究证券"]').value, entity);
+    assert.equal(archive.querySelector('select[aria-label="研究证券"]').value, entity);
     assert.ok(calls.every(call => !['research_finish', 'confirm', 'file_confirm'].includes(call.action)), 'handoff must not publish research or alter the ledger');
   } finally { await app.close(); }
 });
@@ -2820,28 +2909,32 @@ test('a pending research read does not block the confirmed account ledger after 
 test('research workspace finds saved studies for a security and reopens the selected study', async () => {
   const calls = [];
   const catalog = '2'.repeat(32), entity = '3'.repeat(32), thesisId = '4'.repeat(32);
+  const scope = { owner: '1'.repeat(32), catalog, entity };
   const study = { kind: 'candidate', fact: { id: '5'.repeat(32), thesis_id: thesisId, branch: 'main', title: '已保存的经营研究', created_ms: 1000, evidence:[{anchor:{evidence_id:'8'.repeat(32)},stance:'support'}] } };
   const otherStudy = { kind: 'candidate', fact: { id: '6'.repeat(32), thesis_id: '7'.repeat(32), branch: 'risk', title: '现金风险核对', created_ms: 2000, evidence:[{anchor:{evidence_id:'9'.repeat(32)},stance:'support'}] } };
-  const linkedOriginal={kind:'original',fact:{id:'a'.repeat(32),canonical_source:{archive:'research-report-a'},document:[65],document_sha256:'a'.repeat(64)}};
-  const unrelatedOriginal={kind:'original',fact:{id:'b'.repeat(32),canonical_source:{archive:'unrelated-report-b'},document:[66],document_sha256:'b'.repeat(64)}};
-  const linkedEvidence={kind:'evidence',fact:{id:'8'.repeat(32),original_report_id:linkedOriginal.fact.id,source:linkedOriginal.fact.canonical_source,locator:{label:'line 1',byte_start:0,byte_end:1},document:[65],document_sha256:'a'.repeat(64)}};
-  const unrelatedEvidence={kind:'evidence',fact:{id:'9'.repeat(32),original_report_id:unrelatedOriginal.fact.id,source:unrelatedOriginal.fact.canonical_source,locator:{label:'line 2',byte_start:0,byte_end:1},document:[66],document_sha256:'b'.repeat(64)}};
+  const linkedOriginal={kind:'original',fact:{scope,id:'a'.repeat(32),canonical_source:{archive:'research-report-a'},document:[65],document_sha256:'a'.repeat(64)}};
+  const unrelatedOriginal={kind:'original',fact:{scope,id:'b'.repeat(32),canonical_source:{archive:'unrelated-report-b'},document:[66],document_sha256:'b'.repeat(64)}};
+  const linkedEvidence={kind:'evidence',fact:{scope,id:'8'.repeat(32),original_report_id:linkedOriginal.fact.id,source:linkedOriginal.fact.canonical_source,locator:{label:'line 1',byte_start:0,byte_end:1},document:[65],document_sha256:'a'.repeat(64)}};
+  const unrelatedEvidence={kind:'evidence',fact:{scope,id:'9'.repeat(32),original_report_id:unrelatedOriginal.fact.id,source:unrelatedOriginal.fact.canonical_source,locator:{label:'line 2',byte_start:0,byte_end:1},document:[66],document_sha256:'b'.repeat(64)}};
   const report = { publications: [], latest_publication: null, candidates_pending: [], pending_evidence_ids: [], evidence_sets: [], decisions: [], input_fingerprint: '' };
   const app = await mount(async request => {
     calls.push(request);
-    const base = { ...response(), securities: [{ catalog, instrument: entity, symbol: 'TEST' }] };
+    const base = { ...response(), securities: [{ catalog, instrument: entity, listing: 'c'.repeat(32), symbol: 'TEST', name: '隔离研究证券', currency: 'USD', venue: 'XNAS', kind: 'stock' }] };
     if (request.action === 'open') return base;
     const background = portfolioRead(request, base);
     if (background) return background;
-    if (request.action === 'research_view') return { ...base, research_view: { scope: { owner: '1'.repeat(32), catalog, entity }, facts: [study, otherStudy,linkedOriginal,unrelatedOriginal,linkedEvidence,unrelatedEvidence], report } };
+    if (request.action === 'research_view') return { ...base, research_view: { questions: [], scope: { owner: '1'.repeat(32), catalog, entity }, facts: [study, otherStudy,linkedOriginal,unrelatedOriginal,linkedEvidence,unrelatedEvidence], report } };
     throw new Error(`unexpected finance action: ${request.action}`);
   });
   try {
     await click(app.container, '公司研究');
-    const panel = app.container.querySelector('[aria-label="本地研究证据链"]');
+    const privateArchive = app.container.querySelector('[aria-label="身份私有研究档案"]');
+    assert.ok(privateArchive, 'the normal research page exposes the private archive');
+    await act(async () => privateArchive.querySelector('summary').click());
+    const panel = privateArchive.querySelector('[aria-label="本地研究证据链"]');
     assert.equal(panel.open, true, 'research should be available as the normal page, not a hidden engineering disclosure');
     await input(panel.querySelector('select[aria-label="研究证券"]'), entity);
-    assert.equal(calls.filter(call => call.action === 'research_view').length, 1);
+    assert.deepEqual(calls.filter(call => call.action === 'research_view').map(call => call.selection.thesis_id), ['0'.repeat(32), otherStudy.fact.thesis_id], 'company inventory opens the latest saved study');
     assert.ok(panel.textContent.includes('已保存的经营研究'));
     await input(panel.querySelector('input[aria-label="筛选已有研究"]'), '经营');
     assert.equal(panel.querySelectorAll('select[aria-label="已有研究"] option').length, 2);
@@ -2857,9 +2950,10 @@ test('research workspace finds saved studies for a security and reopens the sele
     await click(panel, '新建研究');
     assert.match(calls.at(-1).selection.thesis_id, /^[0-9a-f]{32}$/);
     assert.notEqual(calls.at(-1).selection.thesis_id, thesisId);
-    assert.ok(panel.textContent.includes('当前研究尚无已保存的候选'));
-    assert.ok(calls.every(call => ['open', 'research_view', 'summary_scope_view', 'summary_read'].includes(call.action) ||
-      homeDueReadActions.has(call.action)), 'finding or starting research must not create a fact');
+    assert.equal(panel.querySelector('[aria-label="研究事实 JSON"]').value, '');
+    assert.ok(panel.textContent.includes('核对并保存资料'));
+    assert.ok(calls.every(call => ['open', 'fund_view', 'research_view', 'summary_scope_view', 'summary_read'].includes(call.action) ||
+      homeDueReadActions.has(call.action)), `finding or starting research must not create a fact: ${calls.map(call=>call.action).join(', ')}`);
   } finally { await app.close(); }
 });
 
@@ -2876,13 +2970,13 @@ test('research save and manual publication show their returned result after the 
   const publication = { id: '6'.repeat(32), version: 1, frozen_candidate: candidate };
   const transport = async request => {
     calls.push(request.action);
-    const base = { ...response(), securities: [{ catalog, instrument: entity, symbol: 'TEST' }] };
+    const base = { ...response(), securities: [{ catalog, instrument: entity, listing: 'c'.repeat(32), symbol: 'TEST', name: '隔离研究证券', currency: 'USD', venue: 'XNAS', kind: 'stock' }] };
     if (request.action === 'open') return base;
     if (request.action === 'research_view') {
       thesisId = request.selection.thesis_id;
       const fact = { kind: 'candidate', fact: { ...candidate, thesis_id: thesisId } };
       return { ...base, research_view: {
-        scope: { owner: '1'.repeat(32), catalog, entity }, facts: saved ? [fact] : [],
+        questions: [], scope: { owner: '1'.repeat(32), catalog, entity }, facts: saved ? [fact] : [],
         report: { publications: published ? [publication] : [], latest_publication: published ? publication : null,
           candidates_pending: saved && !published ? [fact.fact] : [], pending_evidence_ids: [], evidence_sets: [], decisions: [], input_fingerprint: 'fixture' },
       } };
@@ -2911,19 +3005,24 @@ test('research save and manual publication show their returned result after the 
   const app = await mount(transport);
   try {
     await click(app.container, '公司研究');
-    const panel = app.container.querySelector('[aria-label="本地研究证据链"]');
+    const privateArchive = app.container.querySelector('[aria-label="身份私有研究档案"]');
+    assert.ok(privateArchive, 'the normal research page exposes the private archive');
+    await act(async () => privateArchive.querySelector('summary').click());
+    const panel = privateArchive.querySelector('[aria-label="本地研究证据链"]');
     await input(panel.querySelector('select[aria-label="研究证券"]'), entity);
     await click(panel, '新建研究');
     await input(panel.querySelector('textarea[aria-label="研究事实 JSON"]'), JSON.stringify({ kind: 'candidate', fact: { ...candidate, thesis_id: thesisId } }));
     await act(async () => [...panel.querySelectorAll('label')].find(label => label.textContent.includes('确认有本地存储展示权限'))?.querySelector('input').click());
     await click(panel, '保存研究事实');
-    assert.ok(panel.textContent.includes('研究事实已保存并精确重新读取。'));
+    assert.equal(panel.querySelector('[aria-label="研究事实 JSON"]').value, '', 'exactly reread fact clears the submitted draft');
+    assert.equal(panel.querySelector('[role="alert"]'), null);
     assert.ok(panel.textContent.includes(candidate.title));
     await input(panel.querySelector('input[aria-label="研究理由"]'), '已核对隔离研究候选');
     await click(panel, '预览人工发布');
     await act(async () => panel.querySelector('input[aria-label="确认人工研究发布"]').click());
     await click(panel, '确认发布研究版本');
-    assert.ok(panel.textContent.includes('正式研究版本已发布并重新读取。'));
+    assert.equal(panel.querySelector('[aria-label="确认人工研究发布"]'), null, 'exactly reread publication closes its confirmation');
+    assert.doesNotMatch(panel.textContent, /发布状态待核对/);
     assert.ok(panel.textContent.includes('正式版本 1'));
     assert.match(panel.querySelector(`[aria-label="正式版本引用来源 ${publication.id}"]`).textContent,
       /证据范围或指纹未能核对/,'this fixture has a frozen reference but no verified source');
@@ -2937,11 +3036,11 @@ test('a saved research fact with a failed refresh warns against submitting it ag
   let reads = 0, saves = 0;
   let savedFact;
   const app = await mount(async request => {
-    const base = { ...response(), securities: [{ catalog, instrument: entity, symbol: 'TEST' }] };
+    const base = { ...response(), securities: [{ catalog, instrument: entity, listing: 'c'.repeat(32), symbol: 'TEST', name: '隔离研究证券', currency: 'USD', venue: 'XNAS', kind: 'stock' }] };
     if (request.action === 'open') return base;
     if (request.action === 'research_view') {
       if (++reads === 3) throw new Error('隔离读取故障');
-      return { ...base, research_view: { scope: { owner: '1'.repeat(32), catalog, entity }, facts: savedFact ? [structuredClone(savedFact)] : [],
+      return { ...base, research_view: { questions: [], scope: { owner: '1'.repeat(32), catalog, entity }, facts: savedFact ? [structuredClone(savedFact)] : [],
         report: { publications: [], latest_publication: null, candidates_pending: [], pending_evidence_ids: [], evidence_sets: [], decisions: [], input_fingerprint: '' } } };
     }
     if (request.action === 'research_save') { saves++; savedFact=structuredClone(request.fact); return base; }
@@ -2949,7 +3048,10 @@ test('a saved research fact with a failed refresh warns against submitting it ag
   });
   try {
     await click(app.container, '公司研究');
-    const panel = app.container.querySelector('[aria-label="本地研究证据链"]');
+    const privateArchive = app.container.querySelector('[aria-label="身份私有研究档案"]');
+    assert.ok(privateArchive, 'the normal research page exposes the private archive');
+    await act(async () => privateArchive.querySelector('summary').click());
+    const panel = privateArchive.querySelector('[aria-label="本地研究证据链"]');
     await input(panel.querySelector('select[aria-label="研究证券"]'), entity);
     await click(panel, '新建研究');
     const raw=JSON.stringify({kind:'candidate',fact:{id:'5'.repeat(32),scope:{owner:'1'.repeat(32),catalog,entity},title:'隔离研究'}});
@@ -2963,7 +3065,8 @@ test('a saved research fact with a failed refresh warns against submitting it ag
     await click(panel,'核对研究事实保存状态');
     assert.equal(saves,1);
     assert.equal(panel.querySelector('[aria-label="研究事实 JSON"]').value,'');
-    assert.ok(panel.textContent.includes('已精确读回同一研究事实，未重复保存。'));
+    assert.doesNotMatch(panel.textContent, /保存状态待核对|仍无法核对/);
+    assert.ok(panel.textContent.includes('隔离研究'));
   } finally { await app.close(); }
 });
 
@@ -2992,7 +3095,7 @@ test('a frozen research version opens the journal, survives decision confirmatio
     const base = { ...response([account]), securities: [security] };
     if (request.action === 'open') return base;
     if (request.action === 'read') return { ...base, snapshot };
-    if (request.action === 'research_view') return { ...base, research_view: { scope, facts: [reference], report: researchReport } };
+    if (request.action === 'research_view') return { ...base, research_view: { questions: [], scope, facts: [reference], report: researchReport } };
     if (request.action === 'valuation_view') {
       assert.deepEqual(request.selection, { catalog, entity });
       return { ...base, valuation_view: { scope, research: referenceAvailable ? [reference] : [], facts: [], calculations: [], reports: [] } };
@@ -3016,13 +3119,18 @@ test('a frozen research version opens the journal, survives decision confirmatio
   const app = await mount(transport);
   try {
     await click(app.container, '公司研究');
-    const research = app.container.querySelector('[aria-label="本地研究证据链"]');
+    const archive = app.container.querySelector('[aria-label="身份私有研究档案"]');
+    await act(async () => archive.querySelector('summary').click());
+    const research = archive.querySelector('[aria-label="本地研究证据链"]');
     await input(research.querySelector('select[aria-label="研究证券"]'), entity);
     await input(research.querySelector('select[aria-label="已有研究"]'), `${thesisId}:main`);
+    await click(research, '按需编辑');
     await act(async () => [...research.querySelectorAll('details > summary')].find(summary => summary.textContent.includes('正式版本 1'))?.click());
     await click(research, '引用此正式版本写入投资日志');
     assert.equal(button(app.container, '投资日志与会议').getAttribute('aria-current'), 'page');
-    const journal = app.container.querySelector('[aria-label="类型化投资决定"]');
+    const privateJournal = app.container.querySelector('[aria-label="身份私有投资日志"]');
+    await act(async () => privateJournal.querySelector('summary').click());
+    const journal = privateJournal.querySelector('[aria-label="类型化投资决定"]');
     assert.equal(journal.open, true);
     const decisionViewsBefore = calls.filter(call => call.action === 'typed_decision_view').length;
     await click(journal, '引用此正式研究建立决定草稿');
@@ -3060,22 +3168,21 @@ test('a frozen research version opens the journal, survives decision confirmatio
     assert.equal(calls.filter(call=>call.action==='research_view').length,researchReadsBeforeReturn,'navigation must not replace an unsaved research draft');
     await click(reopened.container, '读取此冻结研究版本');
     assert.deepEqual(calls.findLast(call => call.action === 'research_view').selection, { catalog, entity, thesis_id: thesisId, branch: 'main' });
-    assert.ok(reopened.container.querySelector('[aria-label="本地研究证据链"]').textContent.includes('隔离正式研究'));
+    assert.ok(reopened.container.querySelector('[aria-label="身份私有研究档案"] [aria-label="本地研究证据链"]').textContent.includes('隔离正式研究'));
     assert.equal(calls.filter(call => call.action === 'typed_decision_finish').length, 1);
   } finally { await reopened.close(); }
 });
 
-test('notification and function-search controls navigate to the named business module', async () => {
+test('notification and security-search controls open their current business destinations', async () => {
   const app = await mount(async () => response());
   try {
     await click(app.container, '打开提醒中心');
     assert.equal(button(app.container, '提醒中心').getAttribute('aria-current'), 'page');
-    await input(app.container.querySelector('input[aria-label="查找功能入口"]'), '基金');
-    await click(app.container, '查找');
-    const result = app.container.querySelector('[aria-label="功能查找结果"]');
-    assert.ok(result.textContent.includes('基金'));
-    await act(async () => result.querySelector('button').click());
-    assert.equal(button(app.container, '基金').getAttribute('aria-current'), 'page');
+    await click(app.container, '打开证券搜索');
+    const navigation = app.container.querySelector('nav[aria-label="常用功能导航"]');
+    assert.equal(button(navigation, '自选').getAttribute('aria-current'), 'page');
+    assert.ok(app.container.querySelector('[aria-label="搜索添加自选"]'), 'top search opens the actual security search surface');
+    assert.equal(app.container.querySelector('input[aria-label="查找功能入口"]'), null, 'retired function-search entry is not restored');
   } finally { await app.close(); }
 });
 
@@ -3090,14 +3197,18 @@ test('AI execution setting persists an honest disabled state without claiming a 
   try {
     await render();
     await click(container, '设置');
+    await click(container, 'AI与服务');
     const card = container.querySelector('[aria-label="AI 服务与模型"]');
-    assert.match(card?.textContent ?? '', /真实模型服务未接通/);
-    await click(container, '允许 AI 候选动作');
+    assert.equal(card.querySelector('[role="switch"]').getAttribute('aria-checked'), 'false');
+    assert.doesNotMatch(card.textContent, /服务已连接|模型已验证/);
+    await click(container, '允许 AI 分析');
     assert.equal(saved.at(-1)?.ai_execution_enabled, true);
     await render();
-    await click(container, '关闭 AI 候选动作');
+    await click(container, '允许 AI 分析');
     assert.equal(saved.at(-1)?.ai_execution_enabled, false);
-    assert.match(card?.textContent ?? '', /已关闭/);
+    await render();
+    assert.equal(card.querySelector('[role="switch"]').getAttribute('aria-checked'), 'false');
+    assert.doesNotMatch(card.textContent, /服务已连接|模型已验证/);
   } finally { await act(async () => root.unmount()); container.remove(); }
 });
 
@@ -3349,25 +3460,28 @@ test('backup response loss can recover the in-memory material without creating a
   } finally { await app.close(); }
 });
 
-test('settings About shows build source and retains the open vault when returning', async () => {
+test('settings About shows build source and retains the vault on return to the account workspace', async () => {
   const calls = [];
   const app = await mount(async request => { calls.push(request.action); return response(); }, {
     buildInfo: { appVersion: '0.1.0', gitCommit: 'a'.repeat(40), buildEpochSeconds: String(Date.UTC(2026, 8, 28) / 1000) },
   });
   try {
     await click(app.container, '设置');
-    await click(app.container, '关于');
+    await click(app.container, '关于与功能审阅');
+    await click(app.container, '关于南枫智投');
     const about = app.container.querySelector('[aria-label="关于南枫智投"]');
     assert.ok(about);
     const headings = [...about.querySelectorAll('h2')].map(node => node.textContent);
     assert.deepEqual(headings, ['产品信息', '版本信息', '开发者信息']);
-    assert.match(about.textContent, /Desktop 版 0\.1\.0/);
+    assert.match(about.textContent, /平台未嵌入版本0\.1\.0/);
     assert.match(about.textContent, /Git Commit：a{12}/);
     assert.match(about.textContent, /构建日期（UTC）：2026-09-28/);
-    assert.match(about.textContent, /联系邮箱：nanzhufeng\.studio@gmail\.com/);
+    assert.match(about.textContent, /联系邮箱nanzhufeng\.studio@gmail\.com/);
     assert.ok(app.container.querySelector('.ledger-shell').closest('[hidden]'), 'vault should be retained but hidden');
+    await click(app.container, '返回关于与功能审阅');
     await click(app.container, '返回设置');
-    assert.equal(app.container.querySelector('.ledger-shell').closest('[hidden]'), null);
+    await click(app.container, '投资终端');
+    assert.ok(!app.container.querySelector('.ledger-shell').closest('[hidden]'), 'returning to the account route restores the retained ledger');
     assert.equal(calls.filter(action => action === 'open').length, 1, 'About navigation must not reopen the vault');
   } finally { await app.close(); }
 });
@@ -3537,7 +3651,7 @@ test('settings pages beyond the recent twenty sources and opens an exact older s
     await click(app.container, '设置');
     const panel = app.container.querySelector('[aria-label="数据源与账户状态"]');
     assert.match(panel.textContent, /已加载来源.*20/);
-    assert.doesNotMatch(panel.querySelector('.source-settings-summary').textContent, /已归档文件/, 'twenty is only a page, not the total');
+    assert.doesNotMatch(panel.querySelector('.workspace-record-fields').textContent, /已归档文件/, 'twenty is only a page, not the total');
     await click(panel, '读取更早来源');
     assert.match(panel.textContent, /older\.csv/);
     assert.match(panel.textContent, /已加载来源.*21/);
@@ -3581,11 +3695,12 @@ test('settings keeps failed source checks unknown and offers an in-place retry',
   const file = { id: 'source-error', name: 'unverified.csv', parser: 'nanfeng-exchange-csv-v2', groups: [], document: { rows: [], issues: [], subtotal_lines: [], balances: [] } };
   let receiptAttempts = 0;
   let fundAttempts = 0;
+  let fundFails = true;
   const app = await mount(async request => {
     const base = { ...response([account]), files: [file] };
     if (request.action === 'fund_view') {
       fundAttempts++;
-      if (fundAttempts === 1) throw new Error('synthetic read failure');
+      if (fundFails) throw new Error('synthetic read failure');
       return { ...base, fund_view: { accounts: [], files: [], platforms: [
         { platform: 'southern', configured: true, enabled: true, connected: false, verified: false },
       ] } };
@@ -3603,9 +3718,11 @@ test('settings keeps failed source checks unknown and offers an in-place retry',
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 20)); });
     assert.match(panel.textContent, /基金状态读取失败/);
     assert.doesNotMatch(panel.textContent, /南方 · 未配置/, 'a read failure cannot be relabeled as an empty platform');
+    const beforeRetry = fundAttempts;
+    fundFails = false;
     await click(panel, '重试读取基金状态');
     assert.match(panel.textContent, /南方.*已配置.*未连接.*未验证/);
-    assert.equal(fundAttempts, 2);
+    assert.equal(fundAttempts, beforeRetry + 1);
     await click(panel, '核对确认回执');
     assert.match(panel.textContent, /确认状态读取失败；可重试/);
     await click(panel, '核对确认回执');
@@ -3679,7 +3796,9 @@ test('a linked decision execution opens the exact current ledger trade and verif
   });
   try {
     await click(app.container, '投资日志与会议');
-    const journal = app.container.querySelector('[aria-label="类型化投资决定"]');
+    const privateJournal = app.container.querySelector('[aria-label="身份私有投资日志"]');
+    await act(async () => privateJournal.querySelector('summary').click());
+    const journal = privateJournal.querySelector('[aria-label="类型化投资决定"]');
     await click(journal, '读取决定与执行关联');
     const association = journal.querySelector('[aria-label="执行关联 link-1"]');
     assert.ok(association);

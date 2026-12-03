@@ -344,10 +344,10 @@ test('a confirmed security mapping sends the explicitly labelled UTC start, inde
     await act(async () => { const control = host.querySelector('[aria-label="已保存来源"]'); control.value = file.id;
       control.dispatchEvent(new Event('change', { bubbles: true })); });
     await act(async () => { [...host.querySelectorAll('button')].find(button => button.textContent.includes('建立该证券映射')).click(); });
-    const input = async (label, value) => act(async () => { const control = [...host.querySelectorAll('input')].find(item => item.parentElement?.textContent?.includes(label));
+    const input = async (label, value) => act(async () => { const control = [...host.querySelectorAll('input')].find(item => item.closest('label')?.textContent?.includes(label));
       assert.ok(control, label); Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(control, value);
       control.dispatchEvent(new Event('input', { bubbles: true })); });
-    const select = async (label, value) => act(async () => { const control = [...host.querySelectorAll('select')].find(item => item.parentElement?.textContent?.includes(label));
+    const select = async (label, value) => act(async () => { const control = [...host.querySelectorAll('select')].find(item => item.closest('label')?.textContent?.includes(label));
       assert.ok(control, label); control.value = value; control.dispatchEvent(new Event('change', { bubbles: true })); });
     await input('证券名称', 'ABC 公司');
     await input('市场代码 MIC', 'XSHG');
@@ -859,7 +859,7 @@ test('an in-flight cash check cannot reappear after its account or supplemental 
     await act(async () => root.render(h(FileFlow, { accounts, securities: [], files: [file], request })));
     const select = async (label, value) => act(async () => { const control = host.querySelector(`[aria-label="${label}"]`);
       control.value = value; control.dispatchEvent(new Event('change', { bubbles: true })); });
-    const input = async (label, value) => act(async () => { const control = [...host.querySelectorAll('input')].find(item => item.parentElement?.textContent?.includes(label));
+    const input = async (label, value) => act(async () => { const control = [...host.querySelectorAll('input')].find(item => item.closest('label')?.textContent?.includes(label));
       assert.ok(control, label); Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(control, value);
       control.dispatchEvent(new Event('input', { bubbles: true })); });
     await select('已保存来源', file.id);

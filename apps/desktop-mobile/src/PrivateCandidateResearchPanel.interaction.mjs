@@ -35,3 +35,31 @@ test('original private research panel persists pending identity before save and 
   committed.fact.title='Synthetic recovery title';await click(host,'核对研究事实保存状态');assert.equal(records.get(pendingScope).snapshot,null);assert.equal(host.querySelector('[aria-label="候选研究标题"]').value,'');assert.equal(business.filter(x=>x==='research_save').length,1);assert.ok(draftWrites.length>1);assert.equal(window.localStorage.length,0);assert.equal(window.sessionStorage.length,0);
  }finally{await act(async()=>root.unmount());host.remove()}
 });
+
+test('private parent discard clears persisted candidate and failed clear keeps the original scope',async()=>{
+ const scope={owner:'1'.repeat(32),catalog:'2'.repeat(32),entity:'3'.repeat(32)},evidence={kind:'evidence',fact:{id:'5'.repeat(32),title:'Synthetic evidence',scope,collected_ms:1000}};
+ const view={scope,facts:[evidence],questions:[],evidence_fingerprints:{[evidence.fact.id]:'a'.repeat(64)},report:{publications:[],latest_publication:null,candidates_pending:[],pending_evidence_ids:[],evidence_sets:[],decisions:[]}};
+ const records=new Map(),draftWrites=[],business=[];let pendingScope,committed;
+ const client={scope:'private-authorized-session',request:async op=>{const key=JSON.stringify(op.scope);const before=records.get(key)??{scope:op.scope,revision:0,snapshot:null};if(op.action==='save'){assert.equal(op.expected_revision,before.revision);const value={scope:op.scope,revision:before.revision+1,snapshot:structuredClone(op.snapshot)};records.set(key,value);draftWrites.push(value);if(op.snapshot?.pending_fact)pendingScope=key;return value}assert.equal(op.action,'read');return structuredClone(before)}};
+
+ let failClear=false;
+ const originalRequest=client.request;client.request=op=>{if(failClear&&op.action==='save'&&op.snapshot===null)throw Error('Synthetic encrypted store unavailable');return originalRequest(op)};
+ const request=async op=>{business.push(op);assert.equal(op.action,'research_view');return {research_view:structuredClone(view)}};
+ const host=document.createElement('div');document.body.append(host);const root=createRoot(host),props={readonly:false,securities:[{instrument:scope.entity,catalog:scope.catalog,symbol:'SYNPRIVATE'}],request};
+ const render=()=>root.render(h(PrivateDraftContext.Provider,{value:client},h(ResearchPanel,props)));
+ try{
+  await act(async()=>render());await change(host,'研究证券',scope.entity);await click(host,'新建研究');await tick();
+  const thesis=host.querySelector('[aria-label="Thesis ID"]').value;
+  await change(host,'候选研究标题','Private draft to discard');await change(host,'候选研究正文','Private unsubmitted body');await tick();
+  const key=JSON.stringify({...scope,thesis_id:thesis,branch:'main'});assert.ok(records.get(key)?.snapshot);
+  await click(host,'新建研究');failClear=true;await click(host,'丢弃研究草稿并读取');
+  assert.equal(host.querySelector('[aria-label="Thesis ID"]').value,thesis,'failed clear must not switch research');assert.ok(records.get(key).snapshot);
+  // A failed encrypted checkpoint is intentionally not retried through a stale
+  // writer. Remount to reread its revision, then explicitly discard again.
+  failClear=false;await act(async()=>root.render(null));await act(async()=>render());await change(host,'研究证券',scope.entity);await change(host,'Thesis ID',thesis);await click(host,'读取研究报告');await tick();
+  assert.equal(host.querySelector('[aria-label="候选研究标题"]').value,'Private draft to discard');
+  await click(host,'新建研究');await click(host,'丢弃研究草稿并读取');assert.equal(records.get(key).snapshot,null,'explicit private discard must clear encrypted checkpoint');
+  await act(async()=>root.render(null));await act(async()=>render());await change(host,'研究证券',scope.entity);await change(host,'Thesis ID',thesis);await click(host,'读取研究报告');await tick();
+  assert.equal(host.querySelector('[aria-label="候选研究标题"]').value,'');assert.equal(window.localStorage.length,0);assert.ok(business.every(op=>op.action==='research_view'));
+ }finally{await act(async()=>root.unmount());host.remove()}
+});

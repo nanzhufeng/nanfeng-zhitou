@@ -1,3 +1,6 @@
+import {ReminderWorkbench} from './ReminderWorkbench';
+import {WorkspaceFormActions} from './WorkspaceFormActions';
+import {WorkspaceDisclosureSummary} from './WorkspaceDisclosureSummary';
 import {WorkspaceDateTimeField} from './WorkspaceDateTimeField';
 import { useEffect, useState } from 'react';
 import type { LedgerResponse } from './Ledger';
@@ -78,36 +81,36 @@ export function FundSettlementAlertPanel({ request, onOpenReceipt, readonly = fa
     const entry = latest.get(id);
     const draft = drafts[id] ?? empty;
     const source = row.receipt.preview.file.wire;
-    return <li key={id}>
+    return <li key={id} className="reminder-card"><div className="reminder-card-summary">
       <strong>基金结算现金关联须复核</strong> · 回执 {id} · 订单 {row.receipt.preview.file.order_id}
       <span> · 来源 {source?.source ?? '未知'} / {source?.source_ref ?? '未知'}</span>
-      <span> · {entry?.choice === 'close' ? '已关闭提醒' : entry?.choice === 'snooze' && (entry.snoozed_until_ms ?? 0) > now
+      <span> · {uncertain ? '处理待核对' : entry?.choice === 'close' ? '已关闭提醒' : entry?.choice === 'snooze' && (entry.snoozed_until_ms ?? 0) > now
         ? `已延后至 ${new Date(entry.snoozed_until_ms!).toLocaleString('zh-CN')}` : entry?.choice === 'acknowledge' ? '已确认' : '未读'}</span>
+      </div><WorkspaceFormActions>
       <button type="button" aria-label={`打开基金结算回执 ${id}`} onClick={() => onOpenReceipt(id)}>打开原回执</button>
       {entry?.choice === 'close' ? <button type="button" disabled={busy || readonly || uncertain}
         aria-label={`恢复基金结算提醒 ${id}`} onClick={() => void handle(id, 'reopen')}>恢复提醒</button> : <>
         {entry?.choice !== 'acknowledge' && <button type="button" disabled={busy || readonly || uncertain}
           aria-label={`确认基金结算提醒 ${id}`} onClick={() => void handle(id, 'acknowledge')}>确认已读</button>}
+      </>}
+      </WorkspaceFormActions>
+      {entry?.choice!=='close'&&<details className="reminder-options" aria-label={`提醒处理选项 ${id}`}><WorkspaceDisclosureSummary>延后或关闭</WorkspaceDisclosureSummary>
         <label>延后至 <WorkspaceDateTimeField type="datetime-local" aria-label={`基金结算延后日期 ${id}`} disabled={busy || readonly}
           value={draft.until} onChange={event => updateDraft(id, 'until', event.target.value)}/></label>
-        <button type="button" disabled={busy || readonly || uncertain || !draft.until} aria-label={`延后基金结算提醒 ${id}`}
-          onClick={() => void handle(id, 'snooze')}>延后</button>
+        <WorkspaceFormActions>        <button type="button" disabled={busy || readonly || uncertain || !draft.until} aria-label={`延后基金结算提醒 ${id}`}
+          onClick={() => void handle(id, 'snooze')}>延后</button></WorkspaceFormActions>
         <label>关闭原因 <input aria-label={`基金结算关闭原因 ${id}`} disabled={busy || readonly}
           value={draft.reason} onChange={event => updateDraft(id, 'reason', event.target.value)}/></label>
-        <button type="button" disabled={busy || readonly || uncertain || !draft.reason.trim()} aria-label={`关闭基金结算提醒 ${id}`}
-          onClick={() => void handle(id, 'close')}>关闭提醒</button>
-      </>}
+        <WorkspaceFormActions>        <button type="button" disabled={busy || readonly || uncertain || !draft.reason.trim()} aria-label={`关闭基金结算提醒 ${id}`}
+          onClick={() => void handle(id, 'close')}>关闭提醒</button></WorkspaceFormActions>
+      </details>}
     </li>;
   })}</ul>; }
-  return <section aria-label="基金结算现金关联待复核" className="workspace-panel">
-    <h2>基金结算现金关联待复核</h2>
-    <p>只列当前身份已衔接但现金后来修订或冲销的回执。确认、延后或关闭仅处理提醒，不修复原关联或改变基金、现金记录。</p>
-    <button type="button" disabled={busy} onClick={() => void refresh()}>{busy ? '正在读取…' : '重新核对基金结算'}</button>
-    {error && <p role="alert">{error}</p>}
+  return <ReminderWorkbench title="基金结算现金关联待复核" label="基金结算现金关联待复核" description="只列当前身份已衔接但现金后来修订或冲销的回执。确认、延后或关闭仅处理提醒，不修复原关联或改变基金、现金记录。" refreshLabel="重新核对基金结算" busy={busy} error={error} onRefresh={()=>void refresh()}>
     {view && handling && <>
       {active.length ? list(active) : <p>当前没有需立即复核的基金结算现金关联。</p>}
       {deferred.length > 0 && <details><summary>已延后（{deferred.length}）</summary>{list(deferred)}</details>}
       {closed.length > 0 && <details><summary>已关闭提醒（{closed.length}）</summary>{list(closed)}</details>}
     </>}
-  </section>;
+  </ReminderWorkbench>;
 }

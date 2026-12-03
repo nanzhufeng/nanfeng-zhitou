@@ -154,6 +154,9 @@ fn source_to_private_valuation_and_decision_uses_original_owners() {
             let cancel = send(&mut runtime, F::ValuationFinish { token: cancelled.token.clone(), publish: false, confirmed: false });
             assert!(cancel.valuation_publication.is_none());
             assert_eq!(cancel.valuation_cancelled_token.as_deref(), Some(cancelled.token.as_str()));
+            let retry = send(&mut runtime, F::ValuationFinish { token: cancelled.token.clone(), publish: false, confirmed: false });
+            assert!(retry.valuation_publication.is_none());
+            assert_eq!(retry.valuation_cancelled_token.as_deref(), Some(cancelled.token.as_str()));
             let preview = send(&mut runtime, valuation_prepare()).valuation_preview.unwrap();
             let published = send(&mut runtime, F::ValuationFinish { token: preview.token, publish: true, confirmed: true }).valuation_publication.unwrap();
             super::ai_contract::frozen_mobile_roundtrip(&mut runtime,&published.id);

@@ -21,5 +21,5 @@ body .investment-workspace.workspace-product .mobile-avatar .account-avatar-fall
 
 body .investment-workspace.workspace-product .investment-topbar .mobile-brand>.research-choice-trigger{display:inline-flex;width:auto;min-width:0;min-height:44px;padding:6px 2px;border:0;border-radius:8px;background:transparent;color:#242424;font-size:18px;font-weight:650;box-shadow:none;}
 body .investment-workspace.workspace-product .investment-topbar .mobile-brand>.research-choice-trigger::before{background:transparent;}
-.asset-platform-title{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
-.dropdown-chevron{display:inline-block;width:18px;height:18px;min-width:18px;vertical-align:middle;color:#777;flex:none;}
+.asset-platform-title{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:22px;font-weight:700;line-height:1.35;}
+.dropdown-chevron{display:inline-block;width:18px;height:18px;min-width:18px;vertical-align:middle;color:#626262;flex:none;}

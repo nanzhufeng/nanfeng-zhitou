@@ -135,6 +135,12 @@ impl<K: KeyRepository> Ledger<K> {
         let right = self.research_view(&selection.right, now)?;
         compare_branches(&left.report, &right.report).map_err(err)
     }
+    pub fn research_question_revision_save(&mut self,draft:&store::questions::Revision,authorized:bool,now:i64)->Result<store::questions::Revision,String> {
+        self.research_writable()?;
+        if !authorized || draft.scope.owner!=self.owner {return Err("需要当前身份明确授权保存研究问题修订".into())}
+        audit(self.vault.database(), &self.owner)?;
+        store::questions::save_revision(self.vault.database(),draft,now).map_err(err)
+    }
     pub fn research_question_save(
         &mut self,
         draft: &store::questions::Draft,

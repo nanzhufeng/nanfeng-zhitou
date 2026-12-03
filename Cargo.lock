@@ -2572,6 +2572,7 @@ dependencies = [
  "tauri",
  "tauri-plugin-opener",
  "tempfile",
+ "url",
  "uuid",
  "windows",
  "windows-core",
@@ -2602,12 +2603,13 @@ dependencies = [
 
 [[package]]
 name = "nanfeng-zhitou"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64 0.22.1",
  "chrono",
  "dirs",
  "encoding_rs",
+ "flate2",
  "jni",
  "nanfeng-core",
  "nanfeng-market-data",

@@ -1,14 +1,14 @@
 import {useRef,useEffect,useState} from 'react';
 import {invoke,isTauri} from '@tauri-apps/api/core';
 export const isAndroidFinancialFiles=()=>isTauri()&&/Android/i.test(navigator.userAgent);
-type Kind='trade'|'activity'|'holding'|'fund_confirmation'|'fund_settlement'|'backup'|'broker_pdf';
+type Kind='trade'|'activity'|'holding'|'fund_confirmation'|'fund_settlement'|'backup'|'broker_pdf'|'broker_daily'|'broker_flex_daily';
 type Candidate={status:string;candidateId?:string;name?:string;raw?:number[]};
 export function NativeCsvSelection({kind,label,disabled,dirty,onSelected,request=operation=>invoke<Candidate>('financial_file_action',{request:operation})}:{
  kind:Kind;label:string;disabled:boolean;dirty:boolean;onSelected:(file:File)=>Promise<void>|void;
  request?:(operation:{action:'choose'|'read';kind:Kind})=>Promise<Candidate>;
 }){
  const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
- const json=kind==='fund_confirmation'||kind==='fund_settlement',backup=kind==='backup',pdf=kind==='broker_pdf',extension=backup?'.nfzbkp':pdf?'.pdf':json?'.json':'.csv',limit=backup?64*1024*1024:json?16384:2*1024*1024;
+ const json=kind==='fund_confirmation'||kind==='fund_settlement',backup=kind==='backup',pdf=kind==='broker_pdf',xml=kind==='broker_flex_daily',extension=xml?'.xml':backup?'.nfzbkp':pdf?'.pdf':json?'.json':'.csv',limit=xml?32*1024*1024:backup?64*1024*1024:json?16384:2*1024*1024;
  const alive=useRef(true);useEffect(()=>{alive.current=true;return()=>{alive.current=false}},[]);
  async function run(action:'choose'|'read'){
   if(busy||disabled||action==='choose'&&dirty)return;
@@ -22,7 +22,7 @@ export function NativeCsvSelection({kind,label,disabled,dirty,onSelected,request
    if(result.status==='empty'){setMessage('没有同一身份、同类的可读取文件；候选五分钟后失效，请重新选择。');return;}
    if(result.status!=='ready'||!result.candidateId||!result.name?.toLowerCase().endsWith(extension)||!Array.isArray(result.raw)
     ||!result.raw.length||result.raw.length>limit||!result.raw.every(v=>Number.isInteger(v)&&v>=0&&v<=255))throw Error('invalid_candidate');
-   await onSelected(new File([new Uint8Array(result.raw)],result.name,{type:backup?'application/octet-stream':pdf?'application/pdf':json?'application/json':'text/csv'}));
+   await onSelected(new File([new Uint8Array(result.raw)],result.name,{type:xml?'application/xml':backup?'application/octet-stream':pdf?'application/pdf':json?'application/json':'text/csv'}));
    if(alive.current)setMessage(`已读取来源 ${result.name}（${result.raw.length} 字节）。${backup?'尚未恢复；请使用单独保管的恢复材料验证并预览。':json?'尚未归档或确认金融事实；请核对精确来源并授权归档。':'请按当前来源审阅流程核对原文与归档状态。'}`);
   }catch{if(alive.current)setMessage('文件选择或读取未完成；请回到前台验证同一身份，随后重读已选文件。');}
   finally{if(alive.current)setBusy(false);}

@@ -82,10 +82,15 @@ impl Controller{
  }
 }
 #[tauri::command]
-pub(crate) fn ordinary_backup_action(app:tauri::AppHandle,state:tauri::State<'_,crate::ordinary_research::State>,request:Request)->Result<Value,String>{
+pub(crate) async fn ordinary_backup_action(app:tauri::AppHandle,request:Request)->Result<Value,String>{
+ tauri::async_runtime::spawn_blocking(move || {
+ let state=app.state::<crate::ordinary_research::State>();
  let parent=app.path().app_data_dir().map_err(|_|"普通资料目录不可用")?;
- let now=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|_|"系统时间无效")?.as_millis().try_into().map_err(|_|"系统时间超限")?;
- state.0.lock().map_err(|_|"普通资料会话不可用")?.backup(&parent,request,now)
+ let mut runtime=state.0.lock().map_err(|_|"普通资料会话不可用")?;
+    let now=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|_|"系统时间无效")?.as_millis().try_into().map_err(|_|"系统时间超限")?;
+ let result=runtime.backup(&parent,request,now);
+ result
+ }).await.map_err(|_|"普通资料任务中断，请重新读取状态")?
 }
 
 #[cfg(test)]mod tests{

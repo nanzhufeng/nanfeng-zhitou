@@ -1,16 +1,21 @@
 body .workspace-product .fund-order-workspace {min-width:0;margin:24px 0;padding:0;border:0;border-radius:0;background:transparent;}
 body .workspace-product .fund-order-workspace > summary {font-size:15px;line-height:24px;min-height:44px;padding:10px 0;}
-body .workspace-product .fund-order-workspace :is(p,small) {font-size:13px;line-height:22px;color:#737373;overflow-wrap:anywhere;}
+body .workspace-product .fund-order-workspace :is(p,small) {font-size:13px;line-height:22px;color:var(--skin-muted,#666);overflow-wrap:anywhere;}
 body .workspace-product .fund-order-workspace .workspace-form-fields > p {grid-column:1/-1;margin:0;}
 body .workspace-product .fund-order-workspace .workspace-form-fields :is(input,select):not([type=checkbox]):not([type=file]) {height:var(--form-field-height);min-height:var(--form-field-height);line-height:20px;box-sizing:border-box;}
 body .workspace-product .fund-order-workspace .workspace-form-actions {margin:16px 0;}
-body .workspace-product .fund-order-workspace button {min-height:var(--form-control-height);padding:8px 14px;border:0;border-radius:10px;background:#ededed;color:#242424;font:inherit;font-size:13px;line-height:20px;max-width:100%;overflow:hidden;overflow-wrap:anywhere;}
-body .workspace-product .fund-order-workspace button:is(:hover,:active) {background:#e9e9e9;}
-body .workspace-product .fund-order-workspace .fund-order-controller > :is(section,details) {margin:24px 0;padding:0;border:0;border-top:1px solid #ededed;border-radius:0;background:transparent;min-width:0;}
+body .workspace-product .fund-order-workspace button {min-height:var(--form-control-height);padding:8px 14px;border:0;border-radius:999px;background:var(--skin-control,#ededed);color:var(--skin-foreground,#242424);font:inherit;font-size:13px;line-height:20px;max-width:100%;overflow:hidden;overflow-wrap:anywhere;}
+body .workspace-product .fund-order-workspace button:is(:hover,:active) {background:var(--skin-selected,#e9e9e9);}
+body .workspace-product .fund-order-workspace .fund-order-controller > :is(section,details) {margin:24px 0;padding:0;border:0;border-top:1px solid var(--skin-line,#ededed);border-radius:0;background:transparent;min-width:0;}
 body .workspace-product .fund-order-workspace > section[aria-label="基金订单发布预览"] {padding-top:20px;}
-body .workspace-product .fund-order-workspace h3 {font-size:15px;line-height:24px;margin:0 0 16px;color:#242424;}
+body .workspace-product .fund-order-workspace h3 {font-size:15px;line-height:24px;margin:0 0 16px;color:var(--skin-foreground,#242424);}
 body .workspace-product .fund-order-workspace .fund-order-source-metadata {margin:20px 0;padding:0;border:0;border-radius:0;background:transparent;}
 body .workspace-product .fund-order-workspace pre {max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;}
 body .workspace-product .fund-order-workspace label:has(>input[type=checkbox]) {font-size:13px;line-height:22px;gap:10px;margin:16px 0;}
 
 body .workspace-product .fund-order-controller[hidden] {display:none;}
+
+body .investment-workspace.workspace-product[data-chrome-layout] .fund-order-workspace :is(button,summary,input,select):focus-visible {outline:0;box-shadow:none;background:var(--skin-selected,#e9e9e9);}
+
+/* Existing orders remain above an optional new application; collapse retains inputs. */
+body .workspace-product .fund-order-create > summary {min-height:44px;padding:10px 0;box-sizing:border-box;line-height:24px;}

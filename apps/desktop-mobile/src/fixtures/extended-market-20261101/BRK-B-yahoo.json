@@ -1,0 +1,83 @@
+{
+  "chart": {
+    "error": null,
+    "result": [
+      {
+        "meta": {
+          "symbol": "BRK-B",
+          "currency": "USD",
+          "regularMarketPrice": 542.49,
+          "regularMarketTime": 1793390441,
+          "previousClose": 541.96,
+          "currentTradingPeriod": {
+            "pre": {
+              "timezone": "EDT",
+              "end": 1793367000,
+              "start": 1793347200,
+              "gmtoffset": -14400
+            },
+            "regular": {
+              "timezone": "EDT",
+              "end": 1793390400,
+              "start": 1793367000,
+              "gmtoffset": -14400
+            },
+            "post": {
+              "timezone": "EDT",
+              "end": 1793404800,
+              "start": 1793390400,
+              "gmtoffset": -14400
+            }
+          },
+          "tradingPeriods": {
+            "pre": [
+              [
+                {
+                  "timezone": "EDT",
+                  "end": 1793367000,
+                  "start": 1793347200,
+                  "gmtoffset": -14400
+                }
+              ]
+            ],
+            "post": [
+              [
+                {
+                  "timezone": "EDT",
+                  "end": 1793404800,
+                  "start": 1793390400,
+                  "gmtoffset": -14400
+                }
+              ]
+            ],
+            "regular": [
+              [
+                {
+                  "timezone": "EDT",
+                  "end": 1793390400,
+                  "start": 1793367000,
+                  "gmtoffset": -14400
+                }
+              ]
+            ]
+          },
+          "exchangeTimezoneName": "America/New_York"
+        },
+        "timestamp": [
+          1793404500,
+          1793404504
+        ],
+        "indicators": {
+          "quote": [
+            {
+              "close": [
+                543.3,
+                543.3
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -14,6 +14,7 @@ import {useEffect,useRef,useState} from 'react';
 import {WatchNotificationHandlingHistory} from './WatchNotificationHandlingHistory';
 import type {LedgerResponse,Security} from './Ledger';
 import type {WatchPreview,WatchView,WatchNotificationTarget} from './WatchPanel';
+import {WatchNotificationAction,WatchResearchRoots,WatchOpportunityAnchor} from './WatchPanel';
 import type {ValuationView} from './ValuationPanel';
 import {useJournalDraft} from './JournalDraftState';
 import {readOrdinaryWatchSelection,writeOrdinaryWatchSelection,clearOrdinaryWatchSelection} from './ordinaryWatchSelection';
@@ -45,6 +46,25 @@ export function OrdinaryWatchPanel({readonly=false,securities,request,displaySco
  const report=view?.reports.find(r=>r.job.id===(noticeReading.reading?.jobId??selected));
  const notificationMatches=report?.notifications.filter((item:any)=>item.id===noticeReading.reading?.notificationId&&item.job_id===report.job.id)??[];
  const selectedNotification=notificationMatches.length===1?notificationMatches[0]:null;
+ const sourceKey=JSON.stringify([displayScope,noticeReading.reading?.jobId,noticeReading.reading?.notificationId]);
+ const sourceGeneration=useRef(0),sourceContext=useRef({sourceKey,active});sourceContext.current={sourceKey,active};
+ const [noticeSource,setNoticeSource]=useState<{key:string;view:ValuationView}|null>(null);
+ useEffect(()=>{sourceGeneration.current++;setNoticeSource(null);return()=>{sourceGeneration.current++;}},[sourceKey,active]);
+ async function readNoticeSource(){
+  if(!active||!report)return;
+  const key=sourceKey,scope=report.job.scope,issued=++sourceGeneration.current;
+  setNoticeSource(null);
+  let response:LedgerResponse;
+  try{response=await request({action:'valuation_view',selection:{catalog:scope.catalog,entity:scope.entity}});}catch(error){
+   if(issued!==sourceGeneration.current||sourceContext.current.sourceKey!==key||!sourceContext.current.active)return;
+   throw error;
+  }
+  if(issued!==sourceGeneration.current||sourceContext.current.sourceKey!==key||!sourceContext.current.active)return;
+  const value=response.valuation_view;
+  if(!value||value.scope.owner!==scope.owner||value.scope.catalog!==scope.catalog||value.scope.entity!==scope.entity)throw Error('提醒研究来源范围无法核实，请重新读取原记录。');
+  setNoticeSource({key,view:value});
+ }
+ const currentNoticeSource=noticeSource?.key===sourceKey?noticeSource.view:null;
  const filteredReports=view?.reports.filter(item=>!taskFilter||item.job.id===taskFilter)??[];
  useEffect(()=>{if(view&&taskFilter&&!view.reports.some(item=>item.job.id===taskFilter))setTaskFilter('')},[view,taskFilter]);
  function chooseTask(id:string){setSelected(id);if(!id)clearOrdinaryWatchSelection(displayScope);}
@@ -102,6 +122,10 @@ export function OrdinaryWatchPanel({readonly=false,securities,request,displaySco
    {!inbox&&<p>当前价格和私人资产资料不足时保持未知；完整标识在来源记录中核对。</p>}
    <details><summary>{inbox?'当前提醒与冻结来源':'任务、冻结运行与提醒来源'}</summary><Json value={inbox?{notification:selectedNotification,job:report.job,runs:(report.runs??[]).filter((item:any)=>item.run?.id===selectedNotification.run_id)}:report}/></details>
    <WatchNotificationHandlingHistory view={view} selected={report.job.id} notificationId={inbox?noticeReading.reading?.notificationId:undefined}/>
+   {inbox&&selectedNotification&&<>
+    <WatchNotificationAction compact notification={selectedNotification} job={report.job} report={report} view={currentNoticeSource} onRead={()=>void act(readNoticeSource)} busy={busy}/>
+    {currentNoticeSource&&<details><summary>研究原件与机会记录</summary><WatchResearchRoots job={report.job} view={currentNoticeSource}/><WatchOpportunityAnchor job={report.job} view={currentNoticeSource}/></details>}
+   </>}
    <div hidden={inbox}><WorkspaceFormActions><button disabled={readonly||busy||!!preview||uncertain} onClick={()=>void act(()=>prepare({kind:'open',job_id:report.job.id}))}>预览执行本次本地跟踪</button></WorkspaceFormActions>
    <WorkspaceFormSection title="取消跟踪"><label>取消理由<input aria-label="公开跟踪取消理由" disabled={readonly||busy||!!preview||uncertain} value={reason} onChange={e=>setReason(e.target.value)}/></label></WorkspaceFormSection><WorkspaceFormActions><button disabled={readonly||busy||!reason.trim()||!!preview||uncertain} onClick={()=>void act(()=>prepare({kind:'cancel',job_id:report.job.id,reason:reason.trim()}))}>预览取消跟踪任务</button></WorkspaceFormActions></div>
   </>:<p role="status">原记录已不在当前读取结果中，请返回列表重新核对。</p>}</section></>}

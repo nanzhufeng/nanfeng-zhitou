@@ -3,7 +3,7 @@ import {invoke} from '@tauri-apps/api/core';
 import {ProviderKeyContext,ServiceSettingsContext,type ProviderCredential,type SavedService,type ServiceSettings,type Stage} from './AiServiceConfiguration';
 import {AiConnectionTest} from './AiConnectionTest';
 import {WorkspaceIcon} from './WorkspaceIcon';
-import {aiPlatforms,aiRoles,platformOf,validAiEndpoint} from './aiServicePresets';
+import {aiPlatforms,aiRoles,serviceForStage,platformOf,validAiEndpoint} from './aiServicePresets';
 import './ai-model-settings.css';
 import {publishAiSettings} from './aiSettingsChanges';
 
@@ -18,6 +18,10 @@ function groupKeys(event:KeyboardEvent<HTMLElement>){
  buttons[next].click();buttons[next].focus();
 }
 export function AiModelSettings(){
+ const store=useContext(ServiceSettingsContext);
+ return <AiModelSettingsScope key={JSON.stringify([store?.scope,store?.writable])}/>;
+}
+function AiModelSettingsScope(){
  const store=useContext(ServiceSettingsContext),writer=useContext(ProviderKeyContext);
  const latest=useRef(store);latest.current=store;
  const [saved,setSaved]=useState<ServiceSettings|null>(null),[stages,setStages]=useState<Stage[]>([]),[drafts,setDrafts]=useState<Record<string,Draft>>({});
@@ -37,7 +41,7 @@ export function AiModelSettings(){
    if(unique.some(s=>!s)||!Array.isArray(settings.services)||!Number.isSafeInteger(settings.revision)||settings.revision<0)throw Error();
    const next:Record<string,Draft>={};
    for(const stage of unique as Stage[]){
-    const found=settings.services.find(s=>s.role===stage.role&&s.display_model===stage.display_model),definition=definitions.find(s=>s.role===stage.role&&s.display_model===stage.display_model);
+    const found=serviceForStage(settings.services,stage),definition=serviceForStage(definitions,stage);
     // Keep existing and restored custom bindings byte-for-byte. Never guess a replacement.
     next[stage.role]=found?{provider:found.provider.provider,endpoint:found.provider.endpoint,model:found.provider.model_id,secret:'',credential:found.credential}:definition?{provider:definition.provider,endpoint:definition.endpoint,model:definition.model_id,secret:'',credential:null}:{provider:'OpenRouter',endpoint:aiPlatforms[0].endpoint,model:aiRoles.find(r=>r.role===stage.role)!.slug,secret:'',credential:settings.services.find(s=>s.provider.provider==='OpenRouter'&&s.provider.endpoint===aiPlatforms[0].endpoint)?.credential??null};
    }
@@ -46,10 +50,11 @@ export function AiModelSettings(){
   return()=>{active=false};
  },[scope]);
  const info=aiRoles.find(r=>r.role===role)!,draft=drafts[role],stage=stages.find(s=>s.role===role);
- const binding=saved?.services.find(s=>s.role===role&&s.display_model===stage?.display_model);
+ const binding=saved&&stage?serviceForStage(saved.services,stage):undefined;
  const platform=browsePlatform;
  const disabled=busy||unknown||readFailed||!saved||store?.writable===false;
  const editingDisabled=disabled||testing;
+ const outdatedPreset=draft&&platform==='OpenRouter'&&(info.legacy as readonly string[]).includes(draft.model);
  function patch(value:Partial<Draft>){setError('');setDrafts(old=>({...old,[role]:{...old[role],...value}}))}
  function platformDraft(value:string,id:string):Draft{
   const preset=aiPlatforms.find(p=>p.id===id)!,item=aiRoles.find(r=>r.role===value)!;
@@ -81,7 +86,7 @@ export function AiModelSettings(){
    }
    if(!credential)throw Error();
    const replacement:SavedService={role:stage.role,display_model:stage.display_model,provider:{provider:draft.provider,endpoint:draft.endpoint,model_id:draft.model,verification:'configured'},credential};
-   const services=[...saved.services.filter(s=>s.role!==stage.role||s.display_model!==stage.display_model),replacement];
+   const services=[...saved.services.filter(s=>s.role!==stage.role),replacement];
    sent=true;const receipt=await store.save({revision:saved.revision,services});
    if(!isCurrent())return;
    if(!receipt||receipt.revision!==saved.revision+1||!Array.isArray(receipt.services)||receipt.services.length!==services.length||receipt.services.some((s,i)=>signature(s)!==signature(services[i])))throw Error();
@@ -102,6 +107,7 @@ export function AiModelSettings(){
    </div>
    <div className="ai-line-heading"><h3 className="ai-section-title">线路配置</h3>{!same(binding,draft)&&<button type="button" className="ai-cancel-edit" onClick={cancel}>取消修改</button>}</div>
    <div className="ai-provider-line">{aiPlatforms.find(p=>p.id===platform)?.brand?<img src={`/ai-brands/${aiPlatforms.find(p=>p.id===platform)!.brand}.png`} alt=""/>:<WorkspaceIcon name="settings"/>}<strong>{platform==='custom'?(draft.provider||'自定义服务'):platform}</strong><span>{info.name} · {same(binding,draft)?'已配置':draft.credential||draft.secret?'待保存':'待配置'}</span></div>
+   <p className="ai-current-model">{draft.model}</p>{outdatedPreset&&<button type="button" className="ai-cancel-edit" disabled={editingDisabled} onClick={()=>patch({model:info.slug})}>使用最新预设</button>}
    {platform==='custom'&&<div className="ai-custom-fields"><label>服务商<input disabled={editingDisabled} aria-label="自定义服务商" value={draft.provider} onChange={e=>patch({provider:e.target.value,credential:null,secret:''})}/></label><label>接口地址<input disabled={editingDisabled} aria-label="自定义接口地址" value={draft.endpoint} placeholder="https://…/v1/chat/completions" onChange={e=>patch({endpoint:e.target.value})}/></label><label>模型标识<input disabled={editingDisabled} aria-label="自定义模型标识" value={draft.model} onChange={e=>patch({model:e.target.value})}/></label></div>}
    <label className="ai-key-label" htmlFor="ai-provider-key">API Key</label><div className="ai-key-field"><WorkspaceIcon name="key"/><input id="ai-provider-key" aria-label="API Key" type={visible?'text':'password'} disabled={editingDisabled} autoComplete="off" spellCheck={false} value={draft.secret} placeholder={draft.credential?'••••••••••••••••••••••••':'填写此平台的 API Key'} onChange={e=>patch({secret:e.target.value})}/><button type="button" aria-label={visible?'隐藏 API Key':'显示 API Key'} aria-pressed={visible} onClick={()=>setVisible(v=>!v)}><WorkspaceIcon name={visible?'eye-off':'eye'}/></button></div>
    <AiConnectionTest compact onBusyChange={setTesting} actions={<button type="button" className="ai-save-service" onClick={()=>void save()} disabled={editingDisabled||same(binding,draft)||!draft.model||(!draft.credential&&!draft.secret)}>保存</button>} store={store?.connection} scope={store?.scope??''} revision={saved?.revision??0} enabled={!disabled&&same(binding,draft)} service={same(binding,draft)?binding!:null}/>

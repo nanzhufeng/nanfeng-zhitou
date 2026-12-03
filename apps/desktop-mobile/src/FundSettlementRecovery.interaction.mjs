@@ -17,10 +17,10 @@ const { FundSettlementPanel } = await server.ssrLoadModule('/src/FundSettlementP
 after(async () => { await server.close(); await window.happyDOM.close(); });
 
 const wire = { confirmation_id: 'confirmation-1', currency: 'CNY', source: 'synthetic-bank', source_ref: 'cash-1' };
-const source = { id: 'file-1', order_id: 'order-1', name: 'settlement.json', wire, issues: [], raw: [] };
+const source = { owner:'local-synthetic-owner', id: 'file-1', order_id: 'order-1', name: 'settlement.json', wire, issues: [], raw: [] };
 const preview = {
-  id: 'token-1', file: source, context: { account: 'cash-1', currency: 'CNY' },
-  draft: { choice: { mode: 'create', business_order: 1, order_domain: 'source' }, reason: '本人核对' },
+  id: 'token-1', owner:'local-synthetic-owner', file: source, context: { owner:'local-synthetic-owner', account: 'cash-1', currency: 'CNY' },
+  draft: { file_id:'file-1',cash_account:'cash-1',choice: { mode: 'create', business_order: 1, order_domain: 'fund-settlement-local-order-v1' }, reason: '本人核对' },
   amounts: { confirmed_amount: '22', actual_amount: '22', cash_amount: '-22', fee_amount: null,
     difference_from_confirmation: '0', unexplained_difference: null, settlement_ms: 1000, confirmation_ms: 900 },
   prepared_ms: 1100,

@@ -6,14 +6,14 @@ body .workspace-product #settings-data.settings-data-layout[hidden] {display:non
 body .workspace-product #settings-data.settings-data-layout > .ordinary-backup-panel,
 body .workspace-product #settings-data > .configuration-backup-panel,
 body .workspace-product .settings-private-data > section,
-body .workspace-product .settings-private-data > .workspace-domain-panel > section {box-sizing:border-box;min-width:0;margin:0;padding:var(--surface-pad);border:0;border-radius:var(--surface-radius);background:#fff;box-shadow:none;}
-#settings-data h2 {margin:0 0 16px;color:#242424;font-size:17px;line-height:24px;}
-#settings-data p {font-size:13px;line-height:22px;color:#737373;overflow-wrap:anywhere;}
-body .workspace-product #settings-data button {box-sizing:border-box;min-height:var(--form-control-height);max-width:100%;margin:0;padding:8px 14px;border:0;border-radius:10px;background:#ededed;color:#242424;font-size:13px;line-height:20px;font-weight:400;overflow:hidden;-webkit-tap-highlight-color:transparent;}
+body .workspace-product .settings-private-data > .workspace-domain-panel > section {box-sizing:border-box;min-width:0;margin:0;padding:var(--surface-pad);border:0;border-radius:var(--surface-radius);background:var(--skin-surface,#fff);box-shadow:none;}
+#settings-data h2 {margin:0 0 16px;color:var(--skin-foreground,#242424);font-size:17px;line-height:24px;}
+#settings-data p {font-size:13px;line-height:22px;color:var(--skin-muted,#626262);overflow-wrap:anywhere;}
+body .workspace-product #settings-data button {box-sizing:border-box;min-height:var(--form-control-height);max-width:100%;margin:0;padding:8px 14px;border:0;border-radius:999px;background:var(--skin-control,#ededed);color:var(--skin-foreground,#242424);font-size:13px;line-height:20px;font-weight:400;overflow:hidden;-webkit-tap-highlight-color:transparent;}
 #settings-data .actions {display:flex;flex-wrap:wrap;gap:10px;margin-block:16px;}
 #settings-data .vault-status-list {display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;margin:16px 0;font-size:13px;line-height:22px;}
-#settings-data .vault-status-list dt {color:#737373;}
-#settings-data .vault-status-list dd {min-width:0;margin:0;overflow-wrap:anywhere;color:#242424;}
+#settings-data .vault-status-list dt {color:var(--skin-muted,#626262);}
+#settings-data .vault-status-list dd {min-width:0;margin:0;overflow-wrap:anywhere;color:var(--skin-foreground,#242424);}
 #settings-data details {margin:16px 0;border:0;box-shadow:none;}
 #settings-data label {max-width:100%;}
 #settings-data label:has(>input[type=checkbox]) {display:flex;align-items:flex-start;gap:10px;}
@@ -28,11 +28,11 @@ body .workspace-product #settings-data .workspace-form-actions > button {margin:
 body .workspace-product #settings-data > .ordinary-backup-panel > .ordinary-backup-modules button {margin:6px 8px 6px 0;}
 body .workspace-product .settings-private-data > .workspace-domain-panel > section > button,
 body .workspace-product .settings-private-data > .workspace-domain-panel > section > div > button {margin:6px 8px 6px 0;}
-body .workspace-product .settings-private-data section section:not(.workspace-form-section) {margin:20px 0 0;padding:16px;border:0;border-radius:12px;background:#f7f7f7;box-shadow:none;}
+body .workspace-product .settings-private-data section section:not(.workspace-form-section) {margin:20px 0 0;padding:16px;border:0;border-radius:12px;background:var(--skin-surface,#f7f7f7);box-shadow:none;}
 body .workspace-product #settings-data .workspace-form-section {padding:0;background:transparent;border:0;border-radius:0;}
 
 body .workspace-product #settings-data :is(.configuration-backup-panel,.settings-private-data) label:not(:has(>input[type=checkbox])) {display:grid;gap:8px;margin:16px 0;min-width:0;font-size:13px;line-height:22px;}
-body .workspace-product #settings-data :is(input,select,textarea):not([type=checkbox]):not([type=radio]) {box-sizing:border-box;width:100%;min-width:0;max-width:100%;border:0;border-radius:10px;padding:calc((var(--form-field-height) - 20px)/2) 12px;background:#f1f1f1;color:#242424;font:inherit;font-size:14px;line-height:20px;}
-body .workspace-product #settings-data input::file-selector-button {margin-right:8px;padding:4px 8px;border:0;border-radius:6px;background:#e3e3e3;color:#242424;font:inherit;}
+body .workspace-product #settings-data :is(input,select,textarea):not([type=checkbox]):not([type=radio]) {box-sizing:border-box;width:100%;min-width:0;max-width:100%;border:0;border-radius:14px;padding:calc((var(--form-field-height) - 20px)/2) 12px;background:var(--skin-surface,#fff);color:var(--skin-foreground,#242424);font:inherit;box-shadow:inset 0 0 0 1px #e8e8e8;font-size:14px;line-height:20px;}
+body .workspace-product #settings-data input::file-selector-button {margin-right:8px;padding:4px 8px;border:0;border-radius:6px;background:#e3e3e3;color:var(--skin-foreground,#242424);font:inherit;}
 body .workspace-product #settings-data > .configuration-backup-panel button {margin:6px 8px 6px 0;}
 body .workspace-product #settings-data .workspace-form-fields > label {margin:0;}

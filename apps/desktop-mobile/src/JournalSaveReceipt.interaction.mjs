@@ -20,21 +20,23 @@ function controls(c){return {
  check:label=>act(async()=>{const e=c.querySelector(`[aria-label="${label}"]`);assert.ok(e,label);e.click()})
 }}
 
-for(const mode of ['wrong-content','known-id-missing'])test(`decision ${mode}: clears only after a normal exact read and preserves known save receipts`,async()=>{
+for(const mode of ['wrong-content','known-id-missing','burst-lost'])test(`decision ${mode}: clears only after a normal exact read and preserves known save receipts`,async()=>{
  const c=document.createElement('div');document.body.append(c);const root=createRoot(c);const {click,change,check}=controls(c);
  let preview,saved,reads=0,writes=0,wrong=mode==='wrong-content',missing=mode==='known-id-missing';
  const request=async o=>{
   if(o.action==='typed_decision_view'){reads++;return {accounts:[account],typed_decision_view:{decisions:saved&&!missing?[wrong?{...saved,draft:{...saved.draft,body:{...saved.draft.body,title:'同ID错误内容'}}}:saved]:[],links:[],summaries:[],coverage:[]}}}
   if(o.action==='typed_decision_listings')return {accounts:[account],typed_decision_listings:[listing]};
   if(o.action==='typed_decision_prepare'){preview={token:'decision-token',prepared_ms:100,draft:o.draft,sources};return {accounts:[account],typed_decision_preview:preview}}
-  if(o.action==='typed_decision_finish'&&o.publish){writes++;saved={id:'decision-exact',root:'decision-exact',version:1,created_ms:101,author:'human',draft:preview.draft,sources};return {accounts:[account],typed_decision_frozen:saved,typed_decision_view:{decisions:[saved],links:[],summaries:[],coverage:[]}}}
+  if(o.action==='typed_decision_finish'&&o.publish){writes++;saved={id:'decision-exact',root:'decision-exact',version:1,created_ms:101,author:'human',draft:preview.draft,sources};if(mode==='burst-lost')throw Error('synthetic lost reply after commit');return {accounts:[account],typed_decision_frozen:saved,typed_decision_view:{decisions:[saved],links:[],summaries:[],coverage:[]}}}
   throw Error(o.action);
  };
  try{
   await act(async()=>root.render(h(TypedDecisionPanel,{readonly:false,securities:[security],request})));
   await click('读取决定与执行关联');await change('决定账户',account.id);await change('决定证券',security.instrument);await change('决定上市线','listing:1');await change('决定标题','本次合成决定');await change('快照UTC时差小时','0');
-  await click('预览投资日志');await check('确认投资日志');await click('确认保存投资决定');
-  assert.equal(writes,1);assert.ok(reads>=2,'save performs an independent normal read');assert.equal(c.querySelector('[aria-label="决定标题"]').value,'本次合成决定');assert.equal(c.querySelector('[aria-label="决定标题"]').closest('fieldset').disabled,true);
+  await click('预览投资日志');await check('确认投资日志');
+  if(mode==='burst-lost'){const save=[...c.querySelectorAll('button')].find(b=>b.textContent==='确认保存投资决定');await act(async()=>{save.click();save.click()})}else await click('确认保存投资决定');
+  assert.equal(writes,1,'one human confirmation must dispatch only once, including when its reply is lost');if(mode!=='burst-lost')assert.ok(reads>=2,'save performs an independent normal read');assert.equal(c.querySelector('[aria-label="决定标题"]').value,'本次合成决定');assert.equal(c.querySelector('[aria-label="决定标题"]').closest('fieldset').disabled,true);
+  if(mode==='burst-lost'){wrong=true;await click('核对决定保存状态');assert.equal(c.querySelector('[aria-label="决定标题"]').closest('fieldset').disabled,true,'a same-source record with mismatched content is unresolved, not proof of absence');wrong=false;await click('核对决定保存状态');assert.equal(writes,1);assert.equal(c.querySelector('[aria-label="决定标题"]').value,'');return}
   await click('核对决定保存状态');assert.equal(c.querySelector('[aria-label="决定标题"]').value,'本次合成决定');assert.equal(c.querySelector('[aria-label="决定标题"]').closest('fieldset').disabled,true);
   wrong=false;missing=false;await click('核对决定保存状态');assert.equal(writes,1);assert.equal(c.querySelector('[aria-label="决定标题"]').value,'');
  }finally{await act(async()=>root.unmount());c.remove()}

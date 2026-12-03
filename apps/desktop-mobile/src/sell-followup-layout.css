@@ -1,0 +1,14 @@
+/* The followup owner keeps drafts, exact source selections and writers. */
+body .workspace-product .sell-followup-workspace .sell-followup-plan {min-width:0;margin:24px 0;padding:0;border:0;background:transparent;box-shadow:none;}
+body .workspace-product .sell-followup-plan > legend {margin:0;padding:0;font-size:16px;line-height:1.6;font-weight:600;}
+body .workspace-product .sell-followup-plan .workspace-form-fields > small {grid-column:1/-1;line-height:1.7;color:var(--skin-muted,#737373);}
+body .workspace-product .sell-followup-workspace .sell-followup-plan .workspace-form-fields textarea {min-height:120px;padding:12px 14px;border-radius:16px;}
+body .workspace-product .sell-followup-workspace > .sell-followup-source-tools {min-width:0;margin:20px 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
+
+body .workspace-product .sell-followup-plan-disclosure {min-width:0;margin:20px 0;}
+body .workspace-product .sell-followup-plan-disclosure > summary {box-sizing:border-box;min-height:var(--form-control-height,36px);padding:10px 12px;border-radius:16px;background:var(--skin-selected,#f1f1f1);color:var(--skin-foreground,#242424);line-height:1.6;}
+body .workspace-product .sell-followup-workspace button {border-radius:999px;}
+body .workspace-product .sell-followup-workspace .sell-followup-report {min-width:0;margin:24px 0;padding:0;border:0;background:transparent;}
+body .workspace-product .ledger-shell .sell-followup-workspace .sell-followup-report .workspace-form-fields textarea {min-height:120px;padding:12px 14px;font-size:16px;line-height:1.6;border-radius:16px;}
+
+body .workspace-product .sell-followup-workspace:has(> .workspace-preview-panel) > :not(summary):not(.workspace-preview-panel) {display:none!important;}

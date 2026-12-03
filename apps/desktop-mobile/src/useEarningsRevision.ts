@@ -1,5 +1,5 @@
+import {readOrdinaryOverview} from './ordinaryOverviewTransport';
 import {useEffect,useMemo,useRef,useState} from 'react';
-import {invoke} from '@tauri-apps/api/core';
 import {ordinarySecurityDeclaration} from './ordinarySecurityIdentity';
 import type {OrdinarySecurity} from './ordinaryWatchlistStore';
 import type {EstimateSeries,OrdinaryEstimateView} from './ordinaryOverviewRead';
@@ -25,7 +25,7 @@ export function useEarningsRevision({namespace,entry,view,active,metric,year}:{n
  let query:ReturnType<typeof makeEarningsQuery>|null=null,validation='';
  try{if(!view||!selected)throw Error(options.length>1?'请选择明确的供应商与会计口径。':'当前没有可读取的财年口径。');if(!values.nearZero.trim())throw Error('请按原单位填写近零阈值。');query=makeEarningsQuery(view,selected,Number(utcInputMillis(values.asof)),Number(utcInputMillis(values.known)),values.nearZero,{version:'erm-initial-thresholds-v1',mild_percent:'0.5',significant_percent:'2'});}catch(e){validation=e instanceof Error?e.message:'请核对读取口径。'}
  async function read(){if(!active||!view||!query||gate.current)return;const ticket=++sequence.current,issued=key,frozen=query;gate.current=true;setReading(key);setFailure(null);try{
-  const response=await invoke('ordinary_security_overview',{request:{namespace,security:ordinarySecurityDeclaration(entry),estimate_query:frozen}});
+  const response=await readOrdinaryOverview({request:{namespace,security:ordinarySecurityDeclaration(entry),estimate_query:frozen}});
   if(!live.current||!enabled.current||ticket!==sequence.current||scope.current!==issued)return;
   const result=checkedEarningsBundle(response,frozen,view);setSaved({key:issued,bundle:result});
  }catch{if(live.current&&ticket===sequence.current&&scope.current===issued)setFailure({key:issued,message:'预期修正读取未完成，请核对当前来源和读取口径后重试。'});}finally{if(live.current&&ticket===sequence.current&&scope.current===issued){gate.current=false;setReading('')}}}

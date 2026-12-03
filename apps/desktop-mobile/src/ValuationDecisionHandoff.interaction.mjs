@@ -7,12 +7,13 @@ const window = new Window({ url: 'http://fixture.local.invalid', settings: {
   enableJavaScriptEvaluation: false, disableJavaScriptFileLoading: true,
   disableCSSFileLoading: true, enableImageFileLoading: false,
 } });
-for (const name of ['window', 'document', 'HTMLElement', 'HTMLInputElement', 'HTMLSelectElement', 'HTMLTextAreaElement', 'Event', 'MouseEvent', 'Node'])
+for (const name of ['window', 'document', 'HTMLElement', 'HTMLInputElement', 'HTMLSelectElement', 'HTMLTextAreaElement', 'Event', 'MouseEvent', 'Node', 'MutationObserver'])
   globalThis[name] = name === 'window' ? window : window[name];
+globalThis.getComputedStyle=window.getComputedStyle.bind(window);
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const { createElement: h, act } = await import('react');
 const { createRoot } = await import('react-dom/client');
-const server = await createServer({ server: { middlewareMode: true, watch: null }, appType: 'custom' });
+const server = await createServer({ optimizeDeps: { noDiscovery: true, include: [] }, server: { middlewareMode: true, watch: null }, appType: 'custom' });
 const { InvestmentWorkspace } = await server.ssrLoadModule('/src/InvestmentWorkspace.tsx');
 const { Ledger } = await server.ssrLoadModule('/src/Ledger.tsx');
 after(async () => { await server.close(); await window.happyDOM.close(); });
@@ -56,13 +57,13 @@ test('a formal valuation hands off its exact version without replacing an unsave
   const host = document.createElement('div'); document.body.append(host);
   const root = createRoot(host);
   const click = async label => {
-    const button = host.querySelector(`button[aria-label="${label}"]`) ??
-      [...host.querySelectorAll('button')].find(item => item.textContent.trim() === label);
+    const privatePanel=host.querySelector('.workspace-private-research-entry');
+    const button = [...privatePanel?.querySelectorAll('button')??[]].find(item=>item.getAttribute('aria-label')===label||item.textContent.trim()===label) ?? host.querySelector(`button[aria-label="${label}"]`) ?? [...host.querySelectorAll('button')].find(item => item.textContent.trim() === label);
     assert.ok(button, `button exists: ${label}`);
     await act(async () => button.click());
   };
   const choose = async (selector, value) => {
-    const element = host.querySelector(selector);
+    const element = host.querySelector('.workspace-private-research-entry')?.querySelector(selector)??host.querySelector(selector);
     assert.ok(element, selector);
     await act(async () => {
       Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set.call(element, value);
@@ -87,6 +88,10 @@ test('a formal valuation hands off its exact version without replacing an unsave
       title.dispatchEvent(new window.Event('input', { bubbles: true }));
     });
     await click('估值');
+    const privateValuation=host.querySelector('details[aria-label="身份私有估值档案"]');
+    assert.equal(Boolean(privateValuation.querySelector('[aria-label="账户与录入管理"]')),false, 'research valuation does not duplicate account management');
+    assert.ok(privateValuation.querySelector('.valuation-confirmed-page'), 'private valuation shares the confirmed overview');
+    assert.equal(privateValuation.querySelector('.valuation-workbench-page').hidden,true, 'editing is a separate detail level');
     await choose('select[aria-label="估值证券"]', security.instrument);
     await click('读取估值与机会');
     await click('引用此正式估值写入投资日志');

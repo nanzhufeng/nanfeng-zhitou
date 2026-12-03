@@ -1,8 +1,9 @@
-import {sensitivityAxes,valuationModelNames,type ValuationDisplayCandidate,type ValuationDisplayCalculation} from "./valuationCalculationPresentation";
+import {valuationForecastPeriod,sensitivityAxes,valuationModelNames,type ValuationDisplayCandidate,type ValuationDisplayCalculation} from "./valuationCalculationPresentation";
 
 export function ValuationCalculationView({candidate,calculation}:{candidate:ValuationDisplayCandidate|undefined;calculation:ValuationDisplayCalculation}) {
   const axes=sensitivityAxes(candidate);
   const state=calculation.status;
+  const forecastPeriod=valuationForecastPeriod(candidate);
   if(state.status==="unknown")return <section aria-label="程序估值与敏感性"><h4>估值暂不可计算</h4><p>公式 {calculation.formula_version}</p><ul>{state.details.map((reason,index)=><li key={index}>{reason}</li>)}</ul></section>;
   const values=state.details;
   const asOf=candidate?.as_of_ms===undefined?null:new Date(candidate.as_of_ms);
@@ -10,6 +11,7 @@ export function ValuationCalculationView({candidate,calculation}:{candidate:Valu
   return <section aria-label="程序估值与敏感性">
     <h4>{valuationModelNames[values.model]} · 程序估值</h4>
     <p>公式 {calculation.formula_version}{validDate&&<> · 估值时点 <time dateTime={validDate}>{validDate}</time></>}</p>
+    <p>预测期间（UTC）：{forecastPeriod?<><time dateTime={forecastPeriod.start}>{forecastPeriod.start}</time> — <time dateTime={forecastPeriod.end}>{forecastPeriod.end}</time></>:"未提供完整有效的起止时间"}</p>
     {candidate?.applicability_reason&&<p>适用性依据：{candidate.applicability_reason}</p>}
     <p>公允价值区间 {values.fair_range[0]} — {values.fair_range[1]} {values.currency}／股</p>
     <p>理想建仓区间 {values.ideal_range[0]} — {values.ideal_range[1]} {values.currency}／股；极具吸引力价格 {values.attractive_price} {values.currency}／股</p>

@@ -1,0 +1,4 @@
+{
+  "SCHEMA": "CREATE TABLE private_task_owner(owner TEXT PRIMARY KEY); CREATE TABLE private_task_drafts(scope TEXT PRIMARY KEY, revision INTEGER NOT NULL CHECK(revision>0), snapshot TEXT);",
+  "ECONOMIC_SCHEMA": "CREATE TABLE private_economic_pending(owner TEXT PRIMARY KEY,revision INTEGER NOT NULL CHECK(revision>0),pending TEXT);"
+}

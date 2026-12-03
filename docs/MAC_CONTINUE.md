@@ -1,11 +1,13 @@
 # 南枫智投：Mac 接续入口（2026-10-29）
 
 补充证据与版本裁决见 [Mac 证据补充](mac-evidence/README.md)。其中区分最新候选与历史安装，并提供合成测试夹具及跨平台验证入口。
+> 当前执行状态见 [Android 在 Mac 上接续开发](ANDROID_MAC_CONTINUATION.md)。用户已明确仅开发 Android，允许隔离模拟器；本机是开发宿主，不开展 macOS 原生产品适配。下文的手机实装与 APK 记录是 Windows 迁移时的历史声明，尚未在本机实证复核。
+
 这是 Windows 当前工作树的接续快照，包含已修改和新增源码，不是旧 HEAD 的源码导出。先读本文件和 `AGENTS.md`，再按需读 `docs/MASTER_CONTROL_PLAN.md`。旧 README、长交接和测试记录仅保留历史，不覆盖这里的当前状态。
 
 ## 在 Mac 打开
 
-需要 Git、Node.js 24 或更新版本，以及 `package.json` 指定的 pnpm 11.19.0。使用自己的 GitHub 账号登录私有仓库。
+需要 Git、Node.js >=24.15 且 <25（身份服务及 PDF 工具的实际 engines），以及 `package.json` 指定的 pnpm 11.19.0。使用自己的 GitHub 账号登录私有仓库。
 
 ```sh
 git clone https://github.com/nanzhufeng/nanfeng-zhitou.git

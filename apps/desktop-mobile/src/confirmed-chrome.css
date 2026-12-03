@@ -1,6 +1,6 @@
 /* Shared application chrome: route bodies must not change shell geometry. */
 body .investment-workspace.workspace-product { font-family:var(--app-font-family); }
-body .workspace-product .investment-topbar { display:flex; position:sticky; height:clamp(64px,7.58vw,99px); min-height:clamp(64px,7.58vw,99px); padding:18px clamp(22px,3.215vw,42px) 12px; gap:clamp(8px,1vw,13px); }
+body .workspace-product .investment-topbar:not([data-topbar-kind]) { display:flex; position:sticky; height:clamp(64px,7.58vw,99px); min-height:clamp(64px,7.58vw,99px); padding:18px clamp(22px,3.215vw,42px) 12px; gap:clamp(8px,1vw,13px); }
 body .workspace-product .mobile-avatar,
 body .workspace-product .mobile-avatar img { min-width:clamp(30px,3.52vw,46px); width:clamp(30px,3.52vw,46px); min-height:clamp(30px,3.52vw,46px); height:clamp(30px,3.52vw,46px); }
 body .workspace-product .mobile-brand { flex:1; }
@@ -16,7 +16,7 @@ body .workspace-product .mobile-bottom-nav button .workspace-icon { width:clamp(
 
 @media(max-width:600px){
 body .investment-workspace.workspace-product {--bottom-nav-height:60px;--bottom-nav-bottom:max(16px,env(safe-area-inset-bottom));}
-body .workspace-product .investment-topbar {height:64px;min-height:64px;padding-inline:16px;}
+body .workspace-product .investment-topbar:not([data-topbar-kind]) {height:64px;min-height:64px;padding-inline:16px;}
 body .workspace-product .mobile-bottom-nav {width:calc(100% - 32px);height:var(--bottom-nav-height);bottom:var(--bottom-nav-bottom);}
 body .workspace-product .workspace-search.mobile-search-open {left:16px;top:64px;transform:none;width:calc(100% - 32px);height:40px;}
 }

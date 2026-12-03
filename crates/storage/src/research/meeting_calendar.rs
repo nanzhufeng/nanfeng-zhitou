@@ -347,7 +347,7 @@ fn review_from_history(
         || q.summary.at_ms != period.to_ms
         || q.summary.currency != p.draft.currency
         || q.summary.fund_scope.as_ref().map(|s| &s.id) != Some(&p.draft.scope_id)
-        || !matches!(q.summary.valuation_policy, crate::financial_summary::ValuationPolicy::FundAssetsV3 | crate::financial_summary::ValuationPolicy::FundEntitlementsV4)
+        || !q.summary.valuation_policy.fund_assets()
     {
         return Err("期间复盘的身份、日期、范围或币种与会议不匹配".into());
     }

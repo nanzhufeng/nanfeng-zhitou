@@ -8,6 +8,12 @@ use std::{path::Path,sync::Arc};
 
 const SCHEMA:&str="CREATE TABLE private_task_owner(owner TEXT PRIMARY KEY); CREATE TABLE private_task_drafts(scope TEXT PRIMARY KEY, revision INTEGER NOT NULL CHECK(revision>0), snapshot TEXT);";
 const ECONOMIC_SCHEMA:&str="CREATE TABLE private_economic_pending(owner TEXT PRIMARY KEY,revision INTEGER NOT NULL CHECK(revision>0),pending TEXT);";
+#[path="private_valuation_drafts.rs"]
+mod valuation;
+pub use valuation::{ValuationScope,ValuationSnapshot,ValuationReceipt};
+#[path="private_question_drafts.rs"]
+mod question;
+pub use question::{QuestionScope,QuestionSnapshot,QuestionInput,QuestionReceipt};
 pub struct TaskDrafts<K:KeyRepository>{vault:ManagedVault<K>,owner:String}
 impl<K:KeyRepository> TaskDrafts<K>{
  pub fn open(parent:&Path,keys:Arc<K>,profile:&Profile)->Result<Self,String>{
@@ -18,7 +24,7 @@ impl<K:KeyRepository> TaskDrafts<K>{
   // Owner binding and first schema commit are atomic. The interpolated value
   // is constrained above to exactly 32 lowercase hexadecimal characters.
   let schema=format!("{SCHEMA} INSERT INTO private_task_owner(owner) VALUES('{}');",profile.user_id);
-  vault.database().migrate(&[Migration{version:1,name:"encrypted private task checkpoints",sql:&schema},Migration{version:2,name:"typed economic pending checkpoint",sql:ECONOMIC_SCHEMA}]).map_err(|_|"PRIVATE_DRAFT_STORAGE_FAILED")?;
+  vault.database().migrate(&[Migration{version:1,name:"encrypted private task checkpoints",sql:&schema},Migration{version:2,name:"typed economic pending checkpoint",sql:ECONOMIC_SCHEMA},Migration{version:3,name:"typed valuation pending checkpoint",sql:valuation::SCHEMA},Migration{version:4,name:"typed question recovery checkpoint",sql:question::SCHEMA}]).map_err(|_|"PRIVATE_DRAFT_STORAGE_FAILED")?;
   let owners:Vec<String>=vault.database().read(|cn|cn.prepare("SELECT owner FROM private_task_owner")?.query_map([],|r|r.get(0))?.collect()).map_err(|_|"PRIVATE_DRAFT_STORAGE_FAILED")?;
   if owners!=vec![profile.user_id.clone()]{return Err("PRIVATE_DRAFT_SCOPE_MISMATCH".into())}
   Ok(Self{vault,owner:profile.user_id.clone()})
@@ -60,7 +66,7 @@ pub struct Scope {pub owner:String,pub catalog:String,pub entity:String,pub thes
 pub struct Snapshot {pub version:u32,pub input:Value,pub pending_fact:Option<Value>}
 #[derive(Deserialize)]
 #[serde(tag="action",rename_all="snake_case",deny_unknown_fields)]
-pub enum Request {Read{scope:Scope},Save{scope:Scope,expected_revision:u64,snapshot:Option<Snapshot>},ReadEconomicPending,SaveEconomicPending{expected_revision:u64,pending:Option<Value>}}
+pub enum Request {ReadQuestion{scope:QuestionScope},SaveQuestion{scope:QuestionScope,expected_revision:u64,snapshot:Option<QuestionSnapshot>},Read{scope:Scope},Save{scope:Scope,expected_revision:u64,snapshot:Option<Snapshot>},ReadValuation{scope:ValuationScope},SaveValuation{scope:ValuationScope,expected_revision:u64,snapshot:Option<ValuationSnapshot>},ReadEconomicPending,SaveEconomicPending{expected_revision:u64,pending:Option<Value>}}
 #[derive(Debug,Serialize,Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EconomicPendingReceipt{pub owner:String,pub revision:u64,pub pending:Option<Value>}

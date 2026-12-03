@@ -4,6 +4,20 @@ use rusqlite::{OptionalExtension, params};
 use sha2::{Digest, Sha256};
 pub const SCHEMA: &str = include_str!("fund_nav.sql");
 pub const RESOLUTION_SCHEMA: &str = include_str!("fund_nav_resolution.sql");
+
+impl<K: crate::credentials::KeyRepository> crate::ledger_workflow::Ledger<K> {
+    /// Explicit source intake into this identity's encrypted database. This never
+    /// changes shares, costs, cash, or frozen summary projections.
+    pub fn record_fund_nav_observation(&mut self, account: &str, observation: &FundNavObservation) -> Result<(), String> {
+        self.financial_writable()?;
+        self.broker_month_read_identity()?;
+        let inventory = self.fund_portfolio_inventory()?;
+        if !inventory.groups.iter().any(|g| g.group.account == account && g.group.catalog == observation.catalog && g.group.fund == observation.fund) {
+            return Err("官方净值与基金账户身份不一致".into());
+        }
+        save(self.vault.database(), observation).map_err(|_| "官方基金净值保存失败".into())
+    }
+}
 #[derive(Debug, thiserror::Error)]
 pub enum StoreError {
     #[error(transparent)]
@@ -64,7 +78,7 @@ pub fn list(
     })?)
 }
 
-fn decode(r: &rusqlite::Row<'_>) -> Result<FundNavObservation, rusqlite::Error> {
+pub(crate) fn decode(r: &rusqlite::Row<'_>) -> Result<FundNavObservation, rusqlite::Error> {
     let bytes: Vec<u8> = r.get(5)?;
     let hash: String = r.get(6)?;
     let v: FundNavObservation =

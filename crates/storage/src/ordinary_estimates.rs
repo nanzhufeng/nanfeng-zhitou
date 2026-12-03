@@ -162,12 +162,15 @@ impl Store {
         source(&self.facts()?,&point,&self.scope)
     }
     pub fn estimate_snapshots(&self) -> Result<Vec<EstimateSnapshot>, String> {
+        self.estimate_snapshots_with_facts(None)
+    }
+    pub(crate) fn estimate_snapshots_with_facts(&self,snapshot:Option<&Result<Vec<nanfeng_core::research::ResearchFact>,String>>) -> Result<Vec<EstimateSnapshot>, String> {
         Self::check_schema(&self.cn, false)?;
         if !table_state(&self.cn)? {
             return Ok(vec![]);
         }
         let result = decode(&self.cn, None)?;
-        let facts = self.facts()?;
+        let facts = self.read_facts(snapshot)?;
         for point in &result {
             if self.security.kind != "stock" {
                 return Err("基金不适用公司预期指标".into());

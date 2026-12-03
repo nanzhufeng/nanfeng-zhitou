@@ -1,0 +1,18 @@
+{
+  "format": "docx",
+  "parser_version": "docx-main-paragraphs-v1",
+  "text": "合成研究原件：收入 120 USD。\n反证：成本增加；尚待核对。",
+  "text_sha256": "2c52a66c60ba521ba8053fab6a8040f9a58eef6dc0d3c36950fdde04b45a80d3",
+  "paragraphs": [
+    {
+      "number": 1,
+      "byte_start": 0,
+      "byte_end": 38
+    },
+    {
+      "number": 2,
+      "byte_start": 39,
+      "byte_end": 78
+    }
+  ]
+}

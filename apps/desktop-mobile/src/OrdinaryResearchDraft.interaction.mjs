@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {after,test} from 'node:test';
 import {Window} from 'happy-dom';
 import {createServer} from 'vite';
-const actual=JSON.parse(readFileSync('../../.runtime/android-identity-qa/research-ordinary-native.json','utf8'));
+const actual=JSON.parse(readFileSync(process.env.NANFENG_ORDINARY_RESEARCH_FIXTURE??'../../.runtime/android-identity-qa/research-ordinary-native.json','utf8'));
 const window=new Window({url:'http://ordinary-draft.invalid',settings:{enableJavaScriptEvaluation:false,disableJavaScriptFileLoading:true,disableCSSFileLoading:true}});
 for(const k of ['window','document','HTMLElement','HTMLInputElement','HTMLTextAreaElement','HTMLSelectElement','Event','Node'])globalThis[k]=k==='window'?window:window[k];
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.isTauri=true;
@@ -177,4 +177,18 @@ test('failed pending checkpoint sends no business write and exact manual absence
   rejectPending=false;await click(host,'核对研究事实保存状态');assert.equal(uncertain,false,'manual exact absence read must release a failed checkpoint without sending the business save');assert.equal(writes,0);assert.ok(host.querySelector('[aria-label="候选研究标题"]').value);
   await click(host,'丢弃普通候选草稿');assert.equal((await ordinaryResearchDraftClient('guest').list()).length,0);
  }finally{await act(async()=>root.unmount());host.remove();if(descriptor)Object.defineProperty(window,'localStorage',descriptor);else delete window.localStorage;storage.clear();}
+});
+
+test('ordinary parent preserve and discard navigation owns question drafts without restoring permission',async()=>{
+ window.localStorage.clear();const view=structuredClone(actual.ready.research_view),calls=[];
+ window.__TAURI_INTERNALS__={invoke:async(command,args)=>{assert.equal(command,'ordinary_research_action');const op=args.request.operation;calls.push(op);if(op.action==='accounts')return args.request.security?actual.boot:{ordinary_securities:[security]};assert.equal(op.action,'research_view');return {research_view:view};}};
+ const {ResearchPanel}=await server.ssrLoadModule('/src/ResearchPanel.tsx');const {OrdinaryResearchDraftContext}=await server.ssrLoadModule('/src/OrdinaryResearchDraft.ts');
+ const host=document.createElement('div');document.body.append(host);const root=createRoot(host);
+ try{
+  await act(async()=>root.render(h(OrdinaryResearchDraftContext.Provider,{value:ordinaryResearchDraftClient('guest')},h(ResearchPanel,{storageKind:'ordinary',readonly:false,securities:actual.boot.securities,request:async op=>{calls.push(op);assert.equal(op.action,'research_view');return {research_view:view}}}))));await tick();await enterResearch(host);await change(host,'研究证券',view.scope.entity);const c=actual.preview.research_preview.publication.frozen_candidate;await change(host,'已有研究',`${c.thesis_id}:${c.branch}`);
+  await change(host,'研究问题正文','父页面保留的问题草稿');const client=ordinaryResearchDraftClient('guest'),scope={...view.scope,thesis_id:c.thesis_id,branch:c.branch,question_id:null};const saved=await client.questionRequest({action:'read_question',scope});assert.equal(saved.snapshot.input.body,'父页面保留的问题草稿');
+  await change(host,'已有研究',`${c.thesis_id}:bear`);await click(host,'保留草稿并读取');assert.equal(host.querySelector('[aria-label="研究问题正文"]').value,'');assert.deepEqual(await client.questionRequest({action:'read_question',scope}),saved);
+  await change(host,'已有研究',`${c.thesis_id}:${c.branch}`);assert.equal(host.querySelector('[aria-label="研究问题正文"]').value,'父页面保留的问题草稿');assert.equal(host.querySelector('[aria-label="确认保存研究问题"]').checked,false);
+  await change(host,'已有研究',`${c.thesis_id}:bear`);await click(host,'丢弃研究草稿并读取');assert.equal((await client.questionRequest({action:'read_question',scope})).snapshot,null);await change(host,'已有研究',`${c.thesis_id}:${c.branch}`);assert.equal(host.querySelector('[aria-label="研究问题正文"]').value,'');
+ }finally{await act(async()=>root.unmount());host.remove();window.localStorage.clear();}
 });

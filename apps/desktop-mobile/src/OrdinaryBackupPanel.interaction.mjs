@@ -2,12 +2,14 @@ import assert from 'node:assert/strict';
 import {after,test} from 'node:test';
 import {Window} from 'happy-dom';
 import {createServer} from 'vite';
+import {readFileSync} from 'node:fs';
 const window=new Window({url:'http://fixture.invalid',settings:{enableJavaScriptEvaluation:false,disableJavaScriptFileLoading:true,disableCSSFileLoading:true}});
 for(const name of ['window','document','navigator','HTMLElement','Event','MouseEvent','Node'])Object.defineProperty(globalThis,name,{configurable:true,value:name==='window'?window:window[name]});
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 const {createElement:h,act}=await import('react'),{createRoot}=await import('react-dom/client');
 const server=await createServer({server:{middlewareMode:true,watch:null},appType:'custom'});
 const {OrdinaryBackupPanel,checkedOrdinaryStatus}=await server.ssrLoadModule('/src/OrdinaryBackupPanel.tsx');
+const {OrdinaryBackupSummary}=await server.ssrLoadModule('/src/OrdinaryBackupSummary.tsx');
 after(async()=>{await server.close();await window.happyDOM.close()});
 const watchlist={version:1,revision:3,entries:[{id:'US:ONE:USD:stock',symbol:'ONE',name:'One',venue:'US',currency:'USD',kind:'stock',changed_ms:123}]};
 const current={namespace:'guest',readonly:false,active:null,pending:false,workspaces:[]};
@@ -95,3 +97,18 @@ test('blocked restore explains the original pending work and returns to it witho
 });
 
 test('backup preview distinguishes included rule history, known empty rules and legacy absence',async()=>{for(const summary of [{monitoring_included:true,monitoring_versions:2},{monitoring_included:true,monitoring_versions:0},{}])await fixture({fileRequest:async op=>op.action==='status'?{status:'empty'}:{status:'ready',raw:[1]},request:async op=>op.action==='prepare'?{namespace:'guest',preview:{token:'a'.repeat(32),summary}}:current},async({click,host})=>{await click('选择普通备份文件');if(summary.monitoring_included){const rows=Object.fromEntries([...host.querySelectorAll('[aria-label="普通备份预检摘要"] .workspace-record-fields > div')].map(e=>[e.querySelector('dt').textContent,e.querySelector('dd').textContent]));assert.equal(rows['指标规则版本'],String(summary.monitoring_versions));}else assert.match(host.textContent,/指标规则：未包含（旧备份）/)})});
+
+test('restored ordinary quarter summary shows its actual audited cash and correction records, with missing counts kept unknown',async()=>{
+ const receipt=JSON.parse(readFileSync(new URL('../tests/fixtures/quarter-backup-store111.json',import.meta.url),'utf8'));
+ assert.equal(receipt.scope.includes('no inherited backup'),true);
+ const summary=receipt.restored_summary,before=JSON.stringify(summary);
+ assert.equal(summary.table_rows.ordinary_cash_snapshots,1);assert.equal(summary.table_rows.ordinary_financial_supplements,4);
+ const host=document.createElement('div');document.body.append(host);const root=createRoot(host);
+ const render=async s=>act(async()=>root.render(h(OrdinaryBackupSummary,{label:'隔离季度备份摘要',summary:s})));
+ const fields=()=>Object.fromEntries([...host.querySelectorAll('.workspace-record-fields > div')].map(e=>[e.querySelector('dt').textContent,e.querySelector('dd').textContent]));
+ try{
+  await render(summary);assert.equal(fields()['财报快照'],'1');assert.equal(fields()['补充财报及更正'],'4');assert.equal(fields()['研究记录'],'1');assert.equal(JSON.stringify(summary),before);
+  await render({...summary,table_rows:{ordinary_cash_snapshots:0,ordinary_financial_supplements:0}});assert.equal(fields()['财报快照'],'0');assert.equal(fields()['补充财报及更正'],'0');assert.equal(fields()['盈利预期快照'],'未提供');
+  for(const table_rows of [undefined,[],{ordinary_cash_snapshots:-1,ordinary_financial_supplements:'4'}]){await render({...summary,table_rows});assert.equal(fields()['财报快照'],'未提供');assert.equal(fields()['补充财报及更正'],'未提供');}
+ }finally{await act(async()=>root.unmount());host.remove()}
+});

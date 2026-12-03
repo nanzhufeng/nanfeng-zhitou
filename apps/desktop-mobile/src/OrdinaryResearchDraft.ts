@@ -1,3 +1,4 @@
+import {ordinaryQuestionDraftRequest} from './questionDraft';
 import {createContext} from 'react';
 import type {DraftScope,DraftSnapshot,DraftReceipt,PrivateDraftClient} from './PrivateCandidateCheckpoint';
 
@@ -46,7 +47,7 @@ export function ordinaryResearchDraftClient(namespace:string):PrivateDraftClient
   const seen=new Set();for(const r of parsed.records){if(!r||Object.keys(r).sort().join(',')!=='revision,scope,snapshot'||!scopeValid(r.scope)||!Number.isSafeInteger(r.revision)||r.revision<1||r.revision>parsed.clock||r.snapshot===null)throw Error('普通草稿记录无法核实。');const identity=[r.scope.owner,r.scope.catalog,r.scope.entity,r.scope.thesis_id,r.scope.branch].join(':');if(seen.has(identity))throw Error('普通草稿范围重复。');validate(r.snapshot,r.scope);seen.add(identity);}
   return {clock:parsed.clock,records:parsed.records};
  }
- return {scope:`ordinary:${namespace}`,list:async()=>read().records.map(r=>({scope:r.scope,revision:r.revision,title:r.snapshot!.input.title,pending:Boolean(r.snapshot!.pending_fact)})),request:async op=>{
+ return {scope:`ordinary:${namespace}`,questionRequest:ordinaryQuestionDraftRequest(namespace),list:async()=>read().records.map(r=>({scope:r.scope,revision:r.revision,title:r.snapshot!.input.title,pending:Boolean(r.snapshot!.pending_fact)})),request:async op=>{
   if(!scopeValid(op.scope)||!['read','save'].includes(String(op.action)))throw Error('普通草稿动作或范围无效。');
   const stored=read(),records=stored.records,index=records.findIndex(r=>same(r.scope,op.scope));const previous=index<0?{scope:op.scope,revision:stored.clock,snapshot:null}:records[index];
   if(op.action==='read')return structuredClone(previous);

@@ -48,3 +48,5 @@ body .workspace-product .cash-quality-top nav > button { min-height:22px; paddin
 @media(max-width:600px){.cash-quality-actions{margin-top:32px;}}
 
 .cash-quality-reading-state {min-height:22px;margin:12px 0 0;color:#767676;font-size:13px;line-height:22px;overflow-wrap:anywhere;}
+
+@media(max-width:600px){.cash-quality-bottom > section:first-child .cash-quality-metric-grid,.cash-quality-bottom > section:last-child .cash-quality-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.cash-quality-metric-grid > div:last-child{grid-column:1/-1;}}

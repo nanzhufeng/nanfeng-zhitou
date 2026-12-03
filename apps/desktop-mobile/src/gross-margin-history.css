@@ -1,0 +1,15 @@
+body .workspace-product .gross-margin-history {border:0;min-width:0;max-width:100%;}
+body .workspace-product .gross-margin-history .workspace-section-tabs {border-radius:999px;}
+.gross-margin-table {max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;}
+.gross-margin-table table {width:100%;min-width:460px;table-layout:fixed;border-collapse:collapse;font-size:13px;line-height:21px;}
+.gross-margin-table th,.gross-margin-table td {text-align:left;vertical-align:top;padding:10px 8px;}
+.gross-margin-table th:nth-child(1),.gross-margin-table td:nth-child(1) {width:98px;white-space:nowrap;}
+.gross-margin-table th:nth-child(2),.gross-margin-table td:nth-child(2) {width:118px;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.gross-margin-table caption {text-align:left;padding:8px 0;}
+
+body .investment-workspace.workspace-product .reported-financials .gross-margin-history .gross-margin-ranges {display:flex;gap:4px;width:fit-content;padding:3px;border-radius:999px;background:color-mix(in srgb,currentColor 6%,transparent);}
+body .investment-workspace.workspace-product .reported-financials .gross-margin-history .gross-margin-ranges > button {min-width:60px;min-height:44px;border:0;border-radius:999px;background:transparent;color:inherit;box-shadow:none;}
+body .investment-workspace.workspace-product .reported-financials .gross-margin-history .gross-margin-ranges > button[aria-pressed=true] {background:color-mix(in srgb,currentColor 10%,transparent);color:var(--ui-accent,#c6540a);font-weight:600;}
+body .investment-workspace.workspace-product .reported-financials .gross-margin-history .gross-margin-ranges > button::after {content:none;}
+body .investment-workspace.workspace-product .reported-financials .gross-margin-history .gross-margin-ranges > button:focus-visible {outline:0;background:color-mix(in srgb,currentColor 14%,transparent);}
+body .investment-workspace.workspace-product .reported-financials .gross-margin-data > summary {display:list-item;width:auto;max-width:100%;padding:12px 0;white-space:nowrap;list-style:revert;font-size:13px;}

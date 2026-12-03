@@ -24,7 +24,7 @@ export function PersonalMenu({ page, username, guest, avatar, owner, onPage, onC
   useEffect(() => { root.current?.querySelector<HTMLButtonElement>('button')?.focus({preventScroll:true}); }, [page]);
   const row = (id: PersonalDestination, label: string, icon: Parameters<typeof WorkspaceIcon>[0]['name']) =>
     <button type="button" key={id} onClick={() => onNavigate(id)}><WorkspaceIcon name={icon}/><span>{label}</span><WorkspaceIcon name="arrow"/></button>;
-  return <section ref={root} className="personal-center-page" data-personal-page={page} aria-label={page === 'all' ? '全部功能' : '个人中心'} onKeyDown={event => {
+  return <section ref={root} data-viewport-surface="page" className="personal-center-page personal-reference-page" data-personal-page={page} aria-label={page === 'all' ? '全部功能' : '个人中心'} onKeyDown={event => {
     if (event.key === 'Escape') { event.preventDefault(); back(); }
     if (event.key !== 'Tab') return;
     const buttons = Array.from(root.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? []);
@@ -37,7 +37,7 @@ export function PersonalMenu({ page, username, guest, avatar, owner, onPage, onC
       <button type="button" className="personal-identity-card" onClick={() => onNavigate('account')} aria-label={guest ? '登录与账号管理' : '账号管理'}><span className="profile-dot">{guest ? <WorkspaceIcon name="user"/> : <AccountAvatar name={username} source={avatar} owner={owner??''}/>}</span><span><strong>{guest ? '未登录' : username}</strong><small>{guest ? '登录与账号管理' : '账号管理'}</small></span><WorkspaceIcon name="arrow"/></button>
 
       <section className="personal-center-group personal-center-rows" aria-label="个人管理">
-        {row('settings','设置','settings')}{row('tasks','后台任务','clock')}{row('feature-review','功能审阅','sliders')}{row('about','关于南枫智投','info')}
+        {row('settings','设置','settings')}{row('tasks','后台任务','clock')}
       </section>
     </> : allFunctionGroups.map(group => <section className="personal-center-group" key={group.label}><h2>{group.label}</h2><div className="all-functions-grid personal-center-rows">{group.ids.map(id => {
       const item=workspaceNavigation.find(item=>item.id===id)!;

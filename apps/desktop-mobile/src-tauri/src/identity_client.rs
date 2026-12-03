@@ -211,6 +211,7 @@ struct Runtime<K: KeyRepository> {
     ai_send_pending: Option<nanfeng_storage::ai_provider_workflow::PreparedSend>,
     ai_connection_pending: Option<(String,String)>,
     valuation_pending: Option<Box<nanfeng_storage::identity_valuation::Preview>>,
+    valuation_cancelled: Option<String>,
     research_pending: Option<nanfeng_storage::identity_research::Preview>,
     research_image_pending: Option<(String,research_image::Scope,String,nanfeng_core::research::ArchiveExtraction)>,
     research_image_job: Option<(String,research_image::Scope,String)>,
@@ -235,6 +236,8 @@ struct Runtime<K: KeyRepository> {
     configuration:crate::configuration_backup::Runtime,
     configuration_result:Option<Value>,
     private_task_draft_result:Option<nanfeng_storage::private_task_drafts::Receipt>,
+    private_question_draft_result:Option<nanfeng_storage::private_task_drafts::QuestionReceipt>,
+    private_valuation_draft_result:Option<nanfeng_storage::private_task_drafts::ValuationReceipt>,
     private_economic_pending_result:Option<nanfeng_storage::private_task_drafts::EconomicPendingReceipt>,
     private_task_draft_refs_result:Option<Vec<nanfeng_storage::private_task_drafts::DraftRef>>,
     denied: std::collections::HashSet<String>,
@@ -289,7 +292,7 @@ impl<K: KeyRepository> Runtime<K> {
         Ok(())
     }
     fn lock(&mut self) {
-        self.configuration.clear();self.configuration_result=None;self.private_task_draft_result=None;self.private_task_draft_refs_result=None;self.private_economic_pending_result=None;
+        self.configuration.clear();self.configuration_result=None;self.private_task_draft_result=None;self.private_task_draft_refs_result=None;self.private_economic_pending_result=None;self.private_valuation_draft_result=None;self.private_question_draft_result=None;
         self.watch_scheduler = Default::default();
         self.finance = None;
         self.active_control = None;
@@ -312,6 +315,7 @@ impl<K: KeyRepository> Runtime<K> {
         self.research_image_pending = None;
         self.research_image_job = None;
         self.valuation_pending = None;
+        self.valuation_cancelled = None;
         self.ai_pending = None;
         self.ai_send_pending = None;
         self.watch_pending = None;
@@ -841,23 +845,16 @@ impl<K: KeyRepository> Runtime<K> {
                 publish,
                 confirmed,
             } => {
-                let preview = self
-                    .valuation_pending
-                    .take()
-                    .ok_or("请重新预览人工估值发布")?;
-                if &preview.token != token {
-                    return Err("估值预览标识不一致".into());
-                }
-                let publication = if *publish {
-                    Some(
-                        self.finance
-                            .as_mut()
-                            .unwrap()
-                            .valuation_publish(&preview, *confirmed, now)?,
-                    )
-                } else {
+                let publication = if !*publish && self.valuation_cancelled.as_ref() == Some(token) {
                     None
+                } else {
+                    let preview = self.valuation_pending.take().ok_or("请重新预览人工估值发布")?;
+                    if &preview.token != token { return Err("估值预览标识不一致".into()); }
+                    if *publish {
+                        Some(self.finance.as_mut().unwrap().valuation_publish(&preview, *confirmed, now)?)
+                    } else { None }
                 };
+                if !*publish { self.valuation_cancelled = Some(token.clone()); }
                 let mut response = self.current_finance_response(now)?;
                 response.valuation_publication = publication.map(Box::new);
                 if !*publish {response.valuation_cancelled_token=Some(token.clone());}
@@ -2033,13 +2030,13 @@ impl<K: KeyRepository> Runtime<K> {
             }
             Request::PrivateTaskDraft{key,access_id,operation}=>{
                 self.private_task_draft_result=None;
-                self.private_economic_pending_result=None;
+                self.private_economic_pending_result=None;self.private_valuation_draft_result=None;self.private_question_draft_result=None;
                 if self.key.as_deref()!=Some(&key)||self.access_id.is_empty()||self.access_id!=access_id{return Err("IDENTITY_MISMATCH".into())}
                 self.authorize_private_workspace(&key)?;
                 if self.finance_workspace.is_some(){return Err("PRIVATE_DRAFT_READONLY_WORKSPACE".into())}
                 let profile=self.workspace.as_ref().ok_or("NOT_SIGNED_IN")?.profile();
                 let mut drafts=nanfeng_storage::private_task_drafts::TaskDrafts::open(&self.root,self.keys.clone(),profile)?;
-                if matches!(&*operation,nanfeng_storage::private_task_drafts::Request::ReadEconomicPending|nanfeng_storage::private_task_drafts::Request::SaveEconomicPending{..}){self.private_economic_pending_result=Some(drafts.request_economic(*operation)?)}else{self.private_task_draft_result=Some(drafts.request(*operation)?)}
+                if matches!(&*operation,nanfeng_storage::private_task_drafts::Request::ReadQuestion{..}|nanfeng_storage::private_task_drafts::Request::SaveQuestion{..}){self.private_question_draft_result=Some(drafts.request_question(*operation)?)}else if matches!(&*operation,nanfeng_storage::private_task_drafts::Request::ReadValuation{..}|nanfeng_storage::private_task_drafts::Request::SaveValuation{..}){self.private_valuation_draft_result=Some(drafts.request_valuation(*operation)?)}else if matches!(&*operation,nanfeng_storage::private_task_drafts::Request::ReadEconomicPending|nanfeng_storage::private_task_drafts::Request::SaveEconomicPending{..}){self.private_economic_pending_result=Some(drafts.request_economic(*operation)?)}else{self.private_task_draft_result=Some(drafts.request(*operation)?)}
                 self.message="本机加密编辑检查点已核对；未执行研究保存或AI调用。".into();return Ok(())
             }
             Request::SaveSample { key, value } => return self.act_save_sample(key, value),
@@ -3925,7 +3922,7 @@ async fn identity_action_inner(
                             finance_root,
                             finance: None,
                             finance_result: None,
-                            configuration:Default::default(),configuration_result:None,private_task_draft_result:None,private_task_draft_refs_result:None,private_economic_pending_result:None,
+                            configuration:Default::default(),configuration_result:None,private_task_draft_result:None,private_task_draft_refs_result:None,private_economic_pending_result:None,private_valuation_draft_result:None,private_question_draft_result:None,
                             recovery_pending: None,
                             market_review_pending: None,
                             fund_pending: None,
@@ -3946,6 +3943,7 @@ async fn identity_action_inner(
                             research_image_pending: None,
                             research_image_job: None,
                             valuation_pending: None,
+                valuation_cancelled: None,
                             sync_pending: None,
                             watch_pending: None,
                             watch_scheduler: Default::default(),
@@ -4170,6 +4168,7 @@ async fn identity_action_inner(
                         configuration:runtime.configuration_result.take(),
                         private_task_draft:runtime.private_task_draft_result.take(),
                         private_economic_pending:runtime.private_economic_pending_result.take(),
+                        private_valuation_draft:runtime.private_valuation_draft_result.take(),private_question_draft:runtime.private_question_draft_result.take(),
                         private_task_draft_refs:runtime.private_task_draft_refs_result.take(),
                     };
                     #[cfg(feature = "foundation-probe")]
@@ -4320,7 +4319,7 @@ mod tests {
                 finance_root,
                 finance: Some(Box::new(finance)),
                 finance_result: None,
-                configuration:Default::default(),configuration_result:None,private_task_draft_result:None,private_task_draft_refs_result:None,private_economic_pending_result:None,
+                configuration:Default::default(),configuration_result:None,private_task_draft_result:None,private_task_draft_refs_result:None,private_economic_pending_result:None,private_valuation_draft_result:None,private_question_draft_result:None,
                 recovery_pending: None,
                 market_review_pending: None,
                 fund_pending: None,
@@ -4341,6 +4340,7 @@ mod tests {
                 research_image_pending: None,
                 research_image_job: None,
                 valuation_pending: None,
+                valuation_cancelled: None,
                 sync_pending: None,
                 watch_pending: None,
                             watch_scheduler: Default::default(),
@@ -4775,12 +4775,16 @@ mod tests {
             r,
             p,
             crate::ledger::Request::ValuationFinish {
-                token,
+                token: token.clone(),
                 publish: false,
                 confirmed: false,
             },
         )
         .unwrap();
+        send_finance(r, p, crate::ledger::Request::ValuationFinish {
+            token: token.clone(), publish: false, confirmed: false,
+        }).unwrap();
+        assert_eq!(r.finance_result.as_ref().unwrap().valuation_cancelled_token.as_deref(), Some(token.as_str()));
         send_finance(r, p, valuation_prepare_request(&candidate.id, "human")).unwrap();
         let token = r.valuation_pending.as_ref().unwrap().token.clone();
         send_finance(

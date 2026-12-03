@@ -419,6 +419,9 @@ impl OverlapReport {
         }
     }
 }
+trait IssueSink {fn issue(&mut self,kind:OverlapIssueKind,fund:Option<&str>);}
+impl IssueSink for OverlapReport {fn issue(&mut self,kind:OverlapIssueKind,fund:Option<&str>){OverlapReport::issue(self,kind,fund)}}
+impl IssueSink for Vec<OverlapIssue> {fn issue(&mut self,kind:OverlapIssueKind,fund:Option<&str>){self.push(OverlapIssue{kind,fund:fund.map(str::to_owned)})}}
 fn is_fund_component(book: &IdentitySnapshot, component: &FundComponent) -> bool {
     book.instruments.iter().any(|instrument| {
         instrument.id == component.instrument
@@ -449,7 +452,7 @@ fn expand_nested_fund(
     root_fund: &str,
     depth: usize,
     path: &mut BTreeSet<(String, String)>,
-    report: &mut OverlapReport,
+    report: &mut impl IssueSink,
     disclosure_ids: &mut BTreeSet<String>,
     effective_weights: &mut BTreeMap<String, Vec<Option<DecimalValue>>>,
 ) -> Result<(), OverlapError> {
@@ -880,4 +883,36 @@ pub fn value_personal_overlap(
         });
     }
     Ok(result)
+}
+
+/// Read-only expansion for allocation, independent of a direct-holdings snapshot.
+#[derive(Clone,Debug,Serialize,Deserialize)]
+pub struct DisclosureExpansion {pub components:Vec<ExpandedComponent>,pub disclosure_ids:Vec<String>,pub issues:Vec<OverlapIssue>}
+#[derive(Clone,Debug,Serialize,Deserialize)]
+pub struct ExpandedComponent {pub instrument:String,pub weight:Option<DecimalValue>}
+pub fn expand_disclosure(root:&FundHoldingDisclosure,book:&IdentitySnapshot,disclosures:&[FundHoldingDisclosure],known:i64)->Result<DisclosureExpansion,OverlapError>{
+ root.validate(book)?;
+ if disclosures.len()>2000 || root.evidence.recorded_ms>known{return Err(OverlapError::Invalid)}
+ let mut ids=BTreeSet::new();
+ for d in disclosures {d.validate(book)?;if !ids.insert(d.id.clone()){return Err(OverlapError::Invalid)}}
+ let mut out=DisclosureExpansion{components:vec![],disclosure_ids:vec![],issues:vec![]};
+ if disclosures.iter().any(|d|d.effective_fund_catalog()==root.effective_fund_catalog()&&d.fund==root.fund&&d.as_of_ms==root.as_of_ms&&d.evidence.recorded_ms<=known&&(&d.components,d.coverage,d.quality)!=(&root.components,root.coverage,root.quality)) {out.issues.issue(OverlapIssueKind::ConflictingDisclosures,Some(&root.fund));return Ok(out)}
+ if root.coverage!=Coverage::Complete {out.issues.issue(OverlapIssueKind::IncompleteComponents,Some(&root.fund));}
+ if root.quality==DataQuality::Estimated {out.issues.issue(OverlapIssueKind::EstimatedInput,Some(&root.fund));}
+ if root.quality==DataQuality::Unknown||root.coverage==Coverage::Unknown {out.issues.issue(OverlapIssueKind::UnknownInput,Some(&root.fund));return Ok(out)}
+ let request=OverlapRequest{direct_snapshot_id:root.id.clone(),fund_catalog:Some(root.effective_fund_catalog().into()),funds:vec![root.fund.clone()],known_at_ms:known};
+ let mut used=BTreeSet::from([root.id.clone()]);let mut weights:BTreeMap<String,Vec<Option<DecimalValue>>>=BTreeMap::new();
+ for c in &root.components {
+  if c.nav_weight.is_none(){out.issues.issue(OverlapIssueKind::MissingComponentWeight,Some(&root.fund));}
+  weights.entry(c.instrument.clone()).or_default().push(c.nav_weight);
+  if is_fund_component(book,c){let mut path=BTreeSet::from([(root.effective_fund_catalog().into(),root.fund.clone())]);expand_nested_fund(c,c.nav_weight,book,disclosures,&request,root.as_of_ms,&root.fund,1,&mut path,&mut out.issues,&mut used,&mut weights)?;}
+ }
+ for (instrument,weights) in weights {
+  // Fund wrappers remain in first-level holdings; only leaves enter the
+  // underlying view, so parent and child values cannot be summed twice.
+  if book.instruments.iter().any(|i|i.id==instrument&&matches!(i.kind,InstrumentKind::FundUnit|InstrumentKind::Etf)){continue}
+  let weight=if weights.iter().any(Option::is_none){None}else{Some(DecimalValue::checked_sum_exact(&weights.into_iter().flatten().collect::<Vec<_>>()).map_err(|_|OverlapError::Numeric)?)};
+  out.components.push(ExpandedComponent{instrument,weight});
+ }
+ out.disclosure_ids=used.into_iter().collect();Ok(out)
 }

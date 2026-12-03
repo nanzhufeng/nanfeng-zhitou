@@ -1,6 +1,10 @@
 use super::*;
 use nanfeng_core::research::*;
 use crate::ledger::Request as F;
+#[path = "mobile_research_archive_process_contract.rs"]
+mod archive_process;
+#[path = "mobile_research_table_contract.rs"]
+mod archive_table;
 
 #[test]
 fn research_original_candidate_cancel_publish_and_reopen_use_existing_owner() {

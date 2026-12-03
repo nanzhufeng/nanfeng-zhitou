@@ -4,9 +4,9 @@ import {OrdinaryResearchDraftContext} from './OrdinaryResearchDraft';
 export type DraftScope={owner:string;catalog:string;entity:string;thesis_id:string;branch:string};
 export type DraftSnapshot={version:1;input:CandidateInput;pending_fact:Record<string,any>|null};
 export type DraftReceipt={scope:DraftScope;revision:number;snapshot:DraftSnapshot|null};
-export type CandidateCheckpoint={markPending:(fact:Record<string,any>,reviewedInput?:CandidateInput)=>Promise<void>;clearConfirmed:()=>Promise<void>;clearUncommitted?:()=>Promise<void>;verifySaved?:()=>Promise<void>};
+export type CandidateCheckpoint={markPending:(fact:Record<string,any>,reviewedInput?:CandidateInput)=>Promise<void>;clearConfirmed:()=>Promise<void>;clearUncommitted?:()=>Promise<void>;verifySaved?:()=>Promise<void>;discardUncommitted?:()=>Promise<void>};
 export type DraftRef={scope:DraftScope;revision:number;title:string;pending:boolean};
-export type PrivateDraftClient={scope:string;owner?:string;list?:()=>Promise<DraftRef[]>;request:(operation:Record<string,unknown>)=>Promise<DraftReceipt>;economicRequest?:(operation:Record<string,unknown>)=>Promise<import('./EconomicPendingCheckpoint').EconomicPendingReceipt>};
+export type PrivateDraftClient={scope:string;owner?:string;list?:()=>Promise<DraftRef[]>;request:(operation:Record<string,unknown>)=>Promise<DraftReceipt>;questionRequest?:(operation:Record<string,unknown>)=>Promise<import('./questionDraft').QuestionReceipt>;valuationRequest?:(operation:Record<string,unknown>)=>Promise<import('./PrivateValuationCheckpoint').ValuationDraftReceipt>;economicRequest?:(operation:Record<string,unknown>)=>Promise<import('./EconomicPendingCheckpoint').EconomicPendingReceipt>};
 export const PrivateDraftContext=createContext<PrivateDraftClient|null>(null);
 const exact=(a:unknown,b:unknown):boolean=>{if(a===b)return true;if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;const ak=Object.keys(a),bk=Object.keys(b);return ak.length===bk.length&&ak.every(k=>Object.hasOwn(b,k)&&exact((a as any)[k],(b as any)[k]));};
 const hasInput=(input:CandidateInput)=>input.links.length>0||Object.entries(input).some(([k,v])=>k!=='links'&&Boolean(v));
@@ -81,5 +81,5 @@ export function usePrivateCandidateCheckpoint(scope:DraftScope,input:CandidateIn
   clearConfirmed:async()=>{const generation=epoch.current,key=scopeKey,issued=session;await refreshFailedOrdinary(null);await persist(null);if(!active.current||epoch.current!==generation||latest.current.scopeKey!==key||latest.current.client?.scope!==issued)throw Error('研究范围已变化，未清除新范围的检查点。');pending.current=null;setState({ready:true,notice:'本次研究保存已核对，旧草稿检查点已清除。'});},
   clearUncommitted:async()=>{const target={version:1 as const,input:structuredClone(latest.current.input),pending_fact:null};await refreshFailedOrdinary(target);const previous=pending.current;pending.current=null;try{await persist(target);}catch(error){pending.current=previous;throw error;}},
  };
- return {...state,ready:!client||state.ready&&loaded.current===loadKey,checkpoint,retry:()=>setRetry(v=>v+1),discard:async()=>{if(pending.current)throw Error('候选保存状态待核对，请先读取原标识。');await checkpoint.clearConfirmed();}};
+ return {...state,ready:!client||state.ready&&loaded.current===loadKey,checkpoint,retry:()=>setRetry(v=>v+1),discard:async()=>{if(pending.current)throw Error('候选保存状态待核对，请先读取原标识。');if(client&&(!state.ready||loaded.current!==loadKey))throw Error('候选草稿尚未核实，未丢弃。');await checkpoint.clearConfirmed();}};
 }

@@ -9,7 +9,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 const {createRoot}=await import('react-dom/client');const server=await createServer({server:{middlewareMode:true,watch:null},appType:'custom'});let root;
 try{
  const {ResearchReader}=await server.ssrLoadModule('/src/ResearchReader.tsx');
- const actual=JSON.parse(readFileSync('../../.runtime/android-identity-qa/research-ordinary-native.json','utf8')).reopened.research_view;
+ const actual=JSON.parse(readFileSync(process.env.NANFENG_RESEARCH_NATIVE_RECEIPT??new URL('../tests/fixtures/research-ordinary-native.json',import.meta.url),'utf8')).reopened.research_view;
  const host=document.createElement('div');document.body.append(host);root=createRoot(host);let edits=0;
  const render=view=>act(async()=>root.render(createElement(ResearchReader,{view,onEdit:()=>edits++})));
  const click=async label=>{const nodes=[...host.querySelectorAll('button')].filter(n=>n.textContent===label&&!n.closest('[hidden]'));assert.equal(nodes.length,1,label);assert.equal(nodes[0].disabled,false);await act(async()=>nodes[0].click());};
@@ -19,9 +19,9 @@ try{
  await act(async()=>host.querySelector('[aria-label="原文记录"] .research-reading-record').click());
  const original=host.querySelector('[aria-label="原文单条阅读"]');
  assert.equal(original.querySelector('details').open,false,'technical source metadata starts collapsed');
- assert.match(original.querySelector('header h2').textContent,/原文 1/);
- assert.ok(original.querySelector('pre').textContent.length,'archived content remains readable without metadata');
  const originalFact=actual.facts.find(row=>row.kind==='original').fact;
+ assert.equal(original.querySelector('header h2').textContent,originalFact.canonical_source.archive??'原文 1');
+ assert.ok(original.querySelector('pre').textContent.length,'archived content remains readable without metadata');
  const readFields=node=>Object.fromEntries([...node.querySelectorAll('.research-document-metadata .workspace-record-fields > div')].map(row=>[row.querySelector('dt').textContent,row.querySelector('dd').textContent]));
  const fields=readFields(original);
  assert.equal(fields['记录号'],originalFact.id);

@@ -1,10 +1,19 @@
+import {WorkspaceDisclosureSummary} from './WorkspaceDisclosureSummary';
+import {PublicBackgroundTasks} from './PublicBackgroundTasks';
+import {OrdinaryResearchCompanyProvider} from './OrdinaryResearchCompanyContext';
+import {AssetPlatformRangeContext,useOwnedPlatformRange} from './AssetPlatformRangeContext';
+import {visiblePlatformSelection} from './assetPlatformRange';
+import './workspace-navigation-depth.css';
+import './workspace-elevation.css';
 import {appSkin,skinStyle} from './appSkins';
 import './app-skins.css';
+import './app-dark.css';
 import './app-typography.css';
 import {useBottomNavigation} from './useBottomNavigation';
 import './bottom-navigation-depth.css';
 import {AssetEntryGate} from './AssetEntryGate';
-import {GoogleAccountDetails} from './GoogleAccountEntry';
+import {AccountProfileCard,GoogleAccountDetails} from './GoogleAccountEntry';
+import {WorkspaceSectionTabs} from './WorkspaceSectionTabs';
 import {WorkspaceTopbar} from './WorkspaceTopbar';
 import {AiPermissionSettingsView} from './AiPermissionSettingsView';
 import {PrivacySettingsView} from './PrivacySettingsView';
@@ -70,7 +79,7 @@ import { MobileHome, type HomeRenderer } from './MobileHome';
 import { useAssetAccess } from './useAssetAccess';
 import { AssetAccessPanel } from './AssetAccessPanel';
 import { OrdinaryResearch } from './OrdinaryResearch';
-import type {DecisionReferenceSeed} from './TypedDecisionPanel';
+import type {DecisionReferenceSeed,FrozenResearchTarget} from './TypedDecisionPanel';
 
 type Profile = { username: string; email: string; device_id: string; verified_ms: number };
 type Device = { id: string; label: string; revoked: number; active: boolean };
@@ -115,7 +124,7 @@ type WorkspaceProps = {
   googleAccount?: boolean; googleAvatar?:string|null;
   preferences?: WorkspacePreferences | null;
   onSavePreferences?: (value: WorkspacePreferences) => Promise<WorkspacePreferences>;
-  profile: Profile; sessionMode?: string; busy: boolean; feedback?: { message?: string; error?: string; scope?: 'private_identity' };
+  assetRestorePending?:boolean; profile: Profile; sessionMode?: string; busy: boolean; feedback?: { message?: string; error?: string; scope?: 'private_identity' };
   devices: Device[]; onCheck: () => void; onDevices: () => void; onLogout: () => void;
   onRevoke: (id: string) => void; ledger?: (view: WorkspaceView, navigate: (view: WorkspaceView) => void, onDraftStateChange: (state: LedgerDraftState) => void, renderHome?: HomeRenderer) => ReactNode;
   engineering?: ReactNode; sample: string; onSampleChange: (value: string) => void;
@@ -123,7 +132,7 @@ type WorkspaceProps = {
   buildInfo?: BuildInfo | null;
   windowLifecycle?: WindowLifecycle;
 };
-export function InvestmentWorkspace({ ordinaryAccountNamespace, googleAccount=false, googleAvatar, profile, sessionMode, busy, feedback, devices, onCheck, onDevices, onLogout, onRevoke, ledger, engineering, sample, onSampleChange, onSaveSample, sampleEnabled, guest = false, identitySettings, identityProtectionSettings, preferences, onSavePreferences, buildInfo, windowLifecycle }: WorkspaceProps) {
+export function InvestmentWorkspace({ ordinaryAccountNamespace, assetRestorePending=false, googleAccount=false, googleAvatar, profile, sessionMode, busy, feedback, devices, onCheck, onDevices, onLogout, onRevoke, ledger, engineering, sample, onSampleChange, onSaveSample, sampleEnabled, guest = false, identitySettings, identityProtectionSettings, preferences, onSavePreferences, buildInfo, windowLifecycle }: WorkspaceProps) {
   const viewportRoot = useRef<HTMLElement>(null);
   useEffect(() => {
     const root = viewportRoot.current;
@@ -145,12 +154,19 @@ export function InvestmentWorkspace({ ordinaryAccountNamespace, googleAccount=fa
       root.removeEventListener('focusout', reveal);
     };
   }, []);
-  const assetAccess = useAssetAccess(guest ? 'guest' : `account:${profile.username}:${profile.device_id}`, !ledger);
+  const assetAccess = useAssetAccess(guest ? 'guest' : `account:${profile.username}:${profile.device_id}`, !ledger,assetRestorePending);
   const navigationOwner=guest?'guest':`account:${profile.username}:${profile.device_id}`;
+  const platformRange=useOwnedPlatformRange(guest?'guest':`account:${profile.username}`);
   const activeNavigationOwner=useRef(navigationOwner);activeNavigationOwner.current=navigationOwner;
   const restoredNavigation=useMemo(()=>readWorkspaceNavigation(navigationOwner),[navigationOwner]);
   const [navigation,setNavigation]=useState(()=>({owner:navigationOwner,position:restoredNavigation}));
   const view=navigation.owner===navigationOwner?navigation.position.view:restoredNavigation.view;
+  // One asset tab owns both broker and fund routes; retain its last root per identity.
+  const lastAssetRoot=useRef<{owner:string;view:'portfolio'|'funds'}>({owner:navigationOwner,view:view==='funds'?'funds':'portfolio'});
+  useLayoutEffect(()=>{
+    if(lastAssetRoot.current.owner!==navigationOwner)lastAssetRoot.current={owner:navigationOwner,view:'portfolio'};
+    if(view==='portfolio'||view==='funds')lastAssetRoot.current={owner:navigationOwner,view};
+  },[navigationOwner,view]);
   const showBottomNavigation=useBottomNavigation(viewportRoot,view);
   useEffect(()=>{if(isTauri())void invoke('asset_access_action',{request:{action:'set_entry_active',active:!guest&&['portfolio','funds'].includes(view)}}).catch(()=>{});},[guest,view,navigationOwner]);
   const [assetEntryIntent,setAssetEntryIntent]=useState<string|null>(()=>!guest&&['portfolio','funds'].includes(view)?navigationOwner:null);
@@ -163,10 +179,20 @@ export function InvestmentWorkspace({ ordinaryAccountNamespace, googleAccount=fa
   useEffect(()=>{if(!guest&&['portfolio','funds'].includes(view))setAssetEntryIntent(navigationOwner);},[navigationOwner,assetAccess.resumeRevision]);
   const readingPositions=useRef(new Map<WorkspaceView,number>());
   const readingOwner=useRef(navigationOwner);
+  const readingScrollTop=useRef(0);
+  useLayoutEffect(()=>{
+    const scroller=viewportRoot.current?.querySelector<HTMLElement>('.investment-main');if(!scroller)return;
+    const remember=()=>{readingScrollTop.current=scroller.scrollTop;};
+    scroller.addEventListener('scroll',remember,{passive:true});
+    return()=>scroller.removeEventListener('scroll',remember);
+  },[]);
   useLayoutEffect(()=>{
     if(readingOwner.current!==navigationOwner){readingOwner.current=navigationOwner;readingPositions.current.clear();}
     const scroller=viewportRoot.current?.querySelector<HTMLElement>('.investment-main');
-    if(scroller)scroller.scrollTop=readingPositions.current.get(view)??0;
+    const top=readingPositions.current.get(view)??0;
+    // Most root switches stay at zero. A redundant scrollTop assignment forces
+    // style/layout before the remaining commit effects can finish.
+    if(scroller&&readingScrollTop.current!==top){scroller.scrollTop=top;readingScrollTop.current=scroller.scrollTop;}
   },[view,navigationOwner]);
   const lastBusinessView=useRef<WorkspaceView>(navigation.position.view==='settings'?'overview':navigation.position.view);
   useLayoutEffect(()=>{
@@ -179,8 +205,9 @@ export function InvestmentWorkspace({ ordinaryAccountNamespace, googleAccount=fa
   const [ordinaryMarketUncertain,setOrdinaryMarketUncertain]=useState(false);
   const [ordinaryResearchDirty,setOrdinaryResearchDirty]=useState(false);
   const [watchlistDraftDirty,setWatchlistDraftDirty]=useState(false);
-  const [watchlistResearchTarget,setWatchlistResearchTarget]=useState<{namespace:string;sourceId:string;security:import('./ordinaryWatchlistStore').OrdinarySecurity;revision:number;origin?:'home'|'watchlist'}|null>(null);
+  const [watchlistResearchTarget,setWatchlistResearchTarget]=useState<{namespace:string;sourceId:string;security:import('./ordinaryWatchlistStore').OrdinarySecurity;revision:number;origin?:'home'|'watchlist'|'security'}|null>(null);
   const [ordinaryResearchUncertain,setOrdinaryResearchUncertain]=useState(false);
+  const [ordinaryFrozenResearch,setOrdinaryFrozenResearch]=useState<{scope:string;target:FrozenResearchTarget;revision:number}|null>(null);
   const [ordinaryDecisionSeed,setOrdinaryDecisionSeed]=useState<DecisionReferenceSeed|null>(null);
   const [homeNotification,setHomeNotification]=useState<{scope:string;target:WatchNotificationTarget}|null>(null);
   const [ordinaryWatchDirty,setOrdinaryWatchDirty]=useState(false);
@@ -207,6 +234,7 @@ export function InvestmentWorkspace({ ordinaryAccountNamespace, googleAccount=fa
   const ordinaryWatchlist = useOrdinaryWatchlist(ordinaryNamespace,{known:sourceKnown,readonly:Boolean(sourceKnown&&ordinarySource?.readonly),view:sourceKnown?ordinarySource?.active?.watchlist??null:null,id:ordinarySourceId});
   const journalSourceOrigin=useRef<{scope:string;view:'watchlist'|'research';target?:JournalRelatedScope;scroll:number;focus:HTMLButtonElement;restore:boolean}|null>(null);
   const journalSourceScope=JSON.stringify([navigationOwner,ordinaryNamespace,ordinarySourceId]);
+  function openJournalFrozenResearch(target:FrozenResearchTarget){if(!sourceKnown||activeNavigationOwner.current!==navigationOwner||ordinaryJournalUncertain||ordinaryResearchUncertain)return;setOrdinaryFrozenResearch(previous=>({scope:journalSourceScope,target:{...target},revision:(previous?.revision??0)+1}));navigate('research');}
   function openWatchlistNotes(focus:HTMLButtonElement){journalSourceOrigin.current={scope:journalSourceScope,view:'watchlist',scroll:viewportRoot.current?.querySelector('.investment-main')?.scrollTop??0,focus,restore:false};navigate('journal');}
   function openResearchJournal(focus:HTMLButtonElement,target:JournalRelatedScope){journalSourceOrigin.current={scope:journalSourceScope,view:'research',target:{...target},scroll:viewportRoot.current?.querySelector('.investment-main')?.scrollTop??0,focus,restore:false};navigate('journal');}
   function returnJournalSource(){const origin=journalSourceOrigin.current;if(!origin||origin.scope!==journalSourceScope)return;origin.restore=true;navigate(origin.view);}
@@ -238,7 +266,7 @@ export function InvestmentWorkspace({ ordinaryAccountNamespace, googleAccount=fa
    )){homeShortcutOrigin.current=null;setHomeShortcutEntry(null);}
   },[view,journalSourceScope]);
   const homeResearchOrigin=useRef<{owner:string;namespace:string;sourceId:string;scroll:number;focus:HTMLElement|null;rowKey:string;researchButton:boolean;recordButton:boolean;restore:boolean}|null>(null);
-  const openSecurityModule=(security:import('./ordinaryWatchlistStore').OrdinarySecurity,mode:'research'|'valuation'|'opportunities',origin:'home'|'watchlist'='watchlist')=>{if(origin!=='home')homeResearchOrigin.current=null;setWatchlistResearchTarget(previous=>({namespace:ordinaryNamespace,sourceId:ordinarySourceId,security:{...security},revision:(previous?.revision??0)+1,origin}));navigate(mode);};
+  const openSecurityModule=(security:import('./ordinaryWatchlistStore').OrdinarySecurity,mode:'research'|'valuation'|'opportunities',origin:'home'|'watchlist'|'security'='security')=>{if(origin!=='home')homeResearchOrigin.current=null;setWatchlistResearchTarget(previous=>({namespace:ordinaryNamespace,sourceId:ordinarySourceId,security:{...security},revision:(previous?.revision??0)+1,origin}));navigate(mode);};
   function openHomeReminder(target:WatchNotificationTarget){if(!sourceKnown||activeNavigationOwner.current!==navigationOwner)return;setHomeNotification({scope:JSON.stringify([navigationOwner,ordinaryNamespace,ordinarySourceId]),target:{...target}});navigate('alerts');}
   useEffect(()=>{if(view!=='alerts'||homeNotification?.scope!==JSON.stringify([navigationOwner,ordinaryNamespace,ordinarySourceId]))setHomeNotification(null);},[view,navigationOwner,ordinaryNamespace,ordinarySourceId]);
   function openHomeCompany(id:string){const entry=ordinaryWatchlist.state.view?.entries.find(row=>row.id===id);if(!sourceKnown||!entry){navigate('watchlist');return;}
@@ -261,20 +289,21 @@ export function InvestmentWorkspace({ ordinaryAccountNamespace, googleAccount=fa
   const privateAccessOrigin=useRef<{view:WorkspaceView;personal:boolean}|null>(null);
   type SecondaryOrigin={owner:string;view:WorkspaceView;group:string;section:'main'|'about'|'review';personal:boolean;menu:'personal'|'all'|null;scroll:number;focus:HTMLElement|null;privateOrigin:{view:WorkspaceView;personal:boolean}|null};
   const secondaryTrail=useRef<SecondaryOrigin[]>([]);
-  const financialSettingsOrigin=useRef<{scope:string;view:WorkspaceView;scroll:number;focus:HTMLButtonElement}|null>(null);
+  const financialSettingsOrigin=useRef<{scope:string;view:WorkspaceView;scroll:number;focus:HTMLElement|null}|null>(null);
   const financialSettingsScope=JSON.stringify([navigationOwner,ordinaryNamespace,ordinarySourceId]);
   function openFinancialReminders(security:import('./ordinaryWatchlistStore').OrdinarySecurity,focus:HTMLButtonElement){
    if(!ordinaryWatchlist.state.view?.entries.some(entry=>entry.id===security.id))return;
    openMonitoringFromWorkspace(focus);
   }
-  function openMonitoringFromWorkspace(focus:HTMLButtonElement){
+  function openMonitoringFromWorkspace(focus:HTMLButtonElement){openConfigurationFromWorkspace('monitoring',focus)}
+  function openConfigurationFromWorkspace(group:string,focus:HTMLElement|null){
    financialSettingsOrigin.current={scope:financialSettingsScope,view,scroll:viewportRoot.current?.querySelector('.investment-main')?.scrollTop??0,focus};
-   navigate('settings');openSettingsGroup('monitoring');
+   navigate('settings');openSettingsGroup(group);settingsTrail.current=[];settingsReturn.current=null;
   }
   useEffect(()=>{const origin=financialSettingsOrigin.current;if(origin&&(origin.scope!==financialSettingsScope||!['settings','alerts','tasks'].includes(view)))financialSettingsOrigin.current=null;},[view,financialSettingsScope]);
 
   const secondaryReturnFocus=useRef<{owner:string;view:WorkspaceView;focus:HTMLElement|null}|null>(null);
-  type SourceFileOrigin={owner:string;scroll:number;personal:boolean;label:string;fileOnly:boolean};
+  type SourceFileOrigin={owner:string;scroll:number;personal:boolean;label:string;focus:HTMLElement|null;fileOnly:boolean};
   const sourceFileOrigin=useRef<SourceFileOrigin|null>(null),sourceFileReturn=useRef<SourceFileOrigin|null>(null);
 
   useEffect(()=>{setPersonalMenu(null);personalDestination.current=false;secondaryTrail.current=[];sourceFileOrigin.current=null;sourceFileReturn.current=null;},[navigationOwner]);
@@ -311,10 +340,22 @@ export function InvestmentWorkspace({ ordinaryAccountNamespace, googleAccount=fa
   const [pendingLogout, setPendingLogout] = useState(false);
   useEffect(() => { if (!ledger) { setDraftState({dirty:false,uncertain:false,label:""}); setPendingLogout(false); } }, [Boolean(ledger)]);
   const [settingsGroup,setSettingsGroup]=useState('index');
+  type SettingsOrigin={owner:string;group:string;scroll:number;focus:HTMLElement|null};
+  const settingsTrail=useRef<SettingsOrigin[]>([]),settingsReturn=useRef<SettingsOrigin|null>(null);
+  const settingsCurrent=useRef(settingsGroup);settingsCurrent.current=settingsGroup;
+  useLayoutEffect(()=>{const origin=settingsReturn.current;if(!origin)return;settingsReturn.current=null;if(origin.owner!==navigationOwner)return;const main=viewportRoot.current?.querySelector<HTMLElement>('.investment-main');if(main)main.scrollTop=origin.scroll;if(origin.focus?.isConnected&&!origin.focus.closest('[hidden]'))origin.focus.focus({preventScroll:true});},[view,settingsGroup,navigationOwner]);
+  useEffect(()=>{settingsTrail.current=[];settingsReturn.current=null;},[navigationOwner]);
   const [displayPreferences,setDisplayPreferences]=useState(readDisplayPreferences);
   const [assetSource,setAssetSource]=useState<BrokerAssetSource>('ibkr');
+  const selectedPlatform=visiblePlatformSelection(view==='funds'?'funds':assetSource,platformRange.visible);
+  useEffect(()=>{if(!['portfolio','funds'].includes(view)||!selectedPlatform)return;if(selectedPlatform==='funds'){if(view!=='funds')navigate('funds')}else{setAssetSource(selectedPlatform);if(view==='funds')navigate('portfolio')}},[selectedPlatform,view]);
   const settingsIndexOrigin=useRef<{owner:string;group:string;scroll:number;focus:HTMLButtonElement}|null>(null);
-  function openSettingsGroup(id:string,resetScroll=true,trigger?:HTMLButtonElement){if(trigger)settingsIndexOrigin.current={owner:navigationOwner,group:id,scroll:viewportRoot.current?.querySelector('.investment-main')?.scrollTop??0,focus:trigger};setSourceDetailsOpen(false);setSettingsGroup(id);if(resetScroll)requestAnimationFrame(()=>{const scroller=viewportRoot.current?.querySelector<HTMLElement>('.investment-main');if(scroller)scroller.scrollTop=0;});}
+  function openSettingsGroup(id:string,resetScroll=true,trigger?:HTMLButtonElement){
+   if(id==='sources')id='data';
+   const parent=settingsCurrent.current;
+   if(id!==parent){settingsTrail.current=id==='index'?[]:[...settingsTrail.current,{owner:navigationOwner,group:parent,scroll:viewportRoot.current?.querySelector<HTMLElement>('.investment-main')?.scrollTop??0,focus:trigger??(document.activeElement instanceof HTMLElement?document.activeElement:null)}].slice(-24);}
+   settingsCurrent.current=id;
+   if(trigger&&parent==='index')settingsIndexOrigin.current={owner:navigationOwner,group:id,scroll:viewportRoot.current?.querySelector('.investment-main')?.scrollTop??0,focus:trigger};setSourceDetailsOpen(false);setSettingsGroup(id);if(resetScroll)requestAnimationFrame(()=>{const scroller=viewportRoot.current?.querySelector<HTMLElement>('.investment-main');if(scroller)scroller.scrollTop=0;});}
   useLayoutEffect(()=>{
    const origin=settingsIndexOrigin.current;if(!origin)return;
    const descendant=['alerts','tasks','ai-records'].includes(view)&&secondaryTrail.current.some(item=>item.owner===navigationOwner&&item.view==='settings'&&item.group===origin.group);
@@ -334,7 +375,7 @@ export function InvestmentWorkspace({ ordinaryAccountNamespace, googleAccount=fa
   function openSourceSettingsChild(group:string,trigger:HTMLButtonElement){sourceSettingsChild.current={scope:sourceOverviewScope,group,scroll:viewportRoot.current?.querySelector<HTMLElement>('.investment-main')?.scrollTop??0,focus:trigger};openSettingsGroup(group);}
   useLayoutEffect(()=>{
     const transition=sourceOverviewTransition.current,main=viewportRoot.current?.querySelector<HTMLElement>('.investment-main');
-    if(view!=='settings'||settingsGroup!=='sources'||!main)return;
+    if(view!=='settings'||settingsGroup!=='data'||!main)return;
     if(transition&&transition.scope===sourceOverviewScope&&transition.open===sourceDetailsOpen){sourceOverviewTransition.current=null;if(transition.open){main.scrollTop=0;const detail=viewportRoot.current?.querySelector<HTMLElement>('.settings-source-detail');const heading=detail?.querySelector<HTMLElement>('.workspace-content-heading h2');(heading??detail)?.focus({preventScroll:true});}else{const origin=sourceOverviewOrigin.current;sourceOverviewOrigin.current=null;if(origin?.scope===sourceOverviewScope&&origin.focus.isConnected){main.scrollTop=origin.scroll;origin.focus.focus({preventScroll:true});}}}
     const returned=sourceSettingsReturn.current;if(returned&&!sourceDetailsOpen){sourceSettingsReturn.current=null;if(returned.scope===sourceOverviewScope&&returned.focus.isConnected){main.scrollTop=returned.scroll;returned.focus.focus({preventScroll:true});}}
   },[view,settingsGroup,sourceDetailsOpen,sourceOverviewScope]);
@@ -358,7 +399,7 @@ export function InvestmentWorkspace({ ordinaryAccountNamespace, googleAccount=fa
   const [aiSaving, setAiSaving] = useState(false);
   const [aiError, setAiError] = useState("");
   const [aiNotice, setAiNotice] = useState("");
-  const [aiOverride, setAiOverride] = useState<{ revision: number; enabled: boolean } | null>(null);
+  const [aiOverride, setAiOverride] = useState<{ owner:string; revision: number; enabled: boolean } | null>(null);
   const reportCurrencyDirty = reportCurrencyDraft !== reportCurrencyBase.value;
   const reportCurrencyConflict = reportCurrencyDirty && (preferences?.revision ?? -1) !== reportCurrencyBase.revision;
   useEffect(() => {
@@ -382,9 +423,12 @@ export function InvestmentWorkspace({ ordinaryAccountNamespace, googleAccount=fa
   useMobileBack(draftState.dirty || draftState.uncertain, () => {
     setPersonalMenu(null); setWindowCloseError(""); setPendingWindowClose(true);
   }, -100);
+  const aiPermissionScope=`${navigationOwner}:${assetAccess.status?.generation??'none'}:${assetAccess.blocked}`;
+  const currentAiPermissionScope=useRef(aiPermissionScope);currentAiPermissionScope.current=aiPermissionScope;
+  useEffect(()=>{setAiSaving(false);setAiError('');setAiNotice('');setAiOverride(null)},[aiPermissionScope]);
   const privacyHidden = !guest && (privacyOverride && (preferences?.revision ?? -1) < privacyOverride.revision
     ? privacyOverride.hidden : preferences?.hide_financial_data === true);
-  const aiEnabled = aiOverride && (preferences?.revision ?? -1) < aiOverride.revision
+  const aiEnabled = aiOverride?.owner===navigationOwner && (preferences?.revision ?? -1) < aiOverride.revision
     ? aiOverride.enabled : preferences?.ai_execution_enabled === true;
   async function savePrivacy(hidden: boolean) {
     if (!preferences || !onSavePreferences || busy || privacySaving || hidden && !privacyAcknowledged) return;
@@ -418,24 +462,26 @@ export function InvestmentWorkspace({ ordinaryAccountNamespace, googleAccount=fa
     } finally { setReportCurrencySaving(false); }
   }
   async function saveAiExecution(enabled: boolean) {
-    if (!preferences || !onSavePreferences || busy || aiSaving) return;
+    if (!preferences || !onSavePreferences || busy || aiSaving || assetAccess.blocked) return;
+    const scope=aiPermissionScope;
     setAiSaving(true); setAiError(""); setAiNotice("");
     try {
       const saved = await saveAiPermissionPreference(
         () => onSavePreferences({ ...preferences, ai_execution_enabled: enabled }), preferences, enabled,
       );
-      setAiOverride({ revision: saved.revision, enabled });
+      if(currentAiPermissionScope.current!==scope)return;
+      setAiOverride({ owner:navigationOwner,revision: saved.revision, enabled });
       setAiNotice(enabled ? "已允许当前身份的 AI 候选动作；服务可用性与费用仍须核对。" : "AI 动作已关闭；旧任务保留只读，人工账本与研究流程不受影响。");
     } catch (failure) {
-      setAiError(failure instanceof Error ? failure.message : String(failure));
-    } finally { setAiSaving(false); }
+      if(currentAiPermissionScope.current===scope)setAiError(failure instanceof Error ? failure.message : String(failure));
+    } finally { if(currentAiPermissionScope.current===scope)setAiSaving(false); }
   }
   const navigate = (next: WorkspaceView, keepPersonal = false, restoringSecondary = false) => {
     if(activeNavigationOwner.current!==navigationOwner)return;
     setAssetEntryIntent(!guest&&!restoringSecondary&&['portfolio','funds'].includes(next)?navigationOwner:null);
     const scroller=viewportRoot.current?.querySelector<HTMLElement>('.investment-main');
     if(scroller)readingPositions.current.set(view,scroller.scrollTop);
-    if(view==='settings'&&settingsGroup==='sources'&&sourceDetailsOpen&&next==='holdings'){const focus=document.activeElement;sourceFileOrigin.current={owner:navigationOwner,scroll:scroller?.scrollTop??0,personal:personalDestination.current,label:focus?.getAttribute('aria-label')??'',fileOnly:focus?.getAttribute('aria-label')?.startsWith('打开来源 ')===true};readingPositions.current.set('holdings',0);}
+    if(view==='settings'&&settingsGroup==='data'&&sourceDetailsOpen&&next==='holdings'){const focus=document.activeElement;sourceFileOrigin.current={owner:navigationOwner,scroll:scroller?.scrollTop??0,personal:personalDestination.current,label:focus?.getAttribute('aria-label')??'',focus:focus instanceof HTMLElement?focus:null,fileOnly:focus?.getAttribute('aria-label')?.startsWith('打开来源 ')===true};readingPositions.current.set('holdings',0);}
     else if(next!=='holdings')sourceFileOrigin.current=null;else if(sourceFileOrigin.current)sourceFileOrigin.current.fileOnly=false;
     if(!restoringSecondary){
       if((next==='alerts'||next==='tasks'||next==='ai-records')&&next!==view){secondaryTrail.current=[...secondaryTrail.current,{owner:navigationOwner,view,group:settingsGroup,section:settingsSection,personal:personalDestination.current,menu:personalMenu,scroll:scroller?.scrollTop??0,focus:document.activeElement instanceof HTMLElement?document.activeElement:null,privateOrigin:privateAccessOrigin.current}].slice(-12);}
@@ -453,21 +499,22 @@ export function InvestmentWorkspace({ ordinaryAccountNamespace, googleAccount=fa
     if(next==='settings'&&view!=='settings')lastBusinessView.current=view;
     const position={version:1 as const,view:next};
     setNavigation({owner:navigationOwner,position});writeWorkspaceNavigation(navigationOwner,position);
+    if(!restoringSecondary){settingsTrail.current=[];settingsReturn.current=null;}settingsCurrent.current="index";
     setSettingsSection("main");setSettingsGroup("index");setQuery("");setStockSearchEntry(null);setPrivacyAcknowledged(false);setPendingLogout(false);
   };
   function returnToArchivedSources(){
     const origin=sourceFileOrigin.current;if(!origin||origin.owner!==navigationOwner)return;
     sourceFileReturn.current=origin;readingPositions.current.set('settings',origin.scroll);
-    navigate('settings',true,true);setSettingsGroup('sources');setSourceDetailsOpen(true);personalDestination.current=origin.personal;
+    navigate('settings',true,true);setSettingsGroup('data');setSourceDetailsOpen(true);personalDestination.current=origin.personal;
   }
   useMobileBack(view==='holdings'&&sourceFileOrigin.current?.owner===navigationOwner,returnToArchivedSources,25);
   useLayoutEffect(()=>{
     if(assetAccess.blocked||privacyHidden){sourceFileOrigin.current=null;sourceFileReturn.current=null;return;}
-    const origin=sourceFileReturn.current;if(!origin||view!=='settings'||settingsGroup!=='sources'||!sourceDetailsOpen)return;
+    const origin=sourceFileReturn.current;if(!origin||view!=='settings'||settingsGroup!=='data'||!sourceDetailsOpen)return;
     sourceFileReturn.current=null;if(origin.owner!==navigationOwner)return;
     const scroller=viewportRoot.current?.querySelector<HTMLElement>('.investment-main');if(!scroller)return;
     scroller.scrollTop=origin.scroll;const buttons=[...scroller.querySelectorAll<HTMLButtonElement>('.source-settings button')];
-    buttons.find(button=>button.getAttribute('aria-label')===origin.label)?.focus({preventScroll:true});
+    const target=origin.focus?.isConnected&&origin.focus.getClientRects().length&&!origin.focus.closest('[hidden],[inert]')?origin.focus:origin.label?buttons.find(button=>button.getAttribute('aria-label')===origin.label):null;target?.focus({preventScroll:true});
   },[view,settingsGroup,sourceDetailsOpen,navigationOwner,assetAccess.blocked,privacyHidden]);
   function returnFromSecondary(){
     const origin=secondaryTrail.current.pop();
@@ -480,25 +527,32 @@ export function InvestmentWorkspace({ ordinaryAccountNamespace, googleAccount=fa
   useLayoutEffect(()=>{const origin=secondaryReturnFocus.current;if(!origin)return;if(origin.owner!==navigationOwner){secondaryReturnFocus.current=null;return;}if(origin.view!==view)return;secondaryReturnFocus.current=null;if(origin.focus?.isConnected&&!origin.focus.closest('[hidden]'))origin.focus.focus({preventScroll:true});},[view,navigationOwner,personalMenu]);
   useMobileBack((view==='alerts'||view==='tasks'||view==='ai-records')&&personalMenu===null,returnFromSecondary,20);
   function returnFromSettings(){
+    if(settingsSection!=='main'){setSettingsSection('main');return;}
+    if(settingsGroup==='data'&&sourceDetailsOpen){closeSourceDetails();return;}
+    const previous=settingsTrail.current.pop();
+    if(previous?.owner===navigationOwner){
+      sourceSettingsChild.current=null;settingsReturn.current=previous;settingsCurrent.current=previous.group;setSourceDetailsOpen(false);setSettingsGroup(previous.group);return;
+    }
     const sourceChild=sourceSettingsChild.current;if(sourceChild?.scope===sourceOverviewScope&&sourceChild.group===settingsGroup){sourceSettingsChild.current=null;sourceSettingsReturn.current=sourceChild;openSettingsGroup('sources',false);return;}
     const financialOrigin=financialSettingsOrigin.current;
     if(financialOrigin?.scope===financialSettingsScope){financialSettingsOrigin.current=null;secondaryReturnFocus.current={owner:navigationOwner,view:financialOrigin.view,focus:financialOrigin.focus};readingPositions.current.set(financialOrigin.view,financialOrigin.scroll);navigate(financialOrigin.view);return;}
 
-    if(settingsGroup==='broker'){openSettingsGroup('sources');return;}
+    if(settingsGroup==='broker'){openSettingsGroup('data');return;}
+    if(personalDestination.current&&settingsGroup==='login'){returnToPersonal();return;}
     if(settingsGroup!=='index'){openSettingsGroup('index',settingsIndexOrigin.current?.owner!==navigationOwner);return;}
     const origin=privateAccessOrigin.current;
     if(origin){navigate(origin.view,true);personalDestination.current=origin.personal;privateAccessOrigin.current=null;return;}
     if(personalDestination.current)returnToPersonal();else navigate(lastBusinessView.current);
   }
-  useMobileBack(view==='settings'&&settingsSection==='main',returnFromSettings,15);
+  useMobileBack(view==='settings'&&personalMenu===null,returnFromSettings,15);
   function openPersonalDestination(next: PersonalDestination) {
     privateAccessOrigin.current=null;
     personalOrigin.current = {view,page:personalMenu??'personal'};
     personalDestination.current = true;
     navigate(next === 'about' || next === 'feature-review' || next === 'account' ? 'settings' : next,true);
     if (next === 'account')setSettingsGroup('login');
-    if (next === 'about') setSettingsSection('about');
-    if (next === 'feature-review') setSettingsSection('review');
+    if (next === 'about'){openSettingsGroup('about');setSettingsSection('about');}
+    if (next === 'feature-review'){openSettingsGroup('about');setSettingsSection('review');}
   }
   function returnToPersonal() {
     navigate(personalOrigin.current.view);
@@ -544,13 +598,14 @@ export function InvestmentWorkspace({ ordinaryAccountNamespace, googleAccount=fa
   const recoveryWarning=ordinaryValuationUncertain&&!financialDraftState.uncertain?'普通估值保存结果尚未核实。请先返回普通估值核对本次记录；退出后可在原普通分区重读，无需资产解锁，不能重复提交。':draftState.recoveryLabel?`${draftState.recoveryLabel}结果尚未核实。请先返回原表单核对本次记录；退出或注销后重新登录须先核对，不能重复提交。`:null;
   const matches = workspaceNavigation.filter(item => item.label.includes(query.trim()));
   const securityMatches = query.trim() ? (ordinaryWatchlist.state.view?.entries??[]).filter(entry=>`${entry.name} ${entry.symbol}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())) : [];
-  useMobileBack(view==='settings'&&settingsGroup==='sources'&&sourceDetailsOpen,closeSourceDetails,35);
+  useMobileBack(view==='settings'&&settingsGroup==='data'&&sourceDetailsOpen,closeSourceDetails,35);
   const current = workspaceRoutes.find(item => item.id === view)!;
   useLayoutEffect(()=>setNotificationPermission('unknown'),[navigationOwner,assetAccess.blocked,privacyHidden]);
   const isAssetView=view==='portfolio'||view==='funds';
   const assetEntryMode=isAssetView?(assetAccess.blocked?'unlock':guest?'login':!ledger?'restore':privacyHidden?'privacy':null):null;
   const renderHome: HomeRenderer = sources => <MobileHome active={view==='overview'} onNavigate={navigate} {...sources} />;
-  return <SettingsSourceHostContext.Provider value={{target:sourceHost,dataTarget:dataHost,brokerTarget:brokerHost,sessionTarget:sessionHost,aiTarget:aiSettingsHost,aiActive:view==='settings'&&settingsSection==='main'&&settingsGroup==='ai',onNotificationPermission:value=>setNotificationPermission(value==='allowed'||value==='denied'||value==='unavailable'?value:'unknown')}}><AssetSourceContext.Provider value={assetSource}><AssetLiveContext.Provider value={view==='portfolio'&&!assetAccess.blocked&&!privacyHidden}><AssetSourceNavigationContext.Provider value={source=>{if(source==='funds')navigate('funds');else{setAssetSource(source);navigate('portfolio')}}}><main ref={viewportRoot} className={`investment-workspace workspace-product ${guest ? "is-guest" : ""}`} data-page={view} data-workspace-family={researchNavigation.some(item=>item.id===view)?'research':undefined} data-viewport-insets={isTauri() && /Android/i.test(navigator.userAgent) ? 'native' : undefined} data-bottom-navigation={showBottomNavigation?'visible':'hidden'} data-asset-entry={assetEntryMode??undefined} data-layout={['settings','alerts','tasks','ai-records'].includes(view)?'detail':'workspace'} data-settings-group={settingsGroup} data-skin={appSkin(view==='overview'?'classic':displayPreferences.skin).id} data-density={displayPreferences.density} data-up={displayPreferences.up} style={{...skinStyle(view==='overview'?'classic':displayPreferences.skin),'--ui-accent':themeColors[displayPreferences.theme]} as import('react').CSSProperties}>
+  const panelRefresh=useMemo(()=>({}),[profile,ledger,preferences,sessionMode,ordinaryNamespace,ordinarySourceId,sourceKnown,ordinaryWatchlist.readonly,assetAccess.blocked,privacyHidden]);
+  return <OrdinaryResearchCompanyProvider scope={JSON.stringify([journalSourceScope,watchlistResearchTarget?.revision])}><AssetPlatformRangeContext.Provider value={platformRange}><SettingsSourceHostContext.Provider value={{target:sourceHost,dataTarget:dataHost,brokerTarget:brokerHost,sessionTarget:sessionHost,aiTarget:aiSettingsHost,onBrokerSettings:trigger=>openConfigurationFromWorkspace('broker',trigger),aiActive:view==='settings'&&settingsSection==='main'&&settingsGroup==='ai',onNotificationPermission:value=>setNotificationPermission(value==='allowed'||value==='denied'||value==='unavailable'?value:'unknown')}}><AssetSourceContext.Provider value={assetSource}><AssetLiveContext.Provider value={isAssetView&&!assetAccess.blocked&&!privacyHidden}><AssetSourceNavigationContext.Provider value={source=>{if(source==='funds')navigate('funds');else{setAssetSource(source);navigate('portfolio')}}}><main ref={viewportRoot} className={`investment-workspace workspace-product ${guest ? "is-guest" : ""}`} data-page={view} data-workspace-family={researchNavigation.some(item=>item.id===view)?'research':undefined} data-viewport-insets={isTauri() && /Android/i.test(navigator.userAgent) ? 'native' : undefined} data-chrome-layout="safe-viewport" data-workspace-depth={showBottomNavigation?"root":"detail"} data-bottom-navigation={showBottomNavigation?'visible':'hidden'} data-asset-entry={assetEntryMode??undefined} data-layout={['settings','alerts','tasks','ai-records'].includes(view)?'detail':'workspace'} data-settings-group={settingsGroup} data-skin={appSkin(view==='overview'&&displayPreferences.skin!=='dark'?'classic':displayPreferences.skin).id} data-density={displayPreferences.density} data-up={displayPreferences.up} style={{...skinStyle(view==='overview'&&displayPreferences.skin!=='dark'?'classic':displayPreferences.skin),'--ui-accent':themeColors[displayPreferences.theme]} as import('react').CSSProperties}>
     <aside className="investment-sidebar" inert={personalMenu !== null}>
       <div className="investment-brand"><strong>投资工作台</strong></div>
       <nav className="investment-nav" aria-label="主导航">
@@ -562,15 +617,16 @@ export function InvestmentWorkspace({ ordinaryAccountNamespace, googleAccount=fa
     <section className="investment-main" inert={personalMenu !== null}>
       <WorkspaceTopbar accountName={guest?'':profile.username} accountAvatar={googleAccount&&!guest?googleAvatar:null} accountOwner={navigationOwner} label={isAssetView?'资产':researchNavigation.some(item=>item.id===view)?'研究':current.label} assetPage={isAssetView} assetSource={assetEntryMode?undefined:view==='funds'?'funds':view==='portfolio'?assetSource:undefined} personalOpen={personalMenu!==null} onPersonal={()=>setPersonalMenu('personal')} onSource={source=>{if(source==='funds')navigate('funds');else{setAssetSource(source);navigate('portfolio')}}} onSearch={()=>{if(activeNavigationOwner.current!==navigationOwner)return;stockSearchOrigin.current=view;navigate('watchlist');setStockSearchEntry({namespace:ordinaryNamespace,query:'',revision:Date.now()});}} onAlerts={()=>navigate('alerts')}/>
 
-      {sessionMode === "offline" && <section className="workspace-session-status is-offline" aria-label="当前身份状态">
-        <span>{googleAccount?'账号服务暂不可用，本机资产可用':'离线模式'}</span><button type="button" disabled={busy} onClick={onCheck}>重试连接</button>
-      </section>}
       {query.trim() && <section className="workspace-search-results" aria-label="功能查找结果">
         {securityMatches.map(entry=><button type="button" key={entry.id} onClick={()=>{setQuery('');openSecurityModule(entry,'research')}}>{entry.name} · {entry.symbol}</button>)}
         {matches.map(item => <button type="button" key={item.id} onClick={() => {setQuery('');navigate(item.id)}}>{item.label}</button>)}
         {!matches.length&&!securityMatches.length&&<p>没有匹配的公司、基金或功能。</p>}
       </section>}
       <div className="workspace-feedback" aria-busy={busy}>
+        {!guest && ['offline','verification_pending','verification_failed'].includes(sessionMode ?? '') && <section hidden={view!=='settings'||settingsGroup!=='login'} className="workspace-session-notice" aria-label="当前身份状态" role="status">
+          <span>{sessionMode==='offline'?'离线 · 未核验撤销状态':'状态待核验 · 财务操作已暂停'}</span>
+          {sessionMode!=='verification_pending' && <button type="button" disabled={busy} onClick={onCheck}>{sessionMode==='offline'?'重新验证在线会话':'检查当前会话'}</button>}
+        </section>}
         {sourceKnown&&ordinarySource?.readonly&&['overview','market','watchlist','research','valuation','opportunities','journal','alerts','tasks','ai-records'].includes(view)&&<div className="ordinary-source-notice" role="status"><span>正在查看只读恢复资料</span><button type="button" onClick={()=>{navigate('settings');openSettingsGroup('data');}}>管理资料来源</button></div>}
         {(windowCloseError||feedback?.error)&&<div className="workspace-operation-feedback" tabIndex={windowCloseError||feedback?.error?0:undefined} aria-label="操作反馈" onKeyDown={event=>{if(event.key==="Escape")event.currentTarget.blur();}}>
         {windowCloseError && !pendingWindowClose && <p role="alert" className="workspace-feedback-error">{windowCloseError}。请先保存或确认当前草稿，再退出软件。</p>}
@@ -579,29 +635,33 @@ export function InvestmentWorkspace({ ordinaryAccountNamespace, googleAccount=fa
       </div>
       {personalDestination.current && view!=='alerts'&&view!=='tasks'&&view!=='ai-records' && !(view==='settings'&&['main','about','review'].includes(settingsSection)) && <button type="button" className="personal-destination-back" onClick={returnToPersonal}><WorkspaceIcon name="arrow"/><span>返回个人中心</span></button>}
 
-      <WorkspacePanel active={view === 'overview'}><section className="workspace-page workspace-ordinary-page">
+      <WorkspacePanel retainWhileHidden refreshToken={panelRefresh} active={view === 'overview'}><section className="workspace-page workspace-ordinary-page">
         <MobileHome active={view==='overview'} locked={false} onReminderOpen={openHomeReminder} researchSource={{namespace:ordinaryNamespace,sourceId:ordinarySourceId,known:sourceKnown,entries:ordinaryWatchlist.state.view?.entries??[],active:view==='overview'}} onNavigate={navigate} />
       </section></WorkspacePanel>
-      <WorkspacePanel active={view === 'watchlist'}><section className="workspace-page workspace-ordinary-page"><OrdinaryWatchlist onSearchClose={()=>{const previous=stockSearchOrigin.current;stockSearchOrigin.current=null;if(previous&&previous!=='watchlist')navigate(previous)}} searchEntry={stockSearchEntry?.namespace===ordinaryNamespace?stockSearchEntry:undefined} managementEntry={homeShortcutEntry?.scope===journalSourceScope&&homeShortcutEntry.view==='watchlist'?homeShortcutEntry.revision:undefined} key={ordinarySourceId} namespace={ordinaryNamespace} watchlist={ordinaryWatchlist} onReminders={openFinancialReminders} onNotes={openWatchlistNotes} onDraftChange={setWatchlistDraftDirty} active={view==='watchlist'} retainReadingOrigin={['settings','alerts','tasks'].includes(view)&&financialSettingsOrigin.current?.scope===financialSettingsScope} readBlocked={ordinaryResearchDirty||ordinaryResearchUncertain||ordinaryValuationDirty||ordinaryValuationUncertain||ordinaryJournalDirty||ordinaryJournalUncertain||ordinaryWatchDirty||ordinaryWatchUncertain} onResearch={security=>openSecurityModule(security,'research')} onOpenModule={(mode,security)=>openSecurityModule(security,mode)} /></section></WorkspacePanel>
-      <WorkspacePanel active={view==='market'} preload><MarketWorkspace onSearch={query=>{stockSearchOrigin.current='market';navigate('watchlist');setStockSearchEntry({namespace:ordinaryNamespace,query,revision:Date.now()});}} volatilityEntry={homeShortcutEntry?.scope===journalSourceScope&&homeShortcutEntry.view==='market'?homeShortcutEntry.revision:undefined} onResearchHandoff={sourceKnown?handoffMarketResearch:undefined} onDraftChange={setOrdinaryMarketDirty} onUncertainChange={setOrdinaryMarketUncertain} key={ordinarySourceId} namespace={ordinaryNamespace} sourceId={ordinarySourceId} sourceKnown={sourceKnown} readonly={ordinaryWatchlist.readonly||!sourceKnown} active={view==='market'} onWatchlist={()=>navigate('watchlist')} onResearch={()=>navigate('research')} onRules={openMonitoringFromWorkspace}/></WorkspacePanel>
-      <WorkspacePanel active={view === 'research'}><ResearchPageLayout onNavigate={next=>navigate(next,true)}><OrdinaryResearch onJournal={openResearchJournal} embedded active={view==='research'} resumeDraftRevision={draftResume?.scope===journalSourceScope&&draftResume.view==='research'?draftResume.revision:undefined} marketInsightHandoff={marketHandoff} onMarketReturn={()=>navigate('market')} onMarketDismiss={()=>setMarketResearchHandoff(null)} onTasks={trigger=>{readingPositions.current.set('ai-records',0);navigate('ai-records');const origin=secondaryTrail.current.at(-1);if(origin)origin.focus=trigger;}} key={ordinarySourceId} displaySource={ordinarySourceId} readonly={ordinaryWatchlist.readonly} watchlistTarget={securityTarget} targetReturn={securityTarget?.origin==='home'?{label:'返回首页',onReturn:returnHomeCompany}:undefined} namespace={guest?'guest':`account:${profile.username}`} entries={ordinaryWatchlist.state.view?.entries??[]} onDraftChange={setOrdinaryResearchDirty} onUncertainChange={setOrdinaryResearchUncertain} onDecisionHandoff={ordinaryDecisionHandoff} onWatchlist={()=>navigate('watchlist')}/></ResearchPageLayout></WorkspacePanel>
-      <WorkspacePanel active={view === 'valuation'||view === 'opportunities'}><OrdinaryResearch embedded active={view==='valuation'||view==='opportunities'} onWorkspaceNavigate={next=>navigate(next,true)} key={ordinarySourceId} displaySource={ordinarySourceId} readonly={ordinaryWatchlist.readonly} mode={view === 'opportunities'?'opportunities':'valuation'} watchlistTarget={securityTarget} targetReturn={securityTarget?.origin==='home'?{label:'返回首页',onReturn:returnHomeCompany}:undefined} namespace={guest?'guest':`account:${profile.username}`} entries={ordinaryWatchlist.state.view?.entries??[]} onDraftChange={setOrdinaryValuationDirty} onUncertainChange={setOrdinaryValuationUncertain} onDecisionHandoff={ordinaryDecisionHandoff} onWatchlist={()=>navigate('watchlist')}/></WorkspacePanel>
-      <WorkspacePanel active={view === 'journal'}><OrdinaryResearch embedded active={view==='journal'} onWorkspaceNavigate={next=>navigate(next,true)} key={ordinarySourceId} displaySource={ordinarySourceId} readonly={ordinaryWatchlist.readonly} mode="journal" journalTarget={journalSourceOrigin.current?.scope===journalSourceScope?journalSourceOrigin.current.target:undefined} journalReturn={journalSourceOrigin.current?.scope===journalSourceScope?returnJournalSource:undefined} namespace={guest?'guest':`account:${profile.username}`} entries={ordinaryWatchlist.state.view?.entries??[]} decisionSeed={ordinaryDecisionSeed} onDraftChange={setOrdinaryJournalDirty} onUncertainChange={setOrdinaryJournalUncertain} onWatchlist={()=>navigate('watchlist')}/></WorkspacePanel>
-      <WorkspacePanel active={view === 'ai-records'}><div className="secondary-workspace-page"><WorkspacePageHeading title="AI任务记录" backLabel="返回来源页面" onBack={returnFromSecondary}/><div className="secondary-workspace-content"><AiTaskRecords key={ordinarySourceId} scope={JSON.stringify([navigationOwner,ordinaryNamespace,ordinarySourceId])} ordinaryNamespace={ordinaryNamespace} active={view==='ai-records'} request={operation=>invoke('ordinary_research_action',{request:{namespace:ordinaryNamespace,security:null,operation}})}/></div></div></WorkspacePanel>
-      <WorkspacePanel active={view === 'alerts'||view === 'tasks'}><div className="secondary-workspace-page"><WorkspacePageHeading title={view==='tasks'?'后台任务':'提醒中心'} backLabel="返回来源页面" onBack={returnFromSecondary}/><div className="secondary-workspace-content"><OrdinaryResearch notificationTarget={view==='alerts'&&homeNotification?.scope===JSON.stringify([navigationOwner,ordinaryNamespace,ordinarySourceId])?homeNotification.target:null} embedded active={view==='alerts'||view==='tasks'} key={ordinarySourceId} displaySource={ordinarySourceId} readonly={ordinaryWatchlist.readonly} mode={view==='tasks'?'tasks':'alerts'} namespace={guest?'guest':`account:${profile.username}`} entries={ordinaryWatchlist.state.view?.entries??[]} onDraftChange={setOrdinaryWatchDirty} onUncertainChange={setOrdinaryWatchUncertain} onWatchRecoveryPage={setOrdinaryWatchRecoveryPage} onWatchlist={()=>navigate('watchlist')}/></div></div></WorkspacePanel>
+      <WorkspacePanel retainWhileHidden refreshToken={panelRefresh} active={view === 'watchlist'}><section className="workspace-page workspace-ordinary-page"><OrdinaryWatchlist onSearchClose={()=>{const previous=stockSearchOrigin.current;stockSearchOrigin.current=null;if(previous&&previous!=='watchlist')navigate(previous)}} searchEntry={stockSearchEntry?.namespace===ordinaryNamespace?stockSearchEntry:undefined} managementEntry={homeShortcutEntry?.scope===journalSourceScope&&homeShortcutEntry.view==='watchlist'?homeShortcutEntry.revision:undefined} key={ordinarySourceId} namespace={ordinaryNamespace} watchlist={ordinaryWatchlist} onReminders={openFinancialReminders} onNotes={openWatchlistNotes} onDraftChange={setWatchlistDraftDirty} active={view==='watchlist'} retainReadingOrigin={['settings','alerts','tasks'].includes(view)&&financialSettingsOrigin.current?.scope===financialSettingsScope} readBlocked={ordinaryResearchDirty||ordinaryResearchUncertain||ordinaryValuationDirty||ordinaryValuationUncertain||ordinaryJournalDirty||ordinaryJournalUncertain||ordinaryWatchDirty||ordinaryWatchUncertain} onResearch={security=>openSecurityModule(security,'research')} onOpenModule={(mode,security)=>openSecurityModule(security,mode)} /></section></WorkspacePanel>
+      <WorkspacePanel retainWhileHidden refreshToken={panelRefresh} active={view==='market'} preload><MarketWorkspace onSearch={query=>{stockSearchOrigin.current='market';navigate('watchlist');setStockSearchEntry({namespace:ordinaryNamespace,query,revision:Date.now()});}} volatilityEntry={homeShortcutEntry?.scope===journalSourceScope&&homeShortcutEntry.view==='market'?homeShortcutEntry.revision:undefined} onResearchHandoff={sourceKnown?handoffMarketResearch:undefined} onDraftChange={setOrdinaryMarketDirty} onUncertainChange={setOrdinaryMarketUncertain} key={ordinarySourceId} namespace={ordinaryNamespace} sourceId={ordinarySourceId} sourceKnown={sourceKnown} readonly={ordinaryWatchlist.readonly||!sourceKnown} active={view==='market'} onWatchlist={()=>navigate('watchlist')} onResearch={()=>navigate('research')} onRules={openMonitoringFromWorkspace}/></WorkspacePanel>
+      <WorkspacePanel retainWhileHidden refreshToken={panelRefresh} active={view === 'research'}><ResearchPageLayout onNavigate={next=>navigate(next,true)}><OrdinaryResearch frozenResearchRequest={ordinaryFrozenResearch?.scope===journalSourceScope?ordinaryFrozenResearch:null} onJournal={openResearchJournal} embedded active={view==='research'} resumeDraftRevision={draftResume?.scope===journalSourceScope&&draftResume.view==='research'?draftResume.revision:undefined} marketInsightHandoff={marketHandoff} onMarketReturn={()=>navigate('market')} onMarketDismiss={()=>setMarketResearchHandoff(null)} onTasks={trigger=>{readingPositions.current.set('ai-records',0);navigate('ai-records');const origin=secondaryTrail.current.at(-1);if(origin)origin.focus=trigger;}} key={ordinarySourceId} displaySource={ordinarySourceId} readonly={ordinaryWatchlist.readonly} watchlistTarget={securityTarget} targetReturn={securityTarget?.origin==='home'?{label:'返回首页',onReturn:returnHomeCompany}:undefined} namespace={guest?'guest':`account:${profile.username}`} entries={ordinaryWatchlist.state.view?.entries??[]} onDraftChange={setOrdinaryResearchDirty} onUncertainChange={setOrdinaryResearchUncertain} onDecisionHandoff={ordinaryDecisionHandoff} onWatchlist={()=>navigate('watchlist')}/></ResearchPageLayout></WorkspacePanel>
+      <WorkspacePanel retainWhileHidden refreshToken={panelRefresh} active={view === 'valuation'||view === 'opportunities'}><OrdinaryResearch embedded active={view==='valuation'||view==='opportunities'} onWorkspaceNavigate={next=>navigate(next,true)} key={ordinarySourceId} displaySource={ordinarySourceId} readonly={ordinaryWatchlist.readonly} mode={view === 'opportunities'?'opportunities':'valuation'} watchlistTarget={securityTarget} targetReturn={securityTarget?.origin==='home'?{label:'返回首页',onReturn:returnHomeCompany}:undefined} namespace={guest?'guest':`account:${profile.username}`} entries={ordinaryWatchlist.state.view?.entries??[]} onDraftChange={setOrdinaryValuationDirty} onUncertainChange={setOrdinaryValuationUncertain} onDecisionHandoff={ordinaryDecisionHandoff} onWatchlist={()=>navigate('watchlist')}/></WorkspacePanel>
+      <WorkspacePanel retainWhileHidden refreshToken={panelRefresh} active={view === 'journal'}><OrdinaryResearch embedded active={view==='journal'} onWorkspaceNavigate={next=>navigate(next,true)} key={ordinarySourceId} displaySource={ordinarySourceId} readonly={ordinaryWatchlist.readonly} mode="journal" onOpenResearch={openJournalFrozenResearch} journalTarget={journalSourceOrigin.current?.scope===journalSourceScope?journalSourceOrigin.current.target:undefined} journalReturn={journalSourceOrigin.current?.scope===journalSourceScope?returnJournalSource:undefined} namespace={guest?'guest':`account:${profile.username}`} entries={ordinaryWatchlist.state.view?.entries??[]} decisionSeed={ordinaryDecisionSeed} onDraftChange={setOrdinaryJournalDirty} onUncertainChange={setOrdinaryJournalUncertain} onWatchlist={()=>navigate('watchlist')}/></WorkspacePanel>
+      <WorkspacePanel retainWhileHidden refreshToken={panelRefresh} active={view==='alerts'||view==='tasks'||view==='ai-records'}><div className="secondary-workspace-page"><WorkspacePageHeading title={view==='alerts'?'提醒中心':'后台任务'} backLabel="返回来源页面" onBack={returnFromSecondary}/><div className="secondary-workspace-content">
+       {view!=='alerts'&&<WorkspaceSectionTabs label="后台任务类型" items={['跟踪任务','AI任务记录']} value={view==='ai-records'?'AI任务记录':'跟踪任务'} onChange={label=>navigate(label==='AI任务记录'?'ai-records':'tasks',true,true)}/>}
+       {view==='tasks'&&<PublicBackgroundTasks active={view==='tasks'}/>}
+       <WorkspacePanel retainWhileHidden refreshToken={panelRefresh} active={view==='ai-records'}><AiTaskRecords key={ordinarySourceId} scope={JSON.stringify([navigationOwner,ordinaryNamespace,ordinarySourceId])} ordinaryNamespace={ordinaryNamespace} active={view==='ai-records'} request={operation=>invoke('ordinary_research_action',{request:{namespace:ordinaryNamespace,security:null,operation}})}/></WorkspacePanel>
+       <WorkspacePanel retainWhileHidden refreshToken={panelRefresh} active={view==='alerts'||view==='tasks'}><OrdinaryResearch notificationTarget={view==='alerts'&&homeNotification?.scope===JSON.stringify([navigationOwner,ordinaryNamespace,ordinarySourceId])?homeNotification.target:null} embedded active={view==='alerts'||view==='tasks'} key={ordinarySourceId} displaySource={ordinarySourceId} readonly={ordinaryWatchlist.readonly} mode={view==='tasks'?'tasks':'alerts'} namespace={guest?'guest':`account:${profile.username}`} entries={ordinaryWatchlist.state.view?.entries??[]} onDraftChange={setOrdinaryWatchDirty} onUncertainChange={setOrdinaryWatchUncertain} onWatchRecoveryPage={setOrdinaryWatchRecoveryPage} onWatchlist={()=>navigate('watchlist')}/></WorkspacePanel>
+      </div></div></WorkspacePanel>
       {guest && !isAssetView && !['settings','overview','watchlist','research','valuation','opportunities','journal','alerts','tasks','ai-records','market'].includes(view) && <section className="workspace-page workspace-guest-page"><header className="workspace-page-head"><div><h1>{current.label}</h1></div></header><GuestWorkspace view={view as Exclude<WorkspaceView,'settings'|'ai-records'>} onNavigate={navigate} onRequireAccess={()=>{privateAccessOrigin.current={view,personal:personalDestination.current};navigate('settings');setSettingsGroup('login')}} /></section>}
       {!ledger && !guest && !isAssetView && !assetAccess.blocked && !['settings','overview','watchlist','research','valuation','opportunities','journal','alerts','tasks','ai-records','market'].includes(view) && <section className="workspace-private-access asset-access-panel workspace-form-layout" aria-label="财务访问状态"><WorkspaceContentHeading title="财务访问尚未就绪" description="尚未取得当前账号的财务访问权限。原资料保持不变。"/><WorkspaceFormActions><button type="button" onClick={() => {navigate("settings");openSettingsGroup("login")}}>打开账户设置</button><button type="button" onClick={onCheck} disabled={busy}>检查当前会话</button></WorkspaceFormActions></section>}
       {/* Keep this keyed identity ledger at the same reconciliation position on every route. */}
-      <WorkspacePanel active={['portfolio','funds','holdings'].includes(view) || view==='settings' && settingsSection==='main'}>
+      <WorkspacePanel retainWhileHidden refreshToken={panelRefresh} active={['portfolio','funds','holdings','research','valuation','opportunities','journal'].includes(view) || view==='settings' && settingsSection==='main'}>
         {view==='holdings'&&sourceFileOrigin.current?.owner===navigationOwner&&!assetAccess.blocked&&!privacyHidden&&<WorkspaceSectionHeading className="source-file-return-heading" title={sourceFileOrigin.current.fileOnly?"文件来源核对":"账户与来源"} backLabel="返回已归档来源" onBack={returnToArchivedSources}/>}
-        {assetEntryMode?<AssetEntryGate mode={assetEntryMode} pending={assetEntryMode==='restore'&&assetAccess.required&&!feedback?.error||assetEntryMode==='unlock'&&assetAccess.required&&!assetAccess.error&&(!assetAccess.status||assetAccess.status.deviceSecure&&assetEntryIntent===navigationOwner)} busy={assetEntryMode==='unlock'&&assetAccess.isAuthenticating()||assetEntryMode==='restore'&&busy} deviceSecure={assetAccess.status?.deviceSecure!==false} error={assetEntryMode==='restore'?feedback?.error:assetAccess.error} onUnlock={()=>void assetAccess.request(assetAccess.status?.deviceSecure===false?'configure':'unlock')} onResume={onCheck} onLogin={()=>{privateAccessOrigin.current={view,personal:personalDestination.current};navigate('settings');setSettingsGroup('login')}} onPrivacy={()=>{navigate('settings');openSettingsGroup('privacy')}}/>:assetAccess.blocked ? !guest && !['settings','overview','watchlist','research','valuation','opportunities','journal','alerts','tasks','ai-records','market'].includes(view) && <div className="workspace-private-access"><AssetAccessPanel access={assetAccess} /></div> : privacyHidden ? ["portfolio","funds","holdings"].includes(view) && <section className="workspace-privacy-curtain workspace-private-access asset-access-panel workspace-form-layout" aria-label="财务内容已隐藏"><WorkspaceContentHeading title="财务内容已隐藏" description="隐私设置已隐藏财务内容，原资料仍保留在加密库。"/><WorkspaceFormActions><button type="button" onClick={() => {navigate("settings");openSettingsGroup("privacy")}}>打开隐私设置</button></WorkspaceFormActions></section> : <details hidden={view==="settings"} className={["research","valuation","opportunities","journal"].includes(view) ? "private-research-workbench" : "workspace-ledger-container"} open={!["research","valuation","opportunities","journal"].includes(view) || undefined} aria-label={view === "journal" ? "身份私有投资日志" : (view === "valuation"||view === "opportunities") ? "身份私有估值档案" : view === "research" ? "身份私有研究档案" : undefined}><summary hidden={!["research","valuation","opportunities","journal"].includes(view)}>{view === "journal" ? "身份私有日志与金融执行关联" : (view === "valuation"||view === "opportunities") ? "身份私有估值档案与金融引用" : "身份私有研究档案与金融引用"}</summary>{["research","valuation","opportunities","journal"].includes(view) && <p>此处读取当前身份原有加密资料；普通研究与估值独立保存，旧资料不自动迁出。</p>}<SettingsSourceReturnContext.Provider value={view==='holdings'&&sourceFileOrigin.current?.owner===navigationOwner}><SourceFileReadingContext.Provider value={view==='holdings'&&sourceFileOrigin.current?.owner===navigationOwner&&sourceFileOrigin.current.fileOnly===true}>{ledger?.(view,navigate,setDraftState,renderHome)}</SourceFileReadingContext.Provider></SettingsSourceReturnContext.Provider></details>}
+        {assetEntryMode?<AssetEntryGate mode={assetEntryMode} pending={assetEntryMode==='restore'&&assetAccess.required&&!feedback?.error||assetEntryMode==='unlock'&&assetAccess.required&&!assetAccess.error&&(!assetAccess.status||assetAccess.status.deviceSecure&&assetEntryIntent===navigationOwner)} busy={assetEntryMode==='unlock'&&assetAccess.isAuthenticating()||assetEntryMode==='restore'&&busy} deviceSecure={assetAccess.status?.deviceSecure!==false} error={assetEntryMode==='restore'?feedback?.error:assetAccess.error} onUnlock={()=>void assetAccess.request(assetAccess.status?.deviceSecure===false?'configure':'unlock')} onResume={onCheck} onLogin={()=>openConfigurationFromWorkspace('login',document.activeElement instanceof HTMLElement?document.activeElement:null)} onPrivacy={()=>openConfigurationFromWorkspace('privacy',document.activeElement instanceof HTMLElement?document.activeElement:null)}/>:assetAccess.blocked ? !guest && !['settings','overview','watchlist','research','valuation','opportunities','journal','alerts','tasks','ai-records','market'].includes(view) && <div className="workspace-private-access"><AssetAccessPanel access={assetAccess} /></div> : privacyHidden ? ["portfolio","funds","holdings"].includes(view) && <section className="workspace-privacy-curtain workspace-private-access asset-access-panel workspace-form-layout" aria-label="财务内容已隐藏"><WorkspaceContentHeading title="财务内容已隐藏" description="隐私设置已隐藏财务内容，原资料仍保留在加密库。"/><WorkspaceFormActions><button type="button" onClick={event=>openConfigurationFromWorkspace('privacy',event.currentTarget)}>打开隐私设置</button></WorkspaceFormActions></section> : <details hidden={view==="settings"} className={["research","valuation","opportunities","journal"].includes(view) ? "workspace-private-research-entry workspace-form-layout" : "workspace-ledger-container"} open={!["research","valuation","opportunities","journal"].includes(view) || undefined} aria-label={view === "journal" ? "身份私有投资日志" : (view === "valuation"||view === "opportunities") ? "身份私有估值档案" : view === "research" ? "身份私有研究档案" : undefined}><WorkspaceDisclosureSummary hidden={!["research","valuation","opportunities","journal"].includes(view)}>{view === "journal" ? "私人日志与会议" : (view === "valuation"||view === "opportunities") ? "私人估值与机会" : "私人公司研究"}</WorkspaceDisclosureSummary><SettingsSourceReturnContext.Provider value={view==='holdings'&&sourceFileOrigin.current?.owner===navigationOwner}><SourceFileReadingContext.Provider value={view==='holdings'&&sourceFileOrigin.current?.owner===navigationOwner&&sourceFileOrigin.current.fileOnly===true}>{ledger?.(view,navigate,setDraftState,renderHome)}</SourceFileReadingContext.Provider></SettingsSourceReturnContext.Provider></details>}
       </WorkspacePanel>
-      <WorkspacePanel active={view === "settings" && settingsSection === "main"}><SettingsPageLayout title={settingsGroup==='index'?'设置':settingsTitle(settingsGroup)} backLabel={financialSettingsOrigin.current?.scope===financialSettingsScope?(financialSettingsOrigin.current?.view==='market'?'返回市场':'返回原指标'):sourceSettingsChild.current?.scope===sourceOverviewScope&&sourceSettingsChild.current.group===settingsGroup?'返回数据与同步':settingsGroup==='broker'?'返回数据与同步':settingsGroup==='sources'&&sourceDetailsOpen?'返回数据与同步':settingsGroup==='index'?(privateAccessOrigin.current?'返回资产':personalDestination.current?'返回个人中心':'返回上一页'):'返回设置'} onBack={()=>{if(settingsGroup==='sources'&&sourceDetailsOpen)closeSourceDetails();else returnFromSettings()}}>
+      <WorkspacePanel retainWhileHidden refreshToken={panelRefresh} active={view === "settings" && settingsSection === "main"}><SettingsPageLayout title={settingsGroup==='index'?'设置':settingsTitle(settingsGroup)} backLabel={financialSettingsOrigin.current?.scope===financialSettingsScope?(financialSettingsOrigin.current?.view==='market'?'返回市场':financialSettingsOrigin.current?.view==='portfolio'?'返回盈透更多':'返回来源页面'):sourceSettingsChild.current?.scope===sourceOverviewScope&&sourceSettingsChild.current.group===settingsGroup?'返回数据与备份':settingsGroup==='broker'?'返回数据与备份':settingsGroup==='data'&&sourceDetailsOpen?'返回数据与备份':settingsGroup==='index'?(privateAccessOrigin.current?'返回资产':personalDestination.current?'返回个人中心':'返回上一页'):'返回设置'} onBack={returnFromSettings}>
         {settingsGroup==='index'&&<SettingsIndex onOpen={(id,trigger)=>openSettingsGroup(id,true,trigger)}/>}
+        <section hidden={settingsGroup!=='about'} className="settings-card workspace-form-layout" aria-label="关于与功能审阅"><WorkspaceFormActions><button type="button" onClick={()=>setSettingsSection('about')}>关于南枫智投</button><button type="button" onClick={()=>setSettingsSection('review')}>功能审阅</button></WorkspaceFormActions></section>
         <section hidden={settingsGroup!=='appearance'}><AppearanceSettings value={displayPreferences} onChange={setDisplayPreferences} onReportCurrency={!guest?()=>openSettingsGroup('currency'):undefined}/></section>
-        <section hidden={settingsGroup!=='login'} className="settings-card preference-settings-card account-session-settings workspace-form-layout" aria-label="登录与账号管理">{guest?identitySettings:googleAccount?<GoogleAccountDetails avatar={googleAvatar} owner={navigationOwner} name={profile.username} email={profile.email} busy={busy} onCheck={onCheck} onLogout={requestLogout}/>:<><WorkspaceRecordFields rows={[["账号",profile.username],["邮箱",profile.email]]}/><WorkspaceFormActions><button type="button" onClick={()=>openSettingsGroup('devices')}>管理登录设备</button></WorkspaceFormActions></>}</section>
-        <section hidden={settingsGroup!=='notifications'}><NotificationSettingsView permission={guest||assetAccess.blocked||privacyHidden?'unknown':notificationPermission} permissionNote={notificationPermission!=='unknown'?'权限为本次读取快照；变更后请重新读取。':undefined} onAlerts={()=>navigate('alerts')} onTasks={()=>navigate('tasks')}/><div className="settings-session-host" ref={setSessionHost}/></section>
-        <section hidden={settingsGroup!=='sources'}><div hidden={sourceDetailsOpen}><DataSyncSettingsView onBroker={trigger=>openSourceSettingsChild('broker',trigger)} onResearch={()=>navigate('research')} onArchives={()=>navigate('holdings')} onFunds={()=>navigate('funds')} onSourceDetails={openSourceDetails} onBackup={trigger=>openSourceSettingsChild('data',trigger)}/></div><div className="settings-source-detail workspace-form-layout" hidden={!sourceDetailsOpen} tabIndex={-1} role="region" aria-label="已归档来源">{(guest||!ledger||assetAccess.blocked||privacyHidden)&&<section className="source-details-unavailable"><WorkspaceContentHeading icon="file" title="已归档来源"/><p>私人资产资料尚未打开。打开资产后可查看已归档来源。</p><button type="button" onClick={()=>navigate('portfolio')}>打开资产资料</button></section>}<div ref={setSourceHost}/></div></section>
+        <section hidden={settingsGroup!=='login'} className={`settings-card preference-settings-card account-session-settings workspace-form-layout has-account-cards`} aria-label="登录与账号管理">{guest?identitySettings:googleAccount?<GoogleAccountDetails avatar={googleAvatar} owner={navigationOwner} name={profile.username} email={profile.email} busy={busy} onCheck={onCheck} onLogout={requestLogout}/>:<AccountProfileCard name={profile.username} email={profile.email} avatar={googleAvatar} owner={navigationOwner}><button type="button" className="google-account-check" onClick={()=>openSettingsGroup('devices')}>管理登录设备</button></AccountProfileCard>}</section>
+        <section hidden={settingsGroup!=='notifications'}><NotificationSettingsView permission={guest||assetAccess.blocked||privacyHidden?'unknown':notificationPermission} permissionNote={notificationPermission!=='unknown'?'权限为本次读取快照；变更后请重新读取。':undefined} /><div className="settings-session-host" ref={setSessionHost}/></section>
         <section hidden={settingsGroup!=='broker'} className="settings-card preference-settings-card workspace-form-layout broker-connection-settings" aria-label="盈透连接">
           {(guest||!ledger||assetAccess.blocked||privacyHidden)&&<p>私人资料尚未打开。请先验证资产访问并打开原资料库，再管理券商连接。</p>}
           <div ref={setBrokerHost}/>
@@ -609,11 +669,14 @@ export function InvestmentWorkspace({ ordinaryAccountNamespace, googleAccount=fa
         <section hidden={settingsGroup!=='monitoring'} className="monitoring-settings-mount"><MonitoringSettingsView key={`${ordinaryNamespace}:${ordinarySourceId}`} namespace={ordinaryNamespace} sourceId={ordinarySourceId} onStateChange={setMonitoringState} onWatchlist={()=>navigate('watchlist')} onMarket={()=>navigate('market')} onTasks={()=>navigate('tasks')}/></section>
         <section hidden={settingsGroup!=='recovery'} className="settings-card preference-settings-card account-session-settings workspace-form-layout"><p>使用原账号登录；本地加密备份的恢复与登录账号恢复分别核对。</p><WorkspaceFormActions>{guest?<button type="button" onClick={()=>openSettingsGroup('login')}>返回登录</button>:<button type="button" onClick={()=>openSettingsGroup('devices')}>查看登录设备</button>}<button type="button" onClick={()=>openSettingsGroup('data')}>恢复本机备份</button></WorkspaceFormActions></section>
         <section hidden={settingsGroup!=='data'} id="settings-data" tabIndex={-1} className="settings-group settings-data-layout workspace-form-layout" aria-label="数据与备份">
+        <div hidden={sourceDetailsOpen} className="settings-data-overview workspace-form-layout">
+        <section className="settings-card data-sync-surface" aria-label="来源与连接"><WorkspaceContentHeading title="来源与连接" icon="file"/><WorkspaceFormActions><button type="button" onClick={event=>openSourceDetails(event.currentTarget)}>已归档来源</button><button type="button" onClick={event=>openSourceSettingsChild('broker',event.currentTarget)}>盈透连接</button></WorkspaceFormActions></section>
         <OrdinaryBackupPanel key={ordinaryNamespace} namespace={ordinaryNamespace} blocked={busy||auxiliaryDirty||ordinaryUncertain} transientBlocked={busy&&!auxiliaryDirty&&!ordinaryUncertain} blockedReason={busy?'当前操作尚未结束，请完成后再备份或切换资料。':ordinaryUncertain?`${ordinaryRecovery.recoveryLabel}结果待核对，请先查询原结果；不要重复保存。`:`${auxiliaryLabel}尚未处理。请先核对并保留草稿，或完成保存，再备份或切换资料。`} onResolveBlocked={!busy?resumeAuxiliaryDraft:undefined} onStatus={setOrdinarySource} />
         <div className="settings-private-data workspace-form-layout" ref={setDataHost}/>
         {view==='settings'&&settingsSection==='main'&&!guest&&!assetAccess.blocked&&<ConfigurationBackupPanel blocked={busy||auxiliaryDirty}/>}
+        </div><div hidden={!sourceDetailsOpen} className="settings-source-detail" ref={setSourceHost}/>
         </section>
-        <section id="settings-security" hidden={settingsGroup!=='security'} tabIndex={-1} className="settings-group" aria-label="账号与安全"><AccountSecuritySettings key={`security:${guest?'guest':profile.username}`} guest={guest} active={view==='settings'&&settingsGroup==='security'} access={assetAccess} onDevices={()=>openSettingsGroup('devices')} onRecovery={()=>openSettingsGroup('recovery')}/>{identityProtectionSettings}</section>
+        <section id="settings-security" hidden={settingsGroup!=='security'} tabIndex={-1} className="settings-group workspace-form-layout" aria-label="账号与安全"><AccountSecuritySettings key={`security:${guest?'guest':profile.username}`} guest={guest} active={view==='settings'&&settingsGroup==='security'} access={assetAccess} onDevices={()=>openSettingsGroup('devices')} onRecovery={()=>openSettingsGroup('recovery')}/><WorkspaceFormActions className="security-account-actions"><button type="button" onClick={()=>openSettingsGroup('login')}>账号管理</button><button type="button" onClick={()=>openSettingsGroup('privacy')}>隐私与授权</button></WorkspaceFormActions>{identityProtectionSettings}</section>
         {guest && <>
           <section hidden={settingsGroup!=='devices'} className="settings-card preference-settings-card account-session-settings workspace-form-layout"><p>访客模式没有账号会话。登录后可查看当前账号的设备并撤销会话。</p><button type="button" onClick={()=>openSettingsGroup('login')}>登录与账号管理</button></section>
           <section hidden={settingsGroup!=='privacy'} id="settings-privacy" tabIndex={-1} className="privacy-settings-mount" aria-label="隐私与显示"><PrivacySettingsView guest/></section>
@@ -654,15 +717,15 @@ export function InvestmentWorkspace({ ordinaryAccountNamespace, googleAccount=fa
         {!assetAccess.blocked && !privacyHidden && engineering && <details className="workspace-engineering-access"><summary>工程验证工具（独立于当前身份资料）</summary><div>{engineering}</div></details>}
         </>}
       </SettingsPageLayout></WorkspacePanel>
-      <WorkspacePanel active={view === 'settings' && settingsSection === 'review'}><section className="secondary-workspace-page"><WorkspacePageHeading title="功能审阅" backLabel={personalDestination.current?'返回个人中心':'返回设置'} onBack={()=>personalDestination.current?returnToPersonal():setSettingsSection('main')}/><div className="secondary-workspace-content"><FeatureReviewPanel headingHidden key={navigationOwner} readOnly={guest || assetAccess.blocked} preferences={guest || assetAccess.blocked ? null : preferences} disabled={busy || !sampleEnabled} onSave={guest || assetAccess.blocked ? undefined : onSavePreferences} showEngineering={!guest && !assetAccess.blocked && Boolean(engineering)} onDirtyChange={setFeatureReviewDirty}/></div></section></WorkspacePanel>
-      <WorkspacePanel active={view === "settings" && settingsSection === "about"}><AboutPanel buildInfo={buildInfo} backLabel={personalDestination.current?'返回个人中心':'返回设置'} onBack={() => personalDestination.current ? returnToPersonal() : setSettingsSection("main")} /></WorkspacePanel>
+      <WorkspacePanel retainWhileHidden refreshToken={panelRefresh} active={view === 'settings' && settingsSection === 'review'}><section className="secondary-workspace-page"><WorkspacePageHeading title="功能审阅" backLabel="返回关于与功能审阅" onBack={()=>setSettingsSection('main')}/><div className="secondary-workspace-content"><FeatureReviewPanel headingHidden key={navigationOwner} readOnly={guest || assetAccess.blocked} preferences={guest || assetAccess.blocked ? null : preferences} disabled={busy || !sampleEnabled} onSave={guest || assetAccess.blocked ? undefined : onSavePreferences} showEngineering={!guest && !assetAccess.blocked && Boolean(engineering)} onDirtyChange={setFeatureReviewDirty}/></div></section></WorkspacePanel>
+      <WorkspacePanel retainWhileHidden refreshToken={panelRefresh} active={view === "settings" && settingsSection === "about"}><AboutPanel buildInfo={buildInfo} backLabel="返回关于与功能审阅" onBack={() => setSettingsSection("main")} /></WorkspacePanel>
     </section>
-    <nav className="mobile-bottom-nav" hidden={!showBottomNavigation} aria-label="常用功能导航" inert={!showBottomNavigation || personalMenu !== null}>{mobileNavigation.map(item => <button type="button" key={item.id} aria-label={item.label} aria-current={mobileRouteGroup(view) === item.id ? 'page' : undefined} onClick={() => {if(item.id==='market'){setHomeShortcutEntry(previous=>({scope:journalSourceScope,view:'market',revision:(previous?.revision??0)+1}));readingPositions.current.set('market',0);}navigate(item.id)}}><Icon name={item.icon} /><span>{item.label}</span></button>)}</nav>
+    <nav className="mobile-bottom-nav" hidden={!showBottomNavigation} aria-label="常用功能导航" inert={!showBottomNavigation || personalMenu !== null}>{mobileNavigation.map(item => <button type="button" key={item.id} aria-label={item.label} aria-current={mobileRouteGroup(view) === item.id ? 'page' : undefined} onClick={() => {if(item.id==='market'){setHomeShortcutEntry(previous=>({scope:journalSourceScope,view:'market',revision:(previous?.revision??0)+1}));readingPositions.current.set('market',0);}navigate(item.id==='portfolio'&&lastAssetRoot.current.owner===navigationOwner?lastAssetRoot.current.view:item.id)}}><Icon name={item.icon} /><span>{item.label}</span></button>)}</nav>
     {personalMenu && <PersonalMenu page={personalMenu} username={profile.username} avatar={googleAccount&&!guest?googleAvatar:null} owner={navigationOwner} guest={guest} onPage={setPersonalMenu} onClose={() => setPersonalMenu(null)} onNavigate={openPersonalDestination} />}
     {pendingWindowClose && <WorkspaceConfirmDialog label="退出南枫智投" title="退出前确认" onCancel={()=>{setPendingWindowClose(false);setWindowCloseError("")}} actions={<><button type="button" ref={closeContinueButton} onClick={() => {setPendingWindowClose(false);setWindowCloseError("");resumeLogoutDraft()}}>{draftState.uncertain ? "返回核对回执" : "继续编辑"}</button><button type="button" className="danger-button" onClick={() => void confirmAndExit()}>{draftState.uncertain ? "退出，稍后核对回执" : "确认退出"}</button></>}>
       <p>{draftState.label || "财务草稿"}尚未保存。退出会结束当前编辑会话；已存检查点的草稿按原恢复规则保留，未落入检查点的输入和临时预览会丢失。已确认记录保持。</p>
       {draftState.uncertain && <p className="workspace-close-warning">{recoveryWarning??(fundReadPending?"基金写入结果可能已保存。请先到资产中的基金核对原预览或来源；若仍退出，重新登录后须先核对，不能重复提交。":valuationReadPending?"估值或机会写入结果可能已保存。请先到估值或机会观察核对原预览；若仍退出，重新登录后先核对，不能重复提交。":"文件确认结果可能已经写账，也可能没有写账。建议先返回文件页读取精确回执；若仍退出，重新登录后须先核对原回执，不要直接重复确认。")}</p>}
       {windowCloseError && <p role="alert" className="workspace-close-warning">{windowCloseError}</p>}
     </WorkspaceConfirmDialog>}
-  </main></AssetSourceNavigationContext.Provider></AssetLiveContext.Provider></AssetSourceContext.Provider></SettingsSourceHostContext.Provider>;
+  </main></AssetSourceNavigationContext.Provider></AssetLiveContext.Provider></AssetSourceContext.Provider></SettingsSourceHostContext.Provider></AssetPlatformRangeContext.Provider></OrdinaryResearchCompanyProvider>;
 }

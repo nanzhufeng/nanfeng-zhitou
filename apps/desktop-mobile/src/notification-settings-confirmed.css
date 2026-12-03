@@ -2,7 +2,7 @@ body .workspace-product .notification-settings-view {display:grid;gap:var(--canv
 body .workspace-product .notification-settings-surface {margin:0;padding:var(--surface-pad);border:0;border-radius:var(--surface-radius);background:#fff;box-shadow:none;min-width:0;box-sizing:border-box;}
 .notification-settings-note {font-size:14px;line-height:23px;margin:14px 0 0;color:#737373;}
 .notification-permission-actions {display:flex;flex-wrap:wrap;gap:12px;margin-top:18px;}
-body .workspace-product .notification-permission-actions button {min-height:44px;padding:10px 16px;border:0;border-radius:999px;background:#f1f1f1;color:#242424;box-shadow:none;font-size:14px;font-weight:400;}
+body .workspace-product .notification-permission-actions button {min-height:48px;padding:10px 16px;border:0;border-radius:999px;background:#f1f1f1;color:#242424;box-shadow:none;font-size:14px;font-weight:400;}
 body .workspace-product .notification-settings-entries > button {position:relative;display:flex;align-items:center;gap:18px;width:100%;min-height:72px;padding:12px 0;border:0;border-radius:10px;background:transparent;color:#242424;box-shadow:none;text-align:left;font-weight:400;}
 .notification-settings-entries > button + button::before {content:"";position:absolute;top:0;left:46px;right:2px;height:1px;background:#e9e9e9;}
 .notification-settings-entries > button > svg:first-child {width:22px;height:22px;flex-shrink:0;color:#167b70;}

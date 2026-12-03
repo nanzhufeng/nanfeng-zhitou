@@ -87,7 +87,7 @@ impl PortableService {
     }
 }
 fn supported(role:nanfeng_core::ai_routing::Role,display_model:DisplayModel) -> bool {
-    let matches = |stage: Stage| stage.role == role && stage.display_model == display_model;
+    let matches = |stage: Stage| stage.role == role && stage.display_model.same_catalog_family(display_model);
     matches(nanfeng_core::ai_routing::preparation_stage()) || [Mode::ManualQuick, Mode::ManualStandard,
         Mode::ManualDeep, Mode::ManualExtreme, Mode::RealtimeSentiment].into_iter()
         .any(|mode| nanfeng_core::ai_routing::route(mode, &[]).is_ok_and(|stages| stages.into_iter().any(matches)))

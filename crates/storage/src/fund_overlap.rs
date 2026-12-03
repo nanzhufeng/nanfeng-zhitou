@@ -10,6 +10,12 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 pub const FACT_SCHEMA: &str = include_str!("fund_overlap_facts.sql");
 pub const CACHE_SCHEMA: &str = include_str!("fund_overlap_cache.sql");
+/// Publication order, independent of source/knowledge timestamps. `None` keeps
+/// databases without this optional owner readable without inventing a prefix.
+pub(crate) fn publication_boundary(cn: &Connection) -> rusqlite::Result<Option<i64>> {
+    let installed: bool = cn.query_row("SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE type='table' AND name='fund_overlap_facts')", [], |r| r.get(0))?;
+    if installed { cn.query_row("SELECT COALESCE(MAX(rowid),0) FROM fund_overlap_facts", [], |r| r.get(0)).map(Some) } else { Ok(None) }
+}
 #[derive(Debug, thiserror::Error)]
 pub enum StoreError {
     #[error(transparent)]

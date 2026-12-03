@@ -1,7 +1,9 @@
 //! Encrypted local persistence, independent from the application shell.
+mod migration_checksum_compat;
 pub mod vault;
 pub mod broker_months;
 pub mod broker_pdf_archives;
+pub mod broker_activity_sources;
 pub mod broker_economic_events;
 
 pub mod accounts;
@@ -83,6 +85,7 @@ pub mod portfolio_projection;
 pub mod portfolio_returns;
 pub mod research;
 pub mod ordinary_research;
+pub mod ordinary_overview;
 pub mod ordinary_estimates;
 pub mod ordinary_market;
 pub mod ordinary_backup;
@@ -161,3 +164,10 @@ extern crate self as nanfeng_storage;
 pub mod fund_display_bootstrap;
 
 pub mod ibkr_screenshot;
+pub mod account_analysis;
+
+pub mod broker_daily_sources;
+
+pub mod broker_flex_daily_sources;
+
+pub mod ordinary_attribution;

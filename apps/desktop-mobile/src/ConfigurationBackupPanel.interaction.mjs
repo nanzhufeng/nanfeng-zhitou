@@ -38,6 +38,58 @@ test('cold completed file receipt is reconciled against original Native package 
  await fixture(async()=>({...state,packages:[p]}),async()=>({status:'completed',id:p.id,bytes:p.bytes,sha256:p.sha256}),async({button})=>{assert.equal(button('创建配置备份').disabled,false)});
 });
 
+test('original completed save is reconciled by its package after selecting another backup',async()=>{
+ const first={owner:'owner',id:'7'.repeat(32),backup_id:'8'.repeat(32),bytes:40,sha256:'a'.repeat(64)};
+ const second={owner:'owner',id:'9'.repeat(32),backup_id:'0'.repeat(32),bytes:80,sha256:'b'.repeat(64)};
+ let saved=false;const writes=[];
+ await fixture(async op=>{assert.equal(op.action,'status');return {...state,packages:[first,second]}},async op=>{
+  if(op.action==='save'){writes.push(op);saved=true;throw Error('lost original save reply')}
+  assert.equal(op.action,'status');return saved?{status:'completed',id:first.id,bytes:first.bytes,sha256:first.sha256}:{status:'empty'};
+ },async({click,button,host})=>{
+  await click('选择配置包 77777777');await act(async()=>host.querySelector('[aria-label="配置恢复材料已单独保管"]').click());await click('保存配置备份文件');
+  assert.equal(button('保存配置备份文件').disabled,true);
+  await click('选择配置包 99999999');await act(async()=>host.querySelector('[aria-label="配置恢复材料已单独保管"]').click());
+  await click('核对配置与文件回执');
+  assert.equal(button('保存配置备份文件').disabled,false,'matching original receipt must resolve the saved package independently of the currently selected package');
+  assert.match(host.textContent,new RegExp(`选中配置包：${second.id}`));
+  assert.deepEqual(writes,[{action:'save',id:first.id,materials_saved:true}]);
+ });
+});
+
+test('changing the selected package cannot resolve an unrelated or damaged original save receipt',async()=>{
+ const first={owner:'owner',id:'7'.repeat(32),backup_id:'8'.repeat(32),bytes:40,sha256:'a'.repeat(64)};
+ const second={owner:'owner',id:'9'.repeat(32),backup_id:'0'.repeat(32),bytes:80,sha256:'b'.repeat(64)};
+ let saved=false,read=0;const writes=[];
+ await fixture(async()=>({...state,packages:[first,second]}),async op=>{
+  if(op.action==='save'){saved=true;writes.push(op);throw Error('lost original save reply')}
+  if(!saved)return {status:'empty'};
+  assert.equal(op.id,first.id);
+  return [{status:'completed',id:second.id,bytes:second.bytes,sha256:second.sha256},
+   {status:'completed',id:first.id,bytes:first.bytes,sha256:second.sha256},
+   {status:'completed',id:first.id,bytes:second.bytes,sha256:first.sha256},
+   {status:'empty'},
+   {status:'completed',id:first.id,bytes:first.bytes,sha256:first.sha256}][read++];
+ },async({click,button,host})=>{
+  await click('选择配置包 77777777');await act(async()=>host.querySelector('[aria-label="配置恢复材料已单独保管"]').click());await click('保存配置备份文件');
+  await click('选择配置包 99999999');await act(async()=>host.querySelector('[aria-label="配置恢复材料已单独保管"]').click());
+  for(let i=0;i<4;i++){await click('核对配置与文件回执');assert.equal(button('保存配置备份文件').disabled,true)}
+  await click('核对配置与文件回执');assert.equal(button('保存配置备份文件').disabled,false);
+  assert.deepEqual(writes,[{action:'save',id:first.id,materials_saved:true}]);
+ });
+});
+
+test('file receipt uses Chinese outcomes and never presents damaged completion as saved',async()=>{
+ const p={owner:'owner',id:'d'.repeat(32),backup_id:'e'.repeat(32),bytes:40,sha256:'f'.repeat(64)};
+ for(const [receipt,label] of [[{status:'completed',id:p.id,bytes:p.bytes,sha256:p.sha256},'已保存'],[{status:'completed',id:p.id,bytes:p.bytes,sha256:'a'.repeat(64)},'待核对'],[{status:'empty'},'尚未选择']]){
+  await fixture(async()=>({...state,packages:[p]}),async()=>receipt,async({host})=>{
+   const detail=host.querySelector('.configuration-file-receipt');assert.ok(Boolean(detail),'file receipt should expose a Chinese summary with original metadata in details');
+   assert.equal(detail.querySelector('summary').textContent,'文件状态：'+label);
+   assert.doesNotMatch(detail.textContent,/completed|empty/);
+   if(receipt.id)assert.match(detail.textContent,new RegExp(receipt.id));
+  });
+ }
+});
+
 test('preflight cancel publishes nothing; explicit readonly confirmation and zero no-op apply preserve current revisions',async()=>{
  let current=structuredClone(state),confirmed=0,applied=0;const token='2'.repeat(32),applyToken='3'.repeat(32),raw=[7,8,9];const calls=[];
  const request=async op=>{calls.push(op.action);

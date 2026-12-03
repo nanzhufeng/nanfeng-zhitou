@@ -1,18 +1,18 @@
-body .workspace-product .fund-holding-performance .fund-profit-date {display:block;margin-top:6px;font-size:12px;line-height:20px;color:#737373;}
+body .workspace-product .fund-holding-performance .fund-profit-date {display:block;margin-top:6px;font-size:12px;line-height:20px;color:var(--skin-muted,#737373);}
 body .workspace-product .fund-holdings-list-layer[hidden],body .workspace-product .fund-holdings-embedded[hidden] {display:none;}
 body .workspace-product .fund-holdings-embedded {margin:0;padding:0;border:0;border-radius:0;background:transparent;min-width:0;}
 body .workspace-product .fund-holdings-embedded > .workspace-section-heading {margin:0 0 20px;}
 body .workspace-product .fund-holdings-embedded .fund-holding-performance {margin:20px 0;padding:0;border:0;border-radius:0;background:transparent;}
-body .workspace-product .fund-holding-performance h3,body .workspace-product .fund-holding-position h3 {margin:0 0 16px;font-size:16px;font-weight:600;line-height:24px;color:#242424;}
+body .workspace-product .fund-holding-performance h3,body .workspace-product .fund-holding-position h3 {margin:0 0 16px;font-size:16px;font-weight:600;line-height:24px;color:var(--skin-foreground,#242424);}
 body .workspace-product .fund-holding-performance .workspace-record-fields.is-metrics {grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 24px;}
 body .workspace-product .fund-holding-performance .workspace-record-fields.is-metrics > div {padding:0;border:0;border-radius:0;background:transparent;}
-body .workspace-product .fund-holding-position {margin:24px 0 0;padding:24px 0 0;border:0;border-top:1px solid #ededed;border-radius:0;background:transparent;min-width:0;}
-body .workspace-product .fund-holding-basis-note,body .workspace-product .fund-holdings-embedded > p {font-size:13px;line-height:22px;color:#737373;overflow-wrap:anywhere;}
+body .workspace-product .fund-holding-position {margin:24px 0 0;padding:24px 0 0;border:0;border-top:1px solid var(--skin-divider,#ededed);border-radius:0;background:transparent;min-width:0;}
+body .workspace-product .fund-holding-basis-note,body .workspace-product .fund-holdings-embedded > p {font-size:13px;line-height:22px;color:var(--skin-muted,#737373);overflow-wrap:anywhere;}
 body .workspace-product .fund-holding-detail-source {margin:20px 0 0;padding:0;border:0;border-radius:0;background:transparent;}
-body .workspace-product .fund-holding-detail-source > summary {min-height:44px;padding:10px 0;box-sizing:border-box;font-size:13px;line-height:24px;color:#737373;}
+body .workspace-product .fund-holding-detail-source > summary {min-height:44px;padding:10px 0;box-sizing:border-box;font-size:13px;line-height:24px;color:var(--skin-muted,#737373);}
 @media(max-width:600px){body .workspace-product .fund-holding-performance .workspace-record-fields.is-metrics {grid-template-columns:repeat(2,minmax(0,1fr));}}
 
-body .workspace-product .fund-holding-nav {margin:24px 0 0;padding:24px 0 0;border:0;border-top:1px solid #ededed;border-radius:0;box-shadow:none;background:transparent;min-width:0;}
-body .workspace-product .fund-holding-nav > p {font-size:13px;line-height:22px;color:#737373;overflow-wrap:anywhere;}
+body .workspace-product .fund-holding-nav {margin:24px 0 0;padding:24px 0 0;border:0;border-top:1px solid var(--skin-divider,#ededed);border-radius:0;box-shadow:none;background:transparent;min-width:0;}
+body .workspace-product .fund-holding-nav > p {font-size:13px;line-height:22px;color:var(--skin-muted,#737373);overflow-wrap:anywhere;}
 body .workspace-product .fund-holding-nav-reader {margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent;min-width:0;}
 body .workspace-product .fund-holding-nav-reader > .workspace-section-heading {margin:0 0 20px;}
