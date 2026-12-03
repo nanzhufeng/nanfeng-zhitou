@@ -18,4 +18,4 @@
 
 - [Android 发布状态](docs/ANDROID_RELEASE_STATUS.md) · [开发与构建](docs/DEVELOPMENT.md)
 - [总控方案](docs/MASTER_CONTROL_PLAN.md) · [研究、账户分析和五主界面完整范围](docs/FULL_RESEARCH_ACCOUNT_SCOPE_20261108.md)
-- [原始项目资料](docs/bible-v2.7-full/README.md) · [2026-10-29 接续快照](https://github.com/nanzhufeng/nanfeng-zhitou/releases/tag/mac-handoff-20261029)
+- [原始项目资料](docs/bible-v2.7-full/README.md) · [2026-10-29 接续快照](https://github.com/nanzhufeng/nanfeng-zhitou/tree/mac-handoff-20261029)
