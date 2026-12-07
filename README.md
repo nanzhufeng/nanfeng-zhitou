@@ -2,17 +2,17 @@
 
 本地优先的个人投资研究与账户分析工具。当前交付为 Android 版，覆盖市场、自选、研究、资产和账户分析。
 
-**Android 0.1.1 · arm64**　[前往 Releases 下载 APK](https://github.com/nanzhufeng/nanfeng-zhitou/releases/latest)
+**Android 0.1.2 · arm64**　[前往 Releases 下载 APK](https://github.com/nanzhufeng/nanfeng-zhitou/releases/latest)
 
-本版修复账户收益率图例、本金与指数同图、Flex 来源加载和收益日历区间，日柱图将整月工作日排在同一条零线上。APK 支持沿用原签名保数据覆盖。
+本版补齐自选中的美股盘前、盘后和夜盘报价，改进收益日历选取，并在 App 解锁、保持前台时自动记录盈透已确认美元持仓的收盘估算。APK 沿用原签名，支持覆盖安装。
 
 ## 界面预览
 
-当前 0.1.1 源码的浏览器运行画面，使用 413 × 880 移动视口及合成演示数据。
+0.1.2 源码在浏览器中的移动界面，视口为 413 × 896。预览使用公开报价和合成账本。
 
-| 本金收益率与指数 | 整月收益柱图 | 个股盈亏 |
-| --- | --- | --- |
-| <img src="docs/screenshots/android-v0.1.1/account-returns.png" width="236" alt="本金收益率与标普 500 走势"> | <img src="docs/screenshots/android-v0.1.1/return-calendar.png" width="236" alt="收益日历显示整月工作日的柱图"> | <img src="docs/screenshots/android-v0.1.1/security-profit.png" width="236" alt="个股区间盈亏与持仓明细"> |
+| 自选夜盘报价 | 收益日历柱图 |
+| --- | --- |
+| <img src="docs/screenshots/android-v0.1.2/watchlist-overnight.png" width="236" alt="自选常规盘与夜盘报价"> | <img src="docs/screenshots/android-v0.1.2/return-calendar.png" width="236" alt="收益日历金额刻度和选中日期"> |
 
 ## 开发与验收
 
