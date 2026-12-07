@@ -41,6 +41,75 @@ fn raw()->Vec<u8>{br#"<FlexQueryResponse type="AF"><FlexStatements count="1"><Fl
  assert!(automatic.performance.points[1].profit.is_none());
  assert_eq!(automatic.performance.reported_daily.as_ref().unwrap().flex_amounts.as_ref().unwrap().sha256,full_archive.sha256);
 
+
+ // A separate, confirmed daily report can be newer than the selected PA export.
+ let components = nanfeng_core::broker_flex_daily::amounts::COMPONENTS.iter()
+  .map(|key| format!(r#"{key}="{}""#, if *key == "mtm" { "8" } else { "0" }))
+  .collect::<Vec<_>>().join(" ");
+ let recent = format!(r#"<FlexQueryResponse type="AF"><FlexStatements count="1">
+ <FlexStatement accountId="U1234567" fromDate="20261005" toDate="20261005">
+ <ChangeInNAV currency="USD" fromDate="20261005" toDate="20261005" startingValue="102" endingValue="110" {components}/>
+ <EquitySummaryInBase><EquitySummaryByReportDateInBase currency="USD" reportDate="20261002" total="102"/><EquitySummaryByReportDateInBase currency="USD" reportDate="20261005" total="110"/></EquitySummaryInBase>
+ <CashReport><CashReportCurrency currency="BASE_SUMMARY" levelOfDetail="BaseCurrency" fromDate="20261005" toDate="20261005" depositWithdrawals="0" accountTransfers="0" internalTransfers="0" commissions="0"/></CashReport>
+ <CashTransactions/><Trades/>
+ </FlexStatement></FlexStatements></FlexQueryResponse>"#);
+ let preview = ledger.broker_flex_daily_preview(&account, "U1234567", "recent.xml", recent.as_bytes()).unwrap();
+ let recent = ledger.broker_flex_daily_archive(&preview.source, &preview.summary.sha256, &account, "U1234567", "recent.xml", recent.as_bytes(), true, 159).unwrap();
+ let automatic = ledger.broker_daily_account_analysis(&pa.id, &fresh_pa, None, None, &[]).unwrap();
+ assert_eq!(automatic.to_date.as_deref(), Some("2026-10-05"), "the ordinary analysis entry must extend beyond the old PA export");
+ assert_eq!(automatic.performance.reported_daily.as_ref().unwrap().points.len(), 2);
+ assert_eq!(automatic.calendar.days.last().unwrap().profit.unwrap().to_string(), "8");
+ assert_eq!(automatic.performance.points[0].profit.unwrap().to_string(), "20", "the historical amount remains available");
+ assert!(automatic.performance.points.last().unwrap().profit.is_none(), "an unresolved intervening date prevents cumulative return");
+ assert!(automatic.calendar.stage[0].profit.is_none(), "the stage cannot sum across an unresolved day");
+ let explicit = ledger.broker_flex_daily_analysis(&recent.id, &preview.source, &pa.id, &fresh_pa, Some("2026-10-05"), Some("2026-10-05"), &[]).unwrap();
+ assert_eq!(explicit.to_date.as_deref(), Some("2026-10-05"));
+ assert_eq!(explicit.performance.points[0].net_assets.unwrap().to_string(), "110");
+ assert_eq!(explicit.performance.points[0].profit.unwrap().to_string(), "8");
+ assert!(explicit.performance.reported_daily.as_ref().unwrap().points.is_empty());
+ assert_eq!(explicit.calendar.days[0].profit.unwrap().to_string(), "8");
+ assert_eq!(explicit.calendar.stage[0].profit.unwrap().to_string(), "8");
+ assert!(explicit.calendar.days[0].twr.is_none());
+ assert_eq!(explicit.exposure.as_ref().unwrap().source_date, "2026-10-05");
+ assert_eq!(explicit.flex_history.as_ref().unwrap().dates, ["2026-10-05"]);
+
+
+ let first_replay = serde_json::to_value(&automatic).unwrap();
+ drop(ledger);
+ let mut ledger = Ledger::open_identity(&parent, keys.clone(), &grant).unwrap();
+ let fresh_pa = ledger.broker_daily_sources().unwrap().source;
+ let replay = ledger.broker_daily_account_analysis(&pa.id, &fresh_pa, None, None, &[]).unwrap();
+ assert_eq!(serde_json::to_value(replay).unwrap(), first_replay, "new dates are available after reopening the encrypted ledger");
+ let changed = ledger.broker_flex_daily_raw(&recent.id).unwrap();
+ let changed = std::str::from_utf8(&changed).unwrap().replace(r#"mtm="8""#, r#"mtm="7""#);
+ let revision = ledger.broker_flex_daily_preview(&account, "U1234567", "recent-revision.xml", changed.as_bytes()).unwrap();
+ ledger.broker_flex_daily_archive(&revision.source, &revision.summary.sha256, &account, "U1234567", "recent-revision.xml", changed.as_bytes(), true, 160).unwrap();
+ let unresolved = ledger.broker_daily_account_analysis(&pa.id, &fresh_pa, None, None, &[]).unwrap();
+ assert_eq!(unresolved.to_date.as_deref(), Some("2026-10-02"), "a competing source revision must not select a winner without review");
+ let chosen = ledger.broker_flex_daily_analysis(&recent.id, &preview.source, &pa.id, &fresh_pa, Some("2026-10-05"), Some("2026-10-05"), &[]).unwrap();
+ assert_eq!(chosen.calendar.days[0].profit.unwrap().to_string(), "8", "explicit selection still reads the original immutable version");
+
+
+ let one_day = ledger.broker_flex_daily_raw(&recent.id).unwrap();
+ let one_day = std::str::from_utf8(&one_day).unwrap();
+ let (header, body) = one_day.split_once(r#"<FlexStatements count="1">"#).unwrap();
+ let (first, footer) = body.split_once("</FlexStatements>").unwrap();
+ let second = first.replace("20261005","20261006").replace("20261002","20261005")
+  .replace(r#"startingValue="102""#,r#"startingValue="110""#)
+  .replace(r#"endingValue="110""#,r#"endingValue="114""#)
+  .replace(r#"total="110""#,r#"total="114""#)
+  .replace(r#"total="102""#,r#"total="110""#)
+  .replace(r#"mtm="8""#,r#"mtm="4""#);
+ let pair = format!(r#"{header}<FlexStatements count="2">{first}{second}</FlexStatements>{footer}"#);
+ let preview = ledger.broker_flex_daily_preview(&account, "U1234567", "continuous.xml", pair.as_bytes()).unwrap();
+ let pair = ledger.broker_flex_daily_archive(&preview.source, &preview.summary.sha256, &account, "U1234567", "continuous.xml", pair.as_bytes(), true, 161).unwrap();
+ let continuous = ledger.broker_flex_daily_analysis(&pair.id, &preview.source, &pa.id, &fresh_pa, Some("2026-10-05"), Some("2026-10-06"), &[]).unwrap();
+ assert_eq!(continuous.calendar.days[1].profit.unwrap().to_string(), "4");
+ assert_eq!(continuous.performance.points[1].profit.unwrap().to_string(), "12");
+ assert_eq!(continuous.calendar.stage[0].profit.unwrap().to_string(), "12");
+ assert_eq!(continuous.calendar.months[0].profit.unwrap().to_string(), "12");
+ assert!(continuous.calendar.stage[0].twr.is_none());
+
  let p2=profile(&"2".repeat(32));let grant2=cache.save_verified(&p2,"SECOND SYNTHETIC IDENTITY",&session(&p2)).unwrap();let mut foreign=Ledger::open_identity(&parent,keys,&grant2).unwrap();assert!(foreign.broker_flex_daily_sources().unwrap().records.is_empty());assert!(foreign.broker_flex_daily_raw(&saved.id).is_err());assert!(foreign.broker_flex_daily_report(&saved.id).is_err());
 
 }

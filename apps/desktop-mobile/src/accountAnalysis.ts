@@ -63,7 +63,7 @@ export type RateBounds={lower:string;upper:string};
 export type PerformancePoint={source_profit_display?:string|null;principal_return?:PrincipalReturn;at_ms:number;source:string;net_assets:string|null;profit:string|null;twr:{status:string;interval?:RateBounds;reason?:string};mwr_period:RateBounds|null;mwr_period_issue:string|null;mwr_annualized:{status:{status:string;root?:RateBounds;reason?:string}};external_flows:{id:string;at_ms:number;amount:string|null}[];issues:string[]};
 export type ObservedDrawdown={rate:RateBounds;peak_ms:number;trough_ms:number;recovery_ms:number|null;coverage:'source_endpoints_only'};
 export type ReportedDailyPoint={at_ms:number;twr:RateBounds|null;mwr:RateBounds|null;daily_twr:RateBounds|null;daily_mwr:RateBounds|null;original_mwr_cumulative?:RateBounds|null;twr_original:import("./brokerDaily").DailyPoint;mwr_original:import("./brokerDaily").DailyPoint|null};
-export type ReportedDaily={flex_amounts?:import('./FlexDailyAmounts').FlexAmounts;origin_date:string;twr_sha256:string;mwr_sha256:string|null;basis:string;points:ReportedDailyPoint[]};
+export type ReportedDaily={flex_amounts?:import('./FlexDailyAmounts').FlexAmounts;recent_flex_amounts?:import('./FlexDailyAmounts').FlexAmounts[];origin_date:string;twr_sha256:string;mwr_sha256:string|null;basis:string;points:ReportedDailyPoint[]};
 export type AccountPerformance={reported_daily?:ReportedDaily;observed_drawdown?:ObservedDrawdown|null;drawdown_issue?:string|null;account:string;currency:string;from_ms:number|null;points:PerformancePoint[]};
 
 export type BenchmarkRaw={id:string;body:string;fetched_ms:number};

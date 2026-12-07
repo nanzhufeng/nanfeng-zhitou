@@ -57,18 +57,45 @@ impl<K:KeyRepository> Ledger<K>{
 impl Summary{pub fn from_report(r:&nanfeng_core::broker_flex_daily::Report)->Self{let rows=r.days.iter().flat_map(|d|&d.rows);Self{sha256:r.sha256.clone(),account:r.account.clone(),from_date:r.days[0].date.clone(),to_date:r.days.last().unwrap().date.clone(),days:r.days.len(),executions:rows.clone().filter(|r|r.section=="Trades"&&r.kind=="Trade"&&r.attributes.get("levelOfDetail").is_some_and(|s|s=="EXECUTION")).count(),cash_records:rows.clone().filter(|r|r.section=="CashTransactions"&&r.kind=="CashTransaction").count(),position_records:rows.filter(|r|r.section=="OpenPositions"&&r.kind=="OpenPosition").count()}}}
 
 impl<K:KeyRepository> Ledger<K>{
- pub fn broker_flex_daily_analysis(&mut self,id:&str,source:&str,pa_id:&str,pa_source:&str,from:Option<&str>,to:Option<&str>,histories:&[nanfeng_core::account_analysis::benchmarks::RawHistory])->Result<crate::account_analysis::activity::Analysis,String>{
- self.broker_month_read_identity()?;if source!=self.flex_daily_stamp(){return Err("多日Flex来源或身份已变化".into())}let archive=self.flex_daily_metadata(id)?.ok_or_else(bad)?;let mut analysis=self.broker_daily_account_analysis_with_archive(pa_id,pa_source,from,to,histories,true)?;
- if analysis.local_account!=archive.account||analysis.account!=archive.broker_account{return Err("Flex与每日收益来源账户不一致".into())}
- let report=self.broker_flex_daily_report(id)?;let allowed=analysis.performance.points.iter().filter_map(|p|chrono::DateTime::from_timestamp_millis(p.at_ms)).map(|d|d.format("%Y-%m-%d").to_string()).collect::<std::collections::BTreeSet<_>>();
- // A selected asset version owns only its actual dates. Its missing coverage
- // must not discard the independently available PA rate/index series.
- analysis.allocation=None;analysis.exposure=None;
- if let Some(date)=report.days.iter().rev().find(|d|allowed.contains(&d.date)).map(|d|d.date.as_str()) {
-  let allocation=nanfeng_core::broker_flex_daily::allocation::calculate(&archive.account,&report,date)?;
-  if allocation.currency!=analysis.performance.currency{return Err("Flex与每日收益来源币种不一致".into())}
-  analysis.exposure=Some(nanfeng_core::account_analysis::exposure(&analysis.account,&allocation.currency,&archive.id,date,allocation.holdings,allocation.net_assets,allocation.cash,None));analysis.allocation=Some(allocation);
- }
- nanfeng_core::broker_flex_daily::amounts::apply(&report,&mut analysis.performance,&mut analysis.calendar)?;self.attach_flex_principal(&report,&mut analysis.performance);analysis.archive_pending=false;let dates=allowed.into_iter().collect::<Vec<_>>();analysis.flex_history=Some(nanfeng_core::broker_flex_daily::history::apply(&report,&analysis.account,&dates,&mut analysis.rows)?);Ok(analysis)
+ pub fn broker_flex_daily_analysis(
+  &mut self, id: &str, source: &str, pa_id: &str, pa_source: &str,
+  from: Option<&str>, to: Option<&str>,
+  histories: &[nanfeng_core::account_analysis::benchmarks::RawHistory],
+ ) -> Result<crate::account_analysis::activity::Analysis, String> {
+  use crate::account_analysis::activity::point_date;
+  use nanfeng_core::broker_flex_daily::{allocation, amounts, history, recent};
+  self.broker_month_read_identity()?;
+  if source != self.flex_daily_stamp() { return Err("多日Flex来源或身份已变化".into()); }
+  let archive = self.flex_daily_metadata(id)?.ok_or_else(bad)?;
+  let mut analysis = self.broker_daily_account_analysis_with_archive(pa_id, pa_source, from, to, histories, true)?;
+  if analysis.local_account != archive.account || analysis.account != archive.broker_account {
+   return Err("Flex与每日收益来源账户不一致".into());
+  }
+  let report = self.broker_flex_daily_report(id)?;
+  amounts::apply(&report, &mut analysis.performance, &mut analysis.calendar)?;
+  let pa = self.broker_daily_sources()?.records.into_iter().find(|record| record.id == pa_id)
+   .ok_or("须选择已明确绑定的每日TWR来源")?;
+  let recent_source = recent::read(&report, &analysis.performance.currency, &pa.to_date, from, to)?;
+  recent::append(vec![recent_source], &mut analysis.performance, &mut analysis.calendar)?;
+  self.attach_flex_principal(&report, &mut analysis.performance);
+  let allowed = analysis.performance.points.iter().filter_map(point_date).collect::<std::collections::BTreeSet<_>>();
+  // The selected asset version owns only the actual observations in that range.
+  analysis.allocation = None;
+  analysis.exposure = None;
+  if let Some(day) = report.days.iter().rev().find(|day| allowed.contains(&day.date)) {
+   let allocation = allocation::calculate(&archive.account, &report, &day.date)?;
+   if allocation.currency != analysis.performance.currency { return Err("Flex与每日收益来源币种不一致".into()); }
+   analysis.exposure = Some(nanfeng_core::account_analysis::exposure(
+    &analysis.account, &allocation.currency, &archive.id, &day.date,
+    allocation.holdings, allocation.net_assets, allocation.cash, None,
+   ));
+   analysis.allocation = Some(allocation);
+  }
+  analysis.from_date = allowed.first().cloned();
+  analysis.to_date = allowed.last().cloned();
+  analysis.archive_pending = false;
+  let dates = allowed.into_iter().collect::<Vec<_>>();
+  analysis.flex_history = Some(history::apply(&report, &analysis.account, &dates, &mut analysis.rows)?);
+  Ok(analysis)
  }
 }

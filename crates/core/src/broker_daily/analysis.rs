@@ -1,7 +1,7 @@
 use serde::{Serialize,Deserialize};
 use crate::{certified_math::RateInterval,account_analysis::{performance::Performance,calendar::Calendar}};
 #[derive(Clone,Debug,Serialize,Deserialize)]pub struct RatePoint{pub at_ms:i64,pub twr:Option<RateInterval>,pub mwr:Option<RateInterval>,pub daily_twr:Option<RateInterval>,pub daily_mwr:Option<RateInterval>,#[serde(default,skip_serializing_if="Option::is_none")]pub original_mwr_cumulative:Option<RateInterval>,pub twr_original:super::Point,pub mwr_original:Option<super::Point>}
-#[derive(Clone,Debug,Serialize,Deserialize)]pub struct Series{#[serde(default,skip_serializing_if="Option::is_none")]pub flex_amounts:Option<crate::broker_flex_daily::amounts::Amounts>,pub origin_date:String,pub twr_sha256:String,pub mwr_sha256:Option<String>,pub basis:String,pub points:Vec<RatePoint>}
+#[derive(Clone,Debug,Serialize,Deserialize)]pub struct Series{#[serde(default,skip_serializing_if="Option::is_none")]pub flex_amounts:Option<crate::broker_flex_daily::amounts::Amounts>,#[serde(default,skip_serializing_if="Vec::is_empty")]pub recent_flex_amounts:Vec<crate::broker_flex_daily::amounts::Amounts>,pub origin_date:String,pub twr_sha256:String,pub mwr_sha256:Option<String>,pub basis:String,pub points:Vec<RatePoint>}
 #[derive(Clone,Debug,Serialize,Deserialize)]pub struct Projection{pub performance:Performance,pub calendar:Calendar}
 
 use crate::{decimal::DecimalValue as D,certified_math::{Rat,RateInterval as Rate},account_analysis::{performance,calendar},strict_returns::StrictTwrStatus};
@@ -33,8 +33,8 @@ pub fn project(twr:&super::Report,mwr:Option<&super::Report>,from:Option<&str>,t
  let ids=twr.points.iter().enumerate().filter(|(_,p)|from.is_none_or(|v|p.date.as_str()>=v)&&to.is_none_or(|v|p.date.as_str()<=v)).map(|(i,_)|i).collect::<Vec<_>>();
  let mut performance=performance::calculate(&twr.account,&twr.currency,&[])?;let mut calendar=calendar::build(&twr.account,&twr.currency,&[],&[])?;
  performance.from_ms=ids.first().map(|i|stamp(&twr.points[*i].date)).transpose()?;
- let exact_day=from.zip(to).is_some_and(|(a,b)|a==b)&&ids.len()==1;
- let mut series=Series{flex_amounts:None,origin_date:twr.points[0].date.clone(),twr_sha256:twr.sha256.clone(),mwr_sha256:mwr.map(|r|r.sha256.clone()),basis:"券商日源；TWR子区间按累计端点换算，MWR采用原报起点累计或确切单日来源".into(),points:vec![]};
+ let exact_day=ids.len()==1&&from==Some(twr.points[ids[0]].date.as_str())&&to.is_none_or(|end|Some(end)==from);
+ let mut series=Series{flex_amounts:None,recent_flex_amounts:vec![],origin_date:twr.points[0].date.clone(),twr_sha256:twr.sha256.clone(),mwr_sha256:mwr.map(|r|r.sha256.clone()),basis:"券商日源；TWR子区间按累计端点换算，MWR采用原报起点累计或确切单日来源".into(),points:vec![]};
  for i in &ids{let p=&twr.points[*i];let at=stamp(&p.date)?;let first=ids[0];let selected_twr=if first==0{percent(p.cumulative_percent)}else{period(twr,first,*i)};
   series.points.push(RatePoint{at_ms:at,twr:selected_twr,mwr:if exact_day{mwr.and_then(|r|percent(r.points[*i].daily_percent))}else if first==0{mwr.and_then(|r|percent(r.points[*i].cumulative_percent))}else{None},daily_twr:percent(p.daily_percent),daily_mwr:mwr.and_then(|r|percent(r.points[*i].daily_percent)),original_mwr_cumulative:mwr.and_then(|r|percent(r.points[*i].cumulative_percent)),twr_original:p.clone(),mwr_original:mwr.map(|r|r.points[*i].clone())});
   performance.points.push(performance::Point{at_ms:at,source:format!("{}:{}",twr.sha256,p.date),net_assets:Some(p.nav),profit:None,source_profit_display:None,twr:StrictTwrStatus::NotAvailable{reason:"券商来源收益率独立保留，未作本软件算法认证".into()},mwr_annualized:crate::strict_xirr::solve(&[]),mwr_period:None,mwr_period_issue:Some("券商MWR独立保留，非本软件XIRR计算".into()),principal_return:None,external_flows:vec![],issues:vec![]});

@@ -1,7 +1,7 @@
 use nanfeng_core::auth::AuthenticatedSession;
 use nanfeng_storage::{
     credentials::{CredentialError, KeyId, KeyRepository},
-    identity_workspace::{ADAPTER, Profile},
+    identity_workspace::{Profile, ADAPTER},
     vault::DatabaseKey,
 };
 use std::{collections::HashMap, sync::Mutex};

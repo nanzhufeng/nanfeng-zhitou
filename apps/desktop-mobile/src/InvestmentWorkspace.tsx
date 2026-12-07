@@ -127,12 +127,12 @@ type WorkspaceProps = {
   assetRestorePending?:boolean; profile: Profile; sessionMode?: string; busy: boolean; feedback?: { message?: string; error?: string; scope?: 'private_identity' };
   devices: Device[]; onCheck: () => void; onDevices: () => void; onLogout: () => void;
   onRevoke: (id: string) => void; ledger?: (view: WorkspaceView, navigate: (view: WorkspaceView) => void, onDraftStateChange: (state: LedgerDraftState) => void, renderHome?: HomeRenderer) => ReactNode;
-  engineering?: ReactNode; sample: string; onSampleChange: (value: string) => void;
+  foregroundFinance?: ReactNode; engineering?: ReactNode; sample: string; onSampleChange: (value: string) => void;
   onSaveSample: () => void; sampleEnabled: boolean; guest?: boolean; identitySettings?: ReactNode; identityProtectionSettings?:ReactNode;
   buildInfo?: BuildInfo | null;
   windowLifecycle?: WindowLifecycle;
 };
-export function InvestmentWorkspace({ ordinaryAccountNamespace, assetRestorePending=false, googleAccount=false, googleAvatar, profile, sessionMode, busy, feedback, devices, onCheck, onDevices, onLogout, onRevoke, ledger, engineering, sample, onSampleChange, onSaveSample, sampleEnabled, guest = false, identitySettings, identityProtectionSettings, preferences, onSavePreferences, buildInfo, windowLifecycle }: WorkspaceProps) {
+export function InvestmentWorkspace({ ordinaryAccountNamespace, assetRestorePending=false, googleAccount=false, googleAvatar, profile, sessionMode, busy, feedback, devices, onCheck, onDevices, onLogout, onRevoke, ledger, foregroundFinance, engineering, sample, onSampleChange, onSaveSample, sampleEnabled, guest = false, identitySettings, identityProtectionSettings, preferences, onSavePreferences, buildInfo, windowLifecycle }: WorkspaceProps) {
   const viewportRoot = useRef<HTMLElement>(null);
   useEffect(() => {
     const root = viewportRoot.current;
@@ -615,6 +615,7 @@ export function InvestmentWorkspace({ ordinaryAccountNamespace, assetRestorePend
       <button type="button" aria-label="设置" aria-current={view === "settings" ? "page" : undefined} className={`investment-settings ${view === "settings" ? "is-active" : ""}`} onClick={() => navigate("settings")}><Icon name="settings" /><span>设置</span></button>
     </aside>
     <section className="investment-main" inert={personalMenu !== null}>
+      {!assetAccess.blocked&&!privacyHidden&&foregroundFinance}
       <WorkspaceTopbar accountName={guest?'':profile.username} accountAvatar={googleAccount&&!guest?googleAvatar:null} accountOwner={navigationOwner} label={isAssetView?'资产':researchNavigation.some(item=>item.id===view)?'研究':current.label} assetPage={isAssetView} assetSource={assetEntryMode?undefined:view==='funds'?'funds':view==='portfolio'?assetSource:undefined} personalOpen={personalMenu!==null} onPersonal={()=>setPersonalMenu('personal')} onSource={source=>{if(source==='funds')navigate('funds');else{setAssetSource(source);navigate('portfolio')}}} onSearch={()=>{if(activeNavigationOwner.current!==navigationOwner)return;stockSearchOrigin.current=view;navigate('watchlist');setStockSearchEntry({namespace:ordinaryNamespace,query:'',revision:Date.now()});}} onAlerts={()=>navigate('alerts')}/>
 
       {query.trim() && <section className="workspace-search-results" aria-label="功能查找结果">

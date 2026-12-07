@@ -2,6 +2,7 @@
 mod migration_checksum_compat;
 pub mod vault;
 pub mod broker_months;
+pub mod broker_holding_days;
 pub mod broker_pdf_archives;
 pub mod broker_activity_sources;
 pub mod broker_economic_events;

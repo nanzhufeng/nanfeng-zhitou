@@ -255,6 +255,10 @@ pub enum Request {
     BrokerDailyAnalysis {id:String,source:String,from_date:Option<String>,to_date:Option<String>,#[serde(default)]defer_archive:bool,#[serde(default)]benchmark_histories:Vec<nanfeng_core::account_analysis::benchmarks::RawHistory>,#[serde(default)]risk_reference:Option<nanfeng_core::account_analysis::risk::Reference>},
     BrokerDailySources,
     BrokerFlexDailySources,
+    BrokerHoldingCloseSources,
+    BrokerHoldingDayRecord { account: String, basis_id: String, quotes: Vec<nanfeng_storage::broker_holding_days::CloseQuote> },
+    BrokerHoldingDays { account: String },
+    BrokerLocalAnalysisSummary { account: String, currency: String },
     BrokerFlexDailyAnalysis {id:String,source:String,pa_id:String,pa_source:String,from_date:Option<String>,to_date:Option<String>,#[serde(default)]benchmark_histories:Vec<nanfeng_core::account_analysis::benchmarks::RawHistory>,#[serde(default)]risk_reference:Option<nanfeng_core::account_analysis::risk::Reference>},
     BrokerDailyRead {id:String},
     BrokerActivityAnalysis { id:String,source:String,from_date:Option<String>,to_date:Option<String>,#[serde(default)]defer_archive:bool,#[serde(default)]benchmark_histories:Vec<nanfeng_core::account_analysis::benchmarks::RawHistory>,#[serde(default)]risk_reference:Option<nanfeng_core::account_analysis::risk::Reference> },
@@ -1013,6 +1017,14 @@ pub struct Response {
     #[serde(skip_serializing_if="Option::is_none")]pub(crate) broker_daily_preview:Option<nanfeng_storage::broker_daily_sources::Preview>,
     #[serde(skip_serializing_if="Option::is_none")]pub(crate) broker_flex_daily_preview:Option<nanfeng_storage::broker_flex_daily_sources::Preview>,
     #[serde(skip_serializing_if="Option::is_none")]pub(crate) broker_daily_archive:Option<nanfeng_storage::broker_daily_sources::Archive>,
+    #[serde(skip_serializing_if="Option::is_none")]
+    pub(crate) broker_holding_close_sources: Option<Vec<nanfeng_storage::broker_holding_days::CloseSource>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) broker_holding_day: Option<nanfeng_storage::broker_holding_days::HoldingDay>,
+    #[serde(skip_serializing_if="Option::is_none")]
+    pub(crate) broker_holding_days: Option<Vec<nanfeng_storage::broker_holding_days::HoldingDay>>,
+    #[serde(skip_serializing_if="Option::is_none")]
+    pub(crate) broker_local_analysis_summary: Option<nanfeng_storage::account_analysis::broker_local::BrokerLocalSummary>,
     #[serde(skip_serializing_if="Option::is_none")]pub(crate) broker_flex_daily_archive:Option<nanfeng_storage::broker_flex_daily_sources::Archive>,
     #[serde(skip_serializing_if="Option::is_none")]pub(crate) broker_daily_sources:Option<nanfeng_storage::broker_daily_sources::Sources>,
     #[serde(skip_serializing_if="Option::is_none")]pub(crate) broker_flex_daily_sources:Option<nanfeng_storage::broker_flex_daily_sources::Sources>,
@@ -1983,6 +1995,22 @@ pub(crate) fn execute_context<K: nanfeng_storage::credentials::KeyRepository>(
         Request::BrokerDailyAnalysis{id,source,from_date,to_date,benchmark_histories,risk_reference,defer_archive}=>{if root.is_none(){return Err("请先解锁资产".into())}let mut result=ledger.broker_daily_account_analysis_with_archive(&id,&source,from_date.as_deref(),to_date.as_deref(),&benchmark_histories,defer_archive)?;if let Some(reference)=risk_reference{if let Some(report)=result.risk.take(){result.risk=Some(nanfeng_core::account_analysis::risk::with_reference(report,reference));}}response.broker_activity_analysis=Some(result);}
         Request::BrokerDailySources=>{if root.is_none(){return Err("请先解锁资产".into())}response.broker_daily_sources=Some(ledger.broker_daily_sources()?);}
         Request::BrokerFlexDailyAnalysis{id,source,pa_id,pa_source,from_date,to_date,benchmark_histories,risk_reference}=>{if root.is_none(){return Err("请先解锁资产".into())}let mut result=ledger.broker_flex_daily_analysis(&id,&source,&pa_id,&pa_source,from_date.as_deref(),to_date.as_deref(),&benchmark_histories)?;if let Some(reference)=risk_reference{if let Some(report)=result.risk.take(){result.risk=Some(nanfeng_core::account_analysis::risk::with_reference(report,reference));}}response.broker_activity_analysis=Some(result);}
+        Request::BrokerHoldingCloseSources => {
+            if root.is_none() { return Err("请先解锁资产".into()); }
+            response.broker_holding_close_sources = Some(ledger.broker_holding_close_sources(now)?);
+        }
+        Request::BrokerHoldingDayRecord { account, basis_id, quotes } => {
+            if root.is_none() { return Err("请先解锁资产".into()); }
+            response.broker_holding_day = Some(ledger.broker_holding_day_record(&account, &basis_id, &quotes, now)?);
+        }
+        Request::BrokerLocalAnalysisSummary { account, currency } => {
+            if root.is_none() { return Err("请先解锁资产".into()); }
+            response.broker_local_analysis_summary = ledger.broker_local_analysis_summary(&account, &currency, now)?;
+        }
+        Request::BrokerHoldingDays { account } => {
+            if root.is_none() { return Err("请先解锁资产".into()); }
+            response.broker_holding_days = Some(ledger.broker_holding_days(&account)?);
+        }
         Request::BrokerFlexDailySources=>{if root.is_none(){return Err("请先解锁资产".into())}response.broker_flex_daily_sources=Some(ledger.broker_flex_daily_sources()?);}
         Request::BrokerDailyRead{id}=>{if root.is_none(){return Err("请先解锁资产".into())}response.broker_daily_report=Some(ledger.broker_daily_report(&id)?);}
         Request::BrokerActivitySources=>{if root.is_none(){return Err("请先解锁资产".into())}response.broker_activity_sources=Some(ledger.broker_activity_sources()?);}

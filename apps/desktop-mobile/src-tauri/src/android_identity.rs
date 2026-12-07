@@ -329,7 +329,7 @@ pub(crate) fn public_background(app:&tauri::AppHandle,action:&str)->Result<Value
  app.state::<TransportHandle>().0.run_mobile_plugin("publicBackground",json!({"action":action}))
   .map_err(|_|"公开行情后台任务暂不可用，请重新读取；停止结果未确认前请在系统设置中核对应用后台权限。".into())
 }
-pub(crate) fn public_market_get(app:&tauri::AppHandle,url:&str)->Result<(String,u64),String>{
+pub(crate) fn public_market_get(app:&tauri::AppHandle,url:&str,max_bytes:usize)->Result<(String,u64),String>{
  let handle=app.state::<TransportHandle>().0.clone();
  let value=handle.run_mobile_plugin::<serde_json::Value>("publicMarket",serde_json::json!({"url":url})).map_err(|error|{
   use tauri::plugin::mobile::PluginInvokeError;
@@ -350,7 +350,7 @@ pub(crate) fn public_market_get(app:&tauri::AppHandle,url:&str)->Result<(String,
  })?;
  let status=value.get("status").and_then(serde_json::Value::as_u64).unwrap_or(0);
  if status!=200{return Err(if (100..=599).contains(&status){format!("行情服务暂不可用（HTTP {status}），请稍后重试。")}else{"行情连接响应无效，请重试。".into()})}
- let body=value.get("body").and_then(serde_json::Value::as_str).filter(|s|!s.is_empty()&&s.len()<=1_048_576).ok_or("行情响应无效。")?;
+ let body=value.get("body").and_then(serde_json::Value::as_str).filter(|s|!s.is_empty()&&s.len()<=max_bytes).ok_or("行情响应无效。")?;
  let fetched=value.get("fetchedMs").and_then(Value::as_u64).filter(|v|*v>0).ok_or("行情采集时间缺失。")?;
  Ok((body.to_owned(),fetched))
 }

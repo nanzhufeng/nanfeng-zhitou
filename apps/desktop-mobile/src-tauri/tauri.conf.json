@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "南枫智投",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "identifier": "com.nanzhufeng.zhitou.poc",
   "build": {
     "frontendDist": "../dist",

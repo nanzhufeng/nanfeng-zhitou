@@ -44,6 +44,8 @@ mod ordinary_overview_transport;
 mod ordinary_market;
 #[cfg(all(feature = "windows-app", any(target_os = "windows", target_os = "android")))]
 mod public_market;
+#[cfg(any(test, all(feature = "windows-app", any(target_os = "windows", target_os = "android"))))]
+mod public_overnight;
 #[cfg(all(feature = "windows-app", any(target_os = "windows", target_os = "android")))]
 mod monitoring_rules;
 #[cfg(all(feature = "windows-app", any(target_os = "windows", target_os = "android")))]

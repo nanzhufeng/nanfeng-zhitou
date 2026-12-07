@@ -29,7 +29,11 @@ export function accountAnalysisShare({value,rows,selected,masked,accountLabel,ta
    lines.push((capital?'累计净收益 ':'区间收益 ')+money(capital?principal?.net_profit:last?.profit,currency));
    const reported=performance?.reported_daily;const sourceRate=reported?.points.find(p=>p.at_ms===last?.at_ms);const rate=capital?principal?.rate:reported?(method==='资金加权'?sourceRate?.mwr:sourceRate?.twr):method==='资金加权'?last?.mwr_period:last?.twr.interval;
    if(reported)lines.push('券商每日来源 · 原报累计起点 '+reported.origin_date,reported.basis);
-   if(reported?.flex_amounts)lines.push(reported.flex_amounts.basis,'金额来源覆盖 '+reported.flex_amounts.days.length+' 个有源日期；'+reported.flex_amounts.days.filter(d=>d.profit!=null).length+' 个分项精确闭合。');
+   const flexAmounts=[...(reported?.flex_amounts?[reported.flex_amounts]:[]),...reported?.recent_flex_amounts??[]];
+   if(flexAmounts.length){
+    const days=flexAmounts.flatMap(report=>report.days);
+    lines.push(flexAmounts[0].basis,'金额来源覆盖 '+days.length+' 个有源日期；'+days.filter(d=>d.profit!=null).length+' 个分项精确闭合。');
+   }
    lines.push((capital?method:method+'收益率')+' '+ratio(rate));
    if(capital)lines.push('已确认本金 '+money(principal?.principal,currency),'累计口径，不年化；时间筛选仅改变可视范围。');
    else lines.push('所选区间口径，不年化。');

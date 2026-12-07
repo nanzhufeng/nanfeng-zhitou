@@ -32,15 +32,16 @@ import {assetRestoreDeadline} from './assetRestoreDeadline';
 import {AccountReturnCalendar,DEFAULT_CALENDAR_GRANULARITY,type CalendarReading} from './AccountReturnCalendar';
 import type {CalendarCell,CalendarContribution} from './accountAnalysis';
 import {publicMarketRequest} from './publicMarket';
+import {validHoldingDays,type HoldingDay} from './brokerHoldingDays';
 import {type BenchmarkRaw,type ChartReading} from './accountAnalysis';
 
 type LoadedAnalysis={benchmarkKey:string|null;benchmarkInput:BenchmarkRaw[];archiveContinued:boolean;value:BrokerAnalysis|FundAnalysis|LedgerSecurityReport};
-type AnalysisReads={results:Map<string,LoadedAnalysis>;pending:Map<string,Promise<LedgerResponse|undefined>>};
+type AnalysisReads={results:Map<string,LoadedAnalysis>;pending:Map<string,Promise<LedgerResponse|undefined>>;brokerTail?:{key:string;date:string|null}};
 type Read=(r:Record<string,unknown>)=>Promise<LedgerResponse|undefined>;
 type Reading={riskReference?:RiskReference;riskReferenceDraft?:RiskReferenceDraft;tab:string;period:string;from:string;to:string;filter:ProfitFilter;selected:string;scroll:number;scrollByTab?:Record<string,number>;hidden?:boolean;returnMethod?:string;chartMetric?:string;benchmarks?:string[];chartReading?:ChartReading;calendar?:CalendarReading;calendarReturn?:boolean;calendarOrigin?:Pick<Reading,'period'|'from'|'to'|'scroll'|'scrollByTab'|'calendar'>};
 const initial=():Reading=>({tab:'收益情况',period:'全部',from:'',to:'',filter:{sign:'all',category:'',search:'',sort:'profit_desc'},selected:'',scroll:0});
 type ActivityScope={localAccount:string;endDate:string;periods:string[]};
-type AnalysisProps={daily?:ActivityScope;activity?:ActivityScope;scope:string;account:string;rawId?:string;source?:string;request?:Read;masked:boolean;onBack:()=>void;kind?:'broker'|'fund'|'ledger'|'eastmoney';eastmoneyRecord?:EastmoneyRecord;onOpenLedger?:()=>void;accounts?:{id:string;label:string}[];histories?:Record<string,import('./fundSnapshot').FundNavHistory>;ledgerSummary?:CurrencyReport;initialTab?:string;resumeReading?:boolean;benchmarkRead?:(id:string)=>Promise<BenchmarkRaw>};
+type AnalysisProps={daily?:ActivityScope;activity?:ActivityScope;scope:string;account:string;rawId?:string;source?:string;request?:Read;holdingAccount?:string;holdingRevision?:number;masked:boolean;onBack:()=>void;kind?:'broker'|'fund'|'ledger'|'eastmoney';eastmoneyRecord?:EastmoneyRecord;onOpenLedger?:()=>void;accounts?:{id:string;label:string}[];histories?:Record<string,import('./fundSnapshot').FundNavHistory>;ledgerSummary?:CurrencyReport;initialTab?:string;resumeReading?:boolean;benchmarkRead?:(id:string)=>Promise<BenchmarkRaw>};
 export function BrokerAccountAnalysis(props:AnalysisProps){return <AccountAnalysisWorkspace key={props.scope+":"+props.account+(props.activity?":activity:"+props.activity.localAccount:props.daily?":daily:"+props.daily.localAccount:"")} {...props} kind="broker"/>}
 export function FundAccountAnalysis(props:AnalysisProps){return <FundChannelAnalysis key={props.scope+":"+props.account} {...props}/>}
 function FundChannelAnalysis(props:AnalysisProps){
@@ -57,7 +58,7 @@ function FundChannelAnalysis(props:AnalysisProps){
 }
 export function LedgerAccountAnalysis(props:AnalysisProps){return <AccountAnalysisWorkspace key={props.scope+':'+props.account} {...props} kind="ledger"/>}
 export function EastmoneyAccountAnalysis(props:AnalysisProps&{eastmoneyRecord:EastmoneyRecord}){return <AccountAnalysisWorkspace key={props.scope+':eastmoney'} {...props} kind="eastmoney"/>}
-function AccountAnalysisWorkspace({scope,account,activity,daily,rawId='',source='',request,masked:parentMasked,onBack,kind='broker',accounts=[],histories={},ledgerSummary,initialTab,benchmarkRead,eastmoneyRecord,onOpenLedger,fundChannel='',onFundChannel,initialHidden,initialSharing=false,resumeReading=false}:AnalysisProps&{fundChannel?:string;initialHidden?:boolean;initialSharing?:boolean;onFundChannel?:(channel:string,tab:string,hidden:boolean,sharing:boolean)=>void}){
+function AccountAnalysisWorkspace({scope,account,activity,daily,rawId='',source='',request,holdingAccount=account,holdingRevision,masked:parentMasked,onBack,kind='broker',accounts=[],histories={},ledgerSummary,initialTab,benchmarkRead,eastmoneyRecord,onOpenLedger,fundChannel='',onFundChannel,initialHidden,initialSharing=false,resumeReading=false}:AnalysisProps&{fundChannel?:string;initialHidden?:boolean;initialSharing?:boolean;onFundChannel?:(channel:string,tab:string,hidden:boolean,sharing:boolean)=>void}){
  const [classificationDirty,setClassificationDirty]=useState(false);
  const eastmoney=kind==='eastmoney',fund=kind==='fund',ledger=kind==='ledger',profitTab=fund?'基金盈亏':'个股盈亏';
  const cache=useContext(AssetDisplaySession),baseCacheKey='analysis:'+kind+':'+scope+':'+account+(activity?':activity:'+activity.localAccount:daily?':daily:'+daily.localAccount:''),cacheKey=baseCacheKey+(fund?':channel:'+JSON.stringify(fundChannel):'');
@@ -103,7 +104,39 @@ function AccountAnalysisWorkspace({scope,account,activity,daily,rawId='',source=
   return entry;
  },[cache,resultCacheKey]);
  const [,publishResult]=useState(0);
- const [message,setMessage]=useState(''),[revision,setRevision]=useState(0);
+ const [message,setMessage]=useState(''),[revision,setRevision]=useState(0),[localRevision,setLocalRevision]=useState(0);
+ useEffect(()=>{
+  if(!request||(!daily&&!activity))return;
+  let refreshedAt=-Infinity;
+  const refresh=()=>{
+   if(document.visibilityState==='hidden'||performance.now()-refreshedAt<500)return;
+   refreshedAt=performance.now();
+   setLocalRevision(value=>value+1);
+   if(daily)setFlexRetry(value=>value+1);
+  };
+  window.addEventListener('focus',refresh);
+  window.addEventListener('nanfeng:app-resume',refresh);
+  document.addEventListener('visibilitychange',refresh);
+  const timer=window.setInterval(refresh,15*60*1000);
+  return()=>{
+   window.clearInterval(timer);
+   window.removeEventListener('focus',refresh);
+   window.removeEventListener('nanfeng:app-resume',refresh);
+   document.removeEventListener('visibilitychange',refresh);
+  };
+ },[cacheKey,!!request,!!daily,!!activity]);
+ const [holdingRows,setHoldingRows]=useState<{scope:string;account:string;days:HoldingDay[]}>();
+ useEffect(()=>{
+  if(holdingRevision===undefined||!request)return;
+  let active=true;
+  void request({action:'broker_holding_days',account:holdingAccount}).then(reply=>{
+   if(active&&validHoldingDays(reply?.broker_holding_days,holdingAccount)){
+    setHoldingRows({scope,account:holdingAccount,days:reply.broker_holding_days});
+   }
+  }).catch(()=>{ /* Keep the last confirmed observation for this scope. */ });
+  return()=>{active=false};
+ },[scope,holdingAccount,!!request,holdingRevision,localRevision]);
+ const holdingDays=request&&holdingRows?.scope===scope&&holdingRows.account===holdingAccount?holdingRows.days:undefined;
  const [failure,setFailure]=useState<{key:string;kind:'archive'|'scope'|'read'}>();
  useEffect(()=>{if(!classificationDirty)setMessage(m=>m==='请先完成或清空分类草稿。'?'':m)},[classificationDirty]);
  const [benchmarkRaw,setBenchmarkRaw]=useState<{key:string;values:BenchmarkRaw[];issues:Record<string,string>;receiptRevision:number}>({key:'',values:[],issues:{},receiptRevision:0});
@@ -121,19 +154,29 @@ function AccountAnalysisWorkspace({scope,account,activity,daily,rawId='',source=
  const shareScroll=useRef<{node:HTMLElement;top:number}|null>(null);
  const root=useRef<HTMLElement>(null),readRef=useRef(request);readRef.current=request;
  // Match storage/account_analysis/valuation_time.rs: legacy frozen reports retain UTC days.
- const loadedPeriods=previousReport?.value&&'periods' in previousReport.value?previousReport.value.periods:[];const end=rawId&&loadedPeriods.find(period=>period.raw_id===rawId)?.nav?.to_date;const fundEnd=Object.values(histories).map(h=>h.points.at(-1)?.date??'').sort().at(-1);const endDate=daily?daily.endDate:activity?activity.endDate:activeSummary?new Date(activeSummary.query.at_ms+(['fund_session_instant_v5','trade_session_instant_v6'].includes(activeSummary.query.valuation_policy??'')?(activeSummary.query.market_offset??0)*60000:0)).toISOString().slice(0,10):fund&&fundEnd?fundEnd:end?`${end.slice(0,4)}-${end.slice(4,6)}-${end.slice(6)}`:new Date().toISOString().slice(0,10);
+ const loadedPeriods=previousReport?.value&&'periods' in previousReport.value?previousReport.value.periods:[];
+ const end=rawId&&loadedPeriods.find(period=>period.raw_id===rawId)?.nav?.to_date;
+ const fundEnd=Object.values(histories).map(h=>h.points.at(-1)?.date??'').sort().at(-1);
+ const brokerSourceDate=daily?.endDate??activity?.endDate;
+ const brokerKey=JSON.stringify([rawId,source,flexId]);
+ const brokerTail=reads.brokerTail;
+ const brokerDate=brokerTail?.key===brokerKey&&brokerTail.date&&brokerSourceDate&&brokerTail.date>brokerSourceDate
+  ?brokerTail.date:brokerSourceDate;
+ const endDate=brokerDate??(activeSummary?new Date(activeSummary.query.at_ms+(['fund_session_instant_v5','trade_session_instant_v6'].includes(activeSummary.query.valuation_policy??'')?(activeSummary.query.market_offset??0)*60000:0)).toISOString().slice(0,10):fund&&fundEnd?fundEnd:end?`${end.slice(0,4)}-${end.slice(4,6)}-${end.slice(6)}`:new Date().toISOString().slice(0,10));
  const periodChoices=analysisPeriodChoices(reading.tab==='收益情况',reading.period);
  const range=reading.period==='自定义'?{from_date:reading.from||null,to_date:reading.to||null}:analysisDateRange(reading.period,endDate);
+ const followsBrokerTail=!!brokerSourceDate&&reading.period!=='自定义'&&reading.period!=='上月';
+ const queryTo=followsBrokerTail?null:range.to_date;
  const selectedAccounts=fund&&fundChannel?[fundChannel]:accounts.map(a=>a.id).sort();
  const fundScope=activeSummary?.fund_portfolio?.scope;
  // Rust includes securities from the explicitly confirmed cash accounts only
  // when every fund channel in the original scope is selected.
  const includesScopeSecurities=!!fundScope?.groups.length&&fundScope.groups.every(g=>selectedAccounts.includes(g.account));
  const historyStamp=Object.values(histories).map(h=>[h.code,h.fetchedMs,h.points.length,h.points.at(-1)?.date]);
- const readKey=JSON.stringify([scope,account,activity?.localAccount,daily?.localAccount,rawId,source,flexId,flexBlocked,flexSelected?flexSources?.source:undefined,range.from_date,range.to_date,fund||ledger?selectedAccounts:null,fund?historyStamp:null,activeSummary?.fingerprint,reading.riskReference]);
+ const readKey=JSON.stringify([scope,account,activity?.localAccount,daily?.localAccount,rawId,source,flexId,flexBlocked,flexSelected?flexSources?.source:undefined,range.from_date,queryTo,fund||ledger?selectedAccounts:null,fund?historyStamp:null,activeSummary?.fingerprint,reading.riskReference]);
  // A result belongs to its exact selected public sources and private scope.
  const exact=reads.results.get(readKey);
- const attemptKey=JSON.stringify([readKey,revision]);
+ const attemptKey=JSON.stringify([readKey,revision,localRevision]);
  const failureKind=failure?.key===attemptKey?failure.kind:undefined;
  const archiveFailed=failureKind==='archive';
  const archiveIncomplete=!!(exact&&'archive_pending' in exact.value&&exact.value.archive_pending);
@@ -184,7 +227,7 @@ function AccountAnalysisWorkspace({scope,account,activity,daily,rawId='',source=
   let invalidScope=false;
   let pending=!attachBenchmarks?reads.pending.get(resultKey):undefined;
   if(!pending){
-   const common={benchmark_histories:benchmarkInput,risk_reference:reading.riskReference??null,...range};
+   const common={benchmark_histories:benchmarkInput,risk_reference:reading.riskReference??null,...range,to_date:queryTo};
    const operation=daily&&flexSelected&&flexSources?{action:'broker_flex_daily_analysis',id:flexSelected.id,source:flexSources.source,pa_id:rawId,pa_source:source,...common}
     :daily?{action:'broker_daily_analysis',id:rawId,source,...(deferArchive?{defer_archive:true}:{}),...common}
     :activity?{action:'broker_activity_analysis',id:rawId,source,...(deferArchive?{defer_archive:true}:{}),...common}
@@ -208,8 +251,11 @@ function AccountAnalysisWorkspace({scope,account,activity,daily,rawId='',source=
     // Explicit empty coverage belongs to the same selected original. It may
     // retain PA rates without borrowing a different asset day or source.
     const emptyCoverage=!v.allocation&&(!('exposure' in v)||!v.exposure)&&history?.version==='ibkr-flex-security-history-v1'&&history.sha256===flexSelected.sha256&&history.dates.length===0&&amounts?.version==='ibkr-flex-account-amounts-v1'&&amounts.sha256===flexSelected.sha256&&amounts.currency===performance?.currency&&amounts.days.length===0&&!!performance?.points.length&&performance.points.every(p=>Number.isFinite(p.at_ms)&&p.profit==null);
-    const matched=original&&original.sha256===flexSelected.sha256&&original.date>=flexSelected.from_date&&original.date<=flexSelected.to_date&&(!range.from_date||original.date>=range.from_date)&&(!range.to_date||original.date<=range.to_date)&&performance?.points.some(p=>Number.isFinite(p.at_ms)&&new Date(p.at_ms).toISOString().slice(0,10)===original.date);
+    const matched=original&&original.sha256===flexSelected.sha256&&original.date>=flexSelected.from_date&&original.date<=flexSelected.to_date&&(!range.from_date||original.date>=range.from_date)&&(!queryTo||original.date<=queryTo)&&performance?.points.some(p=>Number.isFinite(p.at_ms)&&new Date(p.at_ms).toISOString().slice(0,10)===original.date);
     if(performance?.account!==account||!matched&&!emptyCoverage)throw Error('Flex分析来源不一致');
+   }
+   if(followsBrokerTail&&(!('archive_pending' in v)||!v.archive_pending)){
+    reads.brokerTail={key:brokerKey,date:v.to_date??null};
    }
    const next:LoadedAnalysis={benchmarkKey:attachBenchmarks?benchmarkKey:null,benchmarkInput,archiveContinued,value:v};
    reads.results.delete(readKey);
@@ -223,7 +269,7 @@ function AccountAnalysisWorkspace({scope,account,activity,daily,rawId='',source=
    setFailure({key:attemptKey,kind:invalidScope?'scope':archivePending?'archive':'read'});
   });
   return()=>{active=false};
- },[resultKey,revision,canRead,reads]);
+ },[resultKey,revision,localRevision,canRead,reads]);
  const masked=parentMasked||!!reading.hidden;
  const show=(v?:string|null)=>masked?'••••':v==null?'—':assetMoney(v);
  const shownRows=profitRows(value?.rows??[],{...reading.filter,category:fund?'':reading.filter.category}),selected=value?.rows.find(r=>r.conid+':'+r.currency===reading.selected);
@@ -315,7 +361,7 @@ function AccountAnalysisWorkspace({scope,account,activity,daily,rawId='',source=
     {value&&!shownRows.length&&<div className="analysis-empty"><WorkspaceIcon name="search"/><strong>所选范围没有匹配{fund?'基金':'证券'}</strong><p>{value.rows.length?'调整筛选或搜索条件。':'请从原账户导入相应期间记录。'}</p></div>}
    </section>
    <details className="analysis-info"><summary><WorkspaceIcon name="provenance"/>盈亏口径与来源</summary><div><p>{activity?'月报证券盈亏为源报按市值计价（MTM）期间值；不是逐笔已实现盈亏，不能推算日收益。':eastmoney?'逐笔盈亏和比例沿用资料原值，归属日期见详情；截图不包含完整期间成交、分红和费用。':fund?'累计与区间收益分别读取当前账户来源，同基金跨渠道保留独立明细。':'期间盈亏包含持仓价值变化、成交净额、分红与独立税费。列表收益率采用期间盈亏÷（期初市值＋期间买入额），与账户时间加权、资金加权收益率分开。'}</p><p>已清仓或赎回仍保留。缺少的历史来源不补零，持仓浮盈不代替全部累计收益。</p>{periods.map(p=><p key={p.raw_id}>{p.result.period} · 来源 {p.raw_sha256}</p>)}</div></details>
-  </>:reading.tab==='收益情况'&&eastmoney&&eastmoneyRecord?<EastmoneyObservedPerformance record={eastmoneyRecord} masked={masked} show={show} privacyControl={privacyControl} onOpenLedger={onOpenLedger}/>:reading.tab==='收益情况'?<AnalysisPerformance archivePending={archivePending} onShare={canShare?openShare:undefined} privacyControl={privacyControl} value={value} show={show} masked={masked} method={reading.returnMethod??'时间加权'} metric={reading.chartMetric??'收益率'} calendarReading={reading.calendar??{}} onCalendarReading={calendar=>update({calendar})} stageRange={{from:range.from_date??'',to:range.to_date??''}} onStageRange={({from,to})=>update({period:'自定义',from,to,selected:'',calendar:{...reading.calendar,selected:''}})} onCalendarDetails={(cell,row)=>setReading(s=>({...s,calendarOrigin:{period:s.period,from:s.from,to:s.to,scroll:s.scroll,scrollByTab:s.scrollByTab,calendar:s.calendar},period:'自定义',from:new Date(cell.from_ms).toISOString().slice(0,10),to:new Date(cell.to_ms).toISOString().slice(0,10),tab:row?'收益情况':profitTab,selected:row?row.id+':'+row.currency:'',calendarReturn:!row}))} chartReading={reading.chartReading} onChartReading={chartReading=>update({chartReading:{...reading.chartReading,...chartReading}})} benchmarkChoices={selectedBenchmarks} benchmarkIssues={benchmarkRaw.key===benchmarkKey?benchmarkRaw.issues:{}} onBenchmarks={benchmarks=>update({benchmarks})} onBenchmarkRetry={()=>setRevision(v=>v+1)} onMethod={returnMethod=>update({returnMethod})} onMetric={chartMetric=>update({chartMetric})}/>:<AnalysisAssets benchmarkIssues={benchmarkRaw.key===benchmarkKey?benchmarkRaw.issues:{}} onBenchmarkRetry={()=>setRevision(v=>v+1)} onClassificationDraft={setClassificationDirty} request={request} onClassificationSaved={()=>void refreshAfterClassification()} riskReference={reading.riskReference} riskReferenceDraft={reading.riskReferenceDraft} onRiskReferenceDraft={riskReferenceDraft=>update({riskReferenceDraft})} onRiskReference={riskReference=>setReading(s=>({...s,riskReference,riskReferenceDraft:{per_interval:riskReference?.per_interval??'',source:riskReference?.source??''}}))} privacyControl={privacyControl} value={value} rows={value?.rows??[]} show={show} masked={masked} fund={fund}/>}
+  </>:reading.tab==='收益情况'&&eastmoney&&eastmoneyRecord?<EastmoneyObservedPerformance record={eastmoneyRecord} masked={masked} show={show} privacyControl={privacyControl} onOpenLedger={onOpenLedger}/>:reading.tab==='收益情况'?<AnalysisPerformance holdingDays={holdingDays} archivePending={archivePending} onShare={canShare?openShare:undefined} privacyControl={privacyControl} value={value} show={show} masked={masked} method={reading.returnMethod??'时间加权'} metric={reading.chartMetric??'收益率'} calendarReading={reading.calendar??{}} onCalendarReading={calendar=>update({calendar})} stageRange={{from:range.from_date??'',to:range.to_date??''}} onStageRange={({from,to})=>update({period:'自定义',from,to,selected:'',calendar:{...reading.calendar,selected:''}})} onCalendarDetails={(cell,row)=>setReading(s=>({...s,calendarOrigin:{period:s.period,from:s.from,to:s.to,scroll:s.scroll,scrollByTab:s.scrollByTab,calendar:s.calendar},period:'自定义',from:new Date(cell.from_ms).toISOString().slice(0,10),to:new Date(cell.to_ms).toISOString().slice(0,10),tab:row?'收益情况':profitTab,selected:row?row.id+':'+row.currency:'',calendarReturn:!row}))} chartReading={reading.chartReading} onChartReading={chartReading=>update({chartReading:{...reading.chartReading,...chartReading}})} benchmarkChoices={selectedBenchmarks} benchmarkIssues={benchmarkRaw.key===benchmarkKey?benchmarkRaw.issues:{}} onBenchmarks={benchmarks=>update({benchmarks})} onBenchmarkRetry={()=>setRevision(v=>v+1)} onMethod={returnMethod=>update({returnMethod})} onMetric={chartMetric=>update({chartMetric})}/>:<AnalysisAssets benchmarkIssues={benchmarkRaw.key===benchmarkKey?benchmarkRaw.issues:{}} onBenchmarkRetry={()=>setRevision(v=>v+1)} onClassificationDraft={setClassificationDirty} request={request} onClassificationSaved={()=>void refreshAfterClassification()} riskReference={reading.riskReference} riskReferenceDraft={reading.riskReferenceDraft} onRiskReferenceDraft={riskReferenceDraft=>update({riskReferenceDraft})} onRiskReference={riskReference=>setReading(s=>({...s,riskReference,riskReferenceDraft:{per_interval:riskReference?.per_interval??'',source:riskReference?.source??''}}))} privacyControl={privacyControl} value={value} rows={value?.rows??[]} show={show} masked={masked} fund={fund}/>}
  </section>;
 }
 function profitTone(value:string|null|undefined,masked:boolean){return masked||value==null?'':compareAnalysisDecimal(value,'0')>0?'is-gain':compareAnalysisDecimal(value,'0')<0?'is-loss':'is-flat'}
@@ -339,7 +385,7 @@ function AnalysisProfitSummary({rows,show,masked,privacyControl,observed=false}:
   {rows.some(r=>r.profit!=null)&&<div className="analysis-outcomes" aria-label="盈亏分布">{[['盈利',count(1),'gain'],['亏损',count(-1),'loss'],['持平',count(0),'flat']].map(([label,n,tone])=><div key={label}><span className={'analysis-dot '+tone}/><span>{label}</span><strong>{n}</strong></div>)}</div>}
  </section>
 }
-function AnalysisPerformance({archivePending,value,show,masked,method,metric,privacyControl,onMethod,onMetric,calendarReading,onCalendarReading,onCalendarDetails,stageRange,onStageRange,...chartProps}:{archivePending:boolean;onShare?:()=>void;privacyControl?:ReactNode;value:BrokerAnalysis|FundAnalysis|LedgerSecurityReport|EastmoneyAnalysis|null;show:(v?:string|null)=>string;masked:boolean;method:string;metric:string;onMethod:(v:string)=>void;onMetric:(v:string)=>void;chartReading?:ChartReading;onChartReading?:(v:ChartReading)=>void;benchmarkChoices?:string[];benchmarkIssues?:Record<string,string>;onBenchmarks?:(v:string[])=>void;onBenchmarkRetry?:()=>void;calendarReading:CalendarReading;onCalendarReading:(v:CalendarReading)=>void;stageRange:{from:string;to:string};onStageRange:(range:{from:string;to:string})=>void;onCalendarDetails:(cell:CalendarCell,row?:CalendarContribution)=>void}){
+function AnalysisPerformance({holdingDays,archivePending,value,show,masked,method,metric,privacyControl,onMethod,onMetric,calendarReading,onCalendarReading,onCalendarDetails,stageRange,onStageRange,...chartProps}:{holdingDays?:HoldingDay[];archivePending:boolean;onShare?:()=>void;privacyControl?:ReactNode;value:BrokerAnalysis|FundAnalysis|LedgerSecurityReport|EastmoneyAnalysis|null;show:(v?:string|null)=>string;masked:boolean;method:string;metric:string;onMethod:(v:string)=>void;onMetric:(v:string)=>void;chartReading?:ChartReading;onChartReading?:(v:ChartReading)=>void;benchmarkChoices?:string[];benchmarkIssues?:Record<string,string>;onBenchmarks?:(v:string[])=>void;onBenchmarkRetry?:()=>void;calendarReading:CalendarReading;onCalendarReading:(v:CalendarReading)=>void;stageRange:{from:string;to:string};onStageRange:(range:{from:string;to:string})=>void;onCalendarDetails:(cell:CalendarCell,row?:CalendarContribution)=>void}){
  const principalSource=value&&'principal_source' in value?value.principal_source:null;
  const p=value?.principal_return,periods=value&&'periods' in value?value.periods:[];
  const [month]=value&&'activity_history' in value&&value.activity_history?.length===1?value.activity_history:[];
@@ -351,7 +397,7 @@ function AnalysisPerformance({archivePending,value,show,masked,method,metric,pri
   ?{period:report.period,percent:report.reported_twr_percent,display:report.reported_twr_percent_text}:undefined;
  return <div className="analysis-content-grid">
   <AccountPerformancePanel archivePending={archivePending} reportedMonth={reportedMonth} exposure={value&&'exposure' in value?value.exposure:undefined} principalDates={value?.principal_dates} privacyControl={privacyControl} calendar={value?.calendar??undefined} {...chartProps} benchmarks={value&&'benchmarks' in value?value.benchmarks??[]:[]} performance={value&&'performance' in value?value.performance??undefined:undefined} principal={p} masked={masked} method={method} metric={metric} onMethod={onMethod} onMetric={onMetric}/>
-  {value&&'calendar' in value&&value.calendar&&<AccountReturnCalendar value={value.calendar} reading={calendarReading} onReading={onCalendarReading} onDetails={onCalendarDetails} stageRange={stageRange} onStageRange={onStageRange} method={method} masked={masked}/>}
+  {value&&'calendar' in value&&value.calendar&&<AccountReturnCalendar holdingDays={holdingDays} value={value.calendar} reading={calendarReading} onReading={onCalendarReading} onDetails={onCalendarDetails} stageRange={stageRange} onStageRange={onStageRange} method={method} masked={masked}/>}
   <details className="analysis-card analysis-secondary analysis-return-summary"><AnalysisDisclosure><span>本金收益</span>{p?.rate&&<strong className={profitTone(p.net_profit,masked)}>{masked?'••••':formatRate(p.rate.lower)}</strong>}</AnalysisDisclosure><dl className="analysis-metrics"><div><dt>累计净收益</dt><dd className={profitTone(p?.net_profit,masked)}><AnalysisMoney change={masked?undefined:p?.net_profit} amount={show(p?.net_profit)} currency={value?.performance?.currency}/></dd></div><div><dt>已确认本金</dt><dd><AnalysisMoney amount={show(p?.principal)} currency={value?.performance?.currency}/></dd></div></dl>{!!value?.principal_dates?.length&&<p className="analysis-source-date">{value.principal_dates.join('、')}</p>}{principalSource&&<details className="analysis-secondary" aria-label="本次使用的本金来源"><AnalysisDisclosure><span>本金来源明细</span></AnalysisDisclosure><dl className="analysis-metrics"><div><dt>起点本金</dt><dd><AnalysisMoney amount={show(principalSource.history.opening)} currency={principalSource.currency}/></dd></div><div><dt>本金起点</dt><dd>{principalSource.history.start_date}</dd></div></dl>{principalSource.history.flows.map((f,i)=><p key={i}>{f.date} · <AnalysisMoney amount={show(f.amount)} currency={principalSource.currency}/></p>)}<p>核对至 {principalSource.history.through_date}</p>{!masked&&<p>{principalSource.evidence}</p>}</details>}</details>
   <details className="analysis-card analysis-secondary" aria-label="账户资产记录"><AnalysisDisclosure><span>资产记录</span></AnalysisDisclosure><div className="analysis-asset-history">{periods.filter(p=>p.nav).map(p=><article key={p.raw_id}><span className="analysis-history-dot"/><div><span>{p.result.period}</span><strong><AnalysisMoney amount={show(p.nav?.ending.amount)} currency={p.nav?.base_currency}/></strong></div></article>)}</div>{!periods.length&&value?.performance?.points.map(p=><article key={p.source}><span className="analysis-history-dot"/><div><span>{new Date(p.at_ms).toISOString().slice(0,10)}</span><strong><AnalysisMoney amount={show(p.net_assets)} currency={value.performance?.currency}/></strong></div></article>)}{!periods.length&&!value?.performance?.points.length&&<p className="analysis-empty-copy">暂无该账户的历史资产记录。</p>}</details>
   <details className="analysis-info"><summary><WorkspaceIcon name="info"/>收益口径</summary><div><p>曲线与盈亏明细按各自显示的日期统计。</p><p>本金收益率 = 累计净收益 ÷ 已确认本金。</p></div></details>

@@ -472,6 +472,8 @@ pub(crate) fn conversion(
     }
     v
 }
+pub(crate) const MAX_SOURCE_AGE_MS: i64 = 86_400_000;
+
 pub(crate) fn compute(
     db: &EncryptedDatabase,
     owner: &str,
@@ -482,8 +484,8 @@ pub(crate) fn compute(
         || q.at_ms < 1
         || q.at_ms > q.known_ms
         || !(-840..=840).contains(&q.market_offset)
-        || !(0..=86400000).contains(&q.market_max_age)
-        || !(0..=86400000).contains(&q.fx_max_age)
+        || !(0..=MAX_SOURCE_AGE_MS).contains(&q.market_max_age)
+        || !(0..=MAX_SOURCE_AGE_MS).contains(&q.fx_max_age)
     {
         return Err("报告币、业务/知识时点或时效无效".into());
     }

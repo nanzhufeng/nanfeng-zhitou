@@ -409,6 +409,7 @@ pub fn financial_migrations() -> Vec<Migration<'static>> {
     schema.push(Migration {version:79,name:"identity explicit immutable PortfolioAnalyst daily sources",sql:crate::broker_daily_sources::SCHEMA});
     schema.push(Migration {version:80,name:"identity explicit immutable multiday Flex evidence",sql:crate::broker_flex_daily_sources::SCHEMA});
     schema.push(Migration {version:81,name:"identity append-only research question revisions",sql:crate::research::questions::REVISION_SCHEMA});
+    schema.push(Migration {version:82,name:"identity local broker holdings close observations",sql:crate::broker_holding_days::SCHEMA});
     schema
 }
 

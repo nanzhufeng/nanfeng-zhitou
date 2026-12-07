@@ -1,10 +1,11 @@
 import {useVolatilityQuotes} from './useVolatilityQuotes';
-import {useEffect,useMemo,useState} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';
 import {publicSnapshotKey,readPublicSnapshot,savePublicSnapshot} from './publicDisplaySnapshot';
 import type {OrdinarySecurity} from './ordinaryWatchlistStore';
-import {publicMarketRequest,createPublicSessionReader,createPublicChartReader,parseQuotes,mergePublicQuotes,mergePublicSessionReceipts,mergePublicCharts,quoteKey,tencentSymbol,marketEpoch,type PublicChart,type PublicQuote} from './publicMarket';
+import {publicMarketRequest,createPublicSessionReader,createPublicChartReader,parseQuotes,parsePublicOvernightQuote,mergePublicQuotes,mergePublicSessionReceipts,mergePublicCharts,quoteKey,tencentSymbol,marketEpoch,type PublicChart,type PublicQuote,type PublicSessionQuote} from './publicMarket';
 import {marketRefresh,chartRefreshMs,startMarketPolling} from './marketRefresh';
 import {selectPublicQuote} from './publicQuoteSelection';
+import {currentWatchlistSession,selectWatchlistSession,type WatchlistSession} from './watchlistSessions';
 function message(e:unknown){return typeof e==='string'?e:e instanceof Error?e.message:'行情连接失败，请检查网络后重试。'}
 function useQuoteKeys(keys:string[],active:boolean){
  const key=JSON.stringify([...new Set(keys.filter(Boolean))].sort()),[revision,setRevision]=useState(0);
@@ -25,19 +26,31 @@ function useQuoteKeys(keys:string[],active:boolean){
  },[key,active,revision]);
  return {...(state.key===key?state:{key,quotes:saved,error:'',loading:active&&key!=='[]'}),refresh:()=>setRevision(v=>v+1)};
 }
-function useCombinedQuoteKeys(keys:string[],active:boolean){
+const supportsExtendedQuote=(key:string)=>/^us[A-Z]/.test(key)&&!['usINX','usIXIC','usDJI'].includes(key);
+function useCombinedQuoteKeys(keys:string[],active:boolean,watchlistPhase?:WatchlistSession|'none'){
  const regular=useQuoteKeys(keys,active),readSession=useMemo(()=>createPublicSessionReader(),[]);
- const key=JSON.stringify([...new Set(keys.filter(k=>/^us[A-Z]/.test(k)&&!['usINX','usIXIC','usDJI'].includes(k)))].sort());
+ const key=JSON.stringify([...new Set(keys.filter(supportsExtendedQuote))].sort());
  const saved=useMemo(()=>{const values:Record<string,ReturnType<typeof readSession>>={};for(const k of JSON.parse(key) as string[]){const symbol=k.slice(2),value=readPublicSnapshot(publicSnapshotKey('chart',[symbol],'1d'),r=>readSession(r.body,symbol,r.fetchedMs));if(value)values[k]=value;}return values;},[key,readSession]);
  const [revision,setRevision]=useState(0),[state,setState]=useState<{key:string;values:typeof saved;errors:Record<string,string>}>({key,values:saved,errors:{}});
  useEffect(()=>{
   if(!active||key==='[]')return;let current=true;
   const stop=startMarketPolling(async reason=>{
    const requested=JSON.parse(key) as string[],values:typeof saved={},errors:Record<string,string>={};let next=0;
-   await Promise.all(Array.from({length:Math.min(3,requested.length)},async()=>{while(next<requested.length){const k=requested[next++],symbol=k.slice(2);try{
-    let reply=await publicMarketRequest({action:'chart',symbol,range:'1d'},revision>0||reason==='resume').catch(()=>null),receipt:ReturnType<typeof readSession>|undefined;
+   const extendedPhase=watchlistPhase==='pre'||watchlistPhase==='post';
+   // A receipt fetched just before this phase began may still be in the transport cache.
+   const force=revision>0||reason==='resume'||extendedPhase&&reason==='initial';
+   await Promise.all(Array.from({length:Math.min(3,requested.length)},async()=>{while(current&&next<requested.length){const k=requested[next++],symbol=k.slice(2);try{
+    let reply=await publicMarketRequest({action:'chart',symbol,range:'1d'},force).catch(()=>null),receipt:ReturnType<typeof readSession>|undefined;
     if(reply)try{receipt=readSession(reply.body,symbol,reply.fetchedMs)}catch{/* Validate the independent public fallback below. */}
-    if(!receipt||!Object.keys(receipt.sessions).length){try{const fallback=await publicMarketRequest({action:'sessions',symbol,range:'1d'},revision>0||reason==='resume'),parsed=readSession(fallback.body,symbol,fallback.fetchedMs);if(!receipt||Object.keys(parsed.sessions).length){reply=fallback;receipt=parsed;}}catch(e){if(!receipt)throw e}}
+    const missingSession=extendedPhase ? !selectWatchlistSession(receipt?.sessions)
+     : watchlistPhase===undefined&&!Object.keys(receipt?.sessions??{}).length;
+    if(current&&(!receipt||missingSession)){try{
+     const fallback=await publicMarketRequest({action:'sessions',symbol,range:'1d'},force),parsed=readSession(fallback.body,symbol,fallback.fetchedMs);
+     if(!receipt){reply=fallback;receipt=parsed;}
+     else if(watchlistPhase){
+      if(selectWatchlistSession(parsed.sessions)){values[k]=mergePublicSessionReceipts(receipt,parsed);continue;}
+     }else if(Object.keys(parsed.sessions).length){reply=fallback;receipt=parsed;}
+    }catch(e){if(!receipt)throw e}}
     if(!receipt||!reply)throw Error('盘外报价暂不可用。');values[k]=receipt;
     const snapshotKey=publicSnapshotKey('chart',[symbol],'1d'),prior=readPublicSnapshot(snapshotKey,r=>readSession(r.body,symbol,r.fetchedMs)),merged=mergePublicSessionReceipts(prior,receipt);
     if(merged.regular===receipt.regular&&Object.entries(merged.sessions).every(([stage,value])=>value===receipt.sessions[stage as keyof typeof receipt.sessions]))savePublicSnapshot(snapshotKey,reply);
@@ -45,7 +58,7 @@ function useCombinedQuoteKeys(keys:string[],active:boolean){
    if(current)setState(prior=>{const merged={...(prior.key===key?prior.values:saved)};for(const [k,value] of Object.entries(values))merged[k]=mergePublicSessionReceipts(merged[k],value);return {key,values:merged,errors}});return !Object.keys(errors).length;
   },marketRefresh.intraday);
   return()=>{current=false;stop()};
- },[key,active,revision,readSession,saved]);
+ },[key,active,revision,readSession,saved,watchlistPhase]);
  const values=state.key===key?state.values:saved;
  const quotes=useMemo(()=>{const result={...regular.quotes};for(const [k,receipt] of Object.entries(values)){
   const base=mergePublicQuotes({[k]:receipt.regular},result)[k];result[k]=selectPublicQuote(base,receipt.sessions);
@@ -53,6 +66,67 @@ function useCombinedQuoteKeys(keys:string[],active:boolean){
  return {...regular,quotes,sessionErrors:state.key===key?state.errors:{},refresh:()=>{regular.refresh();setRevision(v=>v+1)}};
 }
 export function usePublicQuotes(entries:Pick<OrdinarySecurity,'symbol'|'venue'>[],active=true){return useCombinedQuoteKeys(entries.map(quoteKey),active)}
+export function useWatchlistQuotes(entries:Pick<OrdinarySecurity,'symbol'|'venue'>[],active:boolean){
+ const keys=entries.map(quoteKey);
+ const [,setClock]=useState(0);
+ useEffect(()=>{
+  if(!active)return;
+  let timer:ReturnType<typeof setTimeout>;
+  const tick=()=>{
+   clearTimeout(timer);
+   if(document.visibilityState==='hidden')return;
+   const now=Date.now();
+   setClock(now);
+   timer=setTimeout(tick,60_000-now%60_000);
+  };
+  tick();
+  document.addEventListener('visibilitychange',tick);
+  window.addEventListener('focus',tick);
+  window.addEventListener('nanfeng:app-resume',tick);
+  return ()=>{
+   clearTimeout(timer);
+   document.removeEventListener('visibilitychange',tick);
+   window.removeEventListener('focus',tick);
+   window.removeEventListener('nanfeng:app-resume',tick);
+  };
+ },[active]);
+ const sessionNow=Date.now(),phase=currentWatchlistSession(sessionNow);
+ const regular=useCombinedQuoteKeys(keys,active,phase??'none');
+ const key=JSON.stringify([...new Set(keys.filter(supportsExtendedQuote))]);
+ const attempts=useRef(new Map<string,number>());
+ const [overnight,setOvernight]=useState<Record<string,PublicSessionQuote>>({});
+ useEffect(()=>{
+  if(!active||phase!=='overnight'||key==='[]')return;
+  let current=true;
+  const requested=JSON.parse(key) as string[];
+  const stop=startMarketPolling(async()=>{
+   const now=Date.now(),last=attempts.current;
+   if(currentWatchlistSession(now)!=='overnight')return;
+   const batch=requested.filter(k=>now<(last.get(k)??0)||now-(last.get(k)??0)>=marketRefresh.overnight)
+    .sort((a,b)=>(last.get(a)??0)-(last.get(b)??0)).slice(0,6);
+   for(const k of batch){
+    last.delete(k);
+    last.set(k,now);
+    if(last.size>128)last.delete(last.keys().next().value!);
+   }
+   await Promise.all(batch.map(async k=>{
+    const symbol=k.slice(2);
+    try{
+     const reply=await publicMarketRequest({action:'overnightQuote',symbol});
+     const quote=parsePublicOvernightQuote(reply.body,symbol,reply.fetchedMs);
+     if(!current||!selectWatchlistSession({overnight:quote}))return;
+     setOvernight(prior=>{
+      const old=prior[k];
+      if(old&&(old.time>quote.time||old.time===quote.time&&(old.fetchedMs??0)>(quote.fetchedMs??0)))return prior;
+      return {...Object.fromEntries(Object.entries(prior).filter(([id])=>last.has(id))),[k]:quote};
+     });
+    }catch{/* The row keeps its last valid in-session quote or shows the missing state. */}
+   }));
+  },marketRefresh.overnight);
+  return ()=>{current=false;stop();};
+ },[active,key,phase]);
+ return {...regular,overnight,sessionNow,phase};
+}
 export function usePublicCharts(symbols:string[],range='1mo',active=true){
  const readChart=useMemo(()=>createPublicChartReader(),[]);
  const key=JSON.stringify([...new Set(symbols)]),[revision,setRevision]=useState(0);

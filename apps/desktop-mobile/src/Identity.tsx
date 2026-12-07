@@ -1,3 +1,4 @@
+import {BrokerCloseCollection} from './AssetMarketProvider';
 import {isAccountAnalysisRead,isIdentityDisplayRead,retainsDisplaySession} from './identityDisplayRead';
 import {retainVerifiedAccountAvatar} from './identityAvatar';
 import {useIdentityReconnect} from './useIdentityReconnect';
@@ -154,8 +155,10 @@ export function Identity({ engineering, bridge = nativeBridge }: { engineering?:
     } catch { if (seq === serviceSequence.current) setServiceStatus("unavailable"); }
   }
   async function run(request: Record<string, unknown>, background=false) {
+    const financeOperation = request.operation as { action?: unknown } | undefined;
+    const quoteCollection=request.action==='finance'&&(financeOperation?.action==='broker_holding_close_sources'||financeOperation?.action==='broker_holding_day_record');
     // A local reread resolves the original uncertain action, not a new user intent.
-    lastIdentityAction.current=request.action==='boot'&&identityRecoveryAction?identityRecoveryAction:String(request.action);
+    if(!quoteCollection)lastIdentityAction.current=request.action==='boot'&&identityRecoveryAction?identityRecoveryAction:String(request.action);
     const seq = isIdentityDisplayRead(request)?sequence.current:++sequence.current;
     if(!isIdentityDisplayRead(request))setAssetRestorePending(false);
     const revokingCurrentDevice = request.action === "revoke" && request.device_id === state?.profile?.device_id;
@@ -260,14 +263,13 @@ export function Identity({ engineering, bridge = nativeBridge }: { engineering?:
       if (identityLocked || request.action === "finance" && (!accepted.profile || accepted.access_id !== request.access_id)) financeQueue.current.invalidate();
       // A rejected analysis read has no finance body. Keep the existing display
       // only when the runtime explicitly returned the same active grant.
-      const financeOperation = request.operation as { action?: unknown } | undefined;
       if (request.action === 'finance' && isAccountAnalysisRead(financeOperation?.action)
         && accepted.error && !accepted.finance && !identityLocked && !assetAuthorizationLost
         && ['online', 'offline'].includes(accepted.mode)
         && retainsDisplaySession(state, {...accepted, error:null, finance:state?.finance})) {
         return accepted;
       }
-      if(isIdentityDisplayRead(request)&&retainsDisplaySession(state,accepted)){setError('');return accepted;}
+      if(isIdentityDisplayRead(request)&&retainsDisplaySession(state,accepted)){if(!quoteCollection)setError('');return accepted;}
       setIdentityInitialized(true);setState(accepted); setSample(accepted.sample ?? ""); setError(assetAuthorizationLost ? "" : accountNeedsAssetRecovery && accepted.error === "IDENTITY_MISMATCH"
         ? "资产访问已更新，请重新打开资产。" : accepted.error ? `${reasons[accepted.error] ?? accepted.error}${discardedDraft ? ` ${discardedDraft}` : ""}` : "");
       if (!result.error && ["boot", "google_login", "login", "offline", "logout", "activate"].includes(String(request.action))) setIdentityRecoveryAction(null);
@@ -291,6 +293,7 @@ export function Identity({ engineering, bridge = nativeBridge }: { engineering?:
           setError("");
           return;
         }
+        if(quoteCollection)return;
         // Session checks can change native authorization before their IPC response is lost.
         // Keep the profile shell for an in-place retry, but never reuse the old finance grant.
         let discardedDraft = "";
@@ -361,6 +364,16 @@ export function Identity({ engineering, bridge = nativeBridge }: { engineering?:
     ? <section role="alert"><p>{ordinaryAccount.error}</p><button type="button" disabled={busy} onClick={ordinaryAccount.retry}>重试</button><button type="button" disabled={busy} onClick={()=>void run({action:'google_login'})}>重新选择账号</button></section>
     : null;
   if (profile) {
+    const requestFinance=(operation:Record<string,unknown>,mayRun=()=>true)=>financeQueue.current.enqueue(async()=>{
+      if(!mayRun())throw Error('当前财务读取已结束');
+      if(reconnectState.current.state?.mode==="verification_pending")throw Error("会话核验中，暂不能进行财务操作；请等待核验结果。");
+      const request={action:"finance",key,access_id:state.access_id,operation};
+      const result=await run(request,isIdentityDisplayRead(request));
+      if(!result||result.error||!result.finance)throw Error(result?.error?reasons[result.error]??result.error:"账本请求中断，请重新核对回执。");
+      return result.finance;
+    });
+    const collectCloses=state.access_id&&!assetRestorePending&&state.finance?.unlocked&&!state.finance.readonly
+      &&(state.mode==='online'||state.mode==='offline');
     const ledger = profile && state?.access_id && !assetRestorePending ? (page: WorkspaceView, navigate: (page: WorkspaceView) => void, onDraftStateChange: (state: LedgerDraftState) => void, renderHome?: HomeRenderer) => { draftSink.current = onDraftStateChange; return <Ledger key={key} displayCache={assetDisplayCache} initialFinance={state.finance??undefined} platform={android?"android":"windows"} identity={profile.username} identityOwner={profile.user_id} renderHome={renderHome} reportCurrency={state.preferences?.report_currency} aiExecutionEnabled={state.preferences?.ai_execution_enabled === true} page={page} onNavigate={navigate} onDraftStateChange={reportDraft} onEntryDraftChange={draft => {
       if (pendingEntryRecovery.current && !draft) return;
       entryDraft.current = draft ? { owner: key, draft } : null;
@@ -405,19 +418,13 @@ export function Identity({ engineering, bridge = nativeBridge }: { engineering?:
     }}} onFilePendingConfirmationChange={pending=>{
       filePendingConfirmation.current=pending?{owner:key,pending}:null;
       if(!pending)pendingFileConfirmationRecovery.current=false;
-    }} restoreFilePendingConfirmation={pendingFileConfirmationRecovery.current&&filePendingConfirmation.current?.owner===key?filePendingConfirmation.current.pending:null} transport={async operation => financeQueue.current.enqueue(async () => {
-      if (reconnectState.current.state?.mode === "verification_pending") throw new Error("会话核验中，暂不能进行财务操作；请等待核验结果。");
-      const request={ action: "finance", key, access_id: state.access_id, operation };
-      const result = await run(request,isIdentityDisplayRead(request));
-      if (!result || result.error || !result.finance) throw new Error(result?.error ? reasons[result.error] ?? result.error : "账本请求中断，请重新核对回执。");
-      return result.finance;
-    })} />; } : undefined;
+    }} restoreFilePendingConfirmation={pendingFileConfirmationRecovery.current&&filePendingConfirmation.current?.owner===key?filePendingConfirmation.current.pending:null} transport={requestFinance} />; } : undefined;
     return <BrokerCredentialsContext.Provider value={{scope:`${key}:${state.access_id}`,owner:profile.user_id,month:android?async command=>{if(state.mode==='verification_pending')throw Error('IDENTITY_VERIFYING');try{return await bridge.invoke<MonthReply>('identity_broker_month',{key,accessId:state.access_id,command});}catch(error){if(!hasCurrentGrant(key,state.access_id))throw error;if(/ASSET_ACCESS_|IDENTITY_MISMATCH|DEVICE_REVOKED|NOT_SIGNED_IN/.test(String(error)))await run({action:'boot'});else if(/CancelledOrStale/.test(String(error)))await financeQueue.current.enqueue(()=>hasCurrentGrant(key,state.access_id)?run({action:'check'},true):Promise.resolve(undefined));throw error;}}:undefined,request:command=>financeQueue.current.enqueue(async()=>{if(state.mode==='verification_pending')throw Error('IDENTITY_VERIFYING');try{return await bridge.invoke<BrokerStatus>('identity_broker_credentials',{key,accessId:state.access_id,command});}catch(error){if(!hasCurrentGrant(key,state.access_id))throw error;if(/ASSET_ACCESS_|IDENTITY_MISMATCH|DEVICE_REVOKED|NOT_SIGNED_IN/.test(String(error)))await run({action:'boot'});throw error;}})}}><ConfigurationBackupContext.Provider value={{scope:`${key}:${state.access_id}`,owner:key,authority:profile.authority,principal:profile.user_id,android,request:operation=>financeQueue.current.enqueue(async()=>{const result=await run({action:'configuration_backup',key,access_id:state.access_id,operation});if(!result||result.error||!result.configuration)throw Error(result?.error??'配置结果未核实。');return result.configuration}),file:operation=>bridge.invoke('configuration_backup_file',{request:operation})}}><ServiceSettingsContext.Provider value={{scope:`${key}:${state.access_id}`,writable:state.preferences?.ai_execution_enabled===true,route:(mode,risks,includePreparation)=>bridge.invoke('identity_ai_route',{mode,risks,includePreparation}),read:()=>bridge.invoke<ServiceSettings>('identity_ai_service_settings',{key,accessId:state.access_id,save:null}),readPending:async()=>{const result=await bridge.invoke<Result>('identity_action',{request:{action:'configuration_backup',key,access_id:state.access_id,operation:{action:'status'}}});if(result.error||!Array.isArray(result.configuration?.current_pending_bindings))throw Error('待绑定定义读取未核实。');return result.configuration.current_pending_bindings as PortableService[]},save:value=>bridge.invoke<ServiceSettings>('identity_ai_service_settings',{key,accessId:state.access_id,save:value}),connection:{supported:buildInfo?.platform==='windows'||buildInfo?.platform==='android',read:()=>bridge.invoke('identity_ai_connection_test',{key,accessId:state.access_id,test:null}),test:(revision,service,confirmed,retryAck)=>bridge.invoke('identity_ai_connection_test',{key,accessId:state.access_id,test:{revision,service,confirmed,retry_ack:retryAck}})}}}><ProviderKeyContext.Provider value={async(provider,secret)=>{
       if(!profile||!state.access_id||state.mode==='verification_pending')throw Error('会话不可用');
       const reference=await bridge.invoke<ProviderCredential>('identity_provider_key_save',{key,accessId:state.access_id,provider,secret});
       if(reference.owner!==profile.user_id)throw Error('凭据身份回执不一致');
       return reference;
-    }}><InvestmentWorkspace key={key} ordinaryAccountNamespace={state.google_account ? ordinaryAccount.namespace : undefined} googleAccount={state.google_account===true} assetRestorePending={assetRestorePending} googleAvatar={state.google_avatar} profile={activeProfile} sessionMode={state?.mode} busy={busy} feedback={{ message: state?.message, error: entryRecoveryError || error }} devices={state?.devices ?? []} onCheck={() => void run({ action: android && state.mode === "remembered" ? "boot" : "check" })} onDevices={() => void run({ action: "devices" })} onLogout={() => void run({ action: "logout" })} onRevoke={device_id => void run({ action: "revoke", device_id })} ledger={ledger} engineering={hasEngineering ? engineering : undefined} sample={sample} onSampleChange={setSample} onSaveSample={() => void run({ action: "save_sample", key, value: sample })} sampleEnabled={Boolean(profile)} buildInfo={buildInfo} preferences={state?.preferences} onSavePreferences={async preferences => {
+    }}><InvestmentWorkspace key={key} foregroundFinance={collectCloses?<BrokerCloseCollection cache={assetDisplayCache} scope={JSON.stringify([key,state.access_id,state.finance?.location])} request={requestFinance}/>:undefined} ordinaryAccountNamespace={state.google_account ? ordinaryAccount.namespace : undefined} googleAccount={state.google_account===true} assetRestorePending={assetRestorePending} googleAvatar={state.google_avatar} profile={activeProfile} sessionMode={state?.mode} busy={busy} feedback={{ message: state?.message, error: entryRecoveryError || error }} devices={state?.devices ?? []} onCheck={() => void run({ action: android && state.mode === "remembered" ? "boot" : "check" })} onDevices={() => void run({ action: "devices" })} onLogout={() => void run({ action: "logout" })} onRevoke={device_id => void run({ action: "revoke", device_id })} ledger={ledger} engineering={hasEngineering ? engineering : undefined} sample={sample} onSampleChange={setSample} onSaveSample={() => void run({ action: "save_sample", key, value: sample })} sampleEnabled={Boolean(profile)} buildInfo={buildInfo} preferences={state?.preferences} onSavePreferences={async preferences => {
       const result = await run({ action: "save_preferences", key, expected_revision: preferences.revision, feature_review: preferences.feature_review, hide_financial_data: preferences.hide_financial_data === true, report_currency: preferences.report_currency ?? null, ai_execution_enabled: preferences.ai_execution_enabled === true });
       if (!result || result.error || !result.preferences) throw new Error(result?.error ? reasons[result.error] ?? result.error : "设置保存未取得有效回执，请重读核对。");
       return result.preferences;

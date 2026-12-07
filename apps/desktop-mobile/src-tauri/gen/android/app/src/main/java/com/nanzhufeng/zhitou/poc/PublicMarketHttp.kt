@@ -16,6 +16,7 @@ import java.io.ByteArrayOutputStream
 /** Public GET only. No cookies, account headers, configurable host or redirects. */
 object PublicMarketHttp {
  private const val alibabaInlineUrl="https://data.alibabagroup.com/ir_filings/SEC/BABA/000119312526231755/baba-20260331.htm"
+ private val overnightQuotePath=Regex("/quote/[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*/")
  fun errorCode(error: Exception): String = when(error) {
   is java.net.UnknownHostException -> "MARKET_DNS_UNAVAILABLE"
   is javax.net.ssl.SSLException -> "MARKET_TLS_UNAVAILABLE"
@@ -37,6 +38,8 @@ object PublicMarketHttp {
  fun get(args: PublicMarketArgs, register: ((okhttp3.Call) -> Unit)? = null): JSObject {
   val uri=URI(args.url)
   require(uri.scheme=="https" && uri.userInfo==null && uri.fragment==null && uri.port==-1)
+  val overnight=uri.host=="finance.yahoo.com" && uri.rawQuery==null &&
+   uri.rawPath.length<="/quote/".length+24+1 && overnightQuotePath.matches(uri.rawPath)
   require(when(uri.host){
    "data.alibabagroup.com" -> args.url==alibabaInlineUrl
    "api.nasdaq.com" -> uri.path=="/api/analyst/MSFT/earnings-forecast" && uri.rawQuery==null
@@ -50,6 +53,7 @@ object PublicMarketHttp {
    "vip.stock.finance.sina.com.cn" -> uri.path in setOf("/quotes_service/api/json_v2.php/Market_Center.getHQNodeData","/quotes_service/api/json_v2.php/Market_Center.getHKStockData","/q/view/newSinaHy.php")
    "stock.finance.sina.com.cn" -> uri.rawPath=="/usstock/api/jsonp.php/var%20rank=/US_CategoryService.getList"
    "qt.gtimg.cn" -> uri.path=="/q=" || uri.path.startsWith("/q=")
+   "finance.yahoo.com" -> overnight
    "query1.finance.yahoo.com" -> uri.path.startsWith("/v8/finance/chart/")
    "ifzq.gtimg.cn" -> uri.path=="/appstock/app/kline/mkline"
    "web.ifzq.gtimg.cn" -> uri.path in setOf("/appstock/app/fqkline/get","/appstock/app/usfqkline/get","/appstock/app/minute/query","/appstock/app/UsMinute/query")
@@ -58,15 +62,20 @@ object PublicMarketHttp {
   })
   val request=Request.Builder().url(args.url)
    .header("User-Agent",if(uri.host=="fred.stlouisfed.org") "NanfengZhitou/0.1" else "Mozilla/5.0 NanfengZhitou/0.1")
-  if(uri.host!="fred.stlouisfed.org")request.header("Accept-Encoding","identity")
-  else request.header("Accept","*/*")
+  if(overnight)request.header("Accept","text/html")
+  else if(uri.host=="fred.stlouisfed.org")request.header("Accept","*/*")
+  else request.header("Accept-Encoding","identity")
   if(uri.host.endsWith(".sina.com.cn"))request.header("Referer","https://finance.sina.com.cn/")
   val call=client.newCall(request.build())
   register?.invoke(call)
   call.execute().use{response ->
    if(response.code!=200)return JSObject().apply{put("status",response.code);put("body","")}
    val body=requireNotNull(response.body)
-   val maxBytes=if(args.url==alibabaInlineUrl)16*1024*1024 else 1048576
+   val maxBytes=when {
+    overnight -> 2*1024*1024
+    args.url==alibabaInlineUrl -> 16*1024*1024
+    else -> 1048576
+   }
    val bytes=ByteArrayOutputStream();val buffer=ByteArray(8192)
    body.byteStream().use{stream->while(true){val n=stream.read(buffer);if(n<0)break;require(bytes.size()+n<=maxBytes);bytes.write(buffer,0,n)}}
    require(bytes.size()>0)

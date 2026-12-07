@@ -1,11 +1,12 @@
-/** These commands only read an existing display. Commands and unknown requests
- * keep the original workspace feedback and serialized write lifecycle. */
+/** Display requests and independent market observations preserve the open
+ * workspace. Financial commands keep their original feedback and write lifecycle. */
 const displayReads=new Set(['fund_view','fund_originals','fund_original_candidate','fund_original','summary_scope_view','portfolio_return_history_page','market_insight_list','investment_review_view','typed_decision_view','sell_followup_view','meeting_view','watch_view','fund_settlement_view','market_tool_notes','read','accounts']);
 const accountAnalysisReads = new Set([
  'broker_account_analysis', 'broker_month_statement_read',
  'broker_activity_sources', 'broker_activity_analysis',
  'broker_daily_sources', 'broker_daily_read', 'broker_daily_analysis',
  'broker_flex_daily_sources', 'broker_flex_daily_analysis',
+ 'broker_holding_close_sources', 'broker_holding_day_record', 'broker_holding_days', 'broker_local_analysis_summary',
  'broker_asset_snapshot_read', 'ibkr_screenshot_read',
  'fund_account_analysis', 'fund_ledger_account_analysis', 'ledger_security_account_analysis',
 ]);

@@ -5,7 +5,7 @@ type FeatureId=typeof featureReviewCatalog[number]['id'];
 // Stable feature IDs keep encrypted decisions intact; categories only organize this public catalog.
 export const featureReviewModuleById={
  broker_flex_security_history:'portfolio',
- broker_flex_daily_sources:'portfolio',broker_daily_sources: 'portfolio',
+ broker_flex_daily_sources:'portfolio', broker_local_daily_records:'portfolio',broker_daily_sources: 'portfolio',
   account_analysis:'portfolio',
   account_analysis_image_share:'portfolio',
  public_market_background:'market',

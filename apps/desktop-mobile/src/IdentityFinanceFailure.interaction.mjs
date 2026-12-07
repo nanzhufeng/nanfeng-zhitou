@@ -1404,6 +1404,6 @@ for(const broken of ['missing','foreign'])test(`an ${broken} automatic account r
   valid=true;await act(async()=>{buttonIn(host,'刷新账本').click();await new Promise(resolve=>setTimeout(resolve,30));});
   assert.equal(reads,selected+1);assert.equal(host.querySelector('select[aria-label="当前账户"]')?.value,account.id,'retry retains the selected account');assert.doesNotMatch(host.textContent,/账户账本回包.*不一致/);
   await act(async()=>{await new Promise(resolve=>setTimeout(resolve,60));});assert.equal(reads,selected+1);
-  assert.ok(operations.every(action=>['open','fund_view','read','summary_scope_view','portfolio_return_history_page','summary_read','term_deposit_read'].includes(action)),'retry must not write financial records: '+operations.join(','));
+  assert.ok(operations.every(action=>['open','broker_holding_close_sources','fund_view','read','summary_scope_view','portfolio_return_history_page','summary_read','term_deposit_read'].includes(action)),'retry must not write financial records: '+operations.join(','));
  }finally{await act(async()=>root.unmount());host.remove();}
 });

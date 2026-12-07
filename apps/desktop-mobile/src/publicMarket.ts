@@ -2,6 +2,7 @@ import type {VolatilityQuote} from './volatilityQuote';
 import type {OrdinarySecurity} from './ordinaryWatchlistStore';
 import {invoke,isTauri} from '@tauri-apps/api/core';
 import {marketRefresh,chartRefreshMs} from './marketRefresh.ts';
+import {usCashEquitySessionEnds} from './accountBenchmarkMarketCalendar.ts';
 export type PublicRegularQuote={price:string;change:string;direction:'up'|'down';time:string;source:string;fetchedMs?:number;open?:string;previousClose?:string;high?:string;low?:string;chartKey?:string};
 export type PublicQuote=PublicRegularQuote & {session?:'regular'|'pre'|'post'|'overnight';sessionChange?:string;regular?:PublicRegularQuote;sessions?:PublicSessions};
 export type PublicSessions=Partial<Record<'pre'|'post'|'overnight',PublicSessionQuote>>;
@@ -168,8 +169,9 @@ function parseTencentChartData(root:Record<string,unknown>,symbol:string,fetched
 function tencentSessions(row:Record<string,unknown>,time:number,price:number,previous:number|undefined,fetchedMs:number):PublicSessions{
  const positive=positiveMarketNumber;
  const sessions:PublicSessions={};
- {const pan=object(row.pandata),session=pan.tag==='before'?'pre':pan.tag==='after'?'post':undefined,last=positive(pan.last),stamp=str(pan.time).replace(/[^0-9]/g,''),t=stamp.length===14?marketEpoch(stamp.slice(0,8),stamp.slice(8),true):NaN,clock=Number(stamp.slice(8,12));const supplied=typeof pan.pct==='string'&&/^-?\d+(\.\d+)?$/.test(pan.pct)?Number(pan.pct):undefined;const net=typeof pan.netchange==='string'&&/^-?\d+(\.\d+)?$/.test(pan.netchange)?Number(pan.netchange):undefined,sessionBase=last&&net!==undefined?last-net:undefined;
-  if(session&&last&&Number.isFinite(t)&&t>=time-4*86400&&t*1000<=fetchedMs+300000&&supplied!==undefined&&sessionBase!==undefined&&sessionBase>0&&Math.min(Math.abs(sessionBase-price),Math.abs(sessionBase-(previous??0)))<Math.max(.02,sessionBase*.00001)&&Math.abs(supplied-(last-sessionBase)/sessionBase*100)<.03&&(session==='pre'?clock>=400&&clock<930:clock>=1600&&clock<=2001)){const season=easternSeason(t);/* Tencent may stamp the fetch season on a prior trading day's wall time. Bound that exception to a recent receipt across an actual DST transition. */if(pan.season===season||fetchedMs-t*1000>=0&&fetchedMs-t*1000<=4*86400000&&pan.season===easternSeason(fetchedMs/1000))sessions[session]={session,price:String(last),change:(supplied>0?'+':'')+supplied.toFixed(2)+'%',time:t,source:'腾讯财经 · '+(session==='pre'?'盘前':'盘后')+'延迟报价',referencePrice:String(sessionBase),fetchedMs};}
+ {const pan=object(row.pandata),session=pan.tag==='before'?'pre':pan.tag==='after'?'post':undefined,last=positive(pan.last),stamp=str(pan.time).replace(/[^0-9]/g,''),t=stamp.length===14?marketEpoch(stamp.slice(0,8),stamp.slice(8),true):NaN,clock=Number(stamp.slice(8,10))*60+Number(stamp.slice(10,12));const supplied=typeof pan.pct==='string'&&/^-?\d+(\.\d+)?$/.test(pan.pct)?Number(pan.pct):undefined;const net=typeof pan.netchange==='string'&&/^-?\d+(\.\d+)?$/.test(pan.netchange)?Number(pan.netchange):undefined,sessionBase=last&&net!==undefined?last-net:undefined;
+  const {regularEnd,postEnd}=usCashEquitySessionEnds(`${stamp.slice(0,4)}-${stamp.slice(4,6)}-${stamp.slice(6,8)}`);
+  if(session&&last&&Number.isFinite(t)&&t>=time-4*86400&&t*1000<=fetchedMs+300000&&supplied!==undefined&&sessionBase!==undefined&&sessionBase>0&&Math.min(Math.abs(sessionBase-price),Math.abs(sessionBase-(previous??0)))<Math.max(.02,sessionBase*.00001)&&Math.abs(supplied-(last-sessionBase)/sessionBase*100)<.03&&(session==='pre'?clock>=240&&clock<570:clock>=regularEnd&&clock<=postEnd+1)){const season=easternSeason(t);/* Tencent may stamp the fetch season on a prior trading day's wall time. Bound that exception to a recent receipt across an actual DST transition. */if(pan.season===season||fetchedMs-t*1000>=0&&fetchedMs-t*1000<=4*86400000&&pan.season===easternSeason(fetchedMs/1000))sessions[session]={session,price:String(last),change:(supplied>0?'+':'')+supplied.toFixed(2)+'%',time:t,source:'腾讯财经 · '+(session==='pre'?'盘前':'盘后')+'延迟报价',referencePrice:String(sessionBase),fetchedMs};}
  }
  return sessions;
 }
@@ -217,7 +219,7 @@ export function parseRankings(body:string,scope:PublicRankingScope):PublicRankin
  if(Number(data.total)>0&&!rows.length)throw Error('市场排行返回内容无法核对。');
  return rows.slice(0,10);
 }
-type Request={action:'volatilityQuote'|'benchmarkFx'|'benchmarkHistory'|'search'|'quotes'|'sessions'|'chart'|'tencentChart'|'rankings'|'treasury'|'treasuryFed'|'creditSpread'|'putCall'|'earningsForecast';query?:string;symbols?:string[];symbol?:string;range?:string};
+type Request={action:'volatilityQuote'|'benchmarkFx'|'benchmarkHistory'|'search'|'quotes'|'sessions'|'overnightQuote'|'chart'|'tencentChart'|'rankings'|'treasury'|'treasuryFed'|'creditSpread'|'putCall'|'earningsForecast';query?:string;symbols?:string[];symbol?:string;range?:string};
 const cache=new Map<string,{at:number;value:string;fetchedMs:number}>(),pending=new Map<string,Promise<{body:string;fetchedMs:number}>>();
 const recoveryPending=new Map<string,Promise<{body:string;fetchedMs:number}>>();
 let running=0;const queue:(()=>void)[]=[];
@@ -228,7 +230,7 @@ async function limited<T>(call:()=>Promise<T>,priority=false){
 export async function publicMarketRequest(request:Request,force=false):Promise<{body:string;fetchedMs:number}>{
  if(!isTauri())throw Error('请在南枫智投应用内连接行情。');
  // The ordinary/Tencent identity keeps its dot; only Yahoo's adapter uses a hyphen.
- if(request.action==='sessions')request={...request,symbol:chartSymbol({symbol:request.symbol??'',venue:'US'})};
+ if(request.action==='sessions'||request.action==='overnightQuote')request={...request,symbol:chartSymbol({symbol:request.symbol??'',venue:'US'})};
  if(request.action==='chart'){
   let symbol=tencentSymbol(request.symbol??'');
   if(symbol){
@@ -239,8 +241,9 @@ export async function publicMarketRequest(request:Request,force=false):Promise<{
    request={action:'tencentChart',symbol,range:request.range};
   }
  }
- const key=JSON.stringify(request),old=cache.get(key),ttl=request.action==='volatilityQuote'?marketRefresh.intraday:request.action==='quotes'?marketRefresh.quotes:request.action==='search'?marketRefresh.search:request.action==='rankings'?(request.symbol==='SECTORS_CN'?marketRefresh.sectors:marketRefresh.rankings):['treasury','treasuryFed','creditSpread','putCall','earningsForecast'].includes(request.action)?marketRefresh.daily:chartRefreshMs([request.symbol??''],request.range??'1mo');
- if(!force&&old&&Date.now()-old.at<ttl)return {body:old.value,fetchedMs:old.fetchedMs};
+ const key=JSON.stringify(request),old=cache.get(key),ttl=request.action==='overnightQuote'?marketRefresh.overnight:request.action==='volatilityQuote'?marketRefresh.intraday:request.action==='quotes'?marketRefresh.quotes:request.action==='search'?marketRefresh.search:request.action==='rankings'?(request.symbol==='SECTORS_CN'?marketRefresh.sectors:marketRefresh.rankings):['treasury','treasuryFed','creditSpread','putCall','earningsForecast'].includes(request.action)?marketRefresh.daily:chartRefreshMs([request.symbol??''],request.range??'1mo');
+ const age=old?Date.now()-old.at:Infinity;
+ if(!force&&old&&age>=0&&age<ttl)return {body:old.value,fetchedMs:old.fetchedMs};
  const existing=pending.get(key);
  if(existing){
   if(!force)return existing;
@@ -254,6 +257,15 @@ export const marketIndices={hsi:'^HSI',sp500:'^GSPC',csi300:'000300.SS',vix:'^VI
 
 const positiveMarketNumber=(v:unknown)=>{const n=typeof v==='string'&&/^\d+(\.\d+)?$/.test(v)?Number(v):num(v);return n!==undefined&&n>0?n:undefined};
 const percentText=(price:number,base:number)=>{const pct=(price-base)/base*100;return (pct>0?'+':'')+pct.toFixed(2)+'%'};
+export function parsePublicOvernightQuote(body:string,symbol:string,fetchedMs:number):PublicSessionQuote{
+ const row=object(JSON.parse(body)),price=num(row.price),reference=num(row.referencePrice),time=num(row.time),ratio=num(row.changeRatio);
+ if(!sameChartSymbol(str(row.symbol),symbol)||row.currency!=='USD'||price===undefined||price<=0||reference===undefined||reference<=0||
+    time===undefined||!Number.isSafeInteger(time)||time<=0||time*1000>fetchedMs||fetchedMs-time*1000>8*3600_000||
+    ratio===undefined||Math.abs(ratio-(price-reference)/reference)>.0001)throw Error('夜盘行情无法核实。');
+ const percent=ratio*100;
+ const change=percent.toFixed(2)==='-0.00'?'0.00%':(percent>=.005?'+':'')+percent.toFixed(2)+'%';
+ return {session:'overnight',price:String(price),referencePrice:String(reference),change,time,fetchedMs,source:'Yahoo Finance · Blue Ocean ATS'};
+}
 function yahooSessions(row:Record<string,unknown>,price:number,time:number,previous:number|undefined,fetchedMs:number):PublicSessions{
  const meta=object(row.meta),periods=object(meta.currentTradingPeriod),times=Array.isArray(row.timestamp)?row.timestamp:[],quotes=object(row.indicators).quote,close=object(Array.isArray(quotes)?quotes[0]:null).close;
  const sessions:PublicSessions={};

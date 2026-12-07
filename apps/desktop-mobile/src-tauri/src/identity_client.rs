@@ -2322,13 +2322,34 @@ impl<K: KeyRepository> Runtime<K> {
             return Err("DEVICE_REVOKED".into());
         }
         let grant = self.cache.offline(&key)?;
-        self.invalidate_settlement_context(&operation);
         let now: i64 = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_err(|_| "系统时间无效")?
             .as_millis()
             .try_into()
             .map_err(|_| "系统时间超限")?;
+        // Foreground quote observations must not invalidate an open confirmation
+        // or implicitly open the vault. They use the same checked identity grant.
+        if matches!(&operation,
+            crate::ledger::Request::BrokerHoldingCloseSources
+            | crate::ledger::Request::BrokerHoldingDayRecord { .. }
+        ) {
+            if self.finance_workspace.is_some() {
+                return Err("恢复审阅工作区为只读".into());
+            }
+            if self.workspace.as_mut().ok_or("私人工作区未打开")?.read_preferences()?.hide_financial_data {
+                return Err("财务内容已隐藏".into());
+            }
+            let location = self.finance_location();
+            let ledger = self.finance.as_mut().ok_or("请先解锁资产")?;
+            let mut response = crate::ledger::execute_context(
+                ledger, operation, now, Some(&self.finance_root), None,
+            )?;
+            response.location = location;
+            self.finance_result = Some(Box::new(response));
+            return Ok(());
+        }
+        self.invalidate_settlement_context(&operation);
         if self.active_control.is_none() {
             self.active_control = Some(nanfeng_storage::active_finance::ActiveControl::open(
                 &self.finance_root,

@@ -72,7 +72,7 @@ const originalProjection={...projection,issues:missingIssues,
  }]},
  calendar:{...projection.calendar,days:[{key:'2026-10-20',from_ms:at,to_ms:at,profit:null,twr:dailyRate,contributions:projection.rows,issues:missingIssues}]},
 };
-async function fixture(run,{broker=false,daily=false,readonly=false,legacy=false,holdRead}={}){
+async function fixture(run,{broker=false,daily=false,readonly=false,legacy=false,holdRead,holdingDays,localSummary}={}){
  browser.localStorage.clear();const host=document.createElement('div');document.body.append(host);const root=createRoot(host),ops=[],cache=new Map(),finance={...base,readonly};
  const transport=async op=>{ops.push(op);assert.ok(!/confirm|commit|delete|import|save|create/.test(op.action),'read-only flow: '+op.action);
  if(daily){
@@ -93,6 +93,13 @@ async function fixture(run,{broker=false,daily=false,readonly=false,legacy=false
  if(op.action==='fund_snapshot_list')return {...base,fund_snapshots:saved};
  if(op.action==='summary_scope_view')return {...base,summary_scope_inventory:{cash:[account],groups:[],scopes:[]}};
  if(op.action==='summary_read')return {...base,summary:{query:op.query,fingerprint:'synthetic-summary',status:'partial',total:null,rows:[{account:'a',label:account.label,currency:'USD',cash:'112.45',holdings:null,issues:['missing_quote']}]}};
+ if(op.action==='broker_holding_days')return {...finance,broker_holding_days:holdingDays?.filter(day=>day.account===op.account)??[]};
+ if(op.action==='broker_local_analysis_summary')return {...finance,broker_local_analysis_summary:localSummary};
+ if(op.action==='ledger_security_account_analysis'&&localSummary)return {...finance,ledger_security_account_analysis:{
+  ...originalProjection,version:'ledger-security-analysis-v1',accounts:op.accounts,rows:[],
+  performance:{...originalProjection.performance,account:localSummary.local_account},
+  calendar:{...originalProjection.calendar,account:localSummary.local_account},
+ }};
  if(op.action==='broker_asset_snapshot_read')return {...base,broker_asset_snapshot:record};
  if(op.action==='read')return {...base,snapshot:{account,as_of_ms:2000,securities:[],view:{cash:'112.45',cash_fact_balance:'133.45',positions:[]},cash_events:[],trades:[],trade_sources:{},reversible_cash_ids:[],reversible_trade_ids:[]}};
  return finance;};
@@ -166,6 +173,75 @@ test('workspace reads an explicit PA and Flex pair in a read-only ledger and res
  assert.equal(read?.pa_id,paArchives[0].id);
  assert.equal(read.id,flexArchives[0].id);
 },{daily:true,readonly:true}));
+
+test('the daily preset follows newer confirmed dates returned on foreground refresh',async()=>{
+ const latest='2026-10-21';
+ let newerAvailable=false;
+ const holdRead=(op,reply)=>{
+  if(newerAvailable&&op.action==='broker_daily_analysis'&&(!op.to_date||op.to_date>=latest)){
+   return {...reply,broker_activity_analysis:{...reply.broker_activity_analysis,to_date:latest}};
+  }
+  return reply;
+ };
+ await fixture(async f=>{
+  await f.click('资产');
+  await chooseBrokerOriginal(f,paArchives[0]);
+  await f.click('账户分析');
+  await f.click('当日');
+  const read=()=>f.ops.filter(op=>op.action==='broker_daily_analysis').at(-1);
+  assert.equal(read()?.from_date,'2026-10-20');
+  newerAvailable=true;
+  await act(async()=>{window.dispatchEvent(new Event('focus'));await new Promise(r=>setTimeout(r,50))});
+  assert.equal(read()?.from_date,latest,'rebases the day filter on the updated local analysis result');
+  assert.equal(read()?.to_date,null,'the PA export date must not cap the next refresh');
+ },{daily:true,holdRead});
+});
+
+test('the broker calendar shows durable local estimates only on dates missing a statement amount',async()=>{
+ const legacyDay={...originalProjection.calendar.days[0],profit:'2'};
+ const holdRead=(op,reply)=>op.action==='broker_daily_analysis'
+  ?{...reply,broker_activity_analysis:{...reply.broker_activity_analysis,calendar:{...originalProjection.calendar,days:[legacyDay]}}}
+  :reply;
+ const holdingDays=['2026-10-20','2026-10-21'].map(date=>({
+  account:paArchives[0].broker_account,currency:'USD',date,captured_ms:at,holdings_source:sha,
+  holdings_value:'211',market_movement:'4.5',
+ }));
+ await fixture(async f=>{
+  await f.click('资产');
+  await chooseBrokerOriginal(f,paArchives[0]);
+  await f.click('账户分析');
+  const tile=date=>f.host.querySelector(`[data-date="${date}"]`);
+  assert.equal(tile('2026-10-20')?.querySelector('strong')?.textContent,'2.00');
+  assert.equal(tile('2026-10-21')?.querySelector('strong')?.textContent,'4.50');
+  assert.match(tile('2026-10-21')?.getAttribute('aria-label'),/持仓估算/);
+  assert.equal(tile('2026-10-22')?.querySelector('strong')?.textContent,'');
+  assert.equal(f.host.querySelector('.analysis-calendar-total'),null);
+ },{daily:true,holdRead,holdingDays});
+});
+
+test('the confirmed local account uses the ordinary analysis engine with just its mapped account',async()=>{
+ const localSummary={broker_account:paArchives[0].broker_account,local_account:'mapped',label:'核对账本',
+  summary:{fingerprint:'synthetic-current',query:{currency:'USD',at_ms:at,known_ms:at},rows:[{account:'mapped',currency:'USD'}],status:'partial',total:null}};
+ await fixture(async f=>{
+  await f.click('资产');
+  await chooseBrokerOriginal(f,paArchives[0]);
+  await f.click('更多');
+  await f.click('导入记录');
+  const select=f.host.querySelector('[aria-label="盈透分析来源"]');
+  const localOption=[...select.options].find(option=>option.value.startsWith('local:'));
+  assert.ok(localOption);
+  await act(async()=>{select.value=localOption.value;select.dispatchEvent(new Event('change',{bubbles:true}))});
+  await f.click('返回更多');
+  await f.back();
+  await f.click('账户分析');
+  assertReturnsTab(f.host);
+  const read=f.ops.filter(op=>op.action==='ledger_security_account_analysis').at(-1);
+  assert.deepEqual(read?.accounts,['mapped']);
+  assert.equal(read?.summary.fingerprint,'synthetic-current');
+  await f.click('资产情况');
+  assert.match(f.host.querySelector('.account-analysis').textContent,/净资产/);
+ },{daily:true,localSummary});
+});
 
 test('workspace ignores a late PA reply after leaving its analysis and opening another account',async()=>{
  let finishOld;

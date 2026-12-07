@@ -18,5 +18,4 @@ const artworkTint:Record<string,string>={copper:'rgb(242 172 70 / 24%)',jade:'rg
 const artworkShade = 'linear-gradient(rgb(0 0 0 / 4%),rgb(0 0 0 / 4%))';
 export function skinStyle(id?:string):CSSProperties {const s=appSkin(id);return {'--skin-top':s.top,'--skin-ink':s.ink,'--skin-art':s.art?`linear-gradient(${artworkTint[s.id]},${artworkTint[s.id]}),${artworkShade},url("${s.art}")`:'none'} as CSSProperties}
 
-declare global{interface Window{NanfengSkinHaptics?:{tick:()=>void}}}
-export function skinSelectionTick(){window.NanfengSkinHaptics?.tick()}
+export {selectionTick as skinSelectionTick} from './appHaptics';

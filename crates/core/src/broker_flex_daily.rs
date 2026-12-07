@@ -106,3 +106,5 @@ pub fn inspect(raw: &[u8], account: &str) -> Result<Report, String> {
 pub mod allocation;
 pub mod amounts;
 pub mod history;
+
+pub mod recent;

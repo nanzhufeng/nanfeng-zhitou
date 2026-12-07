@@ -3,8 +3,8 @@ import {useWatchlistManagement} from './useWatchlistManagement';
 import {currentWatchlistManagement,orderedWatchlist} from './watchlistManagementStore';
 import {WatchlistManagementPage} from './WatchlistManagementPage';
 import {SecuritySearchAdd} from './SecuritySearchAdd';
-import {usePublicQuotes} from './usePublicMarket';
-import {selectWatchlistSession} from './watchlistSessions';
+import {useWatchlistQuotes} from './usePublicMarket';
+import {watchlistExtendedDisplay} from './watchlistSessions';
 import {quoteKey} from './publicMarket';
 import {WorkspaceContentHeading} from './WorkspaceContentHeading';
 import { useEffect,useLayoutEffect,useRef,useState } from 'react';
@@ -67,12 +67,21 @@ export function OrdinaryWatchlist({namespace,watchlist,onResearch,onNotes,onRemi
   const selectedGroup=management.layout?.groups.some(g=>g.id===group)?group:'';
   const arranged=state.view&&management.layout?orderedWatchlist(state.view,management.layout,selectedGroup):state.view?.entries;
   const visible=arranged?.filter(e=> (market==='全部'||(market==='美股'?e.venue==='US':market==='港股'?e.venue==='HK':e.venue==='CN')))??[];
-  const quotes=usePublicQuotes(visible,active&&!selected&&!managing);
-  const sessionNow=Date.now();
-  const extended=Object.fromEntries(visible.filter(e=>e.venue==='US').map(e=>[quoteKey(e),selectWatchlistSession(quotes.quotes[quoteKey(e)]?.sessions,sessionNow)]));
+  const quotes=useWatchlistQuotes(visible,active&&!selected&&!managing&&!addOpen);
+  const rows=visible.map(e=>{
+    const key=quoteKey(e),quote=quotes.quotes[key];
+    const regular=quote?.regular??(!quote?.session||quote.session==='regular'?quote:undefined);
+    const extended=e.venue==='US'?watchlistExtendedDisplay({...quote?.sessions,overnight:quotes.overnight[key]},quotes.sessionNow,quotes.phase):undefined;
+    return {...regular,extended,id:e.id,name:e.name,symbol:e.symbol,kind:e.kind,declaration:e,
+      openLabel:`查看 ${e.symbol} · ${e.name} · ${e.venue} · ${e.kind==='etf'?'ETF':'股票'}`,
+      removeLabel:`移出自选 ${e.symbol} · ${e.venue} · ${e.kind}`,
+      subtitle:`${e.symbol} · ${e.venue==='US'?'美股':e.venue==='HK'?'港股':e.venue==='CN'?'A股':e.venue}`,
+      onOpen:()=>openSecurity(e),onQuickEdit:watchlist.readonly?undefined:()=>openQuick(e),
+      onRemove:()=>void setFollowed(e,false),removeDisabled:watchlist.readonly||state.busy||!!state.error};
+  });
   return <section ref={root} className={`securities-watchlist ordinary-watchlist watchlist-workspace ${selected?'has-overview':''}`} aria-label="证券自选"><div className="ordinary-watchlist-directory" hidden={addOpen||managing}>
     <WatchlistPageView empty={!!state.view&&!state.view.entries.length} active={active&&!selected&&!addOpen&&!managing} onNotes={onNotes} namespace={namespace} market={market} onMarket={value=>setMarket(value===market?'全部':value)} managing={managing} onManage={()=>setManaging(true)} onAdd={()=>setAddOpen(v=>!v)}
-     rows={visible.map(e=>({...quotes.quotes[quoteKey(e)],extended:extended[quoteKey(e)],id:e.id,name:e.name,symbol:e.symbol,kind:e.kind,declaration:e,openLabel:`查看 ${e.symbol} · ${e.name} · ${e.venue} · ${e.kind==='etf'?'ETF':'股票'}`,removeLabel:`移出自选 ${e.symbol} · ${e.venue} · ${e.kind}`,subtitle:`${e.symbol} · ${e.venue==='US'?'美股':e.venue==='HK'?'港股':e.venue==='CN'?'A股':e.venue}`,onOpen:()=>openSecurity(e),onQuickEdit:watchlist.readonly?undefined:()=>openQuick(e),onRemove:()=>void setFollowed(e,false),removeDisabled:watchlist.readonly||state.busy||!!state.error}))}
+     rows={rows}
      state={<>{state.error&&<p role="alert">{state.error}</p>}{state.view&&state.view.entries.length>0&&!visible.length&&<p role="status">没有匹配的自选证券，请调整筛选。</p>}</>}>
       {!!management.layout?.groups.length&&<nav className="watchlist-custom-groups" aria-label="自选分组"><button type="button" aria-pressed={!selectedGroup} onClick={()=>setGroup('')}>全部分组</button>{management.layout.groups.map(g=><button type="button" key={g.id} aria-pressed={selectedGroup===g.id} onClick={()=>setGroup(g.id)}>{g.name}</button>)}</nav>}
 

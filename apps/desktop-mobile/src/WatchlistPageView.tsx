@@ -18,7 +18,10 @@ function WatchlistOpenButton({row,active,namespace,children}:{row:WatchlistVisua
  const cancel=()=>{if(hold.current!==null)clearTimeout(hold.current);hold.current=null;start.current=null};
  useEffect(()=>()=>cancel(),[namespace,row.id,active,row.removeDisabled]);
  const openEditor=()=>{cancel();if(!active||!edit.current||row.removeDisabled)return;held.current=true;edit.current()};
- return <button type="button" className={`watchlist-quote-row ordinary-watchlist-security${row.extended?' has-extended':''}`} data-security-id={row.id} aria-label={row.openLabel??`查看 ${row.symbol} · ${row.name}`} aria-haspopup={row.onQuickEdit?'dialog':undefined} aria-description={row.onQuickEdit?'长按或按 Shift+F10 快速编辑':undefined}
+ const extendedDescription=row.extended&&(row.extended.price===undefined
+  ? `${row.extended.label}暂无报价` : `${row.extended.label}价格 ${row.extended.price}，涨跌幅 ${row.extended.change}`);
+ const description=[extendedDescription,row.onQuickEdit&&'长按或按 Shift+F10 快速编辑'].filter(Boolean).join('。');
+ return <button type="button" className={`watchlist-quote-row ordinary-watchlist-security${row.extended?' has-extended':''}`} data-security-id={row.id} aria-label={row.openLabel??`查看 ${row.symbol} · ${row.name}`} aria-haspopup={row.onQuickEdit?'dialog':undefined} aria-description={description||undefined}
   onPointerDown={event=>{cancel();held.current=false;if(!active||!row.onQuickEdit||row.removeDisabled||event.button!==0||!event.isPrimary)return;start.current={x:event.clientX,y:event.clientY};hold.current=setTimeout(openEditor,450)}}
   onPointerMove={event=>{if(start.current&&Math.hypot(event.clientX-start.current.x,event.clientY-start.current.y)>10)cancel()}}
   onPointerUp={cancel} onPointerCancel={cancel} onPointerLeave={cancel} onBlur={cancel}
@@ -51,7 +54,14 @@ export function WatchlistPageView({market,onMarket,rows,managing,onManage,onAdd,
    <div className="ordinary-watchlist-list" aria-label="已关注证券">{sorted.map(row=><article className="watchlist-quote-entry" key={row.id}><WatchlistOpenButton row={row} active={active} namespace={namespace}>
     <WatchlistIdentity name={row.name} symbol={row.symbol} subtitle={row.subtitle} venue={row.declaration?.venue} kind={row.kind??row.declaration?.kind}/>
     <WatchlistSparkline entry={row.declaration} points={row.points} tone={row.direction} active={active}/>
-    <span className={`watchlist-row-price is-${row.direction??'neutral'}`}>{row.price??'—'}</span><span className="watchlist-row-change">{row.change?<span className={`watchlist-change-pill is-${row.direction??'neutral'}`} aria-label={`日涨跌幅 ${row.change}`}>{row.change}</span>:<span>—</span>}{row.extended&&<small className="watchlist-extended-change" data-market-session={row.extended.session} aria-label={`${row.extended.label}涨跌幅 ${row.extended.change}`}>{row.extended.change}<WatchlistSessionBadge session={row.extended.session}/></small>}</span>
+    <span className="watchlist-row-prices">
+     <span className={`watchlist-row-price is-${row.direction??'neutral'}`}>{row.price??'—'}</span>
+     {row.extended&&<small className="watchlist-extended-price">{row.extended.price??'—'}</small>}
+    </span>
+    <span className="watchlist-row-change">
+     {row.change?<span className={`watchlist-change-pill is-${row.direction??'neutral'}`} aria-label={`日涨跌幅 ${row.change}`}>{row.change}</span>:<span>—</span>}
+     {row.extended&&<small className="watchlist-extended-change" data-market-session={row.extended.session} aria-label={row.extended.change===undefined?`${row.extended.label}暂无报价`:`${row.extended.label}涨跌幅 ${row.extended.change}`}>{row.extended.change??'—'}<WatchlistSessionBadge session={row.extended.session}/></small>}
+    </span>
    </WatchlistOpenButton>{managing&&row.onRemove&&<button type="button" className="ordinary-watchlist-remove" disabled={row.removeDisabled} onClick={row.onRemove} aria-label={row.removeLabel??`移出自选 ${row.symbol}`}>移出自选</button>}</article>)}</div>
   </div>}
   {sort&&<p className="watchlist-sort-status" role="status">{sort.key==='price'?'最新价':'涨跌幅'}{sort.direction==='descending'?'从高到低':'从低到高'} · 未知值置后；再次点击切换顺序。</p>}

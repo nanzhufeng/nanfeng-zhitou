@@ -20,7 +20,7 @@ pub struct Calendar{#[serde(default)]pub day_evidence:Vec<DayEvidence>,#[serde(d
 const DAY:i64=86_400_000;
 fn date(at:i64)->Result<jiff::civil::Date,String>{Ok(jiff::Timestamp::from_millisecond(at).map_err(|_|"收益日期无效")?.to_zoned(jiff::tz::TimeZone::UTC).date())}
 fn stamp(d:jiff::civil::Date)->Result<i64,String>{Ok(d.to_zoned(jiff::tz::TimeZone::UTC).map_err(|_|"收益日期无效")?.timestamp().as_millisecond())}
-fn boundary(at:i64,kind:u8)->Result<(String,i64,i64),String>{
+pub(crate) fn boundary(at:i64,kind:u8)->Result<(String,i64,i64),String>{
  let d=date(at)?;
  Ok(match kind{
   0=>(d.to_string(),at,at),

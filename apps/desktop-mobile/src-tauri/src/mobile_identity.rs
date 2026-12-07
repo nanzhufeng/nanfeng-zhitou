@@ -201,6 +201,16 @@ impl<K: KeyRepository> Runtime<K> {
     }
     pub(crate) fn dispatch(&mut self, request: Request, transport: &mut impl Transport)
         -> Result<Response, String> {
+        self.dispatch_with_finance_clock(request, transport, || {
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
+                .map_err(|_| "系统时间无效".to_string())?.as_millis().try_into()
+                .map_err(|_| "系统时间超限".to_string())
+        })
+    }
+    pub(crate) fn dispatch_with_finance_clock(
+        &mut self, request: Request, transport: &mut impl Transport,
+        finance_clock: impl FnOnce() -> Result<i64, String>,
+    ) -> Result<Response, String> {
         // Reject a late request from the previous foreground grant without
         // revoking the current account or returning its new private grant.
         let stale_access = match &request {
@@ -404,7 +414,7 @@ impl<K: KeyRepository> Runtime<K> {
                     | crate::ledger::Request::BrokerPdfInspect {..} | crate::ledger::Request::BrokerPdfArchive {..}
                     | crate::ledger::Request::IbkrScreenshotRead{..} | crate::ledger::Request::IbkrScreenshotSave{..} | crate::ledger::Request::BrokerAssetSnapshotRead | crate::ledger::Request::BrokerAssetSnapshotSave {..}
                     | crate::ledger::Request::BrokerPdfView {..} | crate::ledger::Request::BrokerPdfRead {..}
-                    | crate::ledger::Request::BrokerActivityBind {..} | crate::ledger::Request::BrokerFlexDailyPreview {..} | crate::ledger::Request::BrokerFlexDailyArchive {..} | crate::ledger::Request::BrokerFlexDailyAnalysis {..} | crate::ledger::Request::BrokerFlexDailySources | crate::ledger::Request::BrokerDailyPreview {..} | crate::ledger::Request::BrokerDailyArchive {..} | crate::ledger::Request::BrokerDailyAnalysis {..} | crate::ledger::Request::BrokerDailySources | crate::ledger::Request::BrokerDailyRead {..} | crate::ledger::Request::BrokerActivitySources | crate::ledger::Request::BrokerActivityAnalysis {..}
+                    | crate::ledger::Request::BrokerActivityBind {..} | crate::ledger::Request::BrokerFlexDailyPreview {..} | crate::ledger::Request::BrokerFlexDailyArchive {..} | crate::ledger::Request::BrokerFlexDailyAnalysis {..} | crate::ledger::Request::BrokerFlexDailySources | crate::ledger::Request::BrokerHoldingCloseSources | crate::ledger::Request::BrokerHoldingDayRecord { .. } | crate::ledger::Request::BrokerHoldingDays { .. } | crate::ledger::Request::BrokerLocalAnalysisSummary { .. } | crate::ledger::Request::BrokerDailyPreview {..} | crate::ledger::Request::BrokerDailyArchive {..} | crate::ledger::Request::BrokerDailyAnalysis {..} | crate::ledger::Request::BrokerDailySources | crate::ledger::Request::BrokerDailyRead {..} | crate::ledger::Request::BrokerActivitySources | crate::ledger::Request::BrokerActivityAnalysis {..}
                     | crate::ledger::Request::FundLedgerAccountAnalysis {..} | crate::ledger::Request::FundAccountAnalysis {..} | crate::ledger::Request::BrokerAccountAnalysis {..} | crate::ledger::Request::BrokerMonthStatementRead {..} | crate::ledger::Request::BrokerMonthParsedRead {..} | crate::ledger::Request::BrokerMonthParsedRebuild {..}
                     | crate::ledger::Request::BrokerPositionCoverage{..}|crate::ledger::Request::BrokerNavCompare{..}|crate::ledger::Request::BrokerPositionCompare{..}|crate::ledger::Request::BrokerNavReceipt{..}|crate::ledger::Request::BrokerPositionReceipt{..}
                     | crate::ledger::Request::BrokerEconomicPreview{..}|crate::ledger::Request::BrokerEconomicConfirm{..}|crate::ledger::Request::BrokerEconomicCancel{..}|crate::ledger::Request::BrokerEconomicReceipt{..}
@@ -475,8 +485,27 @@ impl<K: KeyRepository> Runtime<K> {
                     return Err("ANDROID_OPERATION_UNAVAILABLE".into());
                 }
                 let grant=self.cache.offline(&key)?;
-                let now=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
-                    .map_err(|_|"系统时间无效")?.as_millis().try_into().map_err(|_|"系统时间超限")?;
+                let now=finance_clock()?;
+                if matches!(operation.as_ref(),
+                    crate::ledger::Request::BrokerHoldingCloseSources
+                    | crate::ledger::Request::BrokerHoldingDayRecord { .. }
+                ) {
+                    let received = (|| {
+                        if self.finance_workspace.is_some() {
+                            return Err("恢复审阅工作区为只读".into());
+                        }
+                        if self.workspace.as_mut().ok_or("私人工作区未打开")?.read_preferences()?.hide_financial_data {
+                            return Err("财务内容已隐藏".into());
+                        }
+                        let ledger = self.finance.as_mut().ok_or("请先解锁资产")?;
+                        crate::ledger::execute_context(ledger, *operation, now, Some(&self.finance_root), None)
+                    })();
+                    match received {
+                        Ok(response) => finance = Some(Box::new(response)),
+                        Err(error) => operation_error = Some(error),
+                    }
+                    return Ok(String::new());
+                }
                 if matches!(&*operation,crate::ledger::Request::RecoveryConfirm{..}|crate::ledger::Request::RecoveryOpen{..}|crate::ledger::Request::SwitchConfirm{..}){self.broker_epoch=self.broker_epoch.wrapping_add(1);}
                 if let Some(response)=self.recovery(&key,&grant,&operation,now)? {
                     finance=Some(Box::new(response));return Ok("已处理本人独立恢复工作区，当前库保留。".into());
@@ -572,6 +601,8 @@ impl<K: KeyRepository> Runtime<K> {
                     | LedgerRequest::BrokerDailyRead { .. }
                     | LedgerRequest::BrokerDailyAnalysis { .. }
                     | LedgerRequest::BrokerFlexDailySources
+                    | LedgerRequest::BrokerHoldingDays { .. }
+                    | LedgerRequest::BrokerLocalAnalysisSummary { .. }
                     | LedgerRequest::BrokerFlexDailyAnalysis { .. }
                     | LedgerRequest::BrokerAssetSnapshotRead
                     | LedgerRequest::IbkrScreenshotRead { .. }

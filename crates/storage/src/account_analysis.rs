@@ -1,4 +1,6 @@
 //! Private read projection of immutable broker evidence. No postings or edits.
+
+pub mod broker_local;
 pub mod activity;
 mod fund_ledger;
 pub mod fund_calendar;

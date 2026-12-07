@@ -1,6 +1,6 @@
 @import './confirmed-chrome.css';
 body .workspace-product .ordinary-watchlist.watchlist-workspace { display:block; margin:0; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; }
-body .workspace-product .watchlist-confirmed-page { --watchlist-table-gap:clamp(14px,1.61vw,21px); --watchlist-row-height:clamp(66px,7.12vw,93px); --watchlist-column-size:clamp(11px,1.15vw,15px); width:auto; min-width:0; margin:0; min-height:calc(100dvh - clamp(166px,19.3vw,252px)); padding:var(--surface-pad); background:var(--skin-surface,#fff); border:0; border-radius:var(--surface-radius); box-shadow:none; box-sizing:border-box; }
+body .workspace-product .watchlist-confirmed-page { --watchlist-table-gap:clamp(14px,1.61vw,21px); --watchlist-row-height:clamp(66px,7.12vw,93px); --watchlist-column-size:clamp(12px,1.15vw,16px); width:auto; min-width:0; margin:0; min-height:calc(100dvh - clamp(166px,19.3vw,252px)); padding:var(--surface-pad); background:var(--skin-surface,#fff); border:0; border-radius:var(--surface-radius); box-shadow:none; box-sizing:border-box; }
 body .workspace-product .watchlist-confirmed-page > .workspace-module-heading { margin-bottom:clamp(14px,1.76vw,23px); }
 .watchlist-primary-toolbar { display:flex; align-items:center; gap:clamp(20px,4.13vw,54px); }
 .watchlist-primary-toolbar > nav { display:flex; flex-wrap:wrap; gap:2px; padding:3px; width:fit-content; background:var(--skin-control,#f0f0f0); border-radius:999px; }
@@ -22,23 +22,32 @@ body .workspace-product .watchlist-confirmed-page .watchlist-quote-entry:last-ch
 body .workspace-product .watchlist-confirmed-page .watchlist-quote-row { min-height:var(--watchlist-row-height); padding:14px 0; border:0; border-radius:0; background:var(--skin-surface,#fff); color:var(--skin-foreground,#242424); box-shadow:none; text-align:left; font-weight:400; white-space:normal; }
 .watchlist-confirmed-page .research-company-identity { display:flex; align-items:center; gap:clamp(12px,1.379vw,18px); min-width:0; padding:0 12px 0 0; }
 .watchlist-confirmed-page .research-company-identity > img,.watchlist-confirmed-page .research-company-monogram { display:grid; place-items:center; width:clamp(30px,4.135vw,54px); height:clamp(30px,3.829vw,50px); flex-shrink:0; object-fit:contain; }
-.watchlist-confirmed-page .research-company-identity strong { display:block; color:var(--skin-foreground,#242424); font-size:clamp(14px,1.455vw,19px); font-weight:700; line-height:1.4; }
-.watchlist-confirmed-page .research-company-identity small { display:block; margin-top:7px; color:var(--skin-muted,#737373); font-size:clamp(12px,1.07vw,14px); line-height:1.4; }
+.watchlist-confirmed-page .research-company-identity strong { display:block; color:var(--skin-foreground,#242424); font-size:clamp(15px,1.455vw,20px); font-weight:700; line-height:1.4; }
+.watchlist-confirmed-page .research-company-identity small { display:block; margin-top:7px; color:var(--skin-muted,#737373); font-size:clamp(13px,1.07vw,15px); line-height:1.4; }
 .watchlist-row-trend { display:block; color:var(--skin-muted,#737373); font-size:14px; }
 .watchlist-row-trend > span { display:block; width:clamp(120px,14.09vw,184px); max-width:100%; text-align:center; }
 .watchlist-sparkline { display:block; width:clamp(120px,14.09vw,184px); max-width:100%; height:clamp(40px,4.59vw,60px); margin-left:-4px; overflow:visible; }
 .watchlist-confirmed-page .is-up { color:#e5454d; }.watchlist-confirmed-page .is-down { color:#169a65; }.watchlist-confirmed-page .is-neutral { color:var(--skin-muted,#737373); }
-.watchlist-row-price { text-align:right; font-size:clamp(16px,1.5314vw,20px); font-weight:700; }
+.watchlist-quote-row { --watchlist-pill-text:clamp(13px,1.225vw,17px); --watchlist-pill-padding:clamp(6px,.69vw,9px); }
+.watchlist-row-prices { text-align:right; font-variant-numeric:tabular-nums; }
+.watchlist-row-price { font-size:clamp(17px,1.5314vw,21px); font-weight:700; line-height:1.2; }
 .watchlist-row-change { display:flex; justify-content:flex-end; padding-right:5px; color:var(--skin-muted,#737373); font-size:18px; }
-.watchlist-quote-row.has-extended .watchlist-row-change { flex-direction:column; align-items:center; gap:4px; }
+.watchlist-quote-row.has-extended :is(.watchlist-row-prices,.watchlist-row-change) {
+ display:grid;
+ grid-template-rows:minmax(calc(var(--watchlist-pill-text)*1.2 + var(--watchlist-pill-padding)*2),auto) minmax(15px,auto);
+ align-items:center;
+ row-gap:4px;
+}
+.watchlist-quote-row.has-extended .watchlist-row-prices { justify-items:end; }
+.watchlist-quote-row.has-extended .watchlist-row-change { justify-content:stretch; justify-items:center; }
 /* The percentage and smaller outlined Chinese phase badge form one centered group. */
-body .workspace-product .watchlist-confirmed-page .watchlist-extended-change {display:inline-flex;align-items:center;justify-content:center;gap:3px;width:max-content;max-width:100%;margin:0;padding:0;text-align:center;color:#969696;font-size:11px;line-height:1.25;white-space:nowrap;font-weight:400;}
-body .workspace-product .watchlist-confirmed-page .watchlist-session-badge {display:inline-flex;align-items:center;justify-content:center;flex:none;padding:1px 2px;border:0;border-radius:3px;box-shadow:inset 0 0 0 .5px var(--session-border);font-size:7px;line-height:normal;font-weight:400;}
+body .workspace-product .watchlist-confirmed-page :is(.watchlist-extended-price,.watchlist-extended-change) {color:var(--skin-muted,#737373);font-size:12px;line-height:1.25;font-weight:400;font-variant-numeric:tabular-nums;}
+body .workspace-product .watchlist-confirmed-page .watchlist-extended-change {display:inline-flex;align-items:center;justify-content:center;gap:3px;width:max-content;max-width:100%;margin:0;padding:0;text-align:center;white-space:nowrap;}
+body .workspace-product .watchlist-confirmed-page .watchlist-session-badge {display:inline-flex;align-items:center;justify-content:center;flex:none;padding:1px 2px;border:0;border-radius:3px;box-shadow:inset 0 0 0 .5px var(--session-border);font-size:8px;line-height:normal;font-weight:400;}
 body .workspace-product .watchlist-confirmed-page .watchlist-session-badge.is-pre {color:#86765f;--session-border:rgb(134 118 95 / 30%);background:rgb(177 157 112 / 12%);}
 body .workspace-product .watchlist-confirmed-page .watchlist-session-badge.is-post {color:#90705b;--session-border:rgb(144 112 91 / 30%);background:rgb(186 146 118 / 12%);}
 body .workspace-product .watchlist-confirmed-page .watchlist-session-badge.is-overnight {color:#807089;--session-border:rgb(128 112 137 / 30%);background:rgb(157 143 175 / 12%);}
-.watchlist-quote-row.has-extended .watchlist-row-price { transform:translateY(-9px); }
-.watchlist-change-pill { display:block; width:clamp(84px,10.03vw,131px); padding:clamp(6px,.69vw,9px) 8px; border-radius:6px; text-align:center; font-size:clamp(12px,1.225vw,16px); line-height:1.2; box-sizing:border-box; }
+.watchlist-change-pill { display:block; width:clamp(84px,10.03vw,131px); padding:var(--watchlist-pill-padding) 8px; border-radius:6px; text-align:center; font-size:var(--watchlist-pill-text); line-height:1.2; box-sizing:border-box; }
 .watchlist-change-pill.is-up { background:#e5454d; color:#fff; }.watchlist-change-pill.is-down { background:#169a65; color:#fff; }.watchlist-change-pill.is-neutral { background:var(--skin-control,#f1f1f1); color:var(--skin-muted,#737373); }
 .watchlist-quote-row > svg { width:12px; height:12px; justify-self:center; color:var(--skin-muted,#737373); }.watchlist-quote-row > svg path:first-child { display:none; }
 body .workspace-product .watchlist-notes-entry { display:flex; align-items:center; gap:14px; width:158px; min-height:32px; margin-top:clamp(28px,3.68vw,48px); padding:0; border:0; border-radius:8px; background:transparent; color:var(--skin-foreground,#242424); font-size:clamp(14px,1.302vw,17px); font-weight:700; }
@@ -66,10 +75,10 @@ body .workspace-product .watchlist-indicator-unavailable > button { display:flex
  .watchlist-toolbar-actions svg {width:14px;height:14px;}
  body .workspace-product .watchlist-confirmed-page .watchlist-quote-row,.watchlist-quotes-columns { grid-template-columns:minmax(0,1.5fr) minmax(56px,.75fr) 62px 68px;column-gap:6px; }
  .watchlist-quotes-columns > span:nth-child(2),.watchlist-row-trend { display:block; }
- .watchlist-quotes-columns { height:auto; min-height:56px; font-size:11px; }.watchlist-quotes-columns button { min-height:44px!important; gap:4px!important; }.watchlist-quotes-columns > span:nth-child(4) { padding-right:4px; }
+ .watchlist-quotes-columns { height:auto; min-height:56px; font-size:12px; }.watchlist-quotes-columns button { min-height:44px!important; gap:4px!important; }.watchlist-quotes-columns > span:nth-child(4) { padding-right:4px; }
  .watchlist-confirmed-page .research-company-identity { gap:10px; padding-right:8px; }.watchlist-confirmed-page .research-company-identity > img,.watchlist-confirmed-page .research-company-monogram { width:30px; height:30px; }
  .watchlist-confirmed-page .research-company-identity strong { font-size:14px; }.watchlist-confirmed-page .research-company-identity small { font-size:11px; }
- .watchlist-change-pill { width:72px; padding:8px 4px; font-size:12px; }.watchlist-row-price { padding-right:8px; font-size:15px; }
+ .watchlist-row-prices { padding-right:8px; }
  .watchlist-quotes-columns > span:nth-child(3) { padding-right:8px; }
  body .workspace-product .watchlist-confirmed-page .watchlist-quote-row { min-height:86px; }.watchlist-notes-entry { margin-top:28px!important; }
 }
@@ -83,7 +92,7 @@ body .workspace-product .watchlist-indicator-unavailable > button { display:flex
  body .workspace-product .watchlist-confirmed-page .watchlist-quote-row,.watchlist-quotes-columns {grid-template-columns:minmax(0,1fr) 70px 70px;gap:6px;}
  .watchlist-quotes-columns > span:first-child,.watchlist-quote-row > .research-company-identity {grid-column:1/-1;grid-row:1;}
  .watchlist-quotes-columns > span:nth-child(2),.watchlist-quote-row > .watchlist-row-trend {grid-column:1;grid-row:2;}
- .watchlist-quotes-columns > span:nth-child(3),.watchlist-quote-row > .watchlist-row-price {grid-column:2;grid-row:2;padding:0;}
+ .watchlist-quotes-columns > span:nth-child(3),.watchlist-quote-row > .watchlist-row-prices {grid-column:2;grid-row:2;padding:0;}
  .watchlist-quotes-columns > span:nth-child(4),.watchlist-quote-row > .watchlist-row-change {grid-column:3;grid-row:2;padding:0;}
 
 }
@@ -114,7 +123,7 @@ body .workspace-product .watchlist-confirmed-page :is(.ordinary-watchlist-remove
 .watchlist-notes-context {margin:16px 0 20px;}
 .watchlist-notes-context > p {margin:8px 0 0;color:var(--skin-muted,#737373);font-size:12px;line-height:1.6;}
 
-.watchlist-row-price,.watchlist-row-change {min-width:0;max-width:100%;overflow-wrap:anywhere;}
+.watchlist-row-prices,.watchlist-row-change,.watchlist-row-prices > * {min-width:0;max-width:100%;overflow-wrap:anywhere;}
 .watchlist-change-pill {max-width:100%;overflow-wrap:anywhere;}
 body .workspace-product .watchlist-notes-context {padding:12px 16px;border:0;border-radius:16px;background:#f6f6f6;box-shadow:none;}
 body .workspace-product .watchlist-notes-context > .workspace-section-heading {margin:0;}
@@ -132,11 +141,12 @@ body .workspace-product .watchlist-confirmed-page .watchlist-company-identity > 
 .watchlist-quotes-columns > span:nth-child(2) {text-align:center;}
 @media(max-width:600px){
  body .workspace-product .watchlist-confirmed-page .watchlist-quote-row {min-height:74px;padding-block:12px;}
- .watchlist-confirmed-page .watchlist-company-identity strong {font-size:13px;line-height:1.4;}
- .watchlist-confirmed-page .watchlist-company-identity small {font-size:10px;}
- .watchlist-row-price {font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+ .watchlist-confirmed-page .watchlist-company-identity strong {font-size:14px;line-height:1.4;}
+ .watchlist-confirmed-page .watchlist-company-identity small {font-size:11px;}
+ .watchlist-row-price {font-size:15px;}
  .watchlist-row-change {padding-right:0;}
- .watchlist-change-pill {width:68px;padding:6px 3px;font-size:11px;}
+ .watchlist-quote-row {--watchlist-pill-text:12px;--watchlist-pill-padding:6px;}
+ .watchlist-change-pill {width:68px;padding-inline:3px;}
  .watchlist-row-trend > .watchlist-sparkline {height:30px;}
 }
 

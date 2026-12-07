@@ -1,6 +1,7 @@
 //! Explicitly bound PDF history enters the shared analysis projection, read-only.
 use crate::{credentials::KeyRepository,ledger_workflow::Ledger};
 use nanfeng_core::account_analysis::{self,activity::{Month,Profit}};
+use nanfeng_core::broker_flex_daily::{amounts, recent};
 use serde::Serialize;
 #[derive(Clone,Debug,Serialize)]
 pub struct Analysis {
@@ -14,6 +15,10 @@ pub struct Analysis {
  #[serde(skip_serializing_if="std::ops::Not::not")]pub archive_pending:bool,
  #[serde(skip_serializing_if="Option::is_none")]pub flex_history:Option<nanfeng_core::broker_flex_daily::history::History>,
 }
+pub(crate) fn point_date(point: &account_analysis::performance::Point) -> Option<String> {
+ chrono::DateTime::from_timestamp_millis(point.at_ms).map(|at| at.format("%Y-%m-%d").to_string())
+}
+
 struct DailyProjection {
  projection: nanfeng_core::broker_daily::analysis::Projection,
  benchmarks: Vec<account_analysis::benchmarks::Comparison>,
@@ -21,11 +26,10 @@ struct DailyProjection {
 }
 
 impl<K:KeyRepository> Ledger<K>{
- fn archived_flex_for_daily(&mut self,pa:&crate::broker_daily_sources::Archive,projection:&nanfeng_core::broker_daily::analysis::Projection)->Option<crate::broker_flex_daily_sources::Archive>{
+ fn archived_flex_for_daily(pa:&crate::broker_daily_sources::Archive,projection:&nanfeng_core::broker_daily::analysis::Projection,records:&[crate::broker_flex_daily_sources::Archive])->Option<crate::broker_flex_daily_sources::Archive>{
   let series=projection.performance.reported_daily.as_ref()?;
   let (first,last)=(series.points.first()?,series.points.last()?);
-  let flex=self.broker_flex_daily_sources().ok()?;
-  let mut matching=flex.records.iter().filter(|archive|
+  let mut matching=records.iter().filter(|archive|
    archive.account==pa.account&&archive.broker_account==pa.broker_account
     &&archive.from_date<=first.twr_original.date&&archive.to_date>=last.twr_original.date);
   let (Some(archive),None)=(matching.next(),matching.next())else{return None};
@@ -61,13 +65,37 @@ impl<K:KeyRepository> Ledger<K>{
     && r.from_date == archive.from_date && r.to_date == archive.to_date
   }).map(|r| self.broker_daily_report(&r.id)).transpose()?;
   let mut projection = nanfeng_core::broker_daily::analysis::project(&twr, mwr.as_ref(), from, to)?;
-  let flex = self.archived_flex_for_daily(archive, &projection);
-  let archive_pending = defer_archive && flex.is_some();
+  let flex_records = self.broker_flex_daily_sources().map(|sources| sources.records).unwrap_or_default();
+  let flex = Self::archived_flex_for_daily(archive, &projection, &flex_records);
+  let newer = flex_records.iter().filter(|candidate| {
+   candidate.account == archive.account && candidate.broker_account == archive.broker_account
+    && candidate.to_date > archive.to_date
+    && from.is_none_or(|date| candidate.to_date.as_str() >= date)
+    && to.is_none_or(|date| date > archive.to_date.as_str() && candidate.from_date.as_str() <= date)
+  }).collect::<Vec<_>>();
+  let archive_pending = defer_archive && (flex.is_some() || !newer.is_empty());
   if !defer_archive {
-   if let Some(archive) = flex {
-    let report = self.broker_flex_daily_report(&archive.id)?;
-    nanfeng_core::broker_flex_daily::amounts::apply(&report, &mut projection.performance, &mut projection.calendar)?;
-    self.attach_flex_principal(&report, &mut projection.performance);
+   let historical = flex.as_ref().map(|source| self.broker_flex_daily_report(&source.id)).transpose()?;
+   if let Some(report) = &historical {
+    amounts::apply(report, &mut projection.performance, &mut projection.calendar)?;
+   }
+   let mut recent_sources = Vec::new();
+   for source in newer {
+    let loaded;
+    let report = if flex.as_ref().is_some_and(|old| old.id == source.id) {
+     historical.as_ref().unwrap()
+    } else {
+     let Ok(report) = self.broker_flex_daily_report(&source.id) else { continue };
+     loaded = report;
+     &loaded
+    };
+    if let Ok(source) = recent::read(report, &twr.currency, &archive.to_date, from, to) {
+     recent_sources.push(source);
+    }
+   }
+   recent::append(recent_sources, &mut projection.performance, &mut projection.calendar)?;
+   if let Some(report) = &historical {
+    self.attach_flex_principal(report, &mut projection.performance);
    }
   }
   let series = projection.performance.reported_daily.as_ref().ok_or("原报序列缺失")?;
@@ -146,7 +174,11 @@ impl<K:KeyRepository> Ledger<K>{
   let mut result = self.project_activity_analysis(selected, &sources.reports, from, to, histories, daily)?;
   if let Some(twr) = twr {
    result.from_date = Some(from.unwrap_or(&twr.from_date).to_owned());
-   result.to_date = Some(to.unwrap_or(&twr.to_date).to_owned());
+   result.to_date = if result.performance.reported_daily.as_ref().is_some_and(|series| !series.recent_flex_amounts.is_empty()) {
+    result.performance.points.last().and_then(point_date)
+   } else {
+    Some(to.unwrap_or(&twr.to_date).to_owned())
+   };
    result.issues.clear();
   }
   result.risk = Some(super::risk::read(&result.account, &selected.report.currency, &result.performance, &result.benchmarks));
@@ -180,7 +212,6 @@ impl<K:KeyRepository> Ledger<K>{
     principal_return, principal_dates, archive_pending: daily.archive_pending, flex_history: None,
    }
   };
-  let point_date = |p: &account_analysis::performance::Point| chrono::DateTime::from_timestamp_millis(p.at_ms).map(|at| at.format("%Y-%m-%d").to_string());
   result.selected_raw_id = id.into();
   result.from_date = result.performance.points.first().and_then(point_date);
   result.to_date = result.performance.points.last().and_then(point_date);
