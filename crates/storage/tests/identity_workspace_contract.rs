@@ -4549,7 +4549,7 @@ fn identity_ai_frozen_routes_unknown_cost_retry_review_and_recovery() {
             .iter()
             .map(|s| s.display_model)
             .collect::<Vec<_>>(),
-        vec![DisplayModel::DeepSeekV4Pro, DisplayModel::Gpt56Sol]
+        vec![DisplayModel::DeepSeekV4Pro0813, DisplayModel::Gpt62Sol]
     );
     assert!(
         preview
@@ -4896,7 +4896,7 @@ fn identity_ai_frozen_routes_unknown_cost_retry_review_and_recovery() {
             .iter()
             .map(|s| s.display_model)
             .collect::<Vec<_>>(),
-        vec![DisplayModel::Gpt56Sol, DisplayModel::ClaudeOpus5]
+        vec![DisplayModel::Gpt62Sol, DisplayModel::ClaudeOpus55]
     );
     let tid = deep.task_id.clone();
     apply(
@@ -4943,7 +4943,7 @@ fn identity_ai_frozen_routes_unknown_cost_retry_review_and_recovery() {
             .plan
             .stages
             .iter()
-            .all(|s| s.display_model != DisplayModel::ClaudeFable5)
+            .all(|s| !s.display_model.same_catalog_family(DisplayModel::ClaudeFable52))
     );
     apply(
         &mut l,
@@ -4964,7 +4964,7 @@ fn identity_ai_frozen_routes_unknown_cost_retry_review_and_recovery() {
             .iter()
             .map(|s| s.display_model)
             .collect::<Vec<_>>(),
-        vec![DisplayModel::ClaudeOpus5, DisplayModel::ClaudeFable5]
+        vec![DisplayModel::ClaudeOpus55, DisplayModel::ClaudeFable52]
     );
     let low = apply(&mut l, create(Mode::AutoQuick, vec![], "0.5", true));
     assert_eq!(low.report.state, TaskState::PausedBudget);

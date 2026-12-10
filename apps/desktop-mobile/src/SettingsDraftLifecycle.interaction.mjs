@@ -121,7 +121,7 @@ test('Identity same-owner session reread retains settings; owner change and auth
   assert.equal(host.querySelector('[aria-label="默认报告币"]').value,'EUR');
   await select('默认报告币','JPY');mode='lock';await click('检查在线会话');await click('设置');
   assert.equal(host.querySelector('[aria-label="默认报告币"]'),null);
-  assert.deepEqual(actions.filter(action=>action!=='configuration_backup'),['boot','check','check','check']);assert.ok(configurationReads>=2,'current category traversal may reread status; each request above checks current owner/access and read-only status');
+  assert.deepEqual(actions.filter(action=>action!=='configuration_backup'),['boot','check','check','check']);assert.equal(configurationReads,0,'account and report-currency actions do not read backups before opening the data page');
  }finally{await act(async()=>root.unmount());host.remove()}
 });
 
