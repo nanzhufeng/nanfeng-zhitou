@@ -31,26 +31,45 @@ test('account recovery and login retain each visited parent and scroll position'
  await label(host,'账号恢复');assert.equal(host.querySelector('.investment-workspace').dataset.settingsGroup,'recovery');await nativeBack();assert.equal(host.querySelector('.investment-workspace').dataset.settingsGroup,'security');assert.equal(main.scrollTop,84);
  await label(host,'登录设备');await label(host,'登录与账号管理');assert.equal(host.querySelector('.investment-workspace').dataset.settingsGroup,'login');await nativeBack();assert.equal(host.querySelector('.investment-workspace').dataset.settingsGroup,'devices');await nativeBack();assert.equal(host.querySelector('.investment-workspace').dataset.settingsGroup,'security');
 }));
+test('security keeps one privacy entry in asset protection and returns to that row',async()=>run(async host=>{
+ await settings(host);await click(host,'[data-settings-entry="security"]');
+ const security=host.querySelector('#settings-security');
+ const buttons=[...security.querySelectorAll('button')];
+ assert.equal(buttons.filter(button=>button.textContent.trim()==='账号管理').length,0);
+ assert.equal(security.textContent.includes('首页、市场、自选与公共研究无需解锁'),false);
+ const privacy=buttons.filter(button=>button.textContent.includes('隐私与授权'));
+ assert.equal(privacy.length,1);
+ assert.equal(privacy[0].closest('.security-card')?.querySelector('h2').textContent,'资产保护');
+ const main=host.querySelector('.investment-main');
+ main.scrollTop=84;
+ await label(host,'隐私与授权');
+ assert.equal(host.querySelector('.investment-workspace').dataset.settingsGroup,'privacy');
+ assert.match(host.querySelector('#settings-privacy').textContent,/首页、市场、自选与公共研究无需账号与资产解锁/);
+ await nativeBack();
+ assert.equal(host.querySelector('.investment-workspace').dataset.settingsGroup,'security');
+ assert.equal(main.scrollTop,84);
+ assert.equal(document.activeElement,privacy[0]);
+}));
+
 test('backup opened from recovery returns to recovery then security',async()=>run(async host=>{
  await settings(host);await click(host,'[data-settings-entry="security"]');await label(host,'账号恢复');await label(host,'恢复本机备份');assert.equal(host.querySelector('.investment-workspace').dataset.settingsGroup,'data');await nativeBack();assert.equal(host.querySelector('.investment-workspace').dataset.settingsGroup,'recovery');await nativeBack();assert.equal(host.querySelector('.investment-workspace').dataset.settingsGroup,'security');
 }));
-test('about and feature review return to their settings category',async()=>run(async host=>{
- await settings(host);await click(host,'[data-settings-entry="about"]');for(const title of ['关于南枫智投','功能审阅']){await label(host,title);await nativeBack();assert.equal(host.querySelector('.investment-workspace').dataset.settingsGroup,'about');}await nativeBack();assert.equal(host.querySelector('.investment-workspace').dataset.settingsGroup,'index');await nativeBack();assert.equal(host.querySelector('.personal-center-page')?.hidden,false);
-}));
-for(const method of ['header','system'])test(`${method}: monitoring opened from market returns directly to market on every visit`,async()=>run(async host=>{
- for(let visit=0;visit<2;visit++){
-  await click(host,'.mobile-bottom-nav button:nth-child(2)');const main=host.querySelector('.investment-main');
-  await label(host,'观察与信息源');main.scrollTop=123;await label(host,'监测规则');assert.equal(host.querySelector('.investment-workspace').dataset.settingsGroup,'monitoring');
-  if(method==='header')await click(host,'.settings-detail-heading > button');else await nativeBack();
-  assert.equal(host.querySelector('.investment-workspace').dataset.page,'market');assert.equal(main.scrollTop,123);
- }
+test('about opens directly, contains no diagnostics, and returns to the settings index',async()=>run(async host=>{
+ await settings(host);
+ await click(host,'[data-settings-entry="about"]');
+ const about=host.querySelector('[aria-label="关于南枫智投"]');
+ assert.ok(about);
+ assert.deepEqual([...about.querySelectorAll('h2')].map(node=>node.textContent),['产品信息','版本信息','开发者信息']);
+ assert.equal(about.querySelectorAll('button').length,1);
+ assert.equal(about.querySelector('details,textarea'),null);
+ assert.equal(host.querySelector('[aria-label="本机诊断"]'),null);
+ await nativeBack();
+ assert.equal(host.querySelector('.investment-workspace').dataset.settingsGroup,'index');
+ assert.equal(document.activeElement===host.querySelector('[data-settings-entry="about"]'),true);
 }));
 
-for(const entry of ['appearance','notifications','ai','data','security','about'])test(`settings category ${entry} returns to index then personal`,async()=>run(async host=>{
- await settings(host);await click(host,`[data-settings-entry="${entry}"]`);await nativeBack();assert.equal(host.querySelector('.investment-workspace').dataset.settingsGroup,'index');await nativeBack();assert.equal(host.querySelector('.personal-center-page')?.hidden,false);
-}));
 test('notification settings no longer contains reminder/task business directories',async()=>run(async host=>{
- await settings(host);await click(host,'[data-settings-entry="notifications"]');const content=host.querySelector('.notification-settings-view');assert.ok(content);assert.equal(content.querySelector('.notification-settings-entries'),null);await nativeBack();assert.equal(host.querySelector('.investment-workspace').dataset.settingsGroup,'index');
+ await settings(host);await click(host,'[data-settings-entry="notifications"]');const content=host.querySelector('.settings-notification-page');assert.ok(content);assert.equal(content.querySelector('.notification-settings-entries'),null);await nativeBack();assert.equal(host.querySelector('.investment-workspace').dataset.settingsGroup,'index');
 }));
 test('personal task types share their original return destination',async()=>run(async host=>{
  await click(host,'.investment-nav button:nth-child(4)');await click(host,'.mobile-avatar');await label(host,'后台任务');assert.equal(host.querySelector('.investment-workspace').dataset.page,'tasks');await label(host,'AI任务记录');assert.equal(host.querySelector('.investment-workspace').dataset.page,'ai-records');await label(host,'跟踪任务');assert.equal(host.querySelector('.investment-workspace').dataset.page,'tasks');await nativeBack();assert.equal(host.querySelector('.personal-center-page')?.hidden,false);
@@ -60,11 +79,17 @@ test('settings has exactly the six approved configuration roots and personal has
  await settings(host);assert.deepEqual([...host.querySelectorAll('[data-settings-entry]')].map(e=>e.dataset.settingsEntry),['security','appearance','notifications','data','ai','about']);await nativeBack();assert.equal(host.querySelectorAll('.personal-center-rows button').length,2);
 }));
 
-for(const kind of ['currency','review'])test(`unsaved ${kind} survives its category and root exit protection without a write`,async()=>{
- let writes=0;await run(async host=>{
-  await settings(host);await click(host,`[data-settings-entry="${kind==='currency'?'appearance':'about'}"]`);if(kind==='currency')await click(host,'.appearance-currency-entry');else await label(host,'功能审阅');
-  const field=host.querySelector(kind==='currency'?'select[aria-label="默认报告币"]':'select[aria-label="基金的审阅决定"]');assert.ok(field);await act(async()=>{field.value=kind==='currency'?'USD':'defer';field.dispatchEvent(new window.Event('change',{bubbles:true}))});
-  for(let layer=0;layer<4;layer++)await nativeBack();await nativeBack();assert.ok(host.querySelector('[aria-label="退出南枫智投"]'));assert.equal(field.value,kind==='currency'?'USD':'defer');assert.equal(writes,0);await nativeBack();assert.equal(host.querySelector('[aria-label="退出南枫智投"]'),null);assert.equal(field.value,kind==='currency'?'USD':'defer');
+test('report currency draft survives its category and root exit protection without a write',async()=>{
+ let writes=0;
+ await run(async host=>{
+  await settings(host);await click(host,'[data-settings-entry="appearance"]');await click(host,'.appearance-currency-entry');
+  const field=host.querySelector('select[aria-label="默认报告币"]');
+  assert.ok(field);
+  await act(async()=>{field.value='USD';field.dispatchEvent(new window.Event('change',{bubbles:true}))});
+  for(let layer=0;layer<5;layer++)await nativeBack();
+  assert.ok(host.querySelector('[aria-label="退出南枫智投"]'));
+  assert.equal(field.value,'USD');assert.equal(writes,0);
+  await nativeBack();assert.equal(host.querySelector('[aria-label="退出南枫智投"]'),null);assert.equal(field.value,'USD');
  },{guest:false,sampleEnabled:true,preferences:{revision:1,feature_review:{funds:'keep'},report_currency:'CNY',hide_financial_data:false,ai_execution_enabled:false},onSavePreferences:async value=>{writes++;return {...value,revision:2}}});
 });
 

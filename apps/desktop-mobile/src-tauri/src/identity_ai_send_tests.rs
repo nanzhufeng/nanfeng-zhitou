@@ -56,11 +56,11 @@ mod provider_send_contract {
         let service=Service {role:Role::Preliminary,display_model:DisplayModel::DeepSeekV4Pro,
             provider:ProviderBinding {provider:keys.0.provider.clone(),endpoint:Some("https://synthetic.example.invalid/v1/chat/completions".into()),
                 model_id:Some("new-model-for-new-tasks".into()),verification:BindingVerification::Configured},credential:keys.0.clone()};
-        let saved=ai_send::service_settings(&state,p.key(),lease.clone(),Some(Settings {revision:0,services:vec![service]}),&keys).unwrap();
+        let saved=ai_send::service_settings(&state,p.key(),lease.clone(),Some(Settings {revision:0,services:vec![service],provider_keys:vec![]}),&keys).unwrap();
         assert_eq!(saved.revision,1);
         assert_eq!(ai_send::service_settings(&state,p.key(),lease.clone(),None,&keys).unwrap(),saved);
         assert!(ai_send::service_settings(&state,p.key(),"old-lease".into(),None,&keys).is_err());
-        assert!(ai_send::service_settings(&state,p.key(),lease.clone(),Some(Settings {revision:0,services:vec![]}),&keys).is_err());
+        assert!(ai_send::service_settings(&state,p.key(),lease.clone(),Some(Settings {revision:0,services:vec![],provider_keys:vec![]}),&keys).is_err());
         let mut missing=saved.clone();missing.services[0].credential.id="ffffffffffffffffffffffffffffffff".into();
         assert!(ai_send::service_settings(&state,p.key(),lease.clone(),Some(missing),&keys).is_err());
         let mut foreign=saved.clone();foreign.services[0].credential.owner="ffffffffffffffffffffffffffffffff".into();

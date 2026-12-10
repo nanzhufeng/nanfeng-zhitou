@@ -22,6 +22,10 @@ body .workspace-product .security-search-add .security-search-field>input{displa
 .security-search-field input::-webkit-search-cancel-button{-webkit-appearance:none;}
 body .workspace-product .security-search-add .security-search-cancel{grid-column:2;grid-row:1;justify-self:center;min-width:44px;width:44px;min-height:44px;height:44px;margin:0;padding:0;border:0;border-radius:8px;background:transparent;color:#26282c;font-size:14px;font-weight:400;box-shadow:none;}
 body .workspace-product .security-search-add>form>.security-search-field:focus-within{border:0;box-shadow:none;}
+body .workspace-product .security-search-add .security-search-cancel,body .workspace-product .security-search-history .history-collapse{display:grid;place-items:center;border-radius:50%;}
+.security-search-cancel .workspace-icon{width:22px;height:22px;transform:rotate(180deg)}
+.security-search-history .history-collapse .workspace-icon{width:19px;height:19px;transform:rotate(90deg)}
+.security-search-history .history-collapse[aria-expanded=true] .workspace-icon{transform:rotate(-90deg)}
 body .workspace-product .security-search-add>section>h3,
 body .workspace-product .security-search-history>header>h3{margin:0;padding:0;font-size:15px;line-height:22px;font-weight:600;letter-spacing:0;}
 body .workspace-product .security-search-add>.security-search-history{display:block;box-sizing:border-box;margin:0;padding:24px 12px 0;border:0;border-bottom:10px solid #fff;border-radius:0;background:#fff;box-shadow:none;}

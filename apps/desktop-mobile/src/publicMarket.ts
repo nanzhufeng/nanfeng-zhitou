@@ -9,7 +9,7 @@ export type PublicSessions=Partial<Record<'pre'|'post'|'overnight',PublicSession
 export type PublicMarketFacts={name?:string;exchange?:string;volume?:number;week52High?:number;week52Low?:number};
 export type PublicSessionQuote={session:'pre'|'post'|'overnight';price:string;change:string;time:number;source:string;referencePrice?:string;fetchedMs?:number};
 export type PublicDailyClose={date:string;value:number|null};
-export type PublicChart={currentQuote?:VolatilityQuote;currentQuoteError?:string;symbol:string;currency:string;price:string;change:string;changeAmount?:string;time:number;fetchedMs:number;source:string;dailyHistory?:PublicDailyClose[];frequency?:'daily_close';tradingDate?:string;facts?:PublicMarketFacts;sessions?:PublicSessions;session?:PublicQuote['session'];sessionChange?:string;regular?:PublicRegularQuote;series:{x:number;value:number;time:number;open?:number;high?:number;low?:number}[];range:{min:number;max:number}};
+export type PublicChart={previousClose?:number;currentQuote?:VolatilityQuote;currentQuoteError?:string;symbol:string;currency:string;price:string;change:string;changeAmount?:string;time:number;fetchedMs:number;source:string;dailyHistory?:PublicDailyClose[];frequency?:'daily_close';tradingDate?:string;facts?:PublicMarketFacts;sessions?:PublicSessions;session?:PublicQuote['session'];sessionChange?:string;regular?:PublicRegularQuote;series:{x:number;value:number;time:number;open?:number;high?:number;low?:number}[];range:{min:number;max:number}};
 export function marketSourceLabel(values:Record<string,PublicChart>){const names=[...new Set(Object.values(values).map(v=>v.source.split(' · ')[0]))];return names.length?names.join(' / ')+' · 参考行情，可能延迟':undefined;}
 const object=(v:unknown):Record<string,unknown>=>v&&typeof v==='object'&&!Array.isArray(v)?v as Record<string,unknown>:{};
 const str=(v:unknown)=>typeof v==='string'?v:'';
@@ -109,7 +109,7 @@ export function parseChart(body:string,symbol:string,fetchedMs:number,range='1mo
  const previous=num(meta.previousClose)??(meta.range==='1d'?num(meta.chartPreviousClose):undefined),pct=previous&&previous>0?(price-previous)/previous*100:undefined;
  const positive=(v:unknown)=>{const n=num(v);return n!==undefined&&n>0?n:undefined},text=(v:unknown)=>{const s=str(v);return s&&s.length<=160&&!/[\u0000-\u001f]/.test(s)?s:undefined};
  const facts={name:text(meta.longName)??text(meta.shortName),exchange:text(meta.exchangeName),volume:positive(meta.regularMarketVolume),week52High:positive(meta.fiftyTwoWeekHigh),week52Low:positive(meta.fiftyTwoWeekLow)};
- return {symbol,currency,price:String(price),time,fetchedMs,source:'Yahoo Finance · 参考行情，可能延迟',facts,sessions:yahooSessions(row,price,time,previous,fetchedMs),changeAmount:previous&&previous>0?(price-previous).toFixed(2):undefined,change:pct===undefined?'':(pct>0?'+':'')+pct.toFixed(2)+'%',series,range:{min,max}};
+ return {symbol,currency,price:String(price),time,fetchedMs,previousClose:previous&&previous>0?previous:undefined,source:'Yahoo Finance · 参考行情，可能延迟',facts,sessions:yahooSessions(row,price,time,previous,fetchedMs),changeAmount:previous&&previous>0?(price-previous).toFixed(2):undefined,change:pct===undefined?'':(pct>0?'+':'')+pct.toFixed(2)+'%',series,range:{min,max}};
 }
 export function tencentSymbol(symbol:string):string{
  const indices:Record<string,string>={'^HSI':'hkHSI','^GSPC':'usINX','^IXIC':'usIXIC','^DJI':'usDJI','^HSCE':'hkHSCEI','HSTECH.HK':'hkHSTECH'};
@@ -163,7 +163,7 @@ function parseTencentChartData(root:Record<string,unknown>,symbol:string,fetched
  const start=points[0].time,end=points.at(-1)!.time,series=points.map(p=>({...p,x:end>start?(p.time-start)/(end-start):0})),values=points.flatMap(p=>[p.value,...((range.startsWith('k')||/^m(5|15|30|60)$/.test(range))?[p.high??p.value,p.low??p.value]:[])]);let min=Math.min(...values),max=Math.max(...values);if(min===max){min*=.99;max*=1.01;}
  const previous=positive(fields[4]),pct=previous?(price-previous)/previous*100:undefined;
  const sessions=key.startsWith('us')?tencentSessions(row,time,price,previous,fetchedMs):{};
- return {symbol,currency:key.startsWith('us')?'USD':key.startsWith('hk')?'HKD':'CNY',price:String(price),changeAmount:previous?(price-previous).toFixed(2):undefined,change:pct===undefined?'':(pct>0?'+':'')+pct.toFixed(2)+'%',time,fetchedMs,source:range==='1d'?'腾讯财经 · 分时参考行情，可能延迟':/^m(5|15|30|60)$/.test(range)?'腾讯财经 · 分钟K线来源原始价，可能延迟':'腾讯财经 · 前复权参考走势，可能延迟',sessions,series,range:{min,max},facts:{name:str(fields[1])||undefined}};
+ return {symbol,previousClose:previous,currency:key.startsWith('us')?'USD':key.startsWith('hk')?'HKD':'CNY',price:String(price),changeAmount:previous?(price-previous).toFixed(2):undefined,change:pct===undefined?'':(pct>0?'+':'')+pct.toFixed(2)+'%',time,fetchedMs,source:range==='1d'?'腾讯财经 · 分时参考行情，可能延迟':/^m(5|15|30|60)$/.test(range)?'腾讯财经 · 分钟K线来源原始价，可能延迟':'腾讯财经 · 前复权参考走势，可能延迟',sessions,series,range:{min,max},facts:{name:str(fields[1])||undefined}};
 }
 
 function tencentSessions(row:Record<string,unknown>,time:number,price:number,previous:number|undefined,fetchedMs:number):PublicSessions{
@@ -219,7 +219,7 @@ export function parseRankings(body:string,scope:PublicRankingScope):PublicRankin
  if(Number(data.total)>0&&!rows.length)throw Error('市场排行返回内容无法核对。');
  return rows.slice(0,10);
 }
-type Request={action:'volatilityQuote'|'benchmarkFx'|'benchmarkHistory'|'search'|'quotes'|'sessions'|'overnightQuote'|'chart'|'tencentChart'|'rankings'|'treasury'|'treasuryFed'|'creditSpread'|'putCall'|'earningsForecast';query?:string;symbols?:string[];symbol?:string;range?:string};
+type Request={action:'volatilityNewsIndex'|'volatilityNewsArticle'|'volatilityEvents'|'volatilityQuote'|'benchmarkFx'|'benchmarkHistory'|'search'|'quotes'|'sessions'|'overnightQuote'|'chart'|'tencentChart'|'rankings'|'treasury'|'treasuryFed'|'creditSpread'|'putCall'|'earningsForecast';query?:string;symbols?:string[];symbol?:string;range?:string};
 const cache=new Map<string,{at:number;value:string;fetchedMs:number}>(),pending=new Map<string,Promise<{body:string;fetchedMs:number}>>();
 const recoveryPending=new Map<string,Promise<{body:string;fetchedMs:number}>>();
 let running=0;const queue:(()=>void)[]=[];
@@ -241,7 +241,7 @@ export async function publicMarketRequest(request:Request,force=false):Promise<{
    request={action:'tencentChart',symbol,range:request.range};
   }
  }
- const key=JSON.stringify(request),old=cache.get(key),ttl=request.action==='overnightQuote'?marketRefresh.overnight:request.action==='volatilityQuote'?marketRefresh.intraday:request.action==='quotes'?marketRefresh.quotes:request.action==='search'?marketRefresh.search:request.action==='rankings'?(request.symbol==='SECTORS_CN'?marketRefresh.sectors:marketRefresh.rankings):['treasury','treasuryFed','creditSpread','putCall','earningsForecast'].includes(request.action)?marketRefresh.daily:chartRefreshMs([request.symbol??''],request.range??'1mo');
+ const key=JSON.stringify(request),old=cache.get(key),ttl=request.action==='overnightQuote'?marketRefresh.overnight:request.action==='volatilityQuote'?marketRefresh.intraday:request.action==='quotes'?marketRefresh.quotes:request.action==='search'?marketRefresh.search:request.action==='rankings'?(request.symbol==='SECTORS_CN'?marketRefresh.sectors:marketRefresh.rankings):['treasury','treasuryFed','creditSpread','putCall','earningsForecast','volatilityEvents'].includes(request.action)?marketRefresh.daily:chartRefreshMs([request.symbol??''],request.range??'1mo');
  const age=old?Date.now()-old.at:Infinity;
  if(!force&&old&&age>=0&&age<ttl)return {body:old.value,fetchedMs:old.fetchedMs};
  const existing=pending.get(key);

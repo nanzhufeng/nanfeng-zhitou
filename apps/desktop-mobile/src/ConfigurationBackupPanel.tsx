@@ -13,11 +13,11 @@ const hash=(v:unknown)=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v);
 function checkedPackage(v:Package,owner:string){if(!v||v.owner!==owner||!id(v.id)||!id(v.backup_id)||!Number.isSafeInteger(v.bytes)||v.bytes<=0||v.bytes>1024*1024||!hash(v.sha256))throw Error('配置包回执无法核实。');return v}
 function checkedSnapshot(v:Snapshot,a:ConfigurationAccess){if(!v||v.version!==1||v.authority!==a.authority||v.principal!==a.principal||!v.preferences||!v.ai||!Number.isSafeInteger(v.preferences.revision)||!Number.isSafeInteger(v.ai.revision)||!Array.isArray(v.ai.services)||v.ai.services.length>6||v.ai.services.some(s=>!s||Object.keys(s).sort().join(',')!=='display_model,endpoint,model_id,provider,role'))throw Error('配置身份或内容回执无法核实。');return v}
 function checkedApplyResult(v:any){if(!v||typeof v.changed!=='boolean'||v.ai_execution_enabled!==false||!Number.isSafeInteger(v.preferences_revision)||v.preferences_revision<0||!Number.isSafeInteger(v.ai_revision)||v.ai_revision<0||!Number.isInteger(v.unbound_services)||v.unbound_services<0||v.unbound_services>6)throw Error('原配置应用结果未核实。');return v}
-export function ConfigurationBackupPanel({blocked}:{blocked:boolean}){
+export function ConfigurationBackupPanel({blocked,embedded=false}:{blocked:boolean;embedded?:boolean}){
  const access=useContext(ConfigurationBackupContext);
- return access?<ConfigurationPanel key={access.scope} access={access} blocked={blocked}/>:null;
+ return access?<ConfigurationPanel key={access.scope} access={access} blocked={blocked} embedded={embedded}/>:null;
 }
-function ConfigurationPanel({access:a,blocked}:{access:ConfigurationAccess;blocked:boolean}){
+function ConfigurationPanel({access:a,blocked,embedded}:{access:ConfigurationAccess;blocked:boolean;embedded:boolean}){
  const [status,setStatus]=useState<Status|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const [exported,setExported]=useState<Package|null>(null),[material,setMaterial]=useState(''),[custody,setCustody]=useState(false),[restoreMaterial,setRestoreMaterial]=useState('');
  const [fileUnknown,setFileUnknown]=useState(true),[fileReceipt,setFileReceipt]=useState<FileReceipt|null>(null),[candidate,setCandidate]=useState<string|null>(null);
@@ -41,7 +41,7 @@ function ConfigurationPanel({access:a,blocked}:{access:ConfigurationAccess;block
  const exportBusy=!!status?.active||status?.pending||status?.apply_pending;
  async function generated(previous?:string){const selected=crypto.randomUUID().replaceAll('-','');exportId.current=selected;setUncertain(true);setCustody(false);setMaterial('');const r=await a.request(previous?{action:'reexport',previous,id:selected,confirmed:true}:{action:'export',id:selected});if(!alive.current)return;const p=checkedPackage(r.export,a.owner);if(p.id!==selected||typeof r.material!=='string'||!r.material.startsWith('NFZR1-')||r.material.length>512)throw Error('包或恢复材料未核实；查询原结果。');setExported(p);setMaterial(r.material);exportId.current=null;setUncertain(false);setNotice(previous?'新包来自当前配置；旧包保留，旧材料没有恢复。':'包已生成；请将恢复材料与文件分开保管。')}
  return <section className="settings-card configuration-backup-panel" aria-label="偏好与 AI 配置备份恢复">
-  <h2>偏好与 AI 配置备份恢复</h2><p>独立加密保存当前身份偏好与 AI 服务定义。凭据、身份会话、连接验证、普通资料和金融账本均不在此包中。恢复的 AI 保持关闭，服务须重新绑定本机凭据。</p>
+  {!embedded&&<h2>偏好与 AI 配置备份恢复</h2>}<p className="settings-management-note">加密备份显示偏好与 AI 配置。恢复后需重新绑定本机 API Key。</p>
   <button disabled={busy||blocked} onClick={()=>void refresh()}>核对配置与文件回执</button>
   {error&&<p role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}
   {status&&<p>当前偏好版本 {status.current.preferences.revision} · AI 配置版本 {status.current.ai.revision} · 定义 {status.current.ai.services.length} 项 · 待绑定 {status.current_pending_bindings.length} 项</p>}

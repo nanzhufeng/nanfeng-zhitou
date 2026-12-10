@@ -26,10 +26,9 @@ const visible=element=>!element.closest('[hidden],[inert]');
 async function settingsGroup(host,id){
  const state=()=>host.querySelector('.investment-workspace')?.dataset;
  if(state()?.page!=='settings'){await click(host,'资产');await click(host,'打开个人中心');await click(host,'设置');}
- if([...host.querySelectorAll('button')].some(b=>visible(b)&&b.getAttribute('aria-label')==='返回关于与功能审阅'))await click(host,'返回关于与功能审阅');
+ if([...host.querySelectorAll('button')].some(b=>visible(b)&&b.getAttribute('aria-label')==='返回关于'))await click(host,'返回关于');
  for(let i=0;state()?.settingsGroup!=='index'&&i<8;i++)await act(async()=>{const back=[...host.querySelectorAll('.settings-detail-heading > button')].find(visible);assert.ok(back,'current visible settings back');back.click()});
  assert.equal(state()?.settingsGroup,'index');
- if(id==='review'){await click(host,'关于与功能审阅');await click(host,'功能审阅');}
  if(id==='currency'){await click(host,'外观与显示');await click(host,'报表币种');}
  if(id==='ai')await click(host,'AI与服务');
  if(id==='privacy'){await click(host,'账号与安全');await click(host,'隐私与授权');}
@@ -94,34 +93,6 @@ test('feature review refuses omitted, extra, malformed and stale receipts while 
     await choose(host, ''); await click(host, '保存功能审阅');
     assert.match(host.querySelector('[role="status"]')?.textContent ?? '', /已保存/);
     assert.equal(choice(host).value, '');
-  } finally { await act(async () => root.unmount()); host.remove(); }
-});
-
-test('the real Identity save path rejects a coherent but wrong feature map before adopting the revision', async () => {
-  const profile = { authority: 'fixture', user_id: 'fixture-owner', username: '回执核对', email: 'receipt@local.invalid', device_id: 'fixture-device', verified_ms: 1000, expires_ms: Date.now() + 60000 };
-  const preferences = { revision: 4, feature_review: { accounts_import: 'keep' }, hide_financial_data: false, report_currency: null, ai_execution_enabled: false };
-  const result = { profile, preferences, profiles: [], devices: [], access_id: '', finance: null, sample: null, mode: 'online', message: '', error: null };
-  let exact = false; const requests = [];
-  const bridge = { isAvailable: () => true, invoke: async (command, args) => {
-    if (command === 'build_capabilities') return { identity: true, foundationProbe: false };
-    if (command === 'identity_service_status') return 'ready';
-    assert.equal(command, 'identity_action'); const request = args.request; requests.push(request);
-    if (request.action === 'boot') return result;
-    assert.equal(request.action, 'save_preferences');
-    return { ...result, preferences: { ...preferences, revision: 5,
-      feature_review: exact ? request.feature_review : { accounts_import: 'defer' } } };
-  } };
-  const host = document.createElement('div'); document.body.append(host); const root = createRoot(host);
-  try {
-    await act(async () => { root.render(h(Identity, { bridge })); await new Promise(resolve => setTimeout(resolve, 30)); });
-    await settingsGroup(host,'review'); await choose(host, 'adjust_entry'); await click(host, '保存功能审阅');
-    assert.equal(choice(host).value, 'adjust_entry');
-    assert.ok([...host.querySelectorAll('[role="alert"]')].some(el => /回执.*不一致|未确认/.test(el.textContent)));
-    assert.doesNotMatch(host.textContent, /功能审阅已保存/);
-    exact = true; await click(host, '保存功能审阅');
-    assert.equal(requests.at(-1).expected_revision, 4, 'rejected receipt must not become the current revision');
-    assert.deepEqual(requests.at(-1).feature_review, { accounts_import: 'keep', funds: 'adjust_entry' });
-    assert.match(host.textContent, /功能审阅已保存.*版本 5/);
   } finally { await act(async () => root.unmount()); host.remove(); }
 });
 

@@ -2,9 +2,9 @@ body .workspace-product .ai-settings-controls,body .workspace-product .ai-servic
 body .workspace-product .ai-service-configuration > fieldset {margin:var(--canvas-gap) 0;padding:var(--surface-pad);border:0;border-radius:var(--surface-radius);background:var(--skin-surface,#fff);min-width:0;}
 .ai-service-configuration > fieldset > legend {font-size:18px;line-height:26px;font-weight:700;color:var(--skin-foreground,#242424);}
 body .workspace-product .ai-settings-controls .workspace-form-section {margin:16px 0;}
-body .workspace-product .ai-settings-controls label:has(>input[type=checkbox]) {display:flex;align-items:flex-start;gap:10px;margin:16px 0;font-size:13px;line-height:22px;color:var(--skin-foreground,#242424);}
-.ai-settings-controls input[type=checkbox] {flex:0 0 16px;width:16px;height:16px;margin:3px 0;}
-.ai-settings-controls p {font-size:13px;line-height:22px;overflow-wrap:anywhere;}
+body .workspace-product :is(.ai-settings-controls,.ai-private-research) label:has(>input[type=checkbox]) {display:flex;align-items:flex-start;gap:10px;margin:16px 0;font-size:13px;line-height:22px;color:var(--skin-foreground,#242424);}
+:is(.ai-settings-controls,.ai-private-research) input[type=checkbox] {flex:0 0 16px;width:16px;height:16px;margin:3px 0;}
+:is(.ai-settings-controls,.ai-private-research) p {font-size:13px;line-height:22px;overflow-wrap:anywhere;}
 body .workspace-product .ai-settings-controls details,body .workspace-product .ai-service-configuration section {margin:16px 0;padding:0;border:0;background:transparent;box-shadow:none;min-width:0;}
 body .workspace-product .ai-settings-controls .workspace-form-actions {margin:16px 0;}
 @media(max-width:600px){.ai-settings-controls .workspace-form-actions {grid-auto-flow:row;grid-template-columns:minmax(0,1fr);}}

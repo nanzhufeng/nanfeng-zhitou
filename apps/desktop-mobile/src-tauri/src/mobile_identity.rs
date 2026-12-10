@@ -137,17 +137,24 @@ impl<K: KeyRepository> Runtime<K> {
         provider_keys: &impl nanfeng_storage::provider_credentials::ProviderKeyRepository,
         transport: &mut impl Transport) -> Result<nanfeng_storage::ai_service_settings::Settings,String> {
         self.require_local_grant(key)?;
+        let Some(save) = save else {
+            // Local configuration status contains references only. The Android asset lease
+            // is checked by the command, and the active identity and local revocation are
+            // still verified here. Rendering does not need an online session refresh.
+            self.require_active_session(key, Some(access))?;
+            self.cache.offline(key)?;
+            return self.workspace.as_mut().ok_or("NOT_SIGNED_IN")?.read_ai_service_settings();
+        };
         self.authorize(key,Some(access),transport)?;
         let workspace=self.workspace.as_mut().ok_or("NOT_SIGNED_IN")?;
-        if let Some(save)=save {
-            if self.finance_workspace.is_some(){return Err("AI_READONLY_WORKSPACE".into())}
-            if !workspace.read_preferences()?.ai_execution_enabled {return Err("AI_CONNECTION_DISABLED".into());}
-            nanfeng_storage::ai_service_settings::validate(&workspace.profile().user_id,&save.services)?;
-            for service in &save.services {
-                drop(provider_keys.load(&service.credential).map_err(|_|"AI_CONNECTION_CREDENTIAL_UNREADABLE")?);
-            }
-            self.ai.clear_previews();workspace.save_ai_service_settings(save.revision,save.services)
-        } else {workspace.read_ai_service_settings()}
+        if self.finance_workspace.is_some(){return Err("AI_READONLY_WORKSPACE".into())}
+        if !workspace.read_preferences()?.ai_execution_enabled {return Err("AI_CONNECTION_DISABLED".into());}
+        let saved = workspace.save_ai_service_settings_checked(save.revision, save.services, |service| {
+            provider_keys.load(&service.credential).map(drop)
+                .map_err(|_| "AI_CONNECTION_CREDENTIAL_UNREADABLE".into())
+        })?;
+        self.ai.clear_previews();
+        Ok(saved)
     }
     pub(crate) fn broker_credentials(&mut self,key:&str,access:&str,command:nanfeng_storage::broker_secret_bindings::Command,
         backend:&impl nanfeng_storage::broker_credentials::Backend,transport:&mut impl Transport)->Result<nanfeng_storage::broker_secret_bindings::Status,String>{
@@ -718,12 +725,16 @@ impl<K: KeyRepository> Runtime<K> {
         response.recovery_workspaces=financial_recovery::list(&root)?;
         Ok(Some(response))
     }
+    fn require_active_session(&self, key: &str, access: Option<&str>) -> Result<(), String> {
+        if self.key.as_deref()!=Some(key) || self.workspace.is_none() || self.access_id.is_empty()
+            || access.is_some_and(|id|id!=self.access_id) {return Err("IDENTITY_MISMATCH".into());}
+        if !matches!(self.mode.as_str(), "online" | "offline") {return Err("NOT_SIGNED_IN".into());}
+        Ok(())
+    }
     fn authorize(&mut self, key: &str, access: Option<&str>, transport: &mut impl Transport)
         -> Result<(), String> {
-        if self.key.as_deref()!=Some(key) || self.workspace.is_none() || self.access_id.is_empty()
-            || access.is_some_and(|id|id!=self.access_id) { return Err("IDENTITY_MISMATCH".into()); }
+        self.require_active_session(key,access)?;
         if self.mode=="online" { self.verify_or_keep_offline(transport)?; }
-        else if self.mode!="offline" { return Err("NOT_SIGNED_IN".into()); }
         self.cache.offline(key)?;
         Ok(())
     }

@@ -1,8 +1,10 @@
 import {currentVolatilityQuote} from './volatilityQuote';
 import {useEffect,useId,useMemo,useRef,useState,type PointerEvent as ReactPointerEvent} from 'react';
 import type {PublicChart} from './publicMarket';
+import {WorkspaceCloseButton} from './WorkspaceCloseButton';
 import {WorkspaceIcon} from './WorkspaceIcon';
 import {VolatilityEventAnnotations} from './VolatilityEventAnnotations';
+import {buildVolatilityEvents,mergeVolatilityContext,type VolatilityEvent} from './volatilityEvents';
 import {useMobileBack} from './mobileBack';
 import {alignVolatility,areaSegments,calendarDay,clampRange,dailySma,dateText,extremaRows,latestDaily,lineSegments,periodRange,rowAtOrBefore,volatilityPeriods,volatilityStatistics,type VolatilityPeriod,type VolatilityRange} from './volatilityHistory';
 import './volatility-panel.css';
@@ -12,7 +14,7 @@ const signed=(n:number|undefined,digits=2)=>n===undefined?'—':`${n>=0?'+':''}$
 const timeText=(ms:number)=>new Intl.DateTimeFormat('zh-CN',{timeZone:'America/New_York',dateStyle:'short',timeStyle:'short'}).format(ms);
 type Drag={part:'start'|'end'|'pan'|'inspect'|'pending'|'pinch';x:number;y:number;range:VolatilityRange;width:number;distance?:number};
 
-export function VolatilityPanel({vix,vxn,loading=false,errors={},onRetry,onSources,onRules}:{vix?:PublicChart;vxn?:PublicChart;loading?:boolean;errors?:Record<string,string>;onRetry?:()=>void;onSources:()=>void;onRules?:(trigger:HTMLButtonElement)=>void}){
+export function VolatilityPanel({vix,vxn,historyEvents,loading=false,errors={},onRetry,onSources,onRules}:{vix?:PublicChart;vxn?:PublicChart;historyEvents?:VolatilityEvent[];loading?:boolean;errors?:Record<string,string>;onRetry?:()=>void;onSources:()=>void;onRules?:(trigger:HTMLButtonElement)=>void}){
  const [period,setPeriod]=useState<VolatilityPeriod|null>('5Y'),[custom,setCustom]=useState<VolatilityRange|null>(null);
  const [fill,setFill]=useState(true),[events,setEvents]=useState(true),[ma,setMa]=useState(false),[shown,setShown]=useState({vix:true,vxn:true});
  const [pointerY,setPointerY]=useState(.7),[selected,setSelected]=useState<number|null>(null),[help,setHelp]=useState(false),[technical,setTechnical]=useState(false);
@@ -31,6 +33,7 @@ export function VolatilityPanel({vix,vxn,loading=false,errors={},onRetry,onSourc
  const mainPaths=useMemo(()=>Object.fromEntries(keys.map(key=>[key,lineSegments(drawing,key,range??{start:0,end:1},ymax)])),[drawing,range?.start,range?.end,ymax]);
  const averagePaths=useMemo(()=>Object.fromEntries(keys.map(key=>[key,ma?lineSegments(extremaRows(maRows),key,range??{start:0,end:1},ymax):[]])),[ma,maRows,range?.start,range?.end,ymax]);
  const navigatorPaths=useMemo(()=>Object.fromEntries(keys.map(key=>{const max=Math.max(10,...overview.map(r=>r[key]??0))*1.1;return [key,lineSegments(overview,key,bounds??{start:0,end:1},max,44)];})),[overview,bounds]);
+ const annotations=useMemo(()=>events?buildVolatilityEvents(rows,mergeVolatilityContext(historyEvents)):[],[events,rows,historyEvents]);
  const inspected=selected!==null&&range&&selected>=range.start&&selected<=range.end?rowAtOrBefore(visible,selected):undefined;
  const cursorX=inspected&&range?(inspected.day-range.start)/(range.end-range.start)*100:0;
  const gestures=useRef<Drag|null>(null),pointers=useRef(new Map<number,{x:number;y:number}>()),hold=useRef<ReturnType<typeof setTimeout>|null>(null),frame=useRef<number|null>(null),queued=useRef<VolatilityRange|null>(null);
@@ -97,6 +100,7 @@ export function VolatilityPanel({vix,vxn,loading=false,errors={},onRetry,onSourc
   {help&&<div className="vol-help-content" onKeyDown={e=>{if(e.key==='Escape'){setHelp(false);helpButton.current?.focus();}}}>
    <p>VIX 基于标普500指数期权、VXN 基于纳斯达克100指数期权，反映未来约30天的年化预期波动，不预测涨跌方向。</p>
    <p>最新报价：Yahoo Finance 转发 Cboe 指数，延迟15分钟，每15秒检查更新；回到前台立即重读。历史曲线与统计：Cboe 官方日收盘，不混入盘中值。报价时间与 App 同步时间分开，均使用美东时区。</p>
+   <p>历史事件随收盘曲线检查更新。连续收盘高于 30 的区间标在各指数峰值日，可查看日期、峰值和数据来源。美联储利率决议会同步读取其官方公告。</p>
    <p>最近同步：{Number.isFinite(sync)?`${timeText(sync)}（美东）`:'尚未成功'}。差值单位为指数点；相对差值不是日收益率，也不是可交易价差。</p>
    <p>触屏长按查点、横拖平移、双指缩放；鼠标悬停查点、Shift＋拖动平移、Ctrl＋滚轮缩放。聚焦图表后，方向键查点，＋／−缩放。</p>
    {(errorsList.length>0||delayed)&&<div className="vol-notice" role="status">{errorsList.length?`${errorsList.join('；')}${cached?'，保留上次收盘数据。':''}`:'收盘数据尚未更新，请核对交易日。'}{onRetry&&<button type="button" onClick={onRetry} disabled={loading}>重新读取</button>}</div>}
@@ -112,7 +116,7 @@ export function VolatilityPanel({vix,vxn,loading=false,errors={},onRetry,onSourc
   </article>})}</div>
   <nav className="vol-periods" aria-label="波动趋势期间">{volatilityPeriods.map(value=><button type="button" key={value} aria-pressed={value===period} onClick={()=>{if(frame.current!==null)cancelAnimationFrame(frame.current);frame.current=null;setPeriod(value);setCustom(null);setSelected(null);}}>{value}</button>)}</nav>
   <nav className="vol-legend" aria-label="波动序列">{keys.map(key=><button type="button" key={key} aria-pressed={shown[key]} onClick={()=>setShown(s=>s[key]&&!s[key==='vix'?'vxn':'vix']?s:{...s,[key]:!s[key]})}><i style={{background:colors[key]}}/>{key==='vix'?'VIX（标普500）':'VXN（纳斯达克100）'}</button>)}</nav>
-  <div className={`vol-chart ${visible.length?'':'is-empty'} ${events&&visible.length?'has-events':''}`}>
+  <div className={`vol-chart ${visible.length?'':'is-empty'}`}>
    {range&&visible.length>0?<>
     <div ref={plot} className="vol-plot" tabIndex={0} role="application" aria-label="波动率历史图，左右方向键逐日查点，加减键缩放，Shift与方向键平移" onPointerDown={startPlot} onPointerMove={movePlot} onPointerUp={endPlot} onPointerCancel={endPlot} onLostPointerCapture={()=>{clearHold();gestures.current=null;pointers.current.clear();}} onContextMenu={e=>e.preventDefault()} onWheel={e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();const rect=e.currentTarget.getBoundingClientRect();zoom(e.deltaY>0?1.2:.8,(e.clientX-rect.left)/rect.width);}}} onKeyDown={e=>{
      if(e.key==='Escape'){setSelected(null);return;}if(['+','=','-'].includes(e.key)){e.preventDefault();zoom(e.key==='-'?1.3:.7);return;}
@@ -130,7 +134,7 @@ export function VolatilityPanel({vix,vxn,loading=false,errors={},onRetry,onSourc
      {inspected&&keys.map(key=>shown[key]&&inspected[key]!==null?<i key={key} className="vol-point-dot" aria-hidden="true" style={{left:`${cursorX}%`,top:`${(1-inspected[key]!/ymax)*100}%`,background:colors[key]}}/>:null)}
      {inspected&&<div className="vol-tooltip" role="status" style={{top:pointerY<.45?'auto':'10px',bottom:pointerY<.45?'10px':'auto',left:`clamp(0px, ${cursorX>55?cursorX:cursorX+3}% - ${cursorX>55?'156px':'0px'}, max(0px, 100% - 156px))`}}><strong>{inspected.date}<small>日收盘</small></strong>{keys.map(key=><div key={key}><i style={{background:colors[key]}}/>{key.toUpperCase()}<b>{inspected[key]?.toFixed(2)??'—'}</b></div>)}</div>}
     </div>
-    {events&&<VolatilityEventAnnotations range={range}/>}
+    {events&&<VolatilityEventAnnotations range={range} events={annotations}/>}
     {ticks.map(i=><span className="vol-y" key={i} style={{top:`${i/(ticks.length-1)*100}%`}}>{Number((ymax-i*tick).toFixed(1))}</span>)}
     <div className="vol-axis-dates">{[0,1,2,3,4,5].map(i=>{const date=dateText(range.start+(range.end-range.start)*i/5);return <span key={i} style={{left:`${i*20}%`}}>{range.end-range.start>1460?date.slice(0,4):range.end-range.start>180?date.slice(0,7):date.slice(5)}</span>})}</div>
    </>:<div className="vol-empty" role="status"><strong>{loading?'正在读取波动历史':'当前范围暂无有效数据'}</strong><span>{rows.length?'请返回全部历史查看。':'收盘数据就绪后显示双线历史。'}</span>{rows.length>0&&<button type="button" onClick={()=>setPeriod('全部')}>查看全部历史</button>}</div>}
@@ -148,6 +152,6 @@ export function VolatilityPanel({vix,vxn,loading=false,errors={},onRetry,onSourc
    <article><h3>差值百分比</h3><span>（VXN / VIX − 1）</span><strong className={stats.relative===null?'':stats.relative<0?'is-negative':'is-positive'}>{stats.relative===null?'—':signed(stats.relative,1)+'%'}</strong></article>
    {(['three','five'] as const).map((window,i)=><article key={window}><h3>历史分位（{i?5:3}年）</h3>{keys.map(key=><div className="vol-rank" key={key}>{key.toUpperCase()}：<b>{stats[window][key].value===null?'—':stats[window][key].value!.toFixed(0)+'%'}</b></div>)}<details><summary>样本口径</summary><p>{stats[window].vix.start??'—'} 至 {stats[window].vix.end??'—'}（最新共同交易日）。≤当前值的有效日收盘数 ÷ 样本数。VIX {stats[window].vix.n} 个，VXN {stats[window].vxn.n} 个；至少{(i?5:3)*200}个样本且覆盖完整窗口，否则不显示分位。</p></details></article>)}
   </div>
-  {technical&&<div className="vol-dialog-overlay" onPointerDown={e=>{if(e.target===e.currentTarget)closeDialog();}}><div ref={dialog} className="vol-dialog" role="dialog" aria-modal="true" aria-labelledby={`vol-tech-${id}`}><header><h2 id={`vol-tech-${id}`}>技术指标</h2><button type="button" aria-label="关闭技术指标" onClick={closeDialog}><WorkspaceIcon name="check"/></button></header><label><input type="checkbox" checked={ma} onChange={e=>setMa(e.target.checked)}/>显示 SMA20 移动平均线</label><p>分别以 VIX、VXN 最近20个有效交易日收盘值做简单平均。不补齐缺失数据，不足20个样本不绘制；虚线沿用对应指标颜色。</p><button type="button" onClick={closeDialog}>完成</button></div></div>}
+  {technical&&<div className="vol-dialog-overlay" onPointerDown={e=>{if(e.target===e.currentTarget)closeDialog();}}><div ref={dialog} className="vol-dialog" role="dialog" aria-modal="true" aria-labelledby={`vol-tech-${id}`}><header><h2 id={`vol-tech-${id}`}>技术指标</h2><WorkspaceCloseButton label="关闭技术指标" onClose={closeDialog}/></header><label><input type="checkbox" checked={ma} onChange={e=>setMa(e.target.checked)}/>显示 SMA20 移动平均线</label><p>分别以 VIX、VXN 最近20个有效交易日收盘值做简单平均。不补齐缺失数据，不足20个样本不绘制；虚线沿用对应指标颜色。</p><button type="button" onClick={closeDialog}>完成</button></div></div>}
  </section>;
 }

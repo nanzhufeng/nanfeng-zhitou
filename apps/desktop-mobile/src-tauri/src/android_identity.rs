@@ -171,6 +171,14 @@ pub async fn identity_ai_service_settings(app:tauri::AppHandle,state:tauri::Stat
     local_ai(app,state.inner().clone(),move|runtime,keys,transport|runtime.ai_service_settings(&key,&access_id,save,keys,transport)).await
 }
 #[tauri::command]
+pub async fn identity_provider_key_reveal(
+    app:tauri::AppHandle,state:tauri::State<'_,IdentityState>,key:String,access_id:String,
+    revision:u64,reference:nanfeng_core::ai_workflow::ProviderCredentialRef,
+)->Result<zeroize::Zeroizing<String>,String>{
+    local_ai(app,state.inner().clone(),move|runtime,keys,transport|
+        runtime.ai_reveal_provider_key(&key,&access_id,revision,&reference,keys,transport)).await
+}
+#[tauri::command]
 pub async fn identity_provider_key_save(app:tauri::AppHandle,state:tauri::State<'_,IdentityState>,key:String,access_id:String,
     provider:String,secret:String)->Result<nanfeng_core::ai_workflow::ProviderCredentialRef,String> {
     let secret=zeroize::Zeroizing::new(secret);

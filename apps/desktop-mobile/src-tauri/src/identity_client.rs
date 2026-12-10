@@ -3832,6 +3832,20 @@ pub async fn identity_ai_service_settings(state:tauri::State<'_,IdentityState>,k
     })).await.map_err(|_|"服务设置任务中断".to_owned())?
 }
 #[tauri::command]
+pub async fn identity_provider_key_reveal(
+    state:tauri::State<'_,IdentityState>,key:String,access_id:String,revision:u64,
+    reference:nanfeng_core::ai_workflow::ProviderCredentialRef,
+)->Result<Zeroizing<String>,String>{
+    let state=state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || std::thread::scope(|scope| {
+        std::thread::Builder::new().name("identity-ai-key-reveal".into()).stack_size(8*1024*1024)
+            .spawn_scoped(scope,move || ai_send::reveal_key(&state.0,key,access_id,revision,&reference,
+                &nanfeng_storage::provider_credentials::WindowsProviderKeyStore::new()?))
+            .map_err(|_|"AI_CREDENTIAL_UNAVAILABLE".to_owned())?
+            .join().map_err(|_|"AI_CREDENTIAL_UNAVAILABLE".to_owned())?
+    })).await.map_err(|_|"AI_CREDENTIAL_UNAVAILABLE".to_owned())?
+}
+#[tauri::command]
 pub async fn identity_ai_connection_test(state:tauri::State<'_,IdentityState>,key:String,access_id:String,
     test:Option<ai_connection::TestRequest>)->Result<Vec<ai_connection::View>,String> {
     ai_connection::command(state.inner().clone(),key,access_id,test).await

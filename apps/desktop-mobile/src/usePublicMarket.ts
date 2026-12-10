@@ -6,6 +6,20 @@ import {publicMarketRequest,createPublicSessionReader,createPublicChartReader,pa
 import {marketRefresh,chartRefreshMs,startMarketPolling} from './marketRefresh';
 import {selectPublicQuote} from './publicQuoteSelection';
 import {currentWatchlistSession,selectWatchlistSession,type WatchlistSession} from './watchlistSessions';
+import {decodeFedVolatilityEvents,parseFedVolatilityEvents,volatilityEvents as bundledEvents,type VolatilityEvent} from './volatilityEvents';
+import {cachedVolatilityAutoEvents,refreshVolatilityAutoEvents} from './volatilityAutoEvents';
+import {alignVolatility} from './volatilityHistory';
+const volatilityEventKey=publicSnapshotKey('events',['fed-monetary']);
+function cachedVolatilityEvents(){
+ return readPublicSnapshot(volatilityEventKey,receipt=>decodeFedVolatilityEvents(receipt.body))??[];
+}
+async function readVolatilityEvents(force:boolean):Promise<VolatilityEvent[]>{
+ const receipt=await publicMarketRequest({action:'volatilityEvents'},force);
+ const events=parseFedVolatilityEvents(receipt.body,receipt.fetchedMs);
+ const links=[...new Set([...cachedVolatilityEvents(),...events].map(event=>event.url))].sort().slice(-192);
+ savePublicSnapshot(volatilityEventKey,{body:JSON.stringify(links),fetchedMs:receipt.fetchedMs});
+ return decodeFedVolatilityEvents(JSON.stringify(links));
+}
 function message(e:unknown){return typeof e==='string'?e:e instanceof Error?e.message:'行情连接失败，请检查网络后重试。'}
 function useQuoteKeys(keys:string[],active:boolean){
  const key=JSON.stringify([...new Set(keys.filter(Boolean))].sort()),[revision,setRevision]=useState(0);
@@ -127,28 +141,40 @@ export function useWatchlistQuotes(entries:Pick<OrdinarySecurity,'symbol'|'venue
  },[active,key,phase]);
  return {...regular,overnight,sessionNow,phase};
 }
-export function usePublicCharts(symbols:string[],range='1mo',active=true){
+export function usePublicCharts(symbols:string[],range='1mo',active=true,includeVolatilityEvents=false){
  const readChart=useMemo(()=>createPublicChartReader(),[]);
  const key=JSON.stringify([...new Set(symbols)]),[revision,setRevision]=useState(0);
  const latest=useCombinedQuoteKeys(symbols.map(tencentSymbol),active),volatility=useVolatilityQuotes(symbols,active);
  const saved=useMemo(()=>{const result:Record<string,PublicChart>={};for(const symbol of JSON.parse(key) as string[]){const value=readPublicSnapshot(publicSnapshotKey('chart',[symbol],range),r=>readChart(r.body,symbol,r.fetchedMs,range));if(value)result[symbol]=value;}return result;},[key,range,readChart]);
- const [state,set]=useState<{key:string;values:Record<string,PublicChart>;errors:Record<string,string>;loading:boolean}>(()=>({key:key+range,values:saved,errors:{},loading:false}));
+ const savedEvents=useMemo(()=>includeVolatilityEvents?[...cachedVolatilityEvents(),...cachedVolatilityAutoEvents()]:[],[includeVolatilityEvents]);
+ const [state,set]=useState<{key:string;values:Record<string,PublicChart>;errors:Record<string,string>;loading:boolean;volatilityEvents:VolatilityEvent[]}>(()=>({key:key+range,values:saved,errors:{},loading:false,volatilityEvents:savedEvents}));
  useEffect(()=>{
   if(!active||key==='[]')return;let current=true;
   const stop=startMarketPolling(async reason=>{
-   set(s=>({key:key+range,values:s.key===key+range?s.values:saved,errors:s.key===key+range?s.errors:{},loading:true}));
+   set(s=>({key:key+range,values:s.key===key+range?s.values:saved,errors:s.key===key+range?s.errors:{},loading:true,volatilityEvents:s.volatilityEvents}));
+   const force=revision>0||reason==='resume';
+   const pendingEvents=includeVolatilityEvents?readVolatilityEvents(force).catch(()=>undefined):undefined;
    const values:Record<string,PublicChart>={},errors:Record<string,string>={};
    await Promise.all((JSON.parse(key) as string[]).map(async symbol=>{
-    try{const r=await publicMarketRequest({action:'chart',symbol,range},revision>0||reason==='resume');values[symbol]=readChart(r.body,symbol,r.fetchedMs,range);const snapshotKey=publicSnapshotKey('chart',[symbol],range),prior=readPublicSnapshot(snapshotKey,r=>readChart(r.body,symbol,r.fetchedMs,range));if(mergePublicCharts(prior?{[symbol]:prior}:{},{[symbol]:values[symbol]})[symbol]===values[symbol])savePublicSnapshot(snapshotKey,r);
-     if(current)set(s=>({key:key+range,values:mergePublicCharts(s.key===key+range?s.values:saved,{[symbol]:values[symbol]}),errors:s.key===key+range?s.errors:{},loading:true}));
+    try{const r=await publicMarketRequest({action:'chart',symbol,range},force);values[symbol]=readChart(r.body,symbol,r.fetchedMs,range);const snapshotKey=publicSnapshotKey('chart',[symbol],range),prior=readPublicSnapshot(snapshotKey,r=>readChart(r.body,symbol,r.fetchedMs,range));if(mergePublicCharts(prior?{[symbol]:prior}:{},{[symbol]:values[symbol]})[symbol]===values[symbol])savePublicSnapshot(snapshotKey,r);
+     if(current&&!includeVolatilityEvents)set(s=>({...s,key:key+range,values:mergePublicCharts(s.key===key+range?s.values:saved,{[symbol]:values[symbol]}),errors:s.key===key+range?s.errors:{},loading:true}));
     }catch(e){errors[symbol]=message(e)}
    }));
-   if(current)set(s=>({key:key+range,values:mergePublicCharts(s.key===key+range?s.values:{},values),errors,loading:false}));
+   const fedEvents=await pendingEvents;
+   if(current)set(s=>({key:key+range,values:mergePublicCharts(s.key===key+range?s.values:{},values),errors,loading:false,
+    volatilityEvents:fedEvents?[...fedEvents,...cachedVolatilityAutoEvents()]:s.volatilityEvents}));
+   if(current&&document.visibilityState!=='hidden'&&includeVolatilityEvents&&(values['^VIX']||values['^VXN'])){
+    const officialCloses=alignVolatility(values['^VIX']?.dailyHistory,values['^VXN']?.dailyHistory);
+    const covered=new Set(bundledEvents.filter(event=>!event.id.startsWith('fed-')).map(event=>event.marketDate??event.date));
+    void refreshVolatilityAutoEvents(officialCloses,Date.now(),covered,publicMarketRequest).then(events=>{
+     if(current)set(s=>({...s,volatilityEvents:[...cachedVolatilityEvents(),...events]}));
+    });
+   }
    return !Object.keys(errors).length;
   },chartRefreshMs(JSON.parse(key),range));
   return()=>{current=false;stop()};
- },[key,range,active,revision,readChart]);
- const display=state.key===key+range?state:{key:key+range,values:saved,errors:{},loading:active};
+ },[key,range,active,revision,readChart,includeVolatilityEvents]);
+ const display=state.key===key+range?state:{key:key+range,values:saved,errors:{},loading:active,volatilityEvents:savedEvents};
  const values={...display.values};
  // The live header refreshes independently of historical candles. Never invent intraday points.
  for(const symbol of symbols){
@@ -162,5 +188,5 @@ export function usePublicCharts(symbols:string[],range='1mo',active=true){
   if(currentQuote||(history&&volatility.errors[symbol]))values[symbol]={...(history??{symbol,currency:'指数点',price:'',change:'',time:0,fetchedMs:0,source:'',series:[],range:{min:0,max:1}}),currentQuote,currentQuoteError:volatility.errors[symbol]};
  }
  const errors={...display.errors};for(const [symbol,error] of Object.entries(volatility.errors))if(!values[symbol]&&!errors[symbol])errors[symbol]=error;if(latest.error)for(const symbol of symbols)if(tencentSymbol(symbol)&&!errors[symbol])errors[symbol]=latest.error;
- return {...display,values,errors,refresh:()=>{setRevision(v=>v+1);latest.refresh();volatility.refresh()}};
+ return {...display,chartValues:display.values,values,errors,refresh:()=>{setRevision(v=>v+1);latest.refresh();volatility.refresh()}};
 }

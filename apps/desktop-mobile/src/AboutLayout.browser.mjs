@@ -2,17 +2,95 @@ import assert from 'node:assert/strict';
 import {writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {createServer} from 'vite';
-const require=createRequire('C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/package.json'),{chromium}=require('playwright');
-const server=await createServer({server:{host:'127.0.0.1',port:0,watch:null,hmr:false}});let browser;const receipts=[];
-try{
- await server.listen();browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
- for(const [screen,width,height] of [['inner',842,641],['outer',412,732]]){
-  const page=await browser.newPage({viewport:{width,height}}),errors=[];page.setDefaultTimeout(10000);page.on('pageerror',e=>errors.push(e.message));await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/design/layout-regression.html`);
-  await page.getByRole('button',{name:'打开个人中心',exact:true}).click();await page.getByRole('button',{name:'关于南枫智投',exact:true}).click();const about=page.getByRole('region',{name:'关于南枫智投',exact:true});await about.waitFor();
-  const heading=about.locator(':scope > .workspace-page-heading');assert.equal(await heading.count(),1,'About must share the secondary page heading');assert.equal(await page.getByRole('button',{name:'返回个人中心',exact:true}).count(),1,'one return control must own the route');assert.equal(await about.getByRole('button',{name:'返回设置',exact:true}).count(),0,'a personal entry must not claim it returns to settings');
-  assert.equal(await page.locator('.mobile-bottom-nav').isVisible(),false);assert.equal(await page.locator('.investment-topbar').isVisible(),false);assert.equal(await page.locator('h1:visible').count(),1);const box=await heading.boundingBox();assert.equal(box.height,72);
-  await about.getByText('诊断预览',{exact:true}).click();const text=about.getByRole('textbox',{name:'可复制的诊断文本',exact:true});await text.waitFor();assert.equal(await text.getAttribute('readonly'),'');assert.match(await text.inputValue(),/版本|app_version|App Version/);await about.getByText('诊断预览',{exact:true}).click();
-  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await page.screenshot({path:`../../.runtime/ui-implementation-20261014/about-shared-${screen}.png`});await page.getByRole('button',{name:'返回个人中心',exact:true}).click();await page.getByRole('region',{name:'个人中心',exact:true}).waitFor();assert.deepEqual(errors,[]);receipts.push({screen,heading:box,returnTarget:'personal',diagnosticReadOnly:true});await page.close();
+
+const require=createRequire(process.env.NANFENG_TEST_PLAYWRIGHT??import.meta.url);
+const {chromium}=require('playwright');
+const entry=`
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import {Identity} from '/src/Identity.tsx';
+import '/src/styles.css';
+import '/src/compact-navigation.css';
+const platform=new URLSearchParams(location.search).get('platform');
+const build={identity:true,foundationProbe:false,platform,
+ appVersion:platform==='android'?'0.1.2':'0.2.1',buildNumber:1002,
+ gitCommit:'a'.repeat(40),sourceState:'dirty',buildEpochSeconds:String(Date.UTC(2026,11,9,18,13)/1000)};
+const guest={mode:'guest',profile:null,profiles:[],preferences:null,devices:[],access_id:'',
+ finance:null,sample:null,message:'',error:null};
+const bridge={isAvailable:()=>true,invoke:async(command,args)=>{
+ if(command==='build_capabilities')return build;
+ if(command==='identity_service_status')return 'offline';
+ if(command==='identity_action'&&args.request.action==='boot')return guest;
+ throw Error('unsupported fixture command '+command);
+}};
+createRoot(document.getElementById('root')).render(React.createElement(Identity,{bridge}));
+`;
+const urlPath='/verify-about';
+const entryUrl='/verify-about.tsx';
+const plugin={
+ name:'about-browser-test',
+ configureServer(server){server.middlewares.use(async(req,res,next)=>{
+  if(!req.url.startsWith(urlPath+'?'))return next();
+  res.setHeader('Content-Type','text/html; charset=utf-8');
+  res.end(await server.transformIndexHtml(req.url,'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><div id="root"></div><script type="module" src="'+entryUrl+'"></script>'));
+ });},
+ resolveId(id){if(id===entryUrl)return '\0about-browser-test.tsx'},
+ load(id){if(id==='\0about-browser-test.tsx')return entry},
+};
+const server=await createServer({server:{host:'127.0.0.1',port:0,watch:null,hmr:false},plugins:[plugin]});
+const receipts=[];
+let browser;
+try {
+ await server.listen();
+ const site='http://127.0.0.1:'+server.httpServer.address().port;
+ browser=await chromium.launch({headless:true,executablePath:process.env.NANFENG_CHROME});
+ for(const [width,height,platform] of [[320,720,'android'],[413,947,'android'],[814,898,'android'],[814,898,'windows']]){
+  const page=await browser.newPage({viewport:{width,height},timezoneId:'Asia/Shanghai'});
+  const pageErrors=[];
+  page.setDefaultTimeout(8000);
+  page.on('pageerror',error=>pageErrors.push(error.message));
+  await page.context().route('**/*',route=>route.request().url().startsWith(site+'/')?route.continue():route.abort());
+  await page.goto(site+urlPath+'?platform='+platform);
+  await page.getByRole('button',{name:'资产',exact:true}).click();
+  await page.getByRole('button',{name:'打开个人中心',exact:true}).click();
+  await page.getByRole('button',{name:'设置',exact:true}).last().click();
+  assert.equal(await page.getByRole('button',{name:/功能审阅/}).count(),0);
+  await page.getByRole('button',{name:'关于',exact:true}).click();
+  assert.equal(await page.getByRole('button',{name:/功能审阅/}).count(),0);
+
+  const about=page.getByRole('region',{name:'关于南枫智投',exact:true});
+  assert.deepEqual(await about.getByRole('heading',{level:2}).allTextContents(),['产品信息','版本信息','开发者信息']);
+  const heading=about.getByRole('heading',{name:'关于',exact:true});
+  const headingBounds=await heading.boundingBox(),pageBounds=await about.boundingBox();
+  assert.ok(Math.abs((headingBounds.x+headingBounds.width/2)-(pageBounds.x+pageBounds.width/2))<2);
+  assert.equal(await about.locator('details,textarea').count(),0);
+  assert.equal(await about.getByRole('button').count(),1);
+  const fields=await about.locator('dl > div').evaluateAll(items=>Object.fromEntries(items.map(row=>[
+   row.querySelector('dt').textContent, row.querySelector('dd').textContent,
+  ])));
+  assert.equal(fields['平台'],platform==='android'?'Android':'Windows');
+  assert.equal(fields['版本'],platform==='android'?'0.1.2':'0.2.1');
+  assert.equal(fields['构建号'],platform==='android'?'1002':undefined);
+  assert.equal(fields['构建时间'],'2026-12-10 02:13');
+  assert.equal(fields['构建基准 Commit'],'a'.repeat(40));
+  assert.match(fields['源码状态'],/含未提交改动/);
+  assert.equal(fields['版权所有'],'© 2026 席瑞');
+  const project=about.getByRole('link',{name:/GitHub/});
+  assert.equal(await project.getAttribute('href'),'https://github.com/nanzhufeng/nanfeng-zhitou');
+  assert.equal(await project.getAttribute('target'),'_blank');
+  assert.match(fields['源码与更新'],/需仓库访问权限/);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+
+  assert.equal(await page.getByRole('button',{name:'本机诊断',exact:true}).count(),0);
+  await about.getByRole('button',{name:'返回设置',exact:true}).click();
+  const aboutEntry=page.getByRole('button',{name:'关于',exact:true});
+  await aboutEntry.waitFor();
+  assert.equal(await aboutEntry.evaluate(element=>element===document.activeElement),true);
+  assert.deepEqual(pageErrors,[]);
+  receipts.push({width,height,platform,aboutMetadata:true,repositoryLink:true,directAboutWithNoOtherEntries:true});
+  await page.close();
  }
- writeFileSync('../../.runtime/ui-implementation-20261014/about-shared-browser.json',JSON.stringify(receipts,null,2));console.log('PASS two-screen About shared heading, private-data-free diagnostic disclosure and actual personal return');
-}finally{await browser?.close();await server.close();}
+ const result=JSON.stringify(receipts,null,2)+'\n';
+ if(process.env.NANFENG_ABOUT_REPORT)writeFileSync(process.env.NANFENG_ABOUT_REPORT,result);
+ else process.stdout.write(result);
+}finally{await browser?.close();await server.close()}

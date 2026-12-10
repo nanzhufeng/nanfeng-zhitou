@@ -45,6 +45,11 @@ object PublicMarketHttp {
    "api.nasdaq.com" -> uri.path=="/api/analyst/MSFT/earnings-forecast" && uri.rawQuery==null
    "data.sec.gov" -> uri.rawQuery==null && (uri.path=="/submissions/CIK0001577552.json" || setOf("NetCashProvidedByUsedInOperatingActivities","WeightedAverageNumberOfDilutedSharesOutstanding","NetIncomeLoss","Revenues","OperatingIncomeLoss","Assets","Liabilities","StockholdersEquity","EarningsPerShareBasic","EarningsPerShareDiluted").any { uri.path=="/api/xbrl/companyconcept/CIK0001577552/us-gaap/$it.json" } || uri.path=="/submissions/CIK0000789019.json" || setOf("NetCashProvidedByUsedInOperatingActivities","PaymentsToAcquirePropertyPlantAndEquipment","WeightedAverageNumberOfDilutedSharesOutstanding","NetIncomeLoss","RevenueFromContractWithCustomerExcludingAssessedTax","ShareBasedCompensation","OperatingIncomeLoss","Assets","Liabilities","StockholdersEquity","EarningsPerShareBasic","EarningsPerShareDiluted").any { uri.path=="/api/xbrl/companyconcept/CIK0000789019/us-gaap/$it.json" })
    "fred.stlouisfed.org" -> uri.path=="/graph/fredgraph.csv" && uri.rawQuery in setOf("id=DGS2,DGS10","id=BAMLH0A0HYM2")
+   "www.federalreserve.gov" -> uri.path=="/feeds/press_monetary.xml" && uri.rawQuery==null
+   "news.rthk.hk" -> when(uri.rawPath){
+    "/rthk/ch/news-archive.htm" -> Regex("archive_year=[0-9]{4}&archive_month=[0-9]{2}&archive_day=[0-9]{2}&archive_cat=5").matches(uri.rawQuery.orEmpty())
+    else -> uri.rawQuery==null && Regex("/rthk/ch/component/k2/[0-9]{7}-[0-9]{8}\\.htm").matches(uri.rawPath)
+   }
    "www.cboe.com" -> uri.path=="/markets/us/options/market-statistics/daily" && uri.rawQuery==null
    "home.treasury.gov" -> Regex("/resource-center/data-chart-center/interest-rates/daily-treasury-rates\\.csv/(199[0-9]|20[0-9]{2}|2100)/all").matches(uri.path)
    "fund.eastmoney.com" -> Regex("/pingzhongdata/[0-9]{6}\\.js").matches(uri.path) && uri.rawQuery==null

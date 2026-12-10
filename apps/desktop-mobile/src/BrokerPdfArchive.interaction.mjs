@@ -15,7 +15,7 @@ const native=JSON.parse(readFileSync(process.env.NANFENG_PDF_NATIVE_FIXTURE,'utf
 assert.equal(native.syntheticOnly,true);assert.equal(native.actualAppOrServerIdentityGranted,false);
 const copy=v=>structuredClone(v),emptyView={...copy(native.view),archives:[],pdf_matched_archived:false,completeness:'neither'};
 async function fixture(component,work){const host=document.createElement('div');document.body.append(host);const root=createRoot(host);
- const click=label=>act(async()=>{const b=[...host.querySelectorAll('button')].find(b=>b.textContent===label);assert.ok(b,'normal button exists');assert.equal(b.disabled,false,'normal button enabled');b.click();await new Promise(r=>setTimeout(r,0))});
+ const click=label=>act(async()=>{const b=[...host.querySelectorAll('button')].find(b=>(b.getAttribute('aria-label')??b.textContent)===label);assert.ok(b,'normal button exists');assert.equal(b.disabled,false,'normal button enabled');b.click();await new Promise(r=>setTimeout(r,0))});
  const input=(label,value)=>act(async()=>{const e=host.querySelector('[aria-label="'+label+'"]');assert.ok(e);const descriptor=Object.getOwnPropertyDescriptor(e instanceof window.HTMLSelectElement?window.HTMLSelectElement.prototype:window.HTMLInputElement.prototype,'value');descriptor.set.call(e,value);e.dispatchEvent(new window.Event('input',{bubbles:true}));e.dispatchEvent(new window.Event('change',{bubbles:true}));});
  try{await act(async()=>{root.render(component);await new Promise(r=>setTimeout(r,0))});await work({host,root,click,input});}finally{await act(async()=>root.unmount());host.remove();}
 }

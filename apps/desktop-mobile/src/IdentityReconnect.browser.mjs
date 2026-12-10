@@ -7,7 +7,7 @@ const fund={id:'synthetic-fund',account:'synthetic-account',profile:'synthetic-p
 const east={id:'synthetic-east',snapshot:{version:1,broker:'eastmoney',captured_ms:Date.parse('2026-10-28T12:00:00Z'),source_hashes:['e'.repeat(64)],total_wan:'0.07',securities_wan:'0',available_cny:'700',profit_cny:'40',daily_cny:'-2',withdrawal_cny:'300',positions:[]}};
 import {createRequire} from 'node:module';
 import {createServer} from 'vite';
-const require=createRequire('C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/package.json'),{chromium}=require('playwright');
+const require=createRequire(process.env.NANFENG_TEST_PLAYWRIGHT??import.meta.url),{chromium}=require('playwright');
 const entry=`import '/src/styles.css';import '/src/compact-navigation.css';import React from 'react';import{createRoot}from'react-dom/client';import{Identity}from'/src/Identity';
 const f=${JSON.stringify(f)};const route='portfolio';const base={unlocked:true,readonly:false,location:'fixture-vault',accounts:[],securities:[],files:[],holding_reports:[],cash_reports:[],recovery_workspaces:[],snapshot:null,receipt:null,broker_display_bootstrap:{raw:f.raw,data:f.display}};const who={authority:'11111111111111111111111111111111',user_id:'22222222222222222222222222222222',username:'startup',device_id:'device',email:'fixture@invalid',verified_ms:1};const ready={mode:'offline',profile:who,profiles:[],devices:[],access_id:'authorized-grant',finance:null,preferences:null,sample:null,error:null,message:'',google_account:true};
 if(location.search.includes('summary')){ready.mode='online';Object.assign(base,{ibkr_screenshot:{id:'synthetic-snapshot',snapshot:${JSON.stringify(snapshot)}},fund_display_bootstrap:[${JSON.stringify(fund)}],broker_asset_snapshot:${JSON.stringify(east)}});}
@@ -18,10 +18,10 @@ window.__TAURI_EVENT_PLUGIN_INTERNALS__={unregisterListener(){}};window.__TAURI_
 const bridge={isAvailable:()=>true,invoke:async(command,args)=>{if(command==='build_capabilities')return{platform:'android',identity:true,foundationProbe:false};if(command==='identity_service_status')return'ready';if(command==='identity_action'){const active=window.bootReply??ready;const r=args.request;window.calls.push([command,r.action,r.operation?.action]);if(r.action==='boot')return window.bootReply??ready;if(r.action==='check'){window.checkCalls=(window.checkCalls??0)+1;return new Promise(resolve=>window.finishCheck=(online=true,overrides={})=>resolve({...ready,mode:online?'online':'offline',finance:null,...overrides}));}if(r.action==='finance'&&r.operation.action==='open')return new Promise(resolve=>window.finishOpen=()=>resolve({...active,finance:base}));if(r.action==='finance')return {...active,finance:{...base,summary_scope_inventory:{scopes:[],cash:[],groups:[]},fund_view:{accounts:[],files:[],platforms:[]}}};if(r.action==='private_task_draft')return {...active,private_economic_pending:{owner:active.profile?.user_id,revision:0,pending:null}};}if(command==='identity_broker_month')return new Promise((resolve,reject)=>{window.finishCatalog=()=>resolve({view:{source:'a'.repeat(64),jobs:[],raw:[f.raw],has_more:false}});window.failCatalog=()=>reject(Error('CancelledOrStale'));});throw Error('unexpected identity fixture '+command);}};createRoot(document.getElementById('root')).render(<Identity bridge={bridge}/>);`;
 const plugin={name:'startup-routing',configureServer(s){s.middlewares.use(async(req,res,next)=>{if(!req.url.startsWith('/startup-routing'))return next();res.setHeader('Content-Type','text/html;charset=utf-8');res.end(await s.transformIndexHtml(req.url,'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><div id="root"></div><script type="module" src="/@startup.tsx"></script>'))})},resolveId(id){if(id==='/@startup.tsx')return id},load(id){if(id==='/@startup.tsx')return entry}};
 const server=await createServer({plugins:[plugin],server:{host:'127.0.0.1',port:0,hmr:false,watch:null}});let browser;const results=[];
-try{await server.listen();browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+try{await server.listen();browser=await chromium.launch({headless:true,executablePath:process.env.NANFENG_CHROME});
 const page=await browser.newPage({viewport:{width:413,height:947}});page.setDefaultTimeout(8000);await page.goto('http://127.0.0.1:'+server.httpServer.address().port+'/startup-routing?route=portfolio');await page.waitForFunction(()=>typeof window.finishOpen==='function');assert.equal(await page.locator('.ledger-shell').count(),0,'do not mount an unprepared ledger');await page.evaluate(()=>window.finishOpen());await page.getByText('1099.88',{exact:true}).first().waitFor().catch(async e=>{console.log(JSON.stringify({text:(await page.locator('body').innerText()).slice(0,1300),calls:await page.evaluate(()=>window.calls)}));throw e;});assert.deepEqual(await page.evaluate(()=>window.badFrames),[]);assert.equal(await page.evaluate(()=>window.calls.filter(c=>c[0]==='identity_action'&&c[1]==='finance'&&c[2]==='open').length),1);assert.equal(await page.evaluate(()=>window.calls.filter(c=>c[0]==='asset_access_action'&&c[1]==='unlock').length),0);assert.equal(await page.locator('.workspace-session-status').count(),0);assert.equal(await page.getByText('账号服务暂不可用，本机资产可用',{exact:true}).count(),0);const body=await page.locator('.broker-holdings-grid').elementHandle();await page.waitForFunction(()=>typeof window.finishCheck==='function');await page.getByText('1099.88',{exact:true}).first().waitFor();assert.equal(await body.evaluate(node=>node.isConnected),true,'background reconnect retains the actual holdings tree');assert.equal(await page.evaluate(()=>window.checkCalls),1);await page.clock.install();await page.evaluate(()=>window.finishCheck(false));await page.waitForTimeout(50);await page.clock.fastForward(29000);assert.equal(await page.evaluate(()=>window.checkCalls),1,'temporary failure backs off instead of spinning');await page.clock.fastForward(2000);await page.waitForFunction(()=>window.checkCalls===2);assert.equal(await body.evaluate(node=>node.isConnected),true);await page.evaluate(()=>window.finishCheck());await page.locator('.workspace-session-status').waitFor({state:'detached'});await page.getByText('1099.88',{exact:true}).first().waitFor();assert.equal(await page.evaluate(()=>window.calls.filter(c=>c[0]==='identity_action'&&c[1]==='finance'&&c[2]==='open').length),1,'reconnect does not reopen the vault');assert.deepEqual(await page.evaluate(()=>window.badFrames),[]);console.log('PASS offline Google identity reconnects automatically without clearing holdings, duplicate boot or finance reopen');
 await page.close();
-// A successful manual session check returns identity only, without a finance body.
+// An automatic account-page session check returns identity only, without a finance body.
 // Returning from the background must still use the last authorized display.
 const manual=await browser.newPage({viewport:{width:413,height:947}});
 manual.setDefaultTimeout(8000);
@@ -29,17 +29,24 @@ await manual.goto('http://127.0.0.1:'+server.httpServer.address().port+'/startup
 await manual.waitForFunction(()=>typeof window.finishOpen==='function');
 await manual.evaluate(()=>window.finishOpen());
 await manual.getByText('1099.88',{exact:true}).first().waitFor();
-await manual.getByRole('button',{name:'打开个人中心',exact:true}).click();await manual.getByRole('button',{name:'账号管理',exact:true}).click();await manual.getByRole('button',{name:'检查连接',exact:true}).click();
+await manual.getByRole('button',{name:'打开个人中心',exact:true}).click();await manual.getByRole('button',{name:'账号管理',exact:true}).click();assert.equal(await manual.getByRole('button',{name:'检查连接',exact:true}).count(),0);
 await manual.waitForFunction(()=>typeof window.finishCheck==='function');
 await manual.evaluate(()=>window.finishCheck());
 await manual.locator('.workspace-session-status').waitFor({state:'detached'});
-await manual.getByRole('button',{name:'返回设置',exact:true}).click();await manual.getByRole('button',{name:'返回个人中心',exact:true}).click();await manual.getByRole('button',{name:'返回上一页',exact:true}).click();
+assert.ok(await manual.getByRole('button',{name:'退出登录',exact:true}).isVisible());
+await manual.getByRole('button',{name:'切换 Google 账号',exact:true}).click();
+const switchDialog=manual.getByRole('dialog',{name:'切换 Google 账号',exact:true});
+await switchDialog.getByRole('button',{name:'取消',exact:true}).click();
+await switchDialog.waitFor({state:'detached'});
+assert.equal(await manual.evaluate(()=>window.calls.some(c=>c[0]==='identity_action'&&['login','google_login','logout'].includes(c[1]))),false);
+await manual.getByRole('button',{name:'返回设置',exact:true}).click();await manual.getByRole('button',{name:'返回上一页',exact:true}).click();
 await manual.evaluate(()=>window.dispatchEvent(new Event('blur')));
 await manual.waitForFunction(()=>!document.querySelector('.broker-holdings-grid'));
 await manual.evaluate(()=>window.dispatchEvent(new Event('focus')));
 await manual.getByText('1099.88',{exact:true}).first().waitFor();
-assert.equal(await manual.evaluate(()=>window.calls.filter(c=>c[0]==='identity_action'&&c[1]==='finance'&&c[2]==='open').length),1,'manual reconnect retains authorized finance for foreground restore');
-console.log('PASS manual reconnect and foreground return retain the authorized asset display');
+assert.equal(await manual.evaluate(()=>window.calls.filter(c=>c[0]==='identity_action'&&c[1]==='finance'&&c[2]==='open').length),1,'account-page reconnect retains authorized finance for foreground restore');
+console.log('PASS automatic account-page check and foreground return retain the authorized asset display');
+if(process.env.NANFENG_ACCOUNT_PAGE_ONLY!=='1'){
 for(const width of [320,413,814]){
  await manual.setViewportSize({width,height:947});
  const total=manual.getByRole('region',{name:'全部平台总资产'});
@@ -205,4 +212,5 @@ assert.equal(await current.locator('main.workspace-product').getAttribute('data-
 console.log('PASS home keeps plain original surface while assets retain the selected skin');
 await current.screenshot({path:'../../.runtime/asset-feedback/current-assets-full-413.png'});
 await current.close();
+}
 }finally{await browser?.close();await server.close();}

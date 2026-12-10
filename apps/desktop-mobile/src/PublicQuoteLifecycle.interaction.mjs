@@ -4,7 +4,7 @@ import {Window} from 'happy-dom';
 import {createServer} from 'vite';
 // Synthetic HTTP seam; production hooks, request cache and source parsers run unchanged.
 const browser=new Window({url:'http://market-fixture.invalid',settings:{enableJavaScriptEvaluation:false,disableJavaScriptFileLoading:true,disableCSSFileLoading:true}});
-for(const name of ['window','document','HTMLElement','HTMLInputElement','HTMLTextAreaElement','HTMLSelectElement','Event','Node','ResizeObserver','localStorage'])globalThis[name]=name==='window'?browser:browser[name];
+for(const name of ['window','document','HTMLElement','HTMLInputElement','HTMLTextAreaElement','HTMLSelectElement','Event','Node','ResizeObserver','DOMParser','localStorage'])globalThis[name]=name==='window'?browser:browser[name];
 globalThis.getComputedStyle=browser.getComputedStyle.bind(browser);
 Object.defineProperty(globalThis,'navigator',{value:browser.navigator,configurable:true});globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.isTauri=true;
 const {createElement:h,act}=await import('react');const {createRoot}=await import('react-dom/client');
@@ -231,4 +231,59 @@ test('the open watchlist changes at each market boundary without a refresh',asyn
   await act(async()=>root.unmount());
   host.remove();
  }
+});
+
+test('volatility closes and official events update together and an event-feed outage retains verified history',async t=>{
+ const now=Date.parse('2026-12-12T10:00:00Z');
+ t.mock.method(Date,'now',()=>now);
+ const {parseFedVolatilityEvents}=await server.ssrLoadModule('/src/volatilityEvents.ts');
+ const statement=(date,published,host='www.federalreserve.gov')=>`<item><title>Federal Reserve issues FOMC statement</title><link>https://${host}/newsevents/pressreleases/monetary${date}a.htm</link><pubDate>${published}</pubDate></item>`;
+ const old=statement('20261028','Wed, 28 Oct 2026 18:00:00 GMT');
+ const current=statement('20261209','Wed, 09 Dec 2026 19:00:00 GMT');
+ const unsafe=statement('20261209','Wed, 09 Dec 2026 19:00:00 GMT','example.invalid');
+ const future=statement('20270127','Wed, 27 Jan 2027 19:00:00 GMT');
+ const xml=items=>`<rss><channel>${items}</channel></rss>`;
+ assert.deepEqual(parseFedVolatilityEvents(xml(unsafe+future+current),now).map(event=>event.id),['fed-20261209']);
+
+ let stage=0,releaseFeed;
+ const requests=[];
+ browser.__TAURI_INTERNALS__={invoke:async(command,{request})=>{
+  assert.equal(command,'public_market_request');
+  if(request.action==='volatilityEvents'){
+   requests.push(request.action);
+   if(stage===2)throw Error('event source offline');
+   if(stage===1)await new Promise(resolve=>{releaseFeed=resolve;});
+   return {fetchedMs:now,body:xml(stage===0?old:current)};
+  }
+  if(request.action!=='chart'||!['^VIX','^VXN'].includes(request.symbol))throw Error('unneeded public source');
+  requests.push(request.symbol);
+  const vix=request.symbol==='^VIX';
+  const rows=['DATE,OPEN,HIGH,LOW,CLOSE','12/07/2026,,,,29',`12/08/2026,,,,${vix?31:32}`];
+  if(stage>=1)rows.push(`12/09/2026,,,,${vix?42:36}`);
+  if(stage>=2)rows.push(`12/10/2026,,,,${vix?45:38}`);
+  return {fetchedMs:now,body:rows.join('\n')};
+ }};
+ function Probe(){
+  const history=usePublicCharts(['^VIX','^VXN'],'5y',true,true);
+  return h('output',null,JSON.stringify({
+   date:history.chartValues['^VIX']?.tradingDate,
+   ids:history.volatilityEvents.map(event=>event.id),
+  }));
+ }
+ const host=document.createElement('div');document.body.append(host);const root=createRoot(host);
+ const output=()=>JSON.parse(host.textContent);
+ const resume=()=>window.dispatchEvent(new Event('nanfeng:app-resume'));
+ try{
+  await act(async()=>root.render(h(Probe)));
+  assert.deepEqual(output(),{date:'2026-12-08',ids:['fed-20261028']});
+  stage=1;
+  await act(async()=>resume());
+  assert.deepEqual(requests.slice(-3),['volatilityEvents','^VIX','^VXN']);
+  assert.deepEqual(output(),{date:'2026-12-08',ids:['fed-20261028']},'new close waits for its accompanying event read');
+  await act(async()=>releaseFeed());
+  assert.deepEqual(output(),{date:'2026-12-09',ids:['fed-20261028','fed-20261209']});
+  stage=2;
+  await act(async()=>resume());
+  assert.deepEqual(output(),{date:'2026-12-10',ids:['fed-20261028','fed-20261209']});
+ }finally{await act(async()=>root.unmount());host.remove();}
 });

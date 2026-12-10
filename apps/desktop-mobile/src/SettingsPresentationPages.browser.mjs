@@ -37,10 +37,11 @@ try{
   }
   await back();assert.equal(await page.getByRole('button',{name:'通知设置',exact:true}).evaluate(e=>document.activeElement===e),true,'nested notification paths retain the parent index bookmark');await page.getByRole('button',{name:'返回个人中心',exact:true}).click();await page.getByRole('button',{name:'关于南枫智投',exact:true}).click();const about=page.getByRole('region',{name:'关于南枫智投',exact:true});
   assert.equal(await about.locator('.workspace-content-heading h2').count(),3);assert.deepEqual(await about.locator('.workspace-content-heading h2').evaluateAll(rows=>rows.map(e=>getComputedStyle(e).fontSize)),Array(3).fill(width>600?'18px':'16px'));
-  const build=about.locator('.about-build-details');assert.equal(await build.getAttribute('open'),null);await build.locator(':scope > summary').click();assert.ok(await build.locator('.workspace-record-fields').isVisible());await build.locator(':scope > summary').click();
-  await about.getByText('诊断预览',{exact:true}).click();const diagnostic=about.getByRole('textbox',{name:'可复制的诊断文本',exact:true});assert.equal(await diagnostic.getAttribute('readonly'),'');await about.getByText('诊断预览',{exact:true}).click();await main.evaluate(e=>e.scrollTop=0);await page.screenshot({path:out+`settings-about-${screen}.png`});
+  assert.equal(await about.locator('details, textarea').count(),0);
+  assert.ok(await about.getByText('构建基准 Commit',{exact:true}).isVisible());
+  await main.evaluate(e=>e.scrollTop=0);await page.screenshot({path:out+`settings-about-${screen}.png`});
   await page.getByRole('button',{name:'返回个人中心',exact:true}).click();await page.getByRole('region',{name:'个人中心',exact:true}).waitFor();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.deepEqual(errors,[]);
-  receipts.push({screen,appearanceCards,notificationCards,allThemes:true,actualDisplayWriterAndFailure:true,defaultRestored:true,notificationReturns:true,unknownPermission:true,aboutFieldsAndReadonlyDiagnostic:true});await page.close();
+  receipts.push({screen,appearanceCards,notificationCards,allThemes:true,actualDisplayWriterAndFailure:true,defaultRestored:true,notificationReturns:true,unknownPermission:true,aboutFieldsWithoutDiagnostics:true});await page.close();
  }
  writeFileSync(out+'settings-presentation-pages-browser.json',JSON.stringify(receipts,null,2));console.log('PASS three widths: appearance saves/failure/reset, shared card geometry, notification nested returns and read-only About');
 }finally{await browser?.close();await server.close();}

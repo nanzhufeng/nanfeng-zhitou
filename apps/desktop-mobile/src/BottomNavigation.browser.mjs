@@ -68,7 +68,7 @@ for(const [width,height] of [[413,896],[814,839]]){
  await page.evaluate(()=>{delete window.__TAURI_INTERNALS__;delete window.isTauri;});
  await nav.getByRole('button',{name:'资产',exact:true}).click();await page.getByRole('button',{name:'打开个人中心',exact:true}).click();await state(false);await heading('个人中心');
  await page.getByRole('button',{name:'设置',exact:true}).click();await heading('设置');await state(false);
- const settings=['账号与安全','外观与显示','通知与后台','数据与备份','AI与服务','关于与功能审阅'];
+ const settings=['账号与安全','外观与显示','通知与后台','数据与备份','AI与服务','关于'];
  for(const label of settings){await page.getByRole('button',{name:label,exact:true}).click();await heading(label);await state(false);await page.getByRole('button',{name:'返回设置',exact:true}).click();await heading('设置');}
  await page.getByRole('button',{name:'返回个人中心',exact:true}).click();await heading('个人中心');
  await page.getByRole('button',{name:'后台任务',exact:true}).click();await heading('后台任务');await state(false);

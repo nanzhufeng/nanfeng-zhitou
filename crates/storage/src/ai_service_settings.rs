@@ -53,10 +53,46 @@ pub struct Service {
 }
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct Settings { pub revision: u64, pub services: Vec<Service> }
+pub struct ProviderKeyBinding {
+    pub endpoint: String,
+    pub credential: ProviderCredentialRef,
+}
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Settings {
+    pub revision: u64,
+    pub services: Vec<Service>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub provider_keys: Vec<ProviderKeyBinding>,
+}
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Stored { version: u8, services: Vec<Service> }
+struct Stored {
+    version: u8,
+    services: Vec<Service>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    provider_keys: Vec<ProviderKeyBinding>,
+}
+
+fn preset_provider(provider: &str, endpoint: &str) -> Option<&'static str> {
+    match endpoint {
+        "https://openrouter.ai/api/v1/chat/completions" if provider.eq_ignore_ascii_case("OpenRouter") => Some("OpenRouter"),
+        "https://api.deepseek.com/chat/completions" | "https://api.deepseek.com/v1/chat/completions"
+            if provider.eq_ignore_ascii_case("DeepSeek") => Some("DeepSeek"),
+        _ => None,
+    }
+}
+impl ProviderKeyBinding {
+    fn platform(&self) -> Option<&'static str> {
+        preset_provider(&self.credential.provider, &self.endpoint)
+    }
+
+    fn from_service(service: &Service) -> Option<Self> {
+        let endpoint = service.provider.endpoint.as_deref()?;
+        preset_provider(&service.credential.provider, endpoint)?;
+        Some(Self {endpoint: endpoint.into(), credential: service.credential.clone()})
+    }
+}
 /// Portable definitions deliberately cannot contain a credential or old authorization.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -116,7 +152,21 @@ pub(crate) fn decode(owner:&str,revision:i64,value:&str)->Result<Settings,String
     let revision=u64::try_from(revision).ok().filter(|v|*v<=9_007_199_254_740_991).ok_or("AI_SETTINGS_INVALID")?;
     let stored:Stored=serde_json::from_str(value).map_err(|_|"AI_SETTINGS_INVALID")?;
     if stored.version!=1{return Err("AI_SETTINGS_VERSION_UNSUPPORTED".into())}
-    validate(owner,&stored.services)?;Ok(Settings{revision,services:stored.services})
+    validate(owner,&stored.services)?;
+    let mut provider_keys = stored.provider_keys;
+    for (i, binding) in provider_keys.iter().enumerate() {
+        if binding.credential.owner != owner || !crate::provider_credentials::valid_reference(&binding.credential)
+            || binding.platform().is_none() || provider_keys[..i].iter().any(|key| key.platform() == binding.platform()) {
+            return Err("AI_SETTINGS_INVALID".into());
+        }
+    }
+    // Old versions only saved role bindings. Seed missing platform keys from the last saved line.
+    for binding in stored.services.iter().rev().filter_map(ProviderKeyBinding::from_service) {
+        if !provider_keys.iter().any(|key| key.platform() == binding.platform()) {
+            provider_keys.push(binding);
+        }
+    }
+    Ok(Settings {revision, services: stored.services, provider_keys})
 }
 pub fn validate(owner: &str, services: &[Service]) -> Result<(), String> {
     if services.len() > 6 {return Err("AI_SETTINGS_INVALID".into())}
@@ -186,6 +236,27 @@ impl<K: KeyRepository> PrivateWorkspace<K> {
             .map_err(|_|"AI_CONNECTION_UNAVAILABLE")?;
         if changed!=1 {return Err("AI_CONNECTION_STALE".into())} Ok(())
     }
+    /// Load only a reference still bound in the open identity's saved settings.
+    pub fn reveal_saved_provider_key(
+        &mut self,
+        revision: u64,
+        reference: &ProviderCredentialRef,
+        keys: &impl crate::provider_credentials::ProviderKeyRepository,
+    ) -> Result<zeroize::Zeroizing<String>, String> {
+        if !self.read_preferences()?.ai_execution_enabled {
+            return Err("AI_CONNECTION_DISABLED".into());
+        }
+        let settings = self.read_ai_service_settings()?;
+        if reference.owner != self.profile().user_id
+            || revision != settings.revision
+            || !(settings.provider_keys.iter().any(|key| &key.credential == reference)
+                || settings.services.iter().any(|service| &service.credential == reference))
+        {
+            return Err("AI_CREDENTIAL_STALE".into());
+        }
+        keys.load(reference).map_err(|_| "AI_CREDENTIAL_UNREADABLE".into())
+    }
+
     pub fn read_ai_service_settings(&mut self) -> Result<Settings, String> {
         let (revision, value): (i64, String) = self.ai_settings_database().read(|cn| cn.query_row(
             "SELECT revision,value FROM ai_service_settings WHERE id=1", [], |r| Ok((r.get(0)?, r.get(1)?))))
@@ -193,20 +264,53 @@ impl<K: KeyRepository> PrivateWorkspace<K> {
         decode(&self.profile().user_id,revision,&value)
     }
     pub fn save_ai_service_settings(&mut self, expected_revision: u64, services: Vec<Service>) -> Result<Settings, String> {
+        self.save_ai_service_settings_checked(expected_revision, services, |_| Ok(()))
+    }
+
+    pub fn save_ai_service_settings_checked(
+        &mut self,
+        expected_revision: u64,
+        services: Vec<Service>,
+        mut check_service: impl FnMut(&Service) -> Result<(), String>,
+    ) -> Result<Settings, String> {
         validate(&self.profile().user_id, &services)?;
         // Re-read rejects unknown/corrupt formats before any replacement, even with a matching revision.
-        if self.read_ai_service_settings()?.revision != expected_revision {return Err("AI_SETTINGS_CONFLICT".into())}
-        let pending=self.read_ai_pending_bindings()?.into_iter().filter(|pending|!services.iter().any(|s|s.role==pending.role && s.display_model==pending.display_model)).collect::<Vec<_>>();
+        let current = self.read_ai_service_settings()?;
+        if current.revision != expected_revision { return Err("AI_SETTINGS_CONFLICT".into()); }
+        let changed = |service: &Service| !current.services.contains(service);
+        // A preserved definition may refer to a retired provider or an unavailable key.
+        // Verify every newly introduced or modified binding before committing the update.
+        for service in services.iter().filter(|service| changed(service)) {
+            check_service(service)?;
+        }
+        let mut provider_keys = current.provider_keys.clone();
+        if services.is_empty() {
+            provider_keys.clear();
+        }
+        for binding in services.iter().filter(|service| changed(service)).filter_map(ProviderKeyBinding::from_service) {
+            // Reusing an older role binding must not replace a newer platform key.
+            if current.services.iter().any(|service| service.credential == binding.credential
+                && service.provider.endpoint.as_deref().and_then(|endpoint| preset_provider(&service.credential.provider, endpoint)) == binding.platform()) {
+                continue;
+            }
+            provider_keys.retain(|key| key.platform() != binding.platform());
+            provider_keys.push(binding);
+        }
+        let pending = self.read_ai_pending_bindings()?.into_iter().filter(|pending| {
+            !services.iter().any(|service| service.role == pending.role
+                && (service.display_model == pending.display_model
+                    || changed(service) && service.display_model.same_catalog_family(pending.display_model)))
+        }).collect::<Vec<_>>();
         validate_portable(&services.iter().map(PortableService::from_bound).chain(pending.iter().cloned()).collect::<Vec<_>>())?;
         let pending=encode_pending(pending)?;
         let revision = expected_revision.checked_add(1).filter(|v| *v <= 9_007_199_254_740_991).ok_or("AI_SETTINGS_INVALID")?;
-        let value = serde_json::to_string(&Stored {version: 1, services: services.clone()}).map_err(|_| "AI_SETTINGS_INVALID")?;
+        let value = serde_json::to_string(&Stored {version: 1, services: services.clone(), provider_keys: provider_keys.clone()}).map_err(|_| "AI_SETTINGS_INVALID")?;
         let changed = self.ai_settings_database().write(|tx| {
             let changed=tx.execute("UPDATE ai_service_settings SET revision=?1,value=?2 WHERE id=1 AND revision=?3",params![revision as i64,value,expected_revision as i64])?;
             if changed==1 {tx.execute("UPDATE ai_service_pending_bindings SET value=?1 WHERE id=1",[pending])?;}
             Ok(changed)
         }).map_err(|_| "AI_SETTINGS_UNAVAILABLE")?;
         if changed != 1 {return Err("AI_SETTINGS_CONFLICT".into())}
-        Ok(Settings {revision, services})
+        Ok(Settings {revision, services, provider_keys})
     }
 }

@@ -20,8 +20,8 @@ body .investment-workspace.workspace-product[data-asset-entry] :is(.investment-m
 /* Compact application chrome; section rhythm is owned by semantic spacing tokens. */
 body .investment-workspace.workspace-product :is(.market-confirmed-page,.watchlist-confirmed-page,.confirmed-research-page) {padding-top:4px;}
 body .investment-workspace.workspace-product .home-confirmed-page {padding-top:6px;padding-bottom:6px;}
-body .investment-workspace.workspace-product nav.workspace-section-tabs:not([hidden]) {padding-block:.6px;margin-top:0;--workspace-tab-min-height:22px;}
-body .investment-workspace.workspace-product nav.workspace-section-tabs:not([hidden]) > button {min-height:22px;padding-block:2px;line-height:18px;}
+body .investment-workspace.workspace-product nav.workspace-section-tabs:not([hidden],.background-task-tabs) {padding-block:.6px;margin-top:0;--workspace-tab-min-height:22px;}
+body .investment-workspace.workspace-product nav.workspace-section-tabs:not([hidden],.background-task-tabs) > button {min-height:22px;padding-block:2px;line-height:18px;}
 body .investment-workspace.workspace-product .watchlist-primary-toolbar {min-height:23.2px;}
 body .investment-workspace.workspace-product .watchlist-primary-toolbar .watchlist-toolbar-actions > button {min-height:22px;padding-block:2px;}
 body .investment-workspace.workspace-product .market-quote-status {margin:3px 0;font-size:12px;line-height:1.5;color:var(--skin-muted,#737373);}

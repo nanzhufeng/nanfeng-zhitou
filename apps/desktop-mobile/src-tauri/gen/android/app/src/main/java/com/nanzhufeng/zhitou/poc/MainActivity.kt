@@ -8,6 +8,7 @@ import android.os.Build
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebView
+import androidx.annotation.Keep
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.SystemBarStyle
 import androidx.activity.OnBackPressedCallback
@@ -18,6 +19,9 @@ import androidx.lifecycle.Lifecycle
 import kotlin.math.roundToInt
 
 class MainActivity : TauriActivity() {
+  @Keep fun packagedVersionName(): String = BuildConfig.VERSION_NAME
+  @Keep fun packagedVersionCode(): Int = BuildConfig.VERSION_CODE
+
   private var contentWebView: WebView? = null
   private var systemSurfaceColor = Color.rgb(247,247,247)
   @Volatile private var headerTopInsetCss = -1.0

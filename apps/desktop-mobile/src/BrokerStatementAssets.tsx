@@ -106,10 +106,12 @@ export function BrokerStatementAssets({request,onOpenLedger,onRecordTrade,benchm
   ? preferredReports.find(r=>r.binding.period===raw?.period)??preferredReports[0]
   : undefined);
  const analysisDaily=dailyMeta??(automaticSource&&!activityChoices.length&&dailyGroups.size===1?preferredDaily[0]:undefined);
- const localBroker=activityAccount??dailyMeta?.broker_account;
- const localCurrency=verified?.nav.base_currency??dailyMeta?.currency??analysisDaily?.currency??analysisActivity?.report.currency;
+ const localBroker=activityAccount??analysisDaily?.broker_account??analysisActivity?.binding.broker_account;
+ const localCurrency=analysisDaily?.currency??analysisActivity?.report.currency
+  ??(raw?.account===localBroker?verified?.nav.base_currency:undefined)
+  ??(snapshot?.account===localBroker?snapshot?.currency:undefined);
  const subscribeHolding=useCallback((listener:()=>void)=>subscribeAssetDisplay(cache,listener),[cache]);
- const holdingAccount=analysisDaily?.broker_account??analysisActivity?.binding.broker_account??raw?.account;
+ const holdingAccount=localBroker;
  const readHoldingRevision=useCallback(()=>Number(cache?.get('ibkr-close:'+holdingAccount)??0),[cache,holdingAccount]);
  const holdingRevision=useSyncExternalStore(subscribeHolding,readHoldingRevision,readHoldingRevision);
  const localKey=JSON.stringify([scope,localBroker,localCurrency]);

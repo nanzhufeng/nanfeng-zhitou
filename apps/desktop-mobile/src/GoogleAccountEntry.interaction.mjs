@@ -7,7 +7,7 @@ const window = new Window({ url: 'http://fixture.local.invalid/?workspace-previe
   enableJavaScriptEvaluation: false, disableJavaScriptFileLoading: true,
   disableCSSFileLoading: true, enableImageFileLoading: false,
 } });
-for (const name of ['window', 'document', 'HTMLElement', 'HTMLInputElement', 'HTMLSelectElement', 'HTMLTextAreaElement', 'Event', 'MouseEvent', 'Node','ResizeObserver']) {
+for (const name of ['window', 'document', 'HTMLElement', 'HTMLInputElement', 'HTMLSelectElement', 'HTMLTextAreaElement', 'Event', 'MouseEvent', 'Node','ResizeObserver','MutationObserver']) {
   globalThis[name] = name === 'window' ? window : window[name];
 }
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -39,7 +39,7 @@ test('Android Google entry uses only the native picker; cancellation stays signe
   try {
     await act(async()=>{root.render(h(Identity,{bridge}));await new Promise(resolve=>setTimeout(resolve,30));});
     const click=async label=>act(async()=>{const b=[...host.querySelectorAll('button')].find(e=>!e.closest('[hidden],[inert]')&&(e.textContent===label||e.getAttribute('aria-label')===label||[...e.querySelectorAll('span')].some(s=>s.textContent===label)));assert.ok(b,label);b.click();});
-    await click('资产');await click('打开个人中心');await click('设置');await click('账号与安全');await click('登录设备');await click('登录与账号管理');
+    await click('资产');await click('打开个人中心');await click('登录与账号管理');
     assert.ok(host.querySelector('.google-account-entry'));
     assert.equal(Boolean(host.querySelector('input[autocomplete="username"]')),false);
     assert.equal(Boolean(host.querySelector('input[type="password"]')),false);
@@ -51,34 +51,74 @@ test('Android Google entry uses only the native picker; cancellation stays signe
   } finally {await act(async()=>root.unmount());host.remove();}
 });
 
-
-
-test('verified Google avatar reaches actual asset topbar and updated identity removes the account image',async()=>{
- const photo='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aZ9sAAAAASUVORK5CYII=';
- const profile={authority:'a'.repeat(32),user_id:'b'.repeat(32),username:'头像甲',email:'avatar@example.invalid',device_id:'c'.repeat(32),verified_ms:1,expires_ms:9999999999999};
- const base={mode:'online',profile,profiles:[],google_account:true,google_avatar:photo,sample:null,preferences:null,devices:[],message:'已读取当前身份加密账本。',error:null,access_id:'fixture',finance:null};
- let current=base;const calls=[];
+test('signed-in switch opens only the chooser, cancellation keeps the account, and logout never opens the chooser',async()=>{
+ const profile=(id,name)=>({authority:'a'.repeat(32),user_id:id.repeat(32),username:name,email:id+'@example.invalid',device_id:'f'.repeat(32),verified_ms:1,expires_ms:9999999999999});
+ const signed=(profile,lease)=>({mode:'online',profile,google_account:true,profiles:[],sample:null,preferences:null,devices:[],message:'',error:null,access_id:lease,finance:null});
+ const guest={mode:'guest',profile:null,google_account:false,profiles:[],sample:null,preferences:null,devices:[],message:'',error:null,access_id:'',finance:null};
+ const original=signed(profile('c','隔离账号甲'),'grant-a'),replacement=signed(profile('d','隔离账号乙'),'grant-b');
+ let current=original,pickerCount=0;
+ const calls=[];
  const bridge={isAvailable:()=>true,invoke:async(command,args)=>{
   if(command==='build_capabilities')return {identity:true,platform:'android',foundationProbe:false};
   if(command==='identity_service_status')return 'ready';
   if(command==='asset_access_action')return {unlocked:false};
-  if(command==='identity_action'){calls.push(args.request.action);return current;}
+  if(command!=='identity_action')throw Error('Unexpected invocation: '+command);
+  const action=args.request.action;calls.push(action);
+  if(action==='google_login')return ++pickerCount===1?{...guest,error:'GOOGLE_LOGIN_CANCELLED'}:current=replacement;
+  if(action==='logout')return current=guest;
+  return current;
+ }};
+ const host=document.createElement('div');document.body.append(host);const root=createRoot(host);
+ const click=async label=>act(async()=>{
+  const button=[...host.querySelectorAll('button')].find(e=>!e.closest('[hidden],[inert]')&&(e.getAttribute('aria-label')===label||e.textContent===label||[...e.querySelectorAll('span')].some(span=>span.textContent===label)));
+  assert.ok(button,label);button.click();await new Promise(resolve=>setTimeout(resolve,10));
+ });
+ const openAccount=async()=>{await click('资产');await click('打开个人中心');await click('账号管理');};
+ const actions=()=>calls.filter(action=>action==='google_login'||action==='logout');
+ try{
+  await act(async()=>{root.render(h(Identity,{bridge}));await new Promise(resolve=>setTimeout(resolve,40));});
+  await openAccount();assert.equal(calls.filter(action=>action==='check').length,1);
+  await click('切换 Google 账号');assert.deepEqual(actions(),[]);
+  await click('取消');assert.deepEqual(actions(),[]);
+  await click('切换 Google 账号');await click('选择 Google 账号');
+  assert.deepEqual(actions(),['google_login']);
+  assert.match(host.querySelector('.google-account-details').textContent,/隔离账号甲/);
+  assert.equal(host.querySelector('.workspace-ledger'),null);
+
+  await click('切换 Google 账号');await click('选择 Google 账号');
+  await openAccount();assert.match(host.querySelector('.google-account-details').textContent,/隔离账号乙/);
+  assert.doesNotMatch(host.querySelector('.google-account-details').textContent,/隔离账号甲/);
+  await click('退出登录');assert.deepEqual(actions(),['google_login','google_login']);
+  await click('确认退出');assert.deepEqual(actions(),['google_login','google_login','logout']);
+  assert.ok(host.querySelector('.investment-workspace.is-guest'));
+ }finally{await act(async()=>root.unmount());host.remove()}
+});
+
+
+test('account details checks once on entry and renders the refreshed account details',async()=>{
+ const profile={authority:'a'.repeat(32),user_id:'b'.repeat(32),username:'隔离账号',email:'original@example.invalid',device_id:'c'.repeat(32),verified_ms:1,expires_ms:9999999999999};
+ const base={mode:'online',profile,profiles:[],google_account:true,sample:null,preferences:null,devices:[],message:'',error:null,access_id:'fixture',finance:null};
+ const calls=[];
+ let current=base;
+ const bridge={isAvailable:()=>true,invoke:async(command,args)=>{
+  if(command==='build_capabilities')return {identity:true,platform:'android',foundationProbe:false};
+  if(command==='identity_service_status')return 'ready';
+  if(command==='asset_access_action')return {unlocked:false};
+  if(command==='identity_action'){
+   calls.push(args.request.action);
+   if(args.request.action==='check')current={...base,profile:{...profile,email:'updated@example.invalid'}};
+   return current;
+  }
   throw Error('Unexpected invocation: '+command);
  }};
  const host=document.createElement('div');document.body.append(host);const root=createRoot(host);
  try{
   await act(async()=>{root.render(h(Identity,{bridge}));await new Promise(resolve=>setTimeout(resolve,40));});
-  const click=async label=>act(async()=>{const b=[...host.querySelectorAll('button')].find(e=>!e.closest('[hidden],[inert]')&&(e.textContent===label||e.getAttribute('aria-label')===label||[...e.querySelectorAll('span')].some(s=>s.textContent===label)));assert.ok(b,label);b.click();await new Promise(r=>setTimeout(r,10));});
-  await click('资产');
-  assert.equal(host.querySelector('.mobile-avatar img')?.getAttribute('src'),photo);
-  assert.equal(Boolean(host.querySelector('img[src="/design/avatar.png"]')),false);
-  assert.equal(host.textContent.includes('已读取当前身份加密账本。'),false,'internal read-success text is never displayed');
-  assert.equal(Boolean(host.querySelector('.workspace-session-status')),false,'normal verified session has no explanatory status strip');
-  await click('打开个人中心');await click('账号管理');
-  assert.equal(host.querySelector('.google-account-avatar img')?.getAttribute('src'),photo);
-  current={...base,google_avatar:null};await click('检查连接');await click('资产');
-  assert.equal(Boolean(host.querySelector('.mobile-avatar img')),false);assert.ok(host.querySelector('.mobile-avatar').textContent.includes('头'));
-  await click('打开个人中心');await click('账号管理');current={...base,error:'连接失败，请重试。'};await click('检查连接');assert.ok(host.querySelector('.workspace-feedback [role="alert"]')?.textContent.includes('连接失败，请重试。'));
+  const click=async label=>act(async()=>{const b=[...host.querySelectorAll('button')].find(e=>!e.closest('[hidden],[inert]')&&(e.textContent===label||e.getAttribute('aria-label')===label));assert.ok(b,label);b.click();await new Promise(resolve=>setTimeout(resolve,10));});
+  await click('资产');await click('打开个人中心');await click('账号管理');
+  assert.equal(calls.filter(action=>action==='check').length,1);
+  assert.deepEqual([...host.querySelectorAll('.google-account-details button span')].map(e=>e.textContent),['切换 Google 账号','退出登录']);
+  assert.equal(host.querySelector('.google-account-email').textContent,'updated@example.invalid');
  }finally{await act(async()=>root.unmount());host.remove();}
 });
 
@@ -109,7 +149,7 @@ test('remembered Google identity reopens the same saved watchlist after rebuildi
     assert.equal(host.textContent.includes('资产已锁定，请重新验证。'),false);
     if(rebuild===0){
      const click=async label=>act(async()=>{const button=[...host.querySelectorAll('button')].find(e=>!e.closest('[hidden],[inert]')&&(e.getAttribute('aria-label')===label||e.textContent===label||[...e.querySelectorAll('span')].some(s=>s.textContent===label)));assert.ok(button,label);button.click();await new Promise(r=>setTimeout(r,10));});
-     await click('资产');await click('打开个人中心');await click('账号管理');await click('检查连接');
+     await click('资产');await click('打开个人中心');await click('账号管理');
      assert.equal(Boolean(host.querySelector('.investment-workspace.is-guest')),false,'asset authorization loss must not sign out a remembered Google account');
      assert.equal(Boolean(host.querySelector('.workspace-ledger')),false);
      assert.equal(Boolean(host.querySelector('.workspace-operation-feedback')),false,'asset expiry is handled by the asset entry, without a global process banner');
@@ -118,6 +158,6 @@ test('remembered Google identity reopens the same saved watchlist after rebuildi
 
    }finally{await act(async()=>root.unmount());host.remove();}
   }
-  assert.deepEqual(calls.filter(action=>action!=='configuration_backup'),['boot','check','boot']);
+  assert.deepEqual(calls.filter(action=>action!=='configuration_backup'),['boot','boot']);
  }finally{if(previous===null)window.localStorage.removeItem(storageKey);else window.localStorage.setItem(storageKey,previous);}
 });

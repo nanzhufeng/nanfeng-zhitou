@@ -1,4 +1,5 @@
 import {useLayoutEffect,useMemo,useRef,useState,type PointerEvent} from 'react';
+import {WorkspaceCloseButton} from './WorkspaceCloseButton';
 import {WorkspaceIcon} from './WorkspaceIcon';
 import {WorkspaceSectionTabs} from './WorkspaceSectionTabs';
 import {useMobileBack} from './mobileBack';
@@ -236,9 +237,9 @@ export function AccountReturnCalendar({value,holdingDays,method,masked,reading,o
    {selectedEvidence.length>0&&<details className="analysis-secondary analysis-date-sources" aria-label="所选日期来源证据"><summary><span>日期来源</span><small>{selectedEvidence.length} 条</small></summary><div className="analysis-compact-records">{selectedEvidence.map(e=><details key={e.id}><summary>{evidenceLabels[e.status]} · {date(e.date_ms)}</summary><p>{e.source}</p><dl className="analysis-record-fields"><div><dt>公告日</dt><dd>{date(e.published_ms)}</dd></div><div><dt>采集日</dt><dd>{date(e.collected_ms)}</dd></div></dl><small className="analysis-source-fingerprint">{masked?'••••':e.evidence_fingerprint}</small></details>)}</div></details>}
    <AccountCalendarOrders selected={selectedEvents} all={value?.events??[]} masked={masked}/>
   </>}
-  {jump&&<dialog open aria-modal="true" className="analysis-calendar-jump" aria-label="跳转收益日期"><div className="analysis-section-title"><h3>跳转日期</h3><button type="button" className="analysis-icon" aria-label="关闭日期跳转" onClick={()=>setJump(false)}><WorkspaceIcon name="close"/></button></div><label>年月<input type="month" aria-label="收益日历跳转年月" value={jumpValue} onChange={e=>setJumpValue(e.target.value)}/></label><button type="button" className="analysis-action" disabled={!/^\d{4}-\d{2}$/.test(jumpValue)} onClick={()=>{update({month:jumpValue,year:Number(jumpValue.slice(0,4)),selected:''});setJump(false)}}>跳转</button></dialog>}
+  {jump&&<dialog open aria-modal="true" className="analysis-calendar-jump" aria-label="跳转收益日期"><div className="analysis-section-title"><h3>跳转日期</h3><WorkspaceCloseButton className="analysis-icon" label="关闭日期跳转" onClose={()=>setJump(false)}/></div><label>年月<input type="month" aria-label="收益日历跳转年月" value={jumpValue} onChange={e=>setJumpValue(e.target.value)}/></label><button type="button" className="analysis-action" disabled={!/^\d{4}-\d{2}$/.test(jumpValue)} onClick={()=>{update({month:jumpValue,year:Number(jumpValue.slice(0,4)),selected:''});setJump(false)}}>跳转</button></dialog>}
   {stageDraft&&<dialog open aria-modal="true" className="analysis-calendar-jump" aria-label="收益日历阶段范围">
-   <div className="analysis-section-title"><h3>阶段范围</h3><button type="button" className="analysis-icon" aria-label="关闭阶段范围" onClick={()=>setStageDraft(null)}><WorkspaceIcon name="close"/></button></div>
+   <div className="analysis-section-title"><h3>阶段范围</h3><WorkspaceCloseButton className="analysis-icon" label="关闭阶段范围" onClose={()=>setStageDraft(null)}/></div>
    <form onSubmit={event=>{event.preventDefault();if(canApplyStage){onStageRange?.(stageDraft);setStageDraft(null)}}}>
     <label>开始<input type="date" aria-label="阶段开始日期" required value={stageDraft.from} onChange={event=>setStageDraft({...stageDraft,from:event.target.value})}/></label>
     <label>结束<input type="date" aria-label="阶段结束日期" required min={stageDraft.from||undefined} value={stageDraft.to} onChange={event=>setStageDraft({...stageDraft,to:event.target.value})}/></label>

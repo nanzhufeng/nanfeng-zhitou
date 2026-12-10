@@ -47,7 +47,7 @@ nanfeng-core = { path = "../../../crates/core" }
 nanfeng-storage = { path = "../../../crates/storage" }
 nanfeng-market-data = { path = "../../../crates/market-data" }
 tempfile = { version = "3.27", optional = true }
-zeroize = "1.9"
+zeroize = { version = "1.9", features = ["serde"] }
 base64 = "=0.22.1"
 sha2 = "0.10"
 serde_json.workspace = true

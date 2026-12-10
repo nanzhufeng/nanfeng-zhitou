@@ -52,32 +52,44 @@ async function check(c,label){const f=c.querySelector(`[aria-label="${label}"]`)
 function setup(){const c=document.createElement('div');document.body.append(c);return {c,root:createRoot(c)}}
 const connectionService={...route[0],provider:{provider:reference.provider,endpoint:'https://synthetic.example.invalid/v1/chat/completions',model_id:'synthetic-model',verification:'configured'},credential:reference};
 function connectionView(status='response_verified',current_session=true){return {current_session,receipt:{version:1,settings_revision:1,service:connectionService,session_hash:'a'.repeat(64),attempt_id:'b'.repeat(32),started_ms:1,elapsed_ms:2,status,actual_model:status==='response_verified'?'synthetic-model':null,usage:{input_tokens:11,output_tokens:7,kind:'reported'},cost:'unknown'}}}
-test('connection settings opens read-only metadata, sends once only after explicit default-off consent',async()=>{
+test('connection settings sends once when the confirmation dialog is accepted',async()=>{
  const {c,root}=setup();const calls=[];const onChange=()=>{};
  const store={scope:'A:lease',writable:true,read:async()=>({revision:1,services:[connectionService]}),save:async v=>v,connection:{read:async()=>[],test:async(...args)=>{calls.push(args);return [connectionView()]}}};
  try{await act(async()=>root.render(h(ServiceSettingsContext.Provider,{value:store},h(AiServiceConfiguration,{mode:'manual_quick',risks:[],includePreparation:false,onChange,loadRoute:async()=>route}))));
-  assert.equal(calls.length,0);await click(c,'审阅单次连接测试');assert.equal(c.querySelector('[aria-label="授权本次连接测试"]').checked,false);
-  assert.equal([...c.querySelectorAll('button')].find(b=>b.textContent==='发送本次连接测试').disabled,true);assert.match(c.textContent,/32 token/);assert.match(c.textContent,/费用.*未知/);
-  await check(c,'授权本次连接测试');await click(c,'发送本次连接测试');assert.equal(calls.length,1);assert.deepEqual(calls[0],[1,connectionService,true,false]);assert.match(c.textContent,/本次响应已核验/);
-  await click(c,'审阅单次连接测试');assert.equal(c.querySelector('[aria-label="授权本次连接测试"]').checked,false);await click(c,'取消连接测试');assert.equal(calls.length,1);
+  assert.equal(calls.length,0);await click(c,'审阅单次连接测试');
+  const dialog=c.querySelector('dialog[open]');assert.ok(dialog);assert.equal(dialog.querySelector('input[type="checkbox"]'),null);
+  assert.match(dialog.textContent,/只发送一条测试消息，可能产生费用/);assert.equal(calls.length,0);
+  await click(c,'确认测试');assert.equal(calls.length,1);assert.deepEqual(calls[0],[1,connectionService,true,false]);assert.match(c.textContent,/本次响应已核验/);
+  await click(c,'审阅单次连接测试');assert.ok(c.querySelector('dialog[open]'));await click(c,'取消');assert.equal(calls.length,1);
  }finally{await act(async()=>root.unmount());c.remove()}
 });
 test('connection unknown result needs a separate retry acknowledgement even after a new lease',async()=>{
  const {c,root}=setup();const calls=[];const store={read:async()=>[connectionView('result_unknown',false)],test:async(...args)=>{calls.push(args);return [connectionView('authentication')]}};
  try{await act(async()=>root.render(h(AiConnectionTest,{store,scope:'A:new-lease',revision:1,service:connectionService,enabled:true})));
-  await click(c,'审阅单次连接测试');await check(c,'授权本次连接测试');assert.equal(c.querySelector('[aria-label="确认未知测试可能重复计费"]').checked,false);
-  assert.equal([...c.querySelectorAll('button')].find(b=>b.textContent==='发送本次连接测试').disabled,true);await check(c,'确认未知测试可能重复计费');await click(c,'发送本次连接测试');
+  await click(c,'审阅单次连接测试');assert.equal(c.querySelector('[aria-label="确认未知测试可能重复计费"]').checked,false);
+  assert.equal([...c.querySelectorAll('button')].find(b=>b.textContent==='确认重试').disabled,true);await check(c,'确认未知测试可能重复计费');await click(c,'确认重试');
   assert.equal(calls.length,1);assert.equal(calls[0][3],true);assert.match(c.textContent,/鉴权失败/);assert.match(c.textContent,/费用未知/);
+ }finally{await act(async()=>root.unmount());c.remove()}
+});
+test('a lost connection response requires repeat-charge acknowledgement even if history is unavailable',async()=>{
+ const {c,root}=setup();let calls=0;
+ const store={read:async()=>{throw Error('unavailable')},test:async()=>{calls++;throw Error('response lost')}};
+ try{
+  await act(async()=>root.render(h(AiConnectionTest,{store,scope:'A:lease',revision:1,service:connectionService,enabled:true,compact:true})));
+  await click(c,'测试连接');await click(c,'确认测试');assert.equal(calls,1);
+  await click(c,'测试连接');assert.ok(c.querySelector('[aria-label="确认未知测试可能重复计费"]'));
+  assert.equal([...c.querySelectorAll('button')].find(b=>b.textContent==='确认重试').disabled,true);
+  await click(c,'取消');assert.equal(calls,1);
  }finally{await act(async()=>root.unmount());c.remove()}
 });
 test('connection late response cannot apply after config change, lease change or real unmount',async()=>{
  for(const change of ['config','lease','toggle','unmount']){const {c,root}=setup();let release;let calls=0;const store={read:async()=>[],test:async()=>{calls++;return new Promise(r=>release=()=>r([connectionView()]))}};
    try{const render=(scope='A:lease',revision=1,enabled=true)=>h(AiConnectionTest,{store,scope,revision,service:connectionService,enabled});
-   await act(async()=>root.render(render()));await click(c,'审阅单次连接测试');await check(c,'授权本次连接测试');await click(c,'发送本次连接测试');assert.equal(calls,1);
+   await act(async()=>root.render(render()));await click(c,'审阅单次连接测试');await click(c,'确认测试');assert.equal(calls,1);
    await act(async()=>root.render(change==='unmount'?null:render(change==='lease'?'A:new-lease':'A:lease',change==='config'?2:1)));
    if(change==='toggle'){await act(async()=>root.render(render('A:lease',1,false)));await act(async()=>root.render(render()));}
    await act(async()=>release());assert.ok(!c.textContent.includes('本次响应已核验'));assert.equal(calls,1);
-   if(change!=='unmount'){await click(c,'审阅单次连接测试');assert.equal(c.querySelector('[aria-label="授权本次连接测试"]').checked,false);}
+   if(change!=='unmount'){await click(c,'审阅单次连接测试');assert.ok(c.querySelector('dialog[open]'));}
   }finally{await act(async()=>root.unmount());c.remove()}
  }
 });
@@ -179,13 +191,21 @@ test('ordinary new-task UI obtains a safe Key reference and freezes actual servi
   await check(c,'确认冻结AI动作');await change(c,'AI任务目的','new purpose');assert.equal(c.querySelector('[aria-label="AI动作预览"]'),null);assert.equal(commands.at(-1).action,'ai_send_cancel');
  }finally{await act(async()=>root.unmount());c.remove()}
 });
-test('external tasks hide synthetic actions and never reuse checked authorization after switching or cancellation',async()=>{
+test('external tasks cancel the exact request on dismissal and send once on explicit confirmation',async()=>{
  const {c,root}=setup();const commands=[];const view={tasks:[task('external',false),task('local',true)],facts:[]};
  const request=async o=>{commands.push(o);if(o.action==='ai_send_prepare')return {ai_send_preview:{token:'send-token',task_id:o.task_id,provider:{provider:reference.provider,model_id:'synthetic-exact-model',endpoint:'https://synthetic.example.invalid/v1/chat/completions'},credential:reference,input_bytes:20,reservation:'1',stage_index:0}};return {ai_view:view}};
  try{await act(async()=>root.render(h(AiPanel,{readonly:false,securities:[],request})));await click(c,'读取AI任务与本地估值');await change(c,'AI任务选择','external');
   assert.equal(c.querySelector('[aria-label="AI合成结果JSON"]'),null);assert.ok(![...c.querySelectorAll('button')].some(b=>b.textContent==='预览推进下一AI阶段'));assert.ok(c.textContent.includes('预览登记结果未知'));
-  await click(c,'预览本阶段外发资料与费用授权');assert.equal(c.querySelector('[aria-label="明确允许本次AI外发"]').checked,false);await check(c,'明确允许本次AI外发');
-  await change(c,'AI任务选择','local');assert.ok(c.querySelector('[aria-label="AI合成结果JSON"]'));await change(c,'AI任务选择','external');assert.equal(c.querySelector('[aria-label="AI外发确认"]'),null);
-  await click(c,'预览本阶段外发资料与费用授权');assert.equal(c.querySelector('[aria-label="明确允许本次AI外发"]').checked,false);await click(c,'取消本次外发');assert.equal(c.querySelector('[aria-label="AI外发确认"]'),null);assert.equal(commands.at(-1).action,'ai_send_cancel');assert.ok(!commands.some(o=>o.action==='ai_send_confirm'));
+  await click(c,'发送给 AI');assert.ok(c.querySelector('dialog[open]'));assert.ok(!commands.some(o=>o.action==='ai_send_confirm'));
+  await change(c,'AI任务选择','local');assert.ok(c.querySelector('[aria-label="AI合成结果JSON"]'));await change(c,'AI任务选择','external');assert.equal(c.querySelector('[aria-label="确认发送给 AI"]'),null);
+  await click(c,'发送给 AI');await click(c,'取消发送');assert.equal(c.querySelector('[aria-label="确认发送给 AI"]'),null);assert.deepEqual(commands.at(-1),{action:'ai_send_cancel',token:'send-token'});assert.ok(!commands.some(o=>o.action==='ai_send_confirm'));
+  await click(c,'发送给 AI');
+  const dialog=c.querySelector('[aria-label="确认发送给 AI"]');
+  assert.match(dialog.textContent,/synthetic\.example\.invalid/);
+  assert.equal(dialog.querySelector('input[type="checkbox"]'),null);
+  const confirm=[...dialog.querySelectorAll('button')].find(button=>button.textContent==='确认发送');
+  await act(async()=>{confirm.click();confirm.click()});
+  assert.deepEqual(commands.filter(o=>o.action==='ai_send_confirm'),[{action:'ai_send_confirm',token:'send-token',confirmed:true}]);
+  assert.equal(c.querySelector('dialog[open]'),null);
  }finally{await act(async()=>root.unmount());c.remove()}
 });

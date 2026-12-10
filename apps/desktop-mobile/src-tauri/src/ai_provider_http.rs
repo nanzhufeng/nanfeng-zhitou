@@ -82,7 +82,10 @@ pub(crate) fn request_body(call:&Call,key:&str,connection:bool)->Option<Zeroizin
             {"role":"system","content":system},
             {"role":"user","content":call.input}]});
     let id=call.model_id.strip_prefix("openai/").unwrap_or(&call.model_id);
-    let fixed_sampling=matches!(id,"gpt-6.1-sol"|"gpt-6-astra") || matches!(call.model_id.as_str(),"anthropic/claude-opus-5.5"|"anthropic/claude-fable-5.1"|"claude-opus-5-5"|"claude-fable-5-1");
+    let fixed_sampling = matches!(id, "gpt-6.2-sol" | "gpt-6.1-sol" | "gpt-6-astra")
+        || matches!(call.model_id.as_str(),
+            "anthropic/claude-opus-5.5" | "anthropic/claude-fable-5.2" | "anthropic/claude-fable-5.1"
+            | "claude-opus-5-5" | "claude-fable-5-2" | "claude-fable-5-1");
     if !fixed_sampling {body["temperature"]=0.2.into();}
     if connection {
         let token_field=if matches!(call.model_id.as_str(),"deepseek/deepseek-v4-pro-0813"|"deepseek-v4-pro"|"deepseek-flash"|"deepseek-v4-flash"|"x-ai/grok-4.7"|"grok-4.7") {"max_tokens"} else {"max_completion_tokens"};

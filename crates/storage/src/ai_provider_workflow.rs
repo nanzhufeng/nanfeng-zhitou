@@ -51,6 +51,9 @@ pub fn prepare(db: &EncryptedDatabase, owner: &str, task_id: &str, now: i64) -> 
     let (h,r,b) = snapshot(db,owner,task_id)?;
     let current = safe(report(&h,&r,&b,task_id))?;
     let t = &current.task;
+    if t.plan.requested_mode == nanfeng_core::ai_routing::Mode::RealtimeSentiment {
+        return Err("实时舆情模式已停用，历史任务仍可查看".into());
+    }
     if t.privacy.local_only {return Err("旧本地合成任务禁止外发，请创建新的冻结任务".into())}
     if t.plan.prompt_version != "provider-evidence-prompt-v1"
         || t.plan.schema_version != "provider-candidate-v1" {

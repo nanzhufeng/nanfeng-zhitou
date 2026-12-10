@@ -23,7 +23,8 @@ async function fixture({saved=id,list=async()=>sources,analysis=async op=>({...r
  const request=async op=>{ops.push(op);if(op.action==='broker_flex_daily_sources')return {broker_flex_daily_sources:await list()};return {broker_activity_analysis:await analysis(op)}};
  const render=async(scope=currentScope,rawId=raw)=>{currentScope=scope;raw=rawId;await act(async()=>root.render(h(AssetDisplaySession.Provider,{value:cache},h(BrokerAccountAnalysis,{scope,account:'U1234567',daily:{localAccount:'local',endDate:'2026-10-02',periods:[]},rawId,source:paSource,request,initialTab:'个股盈亏',masked:false,onBack(){}}))));};
  await render();
- return {host,ops,cache,render,async retry(){await act(async()=>{const button=[...host.querySelectorAll('[role=alert] button')].find(b=>b.textContent==='重试');assert.ok(button,'retry is available');button.click()})},async close(){await act(async()=>root.unmount());host.remove()}};
+ const analysisOps=()=>ops.filter(op=>op.action==='broker_daily_analysis'||op.action==='broker_flex_daily_analysis');
+ return {host,ops,analysisOps,cache,render,async retry(){await act(async()=>{const button=[...host.querySelectorAll('[role=alert] button')].find(b=>b.textContent==='重试');assert.ok(button,'retry is available');button.click()})},async close(){await act(async()=>root.unmount());host.remove()}};
 }
 test('a restored Flex choice never reads another asset source while its list is unavailable; retry restores the same version',async()=>{
  let fail=true;const f=await fixture({list:async()=>{if(fail)throw Error('synthetic unavailable');return sources}});
@@ -46,7 +47,8 @@ for(const [label,records] of [['missing',[]],['foreign local',[{...archive,accou
    assert.equal(f.cache.get(choiceKey('owner-A')),id);
    const select=f.host.querySelector('[aria-label="日报资产来源"]');assert.equal(select.value,id);
    await act(async()=>{select.value='';select.dispatchEvent(new Event('change',{bubbles:true}))});
-   assert.equal(f.ops.at(-1).action,'broker_daily_analysis');
+   assert.equal(f.analysisOps().at(-1)?.action,'broker_daily_analysis');
+   assert.equal(f.analysisOps().at(-1)?.id,pa);
    assert.equal(f.cache.get(choiceKey('owner-A')),'');
    assert.equal(f.host.querySelector('[role=alert]'),null);
   }finally{await f.close()}
@@ -77,7 +79,8 @@ test('a pending list never reads fallback assets and a late old-scope receipt ca
  try{
   assert.equal(f.ops.length,1);assert.equal(f.host.querySelector('[aria-label="分享账户分析"]').disabled,true);
   await f.render('owner-B');
-  assert.equal(f.ops.at(-1).action,'broker_daily_analysis');
+  assert.equal(f.analysisOps().at(-1)?.action,'broker_daily_analysis');
+  assert.equal(f.analysisOps().at(-1)?.id,pa);
   await act(async()=>{release(sources);await waiting});
   assert.equal(f.ops.filter(o=>o.action==='broker_flex_daily_analysis').length,0);
   await f.render('owner-A');
@@ -89,7 +92,9 @@ test('changing the PA source restores only that exact source selection and retur
  const otherPa='f'.repeat(64),f=await fixture();
  try{
   assert.equal(f.ops.at(-1).action,'broker_flex_daily_analysis');
-  await f.render('owner-A',otherPa);assert.equal(f.ops.at(-1).action,'broker_daily_analysis');
+  await f.render('owner-A',otherPa);
+  assert.equal(f.analysisOps().at(-1)?.action,'broker_daily_analysis');
+  assert.equal(f.analysisOps().at(-1)?.id,otherPa);
   await f.render('owner-A',pa);assert.equal(f.ops.at(-1).action,'broker_flex_daily_analysis');
   assert.equal(f.ops.at(-1).id,id);assert.equal(f.cache.get(choiceKey('owner-A')),id);
  }finally{await f.close()}

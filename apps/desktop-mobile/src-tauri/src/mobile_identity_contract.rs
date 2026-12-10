@@ -156,7 +156,7 @@ fn mobile_ai_settings_use_original_owner_revision_permission_and_reopen() {
             let root=tempfile::tempdir().unwrap();let keys=Arc::new(Keys::default());let base=root.path().join("identity");
             let mut runtime=Runtime::open(base.clone(),keys.clone()).unwrap();let mut transport=Service{mismatch:false,offline:false};
             let identity=runtime.dispatch(login(),&mut transport).unwrap();let access=identity.access_id;let owner=profile().key();
-            let empty=Settings{revision:0,services:vec![]};
+            let empty=Settings{revision:0,services:vec![],provider_keys:vec![]};
             assert_eq!(runtime.ai_service_settings(&owner,&access,None,&ProviderKeys(false),&mut transport).unwrap(),empty);
             assert!(runtime.ai_service_settings(&owner,"wrong-lease",None,&ProviderKeys(true),&mut transport).is_err());
             assert!(runtime.ai_service_settings(&owner,&access,Some(empty.clone()),&ProviderKeys(true),&mut transport).is_err());
@@ -169,11 +169,11 @@ fn mobile_ai_settings_use_original_owner_revision_permission_and_reopen() {
             }).unwrap();
             let setting=Setting{role:Role::CoreJudgment,display_model:DisplayModel::Gpt56Sol,
                 provider:ProviderBinding{provider:"isolated".into(),endpoint:Some("https://isolated.example.test/v1/chat/completions".into()),model_id:Some("isolated-sol".into()),verification:BindingVerification::Configured},credential:reference};
-            let request=Settings{revision:0,services:vec![setting.clone()]};
+            let request=Settings{revision:0,services:vec![setting.clone()],provider_keys:vec![]};
             assert!(runtime.ai_service_settings(&owner,&access,Some(request.clone()),&ProviderKeys(false),&mut transport).is_err());
             assert_eq!(runtime.ai_service_settings(&owner,&access,None,&ProviderKeys(false),&mut transport).unwrap(),empty);
             let receipt=runtime.ai_service_settings(&owner,&access,Some(request.clone()),&ProviderKeys(true),&mut transport).unwrap();
-            assert_eq!(receipt,Settings{revision:1,services:vec![setting]});
+            assert_eq!(receipt,Settings{revision:1,services:vec![setting],provider_keys:vec![]});
             assert!(runtime.ai_service_settings(&owner,&access,Some(request),&ProviderKeys(true),&mut transport).is_err());
             assert_eq!(runtime.ai_service_settings(&owner,&access,None,&ProviderKeys(false),&mut transport).unwrap(),receipt);
             assert!(runtime.ai_connection_receipts(&owner,&access,&mut transport).unwrap().is_empty());

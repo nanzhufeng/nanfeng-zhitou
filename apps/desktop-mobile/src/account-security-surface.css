@@ -17,10 +17,6 @@ body .workspace-product .account-security-surface .security-row-value{font-size:
 body .workspace-product .account-security-surface button.security-row:active{background:#f5f5f5;}
 body .workspace-product .account-security-surface :is(button,select):focus-visible{outline:2px solid #c6c6c6;outline-offset:2px;}
 body .workspace-product .account-security-surface button:disabled{opacity:.6;}
-body .workspace-product .account-security-surface>.security-public-note{margin:-4px 16px 0;padding:0;font-size:12px;line-height:20px;color:#969696;}
 body .workspace-product .account-security-surface>[role="alert"]{margin:0;padding:12px 16px;border-radius:12px;background:#fff5ef;color:#8c4f2d;font-size:13px;line-height:21px;}
 @media(hover:hover){body .workspace-product .account-security-surface button.security-row:hover{background:#f7f7f7;}}
 @media(max-width:360px){body .workspace-product .account-security-surface>.security-card{padding-inline:14px;}body .workspace-product .account-security-surface .security-row{gap:10px;}body .workspace-product .account-security-surface .asset-auto-lock-control select{width:88px;padding-inline:9px;}}
-
-
-body .workspace-product .security-account-actions {--form-control-radius:999px;margin-top:18px;}

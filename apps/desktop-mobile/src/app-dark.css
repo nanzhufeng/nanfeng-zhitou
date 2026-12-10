@@ -27,7 +27,7 @@ body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark]
 body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .mobile-bottom-nav{background:#262626;color:var(--dark-muted);}
 body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .mobile-bottom-nav button{color:var(--dark-muted);}
 body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .mobile-bottom-nav button[aria-current=page]{background:#505050;color:var(--dark-ink);}
-body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .workspace-form-layout :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea):not(:where(.broker-token-secret>input)){background:var(--dark-control);color:var(--dark-ink);box-shadow:none;}
+body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .workspace-form-layout :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea):not(:where(.broker-token-secret>input,.ai-model-settings :is(.ai-key-input,.ai-custom-fields) input)){background:var(--dark-control);color:var(--dark-ink);box-shadow:none;}
 body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .workspace-form-layout .workspace-form-actions>button{background:#505050;color:var(--dark-ink);}
 body .investment-workspace.workspace-product[data-chrome-layout][data-skin=dark] .workspace-form-layout :is(input,textarea)::placeholder{color:var(--dark-muted);opacity:1;}
 body:has(.investment-workspace.workspace-product[data-skin=dark]) :is(.app-skin-dialog,.settings-theme-dialog){color-scheme:dark;background:#505050;color:#f2f2f2;}

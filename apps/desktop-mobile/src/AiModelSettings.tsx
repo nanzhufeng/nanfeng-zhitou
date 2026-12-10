@@ -1,15 +1,56 @@
 import {useContext,useEffect,useRef,useState,type KeyboardEvent} from 'react';
-import {invoke} from '@tauri-apps/api/core';
-import {ProviderKeyContext,ServiceSettingsContext,type ProviderCredential,type SavedService,type ServiceSettings,type Stage} from './AiServiceConfiguration';
+import {ProviderKeyContext,ServiceSettingsContext,type ProviderCredential,type ProviderKeyBinding,type SavedService,type ServiceSettings} from './AiServiceConfiguration';
+import type {PortableService} from './ConfigurationBackupPanel';
 import {AiConnectionTest} from './AiConnectionTest';
 import {WorkspaceIcon} from './WorkspaceIcon';
-import {aiPlatforms,aiRoles,serviceForStage,platformOf,validAiEndpoint} from './aiServicePresets';
+import {aiPlatforms,aiRoles,serviceForStage,platformOf,supportsPreset,validAiEndpoint,type AiPlatformId} from './aiServicePresets';
 import './ai-model-settings.css';
 import {publishAiSettings} from './aiSettingsChanges';
+import {SettingsSourceHostContext,type AiSettingsSnapshot} from './SettingsSourcePortal';
 
 type Draft={provider:string;endpoint:string;model:string;secret:string;credential:ProviderCredential|null};
 const signature=(service:SavedService)=>JSON.stringify([service.role,service.display_model,service.provider.provider,service.provider.endpoint,service.provider.model_id,service.provider.verification,service.credential.owner,service.credential.provider,service.credential.id,service.credential.version]);
 const same=(service:SavedService|undefined,draft:Draft)=>!!service&&service.provider.provider===draft.provider&&service.provider.endpoint===draft.endpoint&&service.provider.model_id===draft.model&&JSON.stringify(service.credential)===JSON.stringify(draft.credential)&&!draft.secret;
+// A display-only value, independent of the saved key and of its actual length.
+const savedMask='•'.repeat(32);
+const stages=aiRoles.map(({role,model})=>({role,display_model:model}));
+const credentialMatches=(a:ProviderCredential,b:ProviderCredential)=>a.owner===b.owner&&a.provider===b.provider&&a.id===b.id&&a.version===b.version;
+const pendingDraft=(definition:PortableService):Draft=>({provider:definition.provider,endpoint:definition.endpoint,model:definition.model_id,secret:'',credential:null});
+function editableBindings(services:SavedService[]){
+ return services.filter(({role,provider})=>supportsPreset(role,provider.provider,provider.endpoint));
+}
+function platformBinding(settings:ServiceSettings,platform:AiPlatformId):ProviderKeyBinding|undefined{
+ const key=settings.provider_keys?.find(key=>platformOf(key.credential.provider,key.endpoint)===platform);
+ if(key)return key;
+ const service=settings.services.slice().reverse().find(service=>platformOf(service.provider.provider,service.provider.endpoint)===platform);
+ return service?{endpoint:service.provider.endpoint,credential:service.credential}:undefined;
+}
+function presetDraft(info:(typeof aiRoles)[number],platform:AiPlatformId,settings?:ServiceSettings,service?:SavedService):Draft{
+ const preset=aiPlatforms.find(p=>p.id===platform)!;
+ const key=service?{endpoint:service.provider.endpoint,credential:service.credential}:settings&&platformBinding(settings,platform);
+ return {
+  provider:key?.credential.provider??preset.id,
+  endpoint:key?.endpoint??preset.endpoint,
+  model:service?.provider.model_id??(platform==='DeepSeek'&&'deepseek' in info?info.deepseek:info.slug),
+  secret:'',
+  credential:key?.credential??null,
+ };
+}
+function editorFrom(settings:ServiceSettings){
+ const editable=editableBindings(settings.services);
+ const lastEditable=editable.at(-1);
+ const preferred=lastEditable??settings.services.slice().reverse().find(service=>platformOf(service.provider.provider,service.provider.endpoint));
+ const initialPlatform=preferred&&platformOf(preferred.provider.provider,preferred.provider.endpoint)||aiPlatforms[0].id;
+ const drafts:Record<string,Draft>=Object.fromEntries(aiRoles.map(info=>{
+  const binding=serviceForStage(editable,{role:info.role,display_model:info.model});
+  const boundPlatform=binding&&platformOf(binding.provider.provider,binding.provider.endpoint);
+  const platform=boundPlatform??(initialPlatform==='DeepSeek'&&'deepseek' in info?'DeepSeek':'OpenRouter');
+  return [info.role,presetDraft(info,platform,settings,binding)];
+ }));
+ // Saving appends the updated role after the other saved lines.
+ return {drafts,role:lastEditable?.role??'preliminary',platform:initialPlatform};
+}
+
 function groupKeys(event:KeyboardEvent<HTMLElement>){
  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
  const buttons=Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'));
@@ -19,70 +60,146 @@ function groupKeys(event:KeyboardEvent<HTMLElement>){
 }
 export function AiModelSettings(){
  const store=useContext(ServiceSettingsContext);
- return <AiModelSettingsScope key={JSON.stringify([store?.scope,store?.writable])}/>;
+ const snapshot=useContext(SettingsSourceHostContext)?.aiSnapshot;
+ const cacheScope=JSON.stringify([snapshot?.epoch,store?.scope,store?.writable]);
+ return <AiModelSettingsScope key={cacheScope} snapshot={snapshot} cacheScope={cacheScope}/>;
 }
-function AiModelSettingsScope(){
+function AiModelSettingsScope({snapshot,cacheScope}:{snapshot?:AiSettingsSnapshot;cacheScope:string}){
  const store=useContext(ServiceSettingsContext),writer=useContext(ProviderKeyContext);
  const latest=useRef(store);latest.current=store;
- const [saved,setSaved]=useState<ServiceSettings|null>(null),[stages,setStages]=useState<Stage[]>([]),[drafts,setDrafts]=useState<Record<string,Draft>>({});
- const [role,setRole]=useState('preliminary'),[busy,setBusy]=useState(false),[error,setError]=useState(''),[readFailed,setReadFailed]=useState(false),[unknown,setUnknown]=useState(false),[reload,setReload]=useState(0),[visible,setVisible]=useState(false);
- const [browsePlatform,setBrowsePlatform]=useState('OpenRouter');
- const [testing,setTesting]=useState(false);
+ const [saved,setSaved]=useState<ServiceSettings|null>(()=>snapshot?.current?.scope===cacheScope?snapshot.current.settings:null);
+ const [initial]=useState(()=>editorFrom(saved??{revision:0,services:[]}));
+ const [drafts,setDrafts]=useState<Record<string,Draft>>(initial.drafts);
+ const [role,setRole]=useState(initial.role),[busy,setBusy]=useState(false),[error,setError]=useState(''),[readFailed,setReadFailed]=useState(false),[unknown,setUnknown]=useState(false),[reload,setReload]=useState(0),[visible,setVisible]=useState(false);
+ const [browsePlatform,setBrowsePlatform]=useState(initial.platform);
+ const [testing,setTesting]=useState(false),[loading,setLoading]=useState(true);
  const mounted=useRef(true),pending=useRef(false),generation=useRef(0);
  const scope=`${store?.scope}:${store?.writable}:${reload}`,current=useRef(scope);current.current=scope;
- useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;generation.current++}},[]);
+ const [revealedKey,setRevealedKey]=useState(''),[revealing,setRevealing]=useState(false);
+ const revealVersion=useRef(0),touchedRoles=useRef(new Set<string>());
+ function hideKey(){
+  revealVersion.current++;setRevealing(false);setRevealedKey('');setVisible(false);
+ }
+ useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;generation.current++;revealVersion.current++}},[]);
  useEffect(()=>{
-  let active=true;generation.current++;setSaved(null);setStages([]);setDrafts({});setError('');setReadFailed(false);setUnknown(false);setVisible(false);
+  function obscure(){
+   hideKey();
+   setDrafts(old=>Object.fromEntries(Object.entries(old).map(([key,d])=>[key,{...d,secret:''}])));
+  }
+  function onVisibility(){if(document.visibilityState==='hidden')obscure()}
+  window.addEventListener('blur',hideKey);
+  window.addEventListener('pagehide',obscure);
+  document.addEventListener('visibilitychange',onVisibility);
+  return()=>{
+   window.removeEventListener('blur',hideKey);
+   window.removeEventListener('pagehide',obscure);
+   document.removeEventListener('visibilitychange',onVisibility);
+  };
+ },[]);
+ useEffect(()=>{
+  let active=true;generation.current++;touchedRoles.current.clear();hideKey();
+  setLoading(true);setError('');setReadFailed(false);setUnknown(false);
   const storage=latest.current;
-  const route=(mode:string,preparation=false)=>storage?.route?storage.route(mode,[],preparation):invoke<Stage[]>('identity_ai_route',{mode,risks:[],includePreparation:preparation});
-  void Promise.all([storage?storage.read():Promise.reject(Error()),storage?.readPending?.()??Promise.resolve([]),Promise.all([route('manual_quick',true),route('manual_standard'),route('manual_deep'),route('manual_extreme'),route('realtime_sentiment')])]).then(([settings,definitions,routes])=>{
-   if(!active)return;
-   const unique=aiRoles.map(info=>routes.flat().find(s=>s.role===info.role&&s.display_model===info.model));
-   if(unique.some(s=>!s)||!Array.isArray(settings.services)||!Number.isSafeInteger(settings.revision)||settings.revision<0)throw Error();
-   const next:Record<string,Draft>={};
-   for(const stage of unique as Stage[]){
-    const found=serviceForStage(settings.services,stage),definition=serviceForStage(definitions,stage);
-    // Keep existing and restored custom bindings byte-for-byte. Never guess a replacement.
-    next[stage.role]=found?{provider:found.provider.provider,endpoint:found.provider.endpoint,model:found.provider.model_id,secret:'',credential:found.credential}:definition?{provider:definition.provider,endpoint:definition.endpoint,model:definition.model_id,secret:'',credential:null}:{provider:'OpenRouter',endpoint:aiPlatforms[0].endpoint,model:aiRoles.find(r=>r.role===stage.role)!.slug,secret:'',credential:settings.services.find(s=>s.provider.provider==='OpenRouter'&&s.provider.endpoint===aiPlatforms[0].endpoint)?.credential??null};
-   }
-   setStages(unique as Stage[]);setSaved(settings);setDrafts(next);setBrowsePlatform(platformOf(next.preliminary.provider,next.preliminary.endpoint));setRole('preliminary');
-  }).catch(()=>{if(active){setReadFailed(true);setError('模型设置读取失败，请重新读取。')}});
+  void (async()=>{
+   try{
+    const settings=await storage?.read();
+    if(!active)return;
+    if(!settings||!Array.isArray(settings.services)||!Number.isSafeInteger(settings.revision)||settings.revision<0)throw Error();
+    const {drafts:next,role:initialRole,platform}=editorFrom(settings);
+    if(snapshot)snapshot.current={scope:cacheScope,settings};
+    setSaved(settings);setDrafts(next);setRole(initialRole);setLoading(false);
+    setBrowsePlatform(platform);
+
+    // Restore definitions apply to untouched, unbound lines without delaying saved settings.
+    try{
+     const definitions:PortableService[]=await storage?.readPending?.()??[];
+     if(!active||!Array.isArray(definitions))return;
+     const supported=definitions.filter(({role,provider,endpoint})=>supportsPreset(role,provider,endpoint));
+     const untouched=stages.filter(stage=>!touchedRoles.current.has(stage.role)&&!next[stage.role]?.credential);
+     const updates=Object.fromEntries(untouched.flatMap(stage=>{
+      const definition=serviceForStage(supported,stage);
+      return definition?[[stage.role,pendingDraft(definition)]]:[];
+     }));
+     if(Object.keys(updates).length){
+      setDrafts(old=>({...old,...updates}));
+      const initial=updates[initialRole];
+      if(initial&&!touchedRoles.current.size)setBrowsePlatform(platformOf(initial.provider,initial.endpoint)??aiPlatforms[0].id);
+     }
+    }catch{return}
+   }catch{if(active){setLoading(false);setReadFailed(true);setError(saved?'未能重新读取模型设置，当前显示上次确认的配置。':'模型设置读取失败，请重新读取。')}}
+  })();
   return()=>{active=false};
  },[scope]);
  const info=aiRoles.find(r=>r.role===role)!,draft=drafts[role],stage=stages.find(s=>s.role===role);
- const binding=saved&&stage?serviceForStage(saved.services,stage):undefined;
+ const binding=saved&&stage?serviceForStage(editableBindings(saved.services),stage):undefined;
+ const savedCredential=draft?.credential;
  const platform=browsePlatform;
- const disabled=busy||unknown||readFailed||!saved||store?.writable===false;
+ const platformKey=saved&&platformBinding(saved,platform);
+ const matchesKey=(endpoint:string,reference:ProviderCredential)=>!!savedCredential&&endpoint===draft.endpoint&&credentialMatches(reference,savedCredential);
+ const keyIsStored=!!(platformKey&&matchesKey(platformKey.endpoint,platformKey.credential)
+  ||saved?.services.some(service=>matchesKey(service.provider.endpoint,service.credential)));
+ const disabled=loading||busy||unknown||readFailed||!saved||store?.writable===false;
  const editingDisabled=disabled||testing;
  const outdatedPreset=draft&&platform==='OpenRouter'&&(info.legacy as readonly string[]).includes(draft.model);
- function patch(value:Partial<Draft>){setError('');setDrafts(old=>({...old,[role]:{...old[role],...value}}))}
- function platformDraft(value:string,id:string):Draft{
-  const preset=aiPlatforms.find(p=>p.id===id)!,item=aiRoles.find(r=>r.role===value)!;
+ function patch(value:Partial<Draft>,keepDraftVisibility=false){touchedRoles.current.add(role);if(!keepDraftVisibility||revealing||revealedKey)hideKey();setError('');setDrafts(old=>({...old,[role]:{...old[role],...value}}))}
+ function platformDraft(value:string,id:AiPlatformId):Draft{
+  const item=aiRoles.find(r=>r.role===value)!;
   const prior=drafts[value];
-  const shared=saved?.services.find(s=>s.provider.provider===(prior&&platformOf(prior.provider,prior.endpoint)===id?prior.provider:id)&&s.provider.endpoint===(prior&&platformOf(prior.provider,prior.endpoint)===id?prior.endpoint:preset.endpoint))?.credential??null;
-  if(prior&&platformOf(prior.provider,prior.endpoint)===id)return {...prior,credential:prior.credential??shared,secret:''};
-  const existing=saved?.services.find(s=>s.role===value&&platformOf(s.provider.provider,s.provider.endpoint)===id);
-  return existing?{provider:existing.provider.provider,endpoint:existing.provider.endpoint,model:existing.provider.model_id,secret:'',credential:existing.credential}:{provider:id==='custom'?'':id,endpoint:preset.endpoint,model:id==='OpenRouter'?item.slug:id==='DeepSeek'&&'deepseek' in item?item.deepseek:'',secret:'',credential:shared};
+  const existing=saved?.services.slice().reverse().find(s=>s.role===value&&platformOf(s.provider.provider,s.provider.endpoint)===id);
+  const preset=presetDraft(item,id,saved??undefined,existing);
+  return prior&&platformOf(prior.provider,prior.endpoint)===id?{...preset,model:prior.model}:preset;
  }
- function selectRole(value:string){if(busy||testing||unknown||readFailed||!saved||value===role)return;const next=platformDraft(value,platform);const secret=draft&&draft.provider===next.provider&&draft.endpoint===next.endpoint?draft.secret:'';setDrafts(old=>({...Object.fromEntries(Object.entries(old).map(([key,d])=>[key,{...d,secret:''}])),[value]:{...next,secret}}));setRole(value);setVisible(false);setError('')}
- function selectPlatform(id:string){
-  if(!draft||busy||testing||unknown||readFailed||!saved)return;
-  if(id===platform)return;
+ function selectRole(value:string){
+  if(loading||busy||testing||unknown||readFailed||!saved||value===role)return;
+  touchedRoles.current.add(value);hideKey();
+  const next=platformDraft(value,platform);
+  const secret=draft&&draft.provider===next.provider&&draft.endpoint===next.endpoint?draft.secret:'';
+  setDrafts(old=>({...Object.fromEntries(Object.entries(old).map(([key,d])=>[key,{...d,secret:''}])),[value]:{...next,secret}}));
+  setRole(value);setError('');
+ }
+ function selectPlatform(id:AiPlatformId){
+  if(!draft||loading||busy||testing||unknown||readFailed||!saved||id===platform)return;
   const target=id==='DeepSeek'&&!('deepseek' in info)?'preliminary':role;
-  const next=platformDraft(target,id);setDrafts(old=>({...Object.fromEntries(Object.entries(old).map(([key,d])=>[key,{...d,secret:''}])),[target]:next}));setRole(target);setBrowsePlatform(id);setError('');setVisible(false);
+  touchedRoles.current.add(target);hideKey();
+  const next=platformDraft(target,id);
+  setDrafts(old=>({...Object.fromEntries(Object.entries(old).map(([key,d])=>[key,{...d,secret:''}])),[target]:next}));
+  setRole(target);setBrowsePlatform(id);setError('');
+ }
+ async function toggleKey(){
+  if(editingDisabled||!draft||!saved)return;
+  touchedRoles.current.add(role);
+  if(visible||revealedKey||revealing){hideKey();return}
+  if(draft.secret||!savedCredential){setVisible(true);return}
+  if(!keyIsStored||!store?.reveal)return;
+  const ticket=++revealVersion.current;
+  setRevealing(true);setError('');
+  try{
+   const key=await store.reveal(savedCredential,saved.revision);
+   if(!mounted.current||ticket!==revealVersion.current)return;
+   if(typeof key!=='string'||!key)throw Error();
+   setRevealedKey(key);
+  }catch(failure){
+   if(mounted.current&&ticket===revealVersion.current)setError(failure==='AI_CREDENTIAL_UNREADABLE'
+    ?'无法读取本机已保存的 API Key。可重新填写并保存。'
+    :'无法读取已保存的 API Key，请重新打开设置后核对。');
+  }finally{
+   if(mounted.current&&ticket===revealVersion.current)setRevealing(false);
+  }
  }
  async function save(){
   if(editingDisabled||pending.current||!draft||!stage||!saved||!store)return;
+  hideKey();
   if(!draft.provider.trim()||draft.provider!==draft.provider.trim()||!validAiEndpoint(draft.endpoint)||!draft.model.trim()||/[\s\x00-\x1f]/.test(draft.model)){setError('请填写服务商、有效 HTTPS 接口和准确模型标识。');return}
-  if(!draft.secret&&!draft.credential){setError('请先填写此服务平台的 API Key。');return}
+  const secret=draft.secret.trim();
+  if(/^•+$/.test(secret)){setError('请填写实际的 API Key。');return}
+  if(!secret&&(draft.secret||!draft.credential)){setError('请先填写此服务平台的 API Key。');return}
   const expected=current.current,version=generation.current,isCurrent=()=>mounted.current&&current.current===expected&&generation.current===version;
-  let sent=false;pending.current=true;setBusy(true);setError('');setVisible(false);
-  const secret=draft.secret;patch({secret:''});
+  let sent=false;pending.current=true;setBusy(true);setError('');
+  touchedRoles.current.add(role);
   try{
    let credential=draft.credential;
    if(secret){if(!writer)throw Error();credential=await writer(draft.provider,secret);if(!isCurrent())return;
     if(!credential||credential.provider!==draft.provider||!credential.owner||!credential.id||!Number.isSafeInteger(credential.version)||credential.version<1)throw Error();
-    setDrafts(old=>({...old,[role]:{...old[role],credential,secret:''}}));
    }
    if(!credential)throw Error();
    const replacement:SavedService={role:stage.role,display_model:stage.display_model,provider:{provider:draft.provider,endpoint:draft.endpoint,model_id:draft.model,verification:'configured'},credential};
@@ -90,27 +207,56 @@ function AiModelSettingsScope(){
    sent=true;const receipt=await store.save({revision:saved.revision,services});
    if(!isCurrent())return;
    if(!receipt||receipt.revision!==saved.revision+1||!Array.isArray(receipt.services)||receipt.services.length!==services.length||receipt.services.some((s,i)=>signature(s)!==signature(services[i])))throw Error();
-   setSaved(receipt);setDrafts(old=>Object.fromEntries(Object.entries(old).map(([key,d])=>[key,{...d,secret:'',credential:key===role?credential:!d.credential&&d.provider===draft.provider?credential:d.credential}])));publishAiSettings(store.scope);
-  }catch{if(isCurrent()){setUnknown(sent);setError(sent?'保存结果待核对，请重新读取设置后再操作。':'密钥未能安全保存，请检查本机凭据存储后重试。')}}
+   if(snapshot)snapshot.current={scope:cacheScope,settings:receipt};
+   setSaved(receipt);setDrafts(old=>Object.fromEntries(Object.entries(old).map(([key,d])=>[key,{...d,secret:'',credential:key===role?credential:d.credential}])));publishAiSettings(store.scope);
+  }catch{
+   if(isCurrent()){
+    if(sent)patch({secret:''});
+    setUnknown(sent);
+    setError(sent?'保存结果待核对，请重新读取设置后再操作。':'密钥未能安全保存，请检查本机凭据存储后重试。');
+   }
+  }
   finally{pending.current=false;if(mounted.current)setBusy(false)}
  }
- function cancel(){if(!draft||editingDisabled)return;const preset=aiPlatforms[0];patch(binding?{provider:binding.provider.provider,endpoint:binding.provider.endpoint,model:binding.provider.model_id,credential:binding.credential,secret:''}:{provider:preset.id,endpoint:preset.endpoint,model:info.slug,credential:saved?.services.find(s=>s.provider.provider===preset.id&&s.provider.endpoint===preset.endpoint)?.credential??null,secret:''});setBrowsePlatform(binding?platformOf(binding.provider.provider,binding.provider.endpoint):preset.id);setVisible(false)}
+ function cancel(){
+  if(!draft||editingDisabled)return;
+  const boundPlatform=binding&&platformOf(binding.provider.provider,binding.provider.endpoint);
+  const reset=presetDraft(info,boundPlatform??platform,saved??undefined,binding);
+  patch(reset);
+  setBrowsePlatform(platformOf(reset.provider,reset.endpoint)??platform);
+ }
+ const keyVisible=visible||!!revealedKey;
+ const showSavedMask=keyIsStored&&!draft?.secret&&!revealedKey;
+ const configured=same(binding,draft);
+ const canCancel=!!saved&&!configured&&(!!draft?.secret||!!binding);
  return <section className="ai-model-settings" aria-label="模型服务设置">
-  {store?.writable===false&&<p className="ai-model-warning">AI 已关闭，请在上方权限中启用后配置。</p>}
-  {draft&&<fieldset id="ai-service-editor" className="ai-service-editor" disabled={busy||testing||unknown||readFailed}>
-   <legend>模型设置</legend><h3 className="ai-section-title">服务商与模型</h3>
+  {draft&&<fieldset id="ai-service-editor" className="ai-service-editor" aria-busy={loading||busy} disabled={loading||busy||testing||unknown||readFailed}>
+   <legend>模型设置</legend><div className="ai-model-heading"><h3 className="ai-section-title">服务商与模型</h3>{configured&&<span>已配置</span>}</div>
    <div className="ai-provider-browser">
-    <div className="ai-platform-rail" role="tablist" aria-label="服务平台" aria-orientation="vertical" onKeyDown={groupKeys}>{aiPlatforms.map(p=><button key={p.id} type="button" role="tab" aria-selected={platform===p.id} tabIndex={platform===p.id?0:-1} onClick={()=>selectPlatform(p.id)}>{p.brand?<img src={`/ai-brands/${p.brand}.png`} alt=""/>:<WorkspaceIcon name="settings"/>}<span>{p.name}</span></button>)}</div>
+    <div className="ai-platform-rail" role="tablist" aria-label="服务平台" aria-orientation="vertical" onKeyDown={groupKeys}>{aiPlatforms.map(p=><button key={p.id} type="button" role="tab" aria-selected={platform===p.id} tabIndex={platform===p.id?0:-1} onClick={()=>selectPlatform(p.id)}><img src={`/ai-brands/${p.brand}.png`} alt=""/><span>{p.name}</span></button>)}</div>
     <div className="ai-platform-models" role="radiogroup" aria-label="设置模型" onKeyDown={groupKeys}>
-     {aiRoles.filter(item=>platform!=='DeepSeek'||'deepseek' in item).map(item=><button key={item.role} type="button" role="radio" aria-label={`${item.model} · ${item.name}`} aria-checked={item.role===role} tabIndex={item.role===role?0:-1} className="ai-model-option" onClick={()=>selectRole(item.role)}><input type="radio" aria-hidden="true" readOnly checked={item.role===role} tabIndex={-1}/><span><strong>{item.model}</strong><small>{item.purpose}</small></span></button>)}
+     {aiRoles.filter(item=>platform!=='DeepSeek'||'deepseek' in item).map(item=><button key={item.role} type="button" role="radio" aria-label={`${item.model} · ${item.name}`} aria-checked={!!saved&&item.role===role} tabIndex={item.role===role?0:-1} className="ai-model-option" onClick={()=>selectRole(item.role)}><input type="radio" aria-hidden="true" readOnly checked={!!saved&&item.role===role} tabIndex={-1}/><span><strong>{item.model}</strong><small>{item.name}</small></span></button>)}
     </div>
    </div>
-   <div className="ai-line-heading"><h3 className="ai-section-title">线路配置</h3>{!same(binding,draft)&&<button type="button" className="ai-cancel-edit" onClick={cancel}>取消修改</button>}</div>
-   <div className="ai-provider-line">{aiPlatforms.find(p=>p.id===platform)?.brand?<img src={`/ai-brands/${aiPlatforms.find(p=>p.id===platform)!.brand}.png`} alt=""/>:<WorkspaceIcon name="settings"/>}<strong>{platform==='custom'?(draft.provider||'自定义服务'):platform}</strong><span>{info.name} · {same(binding,draft)?'已配置':draft.credential||draft.secret?'待保存':'待配置'}</span></div>
-   <p className="ai-current-model">{draft.model}</p>{outdatedPreset&&<button type="button" className="ai-cancel-edit" disabled={editingDisabled} onClick={()=>patch({model:info.slug})}>使用最新预设</button>}
-   {platform==='custom'&&<div className="ai-custom-fields"><label>服务商<input disabled={editingDisabled} aria-label="自定义服务商" value={draft.provider} onChange={e=>patch({provider:e.target.value,credential:null,secret:''})}/></label><label>接口地址<input disabled={editingDisabled} aria-label="自定义接口地址" value={draft.endpoint} placeholder="https://…/v1/chat/completions" onChange={e=>patch({endpoint:e.target.value})}/></label><label>模型标识<input disabled={editingDisabled} aria-label="自定义模型标识" value={draft.model} onChange={e=>patch({model:e.target.value})}/></label></div>}
-   <label className="ai-key-label" htmlFor="ai-provider-key">API Key</label><div className="ai-key-field"><WorkspaceIcon name="key"/><input id="ai-provider-key" aria-label="API Key" type={visible?'text':'password'} disabled={editingDisabled} autoComplete="off" spellCheck={false} value={draft.secret} placeholder={draft.credential?'••••••••••••••••••••••••':'填写此平台的 API Key'} onChange={e=>patch({secret:e.target.value})}/><button type="button" aria-label={visible?'隐藏 API Key':'显示 API Key'} aria-pressed={visible} onClick={()=>setVisible(v=>!v)}><WorkspaceIcon name={visible?'eye-off':'eye'}/></button></div>
-   <AiConnectionTest compact onBusyChange={setTesting} actions={<button type="button" className="ai-save-service" onClick={()=>void save()} disabled={editingDisabled||same(binding,draft)||!draft.model||(!draft.credential&&!draft.secret)}>保存</button>} store={store?.connection} scope={store?.scope??''} revision={saved?.revision??0} enabled={!disabled&&same(binding,draft)} service={same(binding,draft)?binding!:null}/>
+   {outdatedPreset&&<div className="ai-legacy-model"><span>{draft.model}</span><button type="button" className="ai-cancel-edit" disabled={editingDisabled} onClick={()=>patch({model:info.slug})}>使用最新预设</button></div>}
+   <div className="ai-line-heading"><label className="ai-key-label" htmlFor="ai-provider-key">API Key</label>{keyIsStored&&<span id="ai-key-status">已保存</span>}</div>
+   <div className="ai-key-field">
+    <WorkspaceIcon name="key"/>
+    <div className="ai-key-input">
+     <input id="ai-provider-key" aria-label="API Key" aria-describedby={keyIsStored?'ai-key-status':undefined}
+     type={keyVisible?'text':'password'} disabled={editingDisabled} readOnly={!!revealedKey}
+     autoComplete="off" spellCheck={false} autoCapitalize="none"
+     value={revealedKey||(showSavedMask?savedMask:draft.secret)} placeholder={keyIsStored||!saved?undefined:'填写此平台的 API Key'}
+     onFocus={event=>{if(showSavedMask)event.currentTarget.select()}}
+     onCopy={event=>{if(revealedKey||showSavedMask)event.preventDefault()}} onDragStart={event=>{if(revealedKey||showSavedMask)event.preventDefault()}}
+     onChange={event=>patch({secret:showSavedMask?event.target.value.replaceAll('•',''):event.target.value},true)}/>
+    </div>
+    <button type="button" aria-label={keyVisible?'隐藏 API Key':revealing?'取消显示 API Key':'显示 API Key'}
+     aria-pressed={keyVisible} disabled={editingDisabled||!!savedCredential&&(!keyIsStored||!store?.reveal)&&!draft.secret}
+     onClick={()=>void toggleKey()}><WorkspaceIcon name={keyVisible?'eye-off':'eye'}/></button>
+   </div>
+   <AiConnectionTest compact onBusyChange={value=>{if(value)hideKey();setTesting(value)}} actions={<button type="button" className="ai-save-service" onClick={()=>void save()} disabled={editingDisabled||configured||!draft.model||(!draft.credential&&!draft.secret)}>保存</button>} store={loading||readFailed?undefined:store?.connection} scope={store?.scope??''} revision={saved?.revision??0} enabled={!disabled&&configured} service={configured?binding!:null}/>
+   {canCancel&&<button type="button" className="ai-cancel-edit" disabled={editingDisabled} onClick={cancel}>取消修改</button>}
   </fieldset>}
   {error&&<p role="alert" className="ai-model-error">{error}</p>}
   {(readFailed||unknown)&&<button type="button" disabled={busy} onClick={()=>setReload(v=>v+1)}>重新读取模型设置</button>}

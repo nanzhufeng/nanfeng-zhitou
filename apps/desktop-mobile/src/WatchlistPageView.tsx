@@ -1,3 +1,4 @@
+import type {CSSProperties} from 'react';
 import type {OrdinarySecurity} from './ordinaryWatchlistStore';
 import {WorkspaceSectionTabs} from './WorkspaceSectionTabs';
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
@@ -12,6 +13,17 @@ export type WatchlistVisualRow={extended?:import('./watchlistSessions').Watchlis
 function WatchlistSessionBadge({session}:{session:WatchlistSession}){
  const label={pre:'盘前',post:'盘后',overnight:'夜盘'}[session];
  return <span className={`watchlist-session-badge is-${session}`} data-session={session} aria-hidden="true">{label}</span>;
+}
+/** Approximate numeric widths in em so long percentages fit without horizontal scaling. */
+function changeTextWidth(change:string){
+ return [...change].reduce((width,character)=>{
+  if(character==='%')return width+0.96;
+  if(character==='％')return width+1.05;
+  if(character==='.'||character===',')return width+0.3;
+  if(character==='-')return width+0.46;
+  if(character==='+'||character==='−')return width+0.68;
+  return width+0.59;
+ },0);
 }
 function WatchlistOpenButton({row,active,namespace,children}:{row:WatchlistVisualRow;active:boolean;namespace?:string;children:ReactNode}){
  const hold=useRef<ReturnType<typeof setTimeout>|null>(null),start=useRef<{x:number;y:number}|null>(null),held=useRef(false),edit=useRef(row.onQuickEdit);edit.current=row.onQuickEdit;
@@ -59,7 +71,7 @@ export function WatchlistPageView({market,onMarket,rows,managing,onManage,onAdd,
      {row.extended&&<small className="watchlist-extended-price">{row.extended.price??'—'}</small>}
     </span>
     <span className="watchlist-row-change">
-     {row.change?<span className={`watchlist-change-pill is-${row.direction??'neutral'}`} aria-label={`日涨跌幅 ${row.change}`}>{row.change}</span>:<span>—</span>}
+     {row.change?<span className={`watchlist-change-pill is-${row.direction??'neutral'}`} aria-label={`日涨跌幅 ${row.change}`}><span className="watchlist-change-value" style={{'--watchlist-change-units':changeTextWidth(row.change)} as CSSProperties}>{row.change}</span></span>:<span>—</span>}
      {row.extended&&<small className="watchlist-extended-change" data-market-session={row.extended.session} aria-label={row.extended.change===undefined?`${row.extended.label}暂无报价`:`${row.extended.label}涨跌幅 ${row.extended.change}`}>{row.extended.change??'—'}<WatchlistSessionBadge session={row.extended.session}/></small>}
     </span>
    </WatchlistOpenButton>{managing&&row.onRemove&&<button type="button" className="ordinary-watchlist-remove" disabled={row.removeDisabled} onClick={row.onRemove} aria-label={row.removeLabel??`移出自选 ${row.symbol}`}>移出自选</button>}</article>)}</div>

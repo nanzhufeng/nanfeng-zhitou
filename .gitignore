@@ -11,6 +11,7 @@
 !.env.example
 /artifacts/
 /output/
+/apps/desktop-mobile/output/
 .DS_Store
 **/.gradle/
 **/.cxx/

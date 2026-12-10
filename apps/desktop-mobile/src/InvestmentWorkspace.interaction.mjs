@@ -3463,22 +3463,21 @@ test('backup response loss can recover the in-memory material without creating a
 test('settings About shows build source and retains the vault on return to the account workspace', async () => {
   const calls = [];
   const app = await mount(async request => { calls.push(request.action); return response(); }, {
-    buildInfo: { appVersion: '0.1.0', gitCommit: 'a'.repeat(40), buildEpochSeconds: String(Date.UTC(2026, 8, 28) / 1000) },
+    buildInfo: { platform:'android', appVersion:'0.1.2', buildNumber:1002, gitCommit:'a'.repeat(40), buildEpochSeconds:String(Date.UTC(2026, 8, 28) / 1000) },
   });
   try {
     await click(app.container, '设置');
-    await click(app.container, '关于与功能审阅');
-    await click(app.container, '关于南枫智投');
+    await click(app.container, '关于');
     const about = app.container.querySelector('[aria-label="关于南枫智投"]');
     assert.ok(about);
     const headings = [...about.querySelectorAll('h2')].map(node => node.textContent);
     assert.deepEqual(headings, ['产品信息', '版本信息', '开发者信息']);
-    assert.match(about.textContent, /平台未嵌入版本0\.1\.0/);
-    assert.match(about.textContent, /Git Commit：a{12}/);
-    assert.match(about.textContent, /构建日期（UTC）：2026-09-28/);
+    assert.match(about.textContent, /平台Android版本0\.1\.2构建号1002/);
+    assert.match(about.textContent, /构建基准 Commita{40}/);
+    assert.equal(about.querySelector('time').getAttribute('datetime'),'2026-09-28T00:00:00.000Z');
     assert.match(about.textContent, /联系邮箱nanzhufeng\.studio@gmail\.com/);
+    assert.equal(about.querySelector('textarea, details, [aria-label="本地健康自检与导出"]'),null);
     assert.ok(app.container.querySelector('.ledger-shell').closest('[hidden]'), 'vault should be retained but hidden');
-    await click(app.container, '返回关于与功能审阅');
     await click(app.container, '返回设置');
     await click(app.container, '投资终端');
     assert.ok(!app.container.querySelector('.ledger-shell').closest('[hidden]'), 'returning to the account route restores the retained ledger');

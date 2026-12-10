@@ -47,7 +47,7 @@ test('unknown save result blocks another mutation until an explicit read receipt
     assert.match(host.querySelector('[role="alert"]').textContent, /结果未核实/);
     assert.equal(host.querySelector('[aria-label="证券搜索结果"] button').disabled, true);
     assert.equal(writes, 1);
-    await press([...host.querySelectorAll('button')].find(b => b.textContent === '刷新自选'));
+    await press([...host.querySelectorAll('button')].find(b => b.getAttribute('aria-label') === '刷新自选'));
     assert.equal(host.querySelector('[role="alert"]'), null);
     assert.match(host.querySelector('[aria-label="我的关注"]').textContent, /已关注 1 个证券/);
   });

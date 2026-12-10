@@ -13,7 +13,7 @@ export function MarketWorkspace({onRules,onWatchlist,onResearch,onResearchHandof
  const [tab,setTab]=useState('波动环境');
  // Prepare the approved public history before navigation; do not turn the
  // normal market page into a cold request placeholder for a performance shortcut.
- const live=usePublicCharts([marketIndices.vix,marketIndices.vxn],'5y',true);
+ const live=usePublicCharts([marketIndices.vix,marketIndices.vxn],'5y',true,true);
  const vix=live.values[marketIndices.vix],vxn=live.values[marketIndices.vxn];
  const [source,setSource]=useState<MarketSourceId|null>(null),[tools,setTools]=useState(false),[returnTab,setReturnTab]=useState('观察与信息源');
  const [sourceGroup,setSourceGroup]=useState('波动');
@@ -45,7 +45,7 @@ export function MarketWorkspace({onRules,onWatchlist,onResearch,onResearchHandof
  function openSource(id:MarketSourceId){detailReading.current=remember();startAtTop();setReturnTab(tab);setSource(id);setTools(false);setTab('观察与信息源');}
  function openTools(){detailReading.current=remember();startAtTop();setReturnTab(tab);setTools(true);}
  useMobileBack(active&&(source!==null||tools||tab==='观察与信息源'&&sourceOrigin!==null),back,30);
- return <MarketPageView rootRef={root} tab={tab} onTab={chooseTab} volatilityCharts={{vix,vxn}} volatilityLoading={live.loading} volatilityErrors={live.errors} onRetry={live.refresh} onSources={()=>openSource('vix')} onRules={onRules}>
+ return <MarketPageView rootRef={root} tab={tab} onTab={chooseTab} volatilityCharts={{vix,vxn}} volatilityEvents={live.volatilityEvents} volatilityLoading={live.loading} volatilityErrors={live.errors} onRetry={live.refresh} onSources={()=>openSource('vix')} onRules={onRules}>
   {tab==='观察与信息源'?(source?<MarketSourceDetail active={active} id={source} onBack={back} onVolatility={()=>chooseTab('波动环境')}/>:tools?<section className="market-source-manager" aria-label="工具管理"><WorkspaceSectionHeading title="工具管理" onBack={back} backLabel="返回信息源"/><MarketToolRegistry readonly/></section>:<MarketSourcesView active={active} group={sourceGroup} onGroup={setSourceGroup} onSource={openSource} onTools={openTools} onWatchlist={onWatchlist} onRules={onRules} onBack={sourceOrigin?back:undefined}/>):undefined}
   <div className="market-events-mount" hidden={tab!=='事件'}><OrdinaryMarketEvents readonly={readonly} sourceKnown={sourceKnown} sourceId={sourceId} onResearchHandoff={onResearchHandoff} onDraftChange={onDraftChange} onUncertainChange={onUncertainChange} namespace={namespace} active={active&&tab==='事件'} onSources={()=>openSources()} onResearch={onResearch}/></div>
  </MarketPageView>;

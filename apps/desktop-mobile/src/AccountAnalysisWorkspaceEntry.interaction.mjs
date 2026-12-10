@@ -243,6 +243,29 @@ test('the confirmed local account uses the ordinary analysis engine with just it
  },{daily:true,localSummary});
 });
 
+test('the ordinary broker entry finds the confirmed ledger from an activity statement without a monthly Flex or PA original',async()=>{
+ const localSummary={broker_account:source.binding.broker_account,local_account:'mapped',label:'核对账本',
+  summary:{fingerprint:'verified-activity-account',query:{currency:'USD',at_ms:at,known_ms:at},rows:[{account:'mapped',currency:'USD'}],status:'partial',total:null}};
+ await fixture(async f=>{
+  await f.click('资产');
+  await f.click('更多');
+  await f.click('导入记录');
+  const select=f.host.querySelector('[aria-label="盈透分析来源"]');
+  const option=[...select.options].find(option=>option.textContent==='本地账本');
+  assert.ok(option,'an activity statement identifies the broker for the existing confirmed ledger relation');
+  assert.deepEqual(f.ops.filter(op=>op.action==='broker_local_analysis_summary').at(-1),
+   {action:'broker_local_analysis_summary',account:source.binding.broker_account,currency:'USD'});
+  await act(async()=>{select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}))});
+  await f.click('返回更多');
+  await f.back();
+  await f.click('账户分析');
+  assertReturnsTab(f.host);
+  const read=f.ops.filter(op=>op.action==='ledger_security_account_analysis').at(-1);
+  assert.deepEqual(read?.accounts,['mapped']);
+  assert.equal(read?.summary.fingerprint,'verified-activity-account');
+ },{broker:true,localSummary});
+});
+
 test('workspace ignores a late PA reply after leaving its analysis and opening another account',async()=>{
  let finishOld;
  const holdRead=(op,reply)=>op.action==='broker_daily_analysis'&&op.id===paArchives[0].id

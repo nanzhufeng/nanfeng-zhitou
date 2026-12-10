@@ -12,6 +12,9 @@
       "identifier": "opener:allow-open-url",
       "allow": [
         {
+          "url": "https://github.com/nanzhufeng/nanfeng-zhitou"
+        },
+        {
           "url": "https://multi-asset-comparison.pages.dev/"
         },
         {
@@ -30,13 +33,10 @@
           "url": "https://13f-632.pages.dev/"
         },
         {
-          "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20200315a.htm"
+          "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]a.htm"
         },
         {
-          "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220316a.htm"
-        },
-        {
-          "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220615a.htm"
+          "url": "https://news.rthk.hk/rthk/ch/component/k2/[0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9].htm"
         },
         {
           "url": "https://www.federalreserve.gov/publications/2023-April-SVB-Executive-Summary.htm"
@@ -45,7 +45,46 @@
           "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/minu_2024/g240731.htm"
         },
         {
-          "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240918a.htm"
+          "url": "https://www.sec.gov/about/reports-publications/newsstudies2010marketevents-reportpdf"
+        },
+        {
+          "url": "https://www.bis.org/publications/equity-market-turbulence-5-february-role-exchange-traded-volatility-products"
+        },
+        {
+          "url": "https://home.treasury.gov/news/press-releases/jy0608"
+        },
+        {
+          "url": "https://www.bis.org/publ/bisbull90.htm"
+        },
+        {
+          "url": "https://www.cboe.com/insights/posts/vix-index-attribution-of-notable-tail-events/"
+        },
+        {
+          "url": "https://cdn-api.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv"
+        },
+        {
+          "url": "https://cdn-api.cboe.com/api/global/us_indices/daily_prices/VXN_History.csv"
+        },
+        {
+          "url": "https://www.bankofengland.co.uk/quarterly-bulletin/2023/2023/financial-stability-buy-sell-tools-a-gilt-market-case-study"
+        },
+        {
+          "url": "https://www.investing.com/news/economy-news/stocks-rally-on-trump-tariff-pause-after-market-rout-3977563"
+        },
+        {
+          "url": "https://www.kitco.com/news/off-the-wire/2026-11-27/wall-street-ends-higher-battered-ai-stocks-gain-volatile-week"
+        },
+        {
+          "url": "https://www.kitco.com/news/off-the-wire/2026-11-05/wall-st-slumps-sharp-tech-losses-put-nasdaq-course-correction"
+        },
+        {
+          "url": "https://www.anthropic.com/news/ipo-close"
+        },
+        {
+          "url": "https://www.marketscreener.com/news/wall-st-ends-sharply-lower-on-ai-selloff-s-p-500-dow-in-correction-ce785ed3dd80f527"
+        },
+        {
+          "url": "https://www.newser.com/article/d6b55f296c12d0c2611bacf28426635b/how-major-us-stock-indexes-fared-monday-1272026.html"
         }
       ]
     }

@@ -1,3 +1,6 @@
+import {SettingsManagementRow} from './SettingsManagementRow';
+import {WorkspaceDisclosureSummary} from './WorkspaceDisclosureSummary';
+import {WorkspaceFormActions} from './WorkspaceFormActions';
 import {useContext,useEffect} from 'react';
 import {SettingsSourceHostContext} from './SettingsSourcePortal';
 import {useRef,useState} from 'react';
@@ -52,18 +55,41 @@ export function SessionNotificationControl({owner,request,platform="windows"}:{o
    setState(n);projection?.onNotificationPermission?.(n.permission);setChecked(false);setMeetings(false);setDecisions(false);setReviews(false);setSells(false);
   }catch(value){if(ticket===generation.current)setError(value instanceof Error?value.message:String(value))}finally{if(ticket===generation.current){pending.current=false;setBusy(false)}}
  }
- return <section aria-label={`本次会话${system}通知`}><h4>{system} 本机通用提醒</h4>
- <p>通知只显示通用提醒，不含私人资料；启用须本人确认，锁定或退出后授权失效。</p><details className="session-notification-scope"><summary>通知范围与系统影响</summary> <p>{platform==="android"?"仅在本人身份及资产解锁、本应用在前台的授权会话内检查原本地事项，每5秒至多提交通用提醒。首次启用可请求Android系统通知权限；授权后仍须重新验证身份与资产，再本人开启。明确开启包含一条60秒过期的通用入口验证提示，无业务事实写入。系统通知及锁屏不含账户、金额、证券或原文。离开应用、锁屏、退出或集中停止即撤销；冷重开须重新授权，不保证后台准点。原结果未知不自动重发。":"本人启用后，仅为之后自动跟踪产生的新本地提醒提交通用提示；另行勾选可包含当前及之后到期的会议待办；另行勾选可包含计划与决定验证到期，无须创建观察任务。另行勾选可包含有效计划下未确认报告的卖后到期候选，无须创建观察任务。每5秒至多提交一条，同一原始事项及本人处理周期只尝试一次；已确认、关闭、归档或延后未到时点不再提交，延后到期或本人恢复提醒形成新的唤醒周期。默认不含账户、金额、证券、会议名称或原文。首次开启将建立本应用专属开始菜单快捷方式与当前用户通知身份登记；不会修改系统通知策略或其他应用。本人授权后若Windows尚未认识本应用，将仅尝试一次隐藏、15秒过期并立即撤回的通用注册探针，再读取实际权限；探针不含业务内容，失败或权限未知则不开启。锁定、退出或集中停止后撤销，重新登录须本人再次授权。"}</p></details>
- <button disabled={busy||!owner} onClick={()=>void send()}>读取本机通知实际状态</button><p className="hint">以下为本次读取快照；其他页面停止或锁定后须重新读取，不自动恢复授权。</p>
- <p role="status">{state? `${state.enabled?'本次会话已开启':'本次会话未开启或已停止'}；${system}权限：${state.permission==='allowed'?'已允许（授权时核对）':'未核实'}；会议到期：${state.meeting_due?'已授权':'未授权'}；决定验证到期：${state.decision_due?'已授权':'未授权'}；本次通知尝试回执 ${state.deliveries.length}/32`:'尚未读取本人本机通知状态'}</p>
- {state?.registration_probe&&<p>{platform==="android"?"通用入口验证提示":"通知身份注册探针"}：{state.registration_probe.status==='removed'?'已提交并撤回':state.registration_probe.status==='submitted'?'已提交；撤回尚未核实':'已登记尝试；提交尚未核实'}；不表示用户已看见。{state.registration_probe.activated&&"已取得本次原生点击回调。"}{state.registration_probe.failed&&<span role="alert">{state.registration_probe.failed}</span>}</p>}{state?.error&&<p role="alert">{state.error}</p>}
- <label><input aria-label={`授权本次会话${system}通知`} type="checkbox" checked={checked} disabled={busy||!state||state.enabled} onChange={e=>setChecked(e.target.checked)}/>本人允许本次会话向{system}提交不含业务内容的通用提醒{platform==="android"&&"，包含一条通用入口验证提示"}</label>
- <label><input aria-label="包含会议到期待办通知" type="checkbox" checked={meetings} disabled={busy||!state||state.enabled} onChange={e=>setMeetings(e.target.checked)}/>同时授权本次会话轮询会议到期待办（默认关闭，无网络调用）</label>
- <label><input aria-label="包含决定验证到期通知" type="checkbox" checked={decisions} disabled={busy||!state||state.enabled} onChange={e=>setDecisions(e.target.checked)}/>同时授权本次会话轮询计划与决定验证到期（默认关闭，无网络调用）</label>
- <label><input aria-label="包含复盘行动到期通知" type="checkbox" checked={reviews} disabled={busy||!state||state.enabled} onChange={e=>setReviews(e.target.checked)}/>同时授权本次会话轮询复盘行动到期（默认关闭，无网络调用，无须观察任务）</label>
- <label><input aria-label="包含卖后到期通知" type="checkbox" checked={sells} disabled={busy||!state||state.enabled} onChange={e=>setSells(e.target.checked)}/>同时授权本次会话轮询卖后到期候选（默认关闭，无网络调用，无须观察任务）</label>
- {state&&<p>卖后到期：{state.sell_due?'已授权':'未授权'}；仅提示有效计划下尚未确认报告的到期候选，处理提醒不生成报告。</p>}
- {state&&<p>复盘行动到期：{state.review_due?'已授权':'未授权'}；仅提示原最新复盘版本中仍计划执行的行动，处理提醒不等于完成行动。</p>}
- <button disabled={busy||!state||!checked||state.enabled} onClick={()=>void send(true)}>启用本次会话{system}通知</button><button disabled={busy||!state||!state.enabled&&(!state.registration_probe||state.registration_probe.status==='removed')} onClick={()=>void send(false)}>停止本次会话{system}通知</button>
- {state?.deliveries.map(d=><article key={d.notification_id}><p>提醒 {d.notification_id} · {d.sell?`卖后计划 ${d.sell.plan_id} · 候选 ${d.sell.candidate_id}`:d.review?`复盘版本 ${d.review.review_id} · 行动 ${d.review.action_id}`:d.decision?`决定版本 ${d.decision.decision_id}`:d.meeting? `会议期间 ${d.meeting.candidate_id}`:`任务 ${d.job_id}`}</p><p>{d.status==='submitted'?`已提交${system}；不能据此确认用户已看见`:d.status==='failed'?'提交或回调失败；不会自动重发':'提交结果未知；不会自动重发'}；{d.activated?'收到本次进程点击回调':'未取得点击回执'}；{d.history==='present'?'当前系统历史存在（不等于用户已看见）':d.history==='absent'?'当前系统历史不存在（不推定是否曾显示）':'系统历史无法核对'}</p>{d.failed&&<p role="alert">{d.failed}</p>}{d.activation_error&&<p role="alert">{d.activation_error}</p>}</article>)}{error&&<p role="alert">{error}</p>}</section>;
+ const permission=state?.permission==='allowed'?'已允许':state?.permission==='denied'?'未允许':state?.permission==='unavailable'?'不可用':state?'未核实':'尚未读取';
+ const session=state?state.enabled?'已开启':'未开启':'尚未读取';
+ const topics=[
+  ['会议到期待办','包含会议到期待办通知',meetings,setMeetings,state?.meeting_due],
+  ['决定验证到期','包含决定验证到期通知',decisions,setDecisions,state?.decision_due],
+  ['复盘行动到期','包含复盘行动到期通知',reviews,setReviews,state?.review_due],
+  ['卖后到期','包含卖后到期通知',sells,setSells,state?.sell_due],
+ ] as const;
+ return <section className="settings-management-card session-notification-settings" aria-label={`本次会话${system}通知`} aria-busy={busy}>
+  <h2><SettingsManagementRow icon="bell" title="系统通知"/></h2>
+  <dl className="session-notification-state" aria-live="polite">
+   <div className="notification-permission-row"><dt>系统权限</dt><dd>{permission}</dd></div>
+   {state&&<div className="notification-session-row"><dt>本次会话</dt><dd>{session}</dd></div>}
+  </dl>
+  {error&&<p role="alert" className="settings-management-error">{error}</p>}
+  {state?.error&&<p role="alert" className="settings-management-error">{state.error}</p>}
+  <fieldset hidden={!state||state.enabled} className="session-notification-options" disabled={busy||!state||state.enabled}>
+   <legend>提醒范围</legend>
+   <label className="session-notification-consent"><input aria-label={`授权本次会话${system}通知`} type="checkbox" checked={checked} onChange={e=>setChecked(e.target.checked)}/>
+    <span>允许本次会话发送通用提醒{platform==="android"?'，含一条测试通知':''}</span>
+   </label>
+   <div className="session-notification-topics">{topics.map(([title,label,selected,update])=>
+    <label key={label}><input aria-label={label} type="checkbox" checked={selected} onChange={e=>update(e.target.checked)}/>{title}</label>)}</div>
+  </fieldset>
+  <WorkspaceFormActions className="settings-management-actions">
+   <button type="button" disabled={busy||!owner} onClick={()=>void send()}>读取通知状态</button>
+   <button type="button" hidden={!state||state.enabled} disabled={busy||!state||!checked||state.enabled} onClick={()=>void send(true)}>启用本次会话{system}通知</button>
+   <button type="button" hidden={!state?.enabled&&(!state?.registration_probe||state.registration_probe.status==='removed')} disabled={busy||!state||!state.enabled&&(!state.registration_probe||state.registration_probe.status==='removed')} onClick={()=>void send(false)}>停止本次会话{system}通知</button>
+  </WorkspaceFormActions>
+  {state?.enabled&&topics.some(([, , , , enabled])=>enabled)&&<p className="session-enabled-topics">{topics.filter(([, , , , enabled])=>enabled).map(([title])=>title).join('、')}</p>}
+  <details className="session-notification-scope"><WorkspaceDisclosureSummary>通知说明</WorkspaceDisclosureSummary><p>{platform==="android"?"仅在本人身份及资产解锁、本应用在前台的授权会话内检查原本地事项，每5秒至多提交通用提醒。首次启用可请求Android系统通知权限；授权后仍须重新验证身份与资产，再本人开启。明确开启包含一条60秒过期的通用入口验证提示，无业务事实写入。系统通知及锁屏不含账户、金额、证券或原文。离开应用、锁屏、退出或集中停止即撤销；冷重开须重新授权，不保证后台准点。原结果未知不自动重发。":"本人启用后，仅为之后自动跟踪产生的新本地提醒提交通用提示；另行勾选可包含当前及之后到期的会议待办；另行勾选可包含计划与决定验证到期，无须创建观察任务。另行勾选可包含有效计划下未确认报告的卖后到期候选，无须创建观察任务。每5秒至多提交一条，同一原始事项及本人处理周期只尝试一次；已确认、关闭、归档或延后未到时点不再提交，延后到期或本人恢复提醒形成新的唤醒周期。默认不含账户、金额、证券、会议名称或原文。首次开启将建立本应用专属开始菜单快捷方式与当前用户通知身份登记；不会修改系统通知策略或其他应用。本人授权后若Windows尚未认识本应用，将仅尝试一次隐藏、15秒过期并立即撤回的通用注册探针，再读取实际权限；探针不含业务内容，失败或权限未知则不开启。锁定、退出或集中停止后撤销，重新登录须本人再次授权。"}</p></details>
+  {state&&(state.deliveries.length>0||state.registration_probe)&&<details className="session-notification-history">
+   <WorkspaceDisclosureSummary>通知记录（{state.deliveries.length}）</WorkspaceDisclosureSummary>
+   {state.registration_probe&&<p>{platform==="android"?"通用入口验证提示":"通知身份注册探针"}：{state.registration_probe.status==='removed'?'已提交并撤回':state.registration_probe.status==='submitted'?'已提交；撤回尚未核实':'已登记尝试；提交尚未核实'}。{state.registration_probe.activated&&"已收到本次点击回调。"}{state.registration_probe.failed&&<span role="alert">{state.registration_probe.failed}</span>}</p>}
+   {state?.deliveries.map(d=><article key={d.notification_id}><p>提醒 {d.notification_id} · {d.sell?`卖后计划 ${d.sell.plan_id} · 候选 ${d.sell.candidate_id}`:d.review?`复盘版本 ${d.review.review_id} · 行动 ${d.review.action_id}`:d.decision?`决定版本 ${d.decision.decision_id}`:d.meeting? `会议期间 ${d.meeting.candidate_id}`:`任务 ${d.job_id}`}</p><p>{d.status==='submitted'?`已提交${system}；不能据此确认用户已看见`:d.status==='failed'?'提交或回调失败；不会自动重发':'提交结果未知；不会自动重发'}；{d.activated?'收到本次进程点击回调':'未取得点击回执'}；{d.history==='present'?'当前系统历史存在（不等于用户已看见）':d.history==='absent'?'当前系统历史不存在（不推定是否曾显示）':'系统历史无法核对'}</p>{d.failed&&<p role="alert">{d.failed}</p>}{d.activation_error&&<p role="alert">{d.activation_error}</p>}</article>)}{error&&<p role="alert">{error}</p>}
+  </details>}
+ </section>;
 }

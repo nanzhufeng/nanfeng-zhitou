@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {after,test} from 'node:test';
+import {original,owner} from './AiTaskRecord.fixture.mjs';
 import {Window} from 'happy-dom';
 import {createServer} from 'vite';
 const window=new Window({url:'http://fixture.invalid',settings:{enableJavaScriptEvaluation:false,disableJavaScriptFileLoading:true,disableCSSFileLoading:true}});
@@ -11,10 +11,8 @@ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 const {createElement:h,act}=await import('react'),{createRoot}=await import('react-dom/client');
 const server=await createServer({server:{middlewareMode:true,watch:null,hmr:false},appType:'custom'});
 const {AiTaskRecords}=await server.ssrLoadModule('/src/AiTaskRecords.tsx');
-const original=JSON.parse(readFileSync('../../.runtime/g20-normal-ai-actual-01.json','utf8')).reopened.ai_view;
-const owner=original.tasks[0].task.scope.owner;
 after(async()=>{await server.close();await window.happyDOM.close()});
-const click=async host=>act(async()=>{const b=[...host.querySelectorAll('button')].find(b=>b.textContent==='读取当前身份任务');assert.ok(b);b.click();await Promise.resolve();});
+const click=async host=>act(async()=>{host.querySelector('.ai-task-records').open=true;const b=[...host.querySelectorAll('button')].find(b=>b.textContent==='读取当前身份任务');assert.ok(b);b.click();await Promise.resolve();});
 test('archived stage candidate can be read and closed before leaving the original task',async()=>{
  const host=document.createElement('div'),root=createRoot(host);document.body.append(host);const calls=[];
  const stage=original.tasks[0].stages.find(stage=>stage.completed);assert.ok(stage);

@@ -4,7 +4,7 @@ fn connection_fixture() -> (tempfile::TempDir,Mutex<Option<Runtime<Keys>>>,Profi
     let lease=state.lock().unwrap().as_ref().unwrap().access_id.clone();
     let service=nanfeng_storage::ai_service_settings::Service {role:Role::Preliminary,display_model:DisplayModel::DeepSeekV4Pro,
         provider:ProviderBinding {provider:keys.0.provider.clone(),endpoint:Some("https://synthetic.example.invalid/v1/chat/completions".into()),model_id:Some("synthetic-exact-model".into()),verification:BindingVerification::Configured},credential:keys.0.clone()};
-    let settings=ai_send::service_settings(&state,p.key(),lease.clone(),Some(nanfeng_storage::ai_service_settings::Settings {revision:0,services:vec![service]}),&keys).unwrap();
+    let settings=ai_send::service_settings(&state,p.key(),lease.clone(),Some(nanfeng_storage::ai_service_settings::Settings {revision:0,services:vec![service],provider_keys:vec![]}),&keys).unwrap();
     (temp,state,p,keys,settings,lease)
 }
 fn connection_request(settings:&nanfeng_storage::ai_service_settings::Settings)->Option<ai_connection::TestRequest> {

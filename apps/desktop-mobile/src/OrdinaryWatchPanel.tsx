@@ -1,4 +1,5 @@
 import {WorkspaceContentHeading} from './WorkspaceContentHeading';
+import {WorkspaceIcon} from './WorkspaceIcon';
 import {WorkspaceRecordFields} from './WorkspaceRecordFields';
 import {OrdinaryTaskDirectory} from './OrdinaryTaskDirectory';
 import {WorkspaceSectionHeading} from './WorkspaceSectionHeading';
@@ -10,7 +11,7 @@ import {useWorkspaceSourceReading} from './useWorkspaceSourceReading';
 import {ResearchSelect} from './ResearchSelect';
 import {WorkspaceListToolbar,WorkspaceListEmpty} from './WorkspaceListLayout';
 import './ordinary-watch-workspace.css';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useId,useRef,useState} from 'react';
 import {WatchNotificationHandlingHistory} from './WatchNotificationHandlingHistory';
 import type {LedgerResponse,Security} from './Ledger';
 import type {WatchPreview,WatchView,WatchNotificationTarget} from './WatchPanel';
@@ -27,6 +28,8 @@ export function OrdinaryWatchPanel({readonly=false,securities,request,displaySco
  const noticeReading=useWorkspaceSourceReading<{jobId:string;notificationId?:string},HTMLElement>({active,scope:JSON.stringify([displayScope,inbox])});
  const root=noticeReading.root,noticeDetail=noticeReading.reader,noticeDetailOpen=noticeReading.reading!==null;
  const [taskFilter,setTaskFilter]=useState('');
+ const [creating,setCreating]=useState(false);
+ const createPanel=useId();
  const closeNotice=noticeReading.close;
  function openNotice(id:string,notificationId:string|undefined,trigger:HTMLElement){
   if(!active)return false;
@@ -93,23 +96,36 @@ export function OrdinaryWatchPanel({readonly=false,securities,request,displaySco
   if(!complete)throw Error('尚未读取到全部精确保存事实；保留结果未知，不重发保存。');
   chooseTask(preview.report.job.id);setPreview(null);setChecked(false);setUncertain(false);setReason('');setAllowed(false);setBaseline(JSON.stringify([entity,valuation,observation,sourceDecision,taskKey,interval,false,'']));
  }
- return <section ref={root} className="ordinary-watch-workspace workspace-form-layout" data-watch-mode={inbox?'inbox':'tasks'} aria-label="公开资料本地跟踪"><WorkspaceContentHeading hidden={noticeDetailOpen} icon={inbox?'bell':'clock'} title={inbox?'提醒记录':'观察任务'} description={inbox?'已保存的本地提醒与处理记录。':'按已选公开资料跟踪变化；设备休眠或应用关闭时可能暂停。'}/>
-  {readonly&&<p role="status">只读恢复资料：可核对任务、冻结来源与原提醒处理历史；不能创建、执行、取消任务或更新提醒。</p>}
-  {!view&&!error&&!busy&&<p role="status">正在读取本地记录…</p>}{error&&<p role="alert">{error}</p>}{busy&&<p role="status">正在核对本地跟踪…</p>}
-  <div hidden={noticeDetailOpen}><WorkspaceListToolbar className="ordinary-watch-list-toolbar">
-   {inbox&&<label>相关任务<ResearchSelect label="公开跟踪任务" value={taskFilter} disabled={busy||!!preview||uncertain} onValueChange={setTaskFilter}><option value="">全部任务</option>{view?.reports.map(item=><option key={item.job.id} value={item.job.id}>{item.job.task_key}</option>)}</ResearchSelect></label>}
+ return <section ref={root} className="ordinary-watch-workspace workspace-form-layout" data-watch-mode={inbox?'inbox':'tasks'} aria-label="公开资料本地跟踪">
+  {inbox?<WorkspaceContentHeading hidden={noticeDetailOpen} icon="bell" title="提醒记录" description="已保存的本地提醒与处理记录。"/>:
+   <header hidden={noticeDetailOpen} className="background-task-toolbar">
+    <h2>观察任务</h2>
+    <div className="background-task-actions">
+     <button type="button" className="background-task-icon" aria-label="刷新观察任务" title="刷新观察任务" disabled={busy||uncertain||!!preview} onClick={()=>void act(async()=>{await read();})}><WorkspaceIcon name="sync"/></button>
+     {!readonly&&<button type="button" className="background-task-create" aria-expanded={creating} aria-controls={createPanel} disabled={busy||uncertain||!!preview} onClick={()=>setCreating(value=>!value)}><WorkspaceIcon name={creating?'close':'plus'}/>{creating?'收起表单':'新建任务'}</button>}
+    </div>
+   </header>}
+  {readonly&&<p role="status">只读恢复资料，可查看任务及原提醒记录。</p>}
+  {error&&<p role="alert">{error}</p>}
+  {busy&&<p role="status">正在核对本地跟踪…</p>}
+  {inbox&&<div hidden={noticeDetailOpen}><WorkspaceListToolbar className="ordinary-watch-list-toolbar">
+   <label>相关任务<ResearchSelect label="公开跟踪任务" value={taskFilter} disabled={busy||!!preview||uncertain} onValueChange={setTaskFilter}><option value="">全部任务</option>{view?.reports.map(item=><option key={item.job.id} value={item.job.id}>{item.job.task_key}</option>)}</ResearchSelect></label>
    <div><button disabled={busy} onClick={()=>void act(async()=>{await read();})}>读取任务与提醒</button></div>
-  </WorkspaceListToolbar></div>
-  <div className="ordinary-watch-create" hidden={inbox||noticeDetailOpen}>{!readonly&&<details><summary>创建本地观察任务</summary>
+  </WorkspaceListToolbar></div>}
+  {!inbox&&!readonly&&<div id={createPanel} className="ordinary-watch-create background-task-form" hidden={!creating||noticeDetailOpen}>
+   <h3>新建观察任务</h3>
+   {securities.length===0&&<p>暂无可选证券。请先在自选中添加证券。</p>}
    <WorkspaceFormSection title="资料范围"><label>公开证券<select aria-label="公开跟踪证券" disabled={busy||!!preview||uncertain} value={entity} onChange={e=>{setEntity(e.target.value);setValues(null);setValuation('');setObservation('');setSourceDecision('');setDecisions([]);}}><option value="">选择证券</option>{securities.map(s=><option key={s.instrument} value={s.instrument}>{s.symbol} · {s.name}</option>)}</select></label>
    </WorkspaceFormSection><WorkspaceFormActions><button disabled={busy||!entity||!!preview||uncertain} onClick={()=>void act(async()=>{const security=securities.find(s=>s.instrument===entity)!;const r=await request({action:'valuation_view',selection:{catalog:security.catalog,entity}});if(!r.valuation_view||r.valuation_view.scope.entity!==entity)throw Error('公开估值来源范围无法核实。');const d=await request({action:'typed_decision_view'});setDecisions(d.typed_decision_view?.decisions.filter(d=>d.draft.instrument===entity&&d.draft.valuation_ids.length===1)??[]);setValues(r.valuation_view);})}>读取正式估值与观察</button></WorkspaceFormActions>
    {values&&<><WorkspaceFormSection title="跟踪来源"><label>本人决定来源（可选）<select aria-label="公开跟踪本人决定" disabled={busy||!!preview||uncertain} value={sourceDecision} onChange={e=>{const d=decisions.find(d=>d.id===e.target.value);setSourceDecision(e.target.value);if(d){setValuation(d.draft.valuation_ids[0]);setObservation(d.draft.opportunity_id??'');}}}><option value="">从所选公开观察建立</option>{decisions.map(d=><option key={d.id} value={d.id}>{d.draft.body.title} · v{d.version}</option>)}</select></label><label>正式估值<select aria-label="公开跟踪估值" disabled={busy||!!preview||uncertain||!!sourceDecision} value={valuation} onChange={e=>{setValuation(e.target.value);setObservation('');}}><option value="">选择发布版本</option>{values.facts.filter(f=>f.kind==='publication').map(f=><option key={f.value.id} value={f.value.id}>{f.value.id}</option>)}</select></label>
    <label>精确观察<select aria-label="公开跟踪观察" disabled={busy||!valuation||!!preview||uncertain||!!sourceDecision} value={observation} onChange={e=>setObservation(e.target.value)}><option value="">不绑定观察</option>{values.reports.filter(r=>r.valuation.id===valuation).map(r=><option key={r.observation.id} value={r.observation.id}>{r.observation.id} · {r.status}</option>)}</select></label>
    </WorkspaceFormSection><WorkspaceFormSection title="执行设置"><label>任务名称<input aria-label="公开跟踪任务键" disabled={busy||!!preview||uncertain} value={taskKey} onChange={e=>setTaskKey(e.target.value)}/></label><label>间隔（毫秒）<input aria-label="公开跟踪间隔" disabled={busy||!!preview||uncertain} value={interval} onChange={e=>setInterval(e.target.value)}/></label>
+   <p>设备休眠或应用关闭时，观察任务可能暂停。</p>
    </WorkspaceFormSection><label><input type="checkbox" aria-label="同意公开资料本地评估" disabled={busy||!!preview||uncertain} checked={allowed} onChange={e=>setAllowed(e.target.checked)}/>同意比较所选本机公开资料，外部费用为零</label>
    <WorkspaceFormActions><button disabled={busy||!valuation||!allowed||!!preview||uncertain} onClick={()=>void act(()=>prepare(sourceDecision?{kind:'create_from_decision',decision_id:sourceDecision,task_key:taskKey,interval_ms:Number(interval)}:{kind:'create',valuation_id:valuation,opportunity_observation:observation||null,task_key:taskKey,interval_ms:Number(interval),utc_offset_minutes:0,budget:'0',reservation:'0',allow_evaluation:true}))}>预览建立本地跟踪</button></WorkspaceFormActions></>}
-  </details>}</div>
-  {view&&!inbox&&!view.reports.length&&<p role="status">当前没有已保存的观察任务。</p>}
+  </div>}
+  {!noticeDetailOpen&&!inbox&&!view&&!busy&&!error&&<WorkspaceListEmpty className="background-task-empty" icon="note"><p>正在读取观察任务…</p></WorkspaceListEmpty>}
+  {!noticeDetailOpen&&view&&!inbox&&!view.reports.length&&!creating&&<WorkspaceListEmpty className="background-task-empty" icon="note"><p>暂无观察任务</p></WorkspaceListEmpty>}
   {view&&!inbox&&view.reports.length>0&&<div hidden={noticeDetailOpen}><OrdinaryTaskDirectory view={view} selected={selected} blocked={busy||!!preview||uncertain} onOpen={(id,trigger)=>openNotice(id,undefined,trigger)}/></div>}
   {view&&<>
   <section hidden={!inbox||noticeDetailOpen} aria-label="本地提醒收件箱">

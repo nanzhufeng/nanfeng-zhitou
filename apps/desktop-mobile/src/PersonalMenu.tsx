@@ -6,7 +6,7 @@ import { WorkspaceIcon } from './WorkspaceIcon';
 import { useMobileBack } from './mobileBack';
 import './personal-confirmed.css';
 
-export type PersonalDestination = WorkspaceView | 'account' | 'about' | 'feature-review' | 'tasks';
+export type PersonalDestination = WorkspaceView | 'account' | 'about' | 'tasks';
 
 /** The mounted source workspace retains drafts and scroll beneath this full-page route. */
 export function PersonalMenu({ page, username, guest, avatar, owner, onPage, onClose, onNavigate }: {

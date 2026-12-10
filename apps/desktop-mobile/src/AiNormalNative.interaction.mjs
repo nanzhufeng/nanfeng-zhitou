@@ -52,11 +52,11 @@ test('normal AiPanel binds actual frozen create/send/cost/review responses and c
   await click(host,'预览创建AI任务');disabled(host,'确认执行本地AI动作');assert.equal(calls.filter(o=>o.action==='ai_confirm').length,0);
   assert.deepEqual(JSON.parse(host.querySelector('[aria-label="AI动作预览"] pre').textContent),actual.create_preview.ai_preview);
   await check(host,'确认冻结AI动作');await click(host,'确认执行本地AI动作');
-  await click(host,'预览本阶段外发资料与费用授权');disabled(host,'授权并单次发送');assert.equal(sends,0);
+  await click(host,'发送给 AI');assert.ok(host.querySelector('dialog[open]'));assert.equal(sends,0);
   for(const value of [actual.send_preview.ai_send_preview.provider.model_id,actual.send_preview.ai_send_preview.provider.endpoint,actual.send_preview.ai_send_preview.input_fingerprint,actual.send_preview.ai_send_preview.disclosure])assert.ok(host.textContent.includes(value),value);
-  await check(host,'明确允许本次AI外发');await click(host,'授权并单次发送');assert.equal(sends,1);
+  await click(host,'确认发送');assert.equal(sends,1);assert.equal(host.querySelector('dialog[open]'),null);
   assert.match(host.textContent,/费用未知，暂停/);assert.match(host.textContent,/剩余 未知/);assert.match(host.textContent,/未知费用尝试 1/);
-  disabled(host,'预览本阶段外发资料与费用授权');disabled(host,'预览明确未知费用');
+  disabled(host,'发送给 AI');disabled(host,'预览明确未知费用');
   assert.equal(host.querySelector('[aria-label="AI合成结果JSON"]'),null);
   await change(host,'AI处理理由',actual.cost_preview.ai_preview.command.reason);await change(host,'AI费用状态','reported');await change(host,'AI费用金额','0.2');
   await click(host,'预览明确未知费用');disabled(host,'确认执行本地AI动作');

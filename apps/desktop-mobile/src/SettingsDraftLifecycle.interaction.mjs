@@ -22,19 +22,19 @@ function controls(host){
  const state=()=>host.querySelector('.investment-workspace')?.dataset;
  async function index(){
   if(state()?.page!=='settings'){if(!host.querySelector('.mobile-avatar'))await raw('资产');await press('.mobile-avatar');await press('.personal-center-rows button:first-child');}
-  const secondary=[...host.querySelectorAll('button[aria-label="返回关于与功能审阅"]')].find(visible);if(secondary)await raw('返回关于与功能审阅');
+  const secondary=[...host.querySelectorAll('button[aria-label="返回关于"]')].find(visible);if(secondary)await raw('返回关于');
   for(let i=0;state()?.settingsGroup!=='index'&&i<8;i++)await press('.settings-detail-heading>button');
   assert.equal(state()?.settingsGroup,'index');
  }
- async function group(id){await index();if(id==='currency'){await press('[data-settings-entry="appearance"]');await press('.appearance-currency-entry');}else if(id==='review'){await press('[data-settings-entry="about"]');await raw('功能审阅');}else if(id==='devices'){await press('[data-settings-entry="security"]');await raw('登录设备');}else await press(`[data-settings-entry="${id}"]`);}
+ async function group(id){await index();if(id==='currency'){await press('[data-settings-entry="appearance"]');await press('.appearance-currency-entry');}else if(id==='devices'){await press('[data-settings-entry="security"]');await raw('登录设备');}else await press(`[data-settings-entry="${id}"]`);}
  async function home(){if(state()?.page==='settings'){await index();await press('.settings-detail-heading>button');}if([...host.querySelectorAll('.personal-center-heading>button')].some(visible))await press('.personal-center-heading>button');await raw('首页');}
  async function click(label){
   if(label==='设置')return index();if(label==='首页')return home();
   if(['注销当前身份','检查在线会话','读取设备列表'].includes(label))await group('devices');
   if(['保存报告币偏好','放弃报告币修改，使用最新已读设置'].includes(label))await group('currency');
-  if(label==='保存功能审阅')await group('review');return raw(label);
+  return raw(label);
  }
- const select=async(label,value)=>{await group(label==='默认报告币'?'currency':'review');await act(async()=>{const e=host.querySelector(`select[aria-label="${label}"]`);assert.ok(e,label);assert.ok(visible(e),label+' must be reached through visible current entrance');assert.equal(e.disabled,false);e.value=value;e.dispatchEvent(new Event('change',{bubbles:true}))});};
+ const select=async(label,value)=>{await group('currency');await act(async()=>{const e=host.querySelector(`select[aria-label="${label}"]`);assert.ok(e,label);assert.ok(visible(e),label+' must be reached through visible current entrance');assert.equal(e.disabled,false);e.value=value;e.dispatchEvent(new Event('change',{bubbles:true}))});};
  return {click,select,group};
 }
 async function fixture() {
@@ -46,7 +46,8 @@ async function fixture() {
  try{await render();await click('设置')}catch(error){await act(async()=>root.unmount());host.remove();throw error}
  return {host,render,click,select,logout:()=>logout,destroyed:()=>destroyed,requestClose:async()=>{let prevented=false;await act(async()=>closeHandler({preventDefault(){prevented=true}}));return prevented},close:async()=>{await act(async()=>root.unmount());host.remove()}};
 }
-for(const [label,value] of [['基金的审阅决定','defer'],['默认报告币','USD']]) test(`${label}: unsaved settings block close and logout, and continue editing returns to settings`,async()=>{
+test('unsaved report currency blocks close and logout and can resume editing',async()=>{
+ const label='默认报告币',value='USD';
  const f=await fixture();try{
   await f.select(label,value);await f.click('首页');
   assert.equal(await f.requestClose(),true,'unsaved settings must prevent native close');assert.equal(f.destroyed(),0);
@@ -64,23 +65,22 @@ test('report currency draft survives same-owner reread and requires explicit ado
   assert.equal(await f.requestClose(),false);
  }finally{await f.close()}
 });
-test('logout requires explicit discard and cancelling retains both settings drafts',async()=>{
+test('logout requires explicit discard and cancelling retains report currency',async()=>{
  const f=await fixture();try{
-  await f.select('基金的审阅决定','defer');await f.select('默认报告币','USD');
+  await f.select('默认报告币','USD');
   await f.click('注销当前身份');assert.equal(f.logout(),0);assert.match(f.host.textContent,/设置草稿尚未保存/);
   await f.click('继续编辑当前工作区');assert.equal(f.logout(),0);
-  assert.equal(f.host.querySelector('[aria-label="默认报告币"]').value,'USD');assert.equal(f.host.querySelector('[aria-label="基金的审阅决定"]').value,'defer');
+  assert.equal(f.host.querySelector('[aria-label="默认报告币"]').value,'USD');
   await f.click('注销当前身份');await f.click('仍要注销并丢弃未保存输入');assert.equal(f.logout(),1);
  }finally{await f.close()}
 });
-test('saving one settings draft does not remove the other close guard; explicit discard clears it',async()=>{
+test('explicit discard and a confirmed report currency save each clear the close guard',async()=>{
  const f=await fixture();try{
-  await f.select('基金的审阅决定','defer');await f.select('默认报告币','USD');
-  await f.click('保存功能审阅');assert.equal(await f.requestClose(),true);await f.click('继续编辑');
+  await f.select('默认报告币','USD');
+  assert.equal(await f.requestClose(),true);await f.click('继续编辑');
   await f.click('放弃报告币修改，使用最新已读设置');assert.equal(await f.requestClose(),false);
   await f.select('默认报告币','USD');await f.click('保存报告币偏好');assert.equal(await f.requestClose(),false);
   assert.equal(f.host.querySelector('[aria-label="默认报告币"]').value,'USD','older parent props cannot replace the confirmed save receipt');
-  await f.select('基金的审阅决定','adjust_entry');assert.equal(await f.requestClose(),true);await f.click('确认退出');assert.equal(f.destroyed(),1);
  }finally{await f.close()}
 });
 test('financial uncertainty remains the recovery target while settings are dirty',async()=>{
@@ -114,13 +114,13 @@ test('Identity same-owner session reread retains settings; owner change and auth
  const {click,select,group}=controls(host);
  try{
   await act(async()=>{root.render(h(Identity,{bridge}));await new Promise(resolve=>setTimeout(resolve,30))});await click('设置');
-  await select('默认报告币','USD');await select('基金的审阅决定','defer');await click('检查在线会话');
-  assert.equal(host.querySelector('[aria-label="默认报告币"]').value,'USD');assert.equal(host.querySelector('[aria-label="基金的审阅决定"]').value,'defer');
+  await select('默认报告币','USD');await click('检查在线会话');
+  assert.equal(host.querySelector('[aria-label="默认报告币"]').value,'USD');
   assert.match(host.textContent,/设置已被另一操作更新/);
-  mode='owner';await click('检查在线会话');await click('设置');await group('review');
-  assert.equal(host.querySelector('[aria-label="默认报告币"]').value,'EUR');assert.equal(host.querySelector('[aria-label="基金的审阅决定"]').value,'adjust_entry');
-  await select('默认报告币','JPY');await select('基金的审阅决定','keep');mode='lock';await click('检查在线会话');await click('设置');
-  assert.equal(host.querySelector('[aria-label="默认报告币"]'),null);assert.equal(host.querySelector('[aria-label="基金的审阅决定"]'),null);
+  mode='owner';await click('检查在线会话');await click('设置');await group('currency');
+  assert.equal(host.querySelector('[aria-label="默认报告币"]').value,'EUR');
+  await select('默认报告币','JPY');mode='lock';await click('检查在线会话');await click('设置');
+  assert.equal(host.querySelector('[aria-label="默认报告币"]'),null);
   assert.deepEqual(actions.filter(action=>action!=='configuration_backup'),['boot','check','check','check']);assert.ok(configurationReads>=2,'current category traversal may reread status; each request above checks current owner/access and read-only status');
  }finally{await act(async()=>root.unmount());host.remove()}
 });

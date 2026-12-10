@@ -12,7 +12,7 @@ import { Ledger, type LedgerDraftState, type LedgerEntryDraft, type LedgerTermRe
 import { GoogleAccountEntry } from "./GoogleAccountEntry";
 import { useOrdinaryAccountBinding } from './useOrdinaryAccountBinding';
 import { InvestmentWorkspace } from "./InvestmentWorkspace";
-import type { BuildInfo } from "./AboutPanel";
+import type { BuildInfo } from "./buildInformation";
 import type { HomeRenderer } from "./MobileHome";
 import type { WorkspaceView } from "./workspaceNavigation";
 import type { WorkspacePreferences } from "./featureReviewCatalog";
@@ -154,9 +154,25 @@ export function Identity({ engineering, bridge = nativeBridge }: { engineering?:
       if (seq === serviceSequence.current) setServiceStatus(status);
     } catch { if (seq === serviceSequence.current) setServiceStatus("unavailable"); }
   }
+  function checkGoogleAccount(){
+    const current=reconnectState.current.state;
+    if(!current?.google_account||!current.profile)return;
+    const owner=`${current.profile.authority}-${current.profile.user_id}`,access=current.access_id;
+    if(!access||!['online','offline'].includes(current.mode)){
+      if(serviceStatus!=='checking')void checkService();
+      return;
+    }
+    if(current.mode==='offline')return; // The existing offline reconnect owns these checks.
+    void financeQueue.current.enqueue(async()=>{
+      if(!hasCurrentGrant(owner,access)||reconnectState.current.busy)return;
+      await run({action:'check'},true);
+    }).catch(()=>{}); // A later account action can invalidate a queued read.
+  }
   async function run(request: Record<string, unknown>, background=false) {
     const financeOperation = request.operation as { action?: unknown } | undefined;
     const quoteCollection=request.action==='finance'&&(financeOperation?.action==='broker_holding_close_sources'||financeOperation?.action==='broker_holding_day_record');
+    const switchingGoogle=androidPlatform.current&&request.action==='google_login'&&state?.google_account&&state.profile;
+    const previousGoogle=switchingGoogle&&state?{...state,mode:'remembered',access_id:'',finance:null,sample:null,preferences:null,profiles:[],devices:[]}:null;
     // A local reread resolves the original uncertain action, not a new user intent.
     if(!quoteCollection)lastIdentityAction.current=request.action==='boot'&&identityRecoveryAction?identityRecoveryAction:String(request.action);
     const seq = isIdentityDisplayRead(request)?sequence.current:++sequence.current;
@@ -172,7 +188,7 @@ export function Identity({ engineering, bridge = nativeBridge }: { engineering?:
     }
     if (["check", "google_login", "login", "offline", "logout"].includes(String(request.action))) setEntryRecoveryError("");
     if (["google_login", "login", "offline", "logout", "activate"].includes(String(request.action))) setIdentityRecoveryAction(null);
-    if (["google_login", "login", "offline", "logout"].includes(String(request.action))) { financeQueue.current.invalidate(); activeDraft.current = { dirty: false, uncertain: false, label: "" }; entryDraft.current = null; pendingEntryRecovery.current = false; termRecoveryDraft.current=null; pendingTermRecovery.current=false; fileRecoveryDraft.current=null; pendingFileRecovery.current=false; filePendingConfirmation.current=null; pendingFileConfirmationRecovery.current=false; setState(null); setSample(""); }
+    if (["google_login", "login", "offline", "logout"].includes(String(request.action))) { clearSensitiveDrafts();setState(previousGoogle);setSample(""); }
     if (request.action === "check"&&!background) {
       financeQueue.current.invalidate();
       setState(previous => previous?.profile ? { ...previous, mode: "verification_pending",
@@ -188,6 +204,11 @@ export function Identity({ engineering, bridge = nativeBridge }: { engineering?:
       const response=bridge.invoke<Result>("identity_action", { request });
       let result = await (androidPlatform.current&&request.action==='boot'?assetRestoreDeadline(response,restoreUntil):response);
       if (seq !== sequence.current) return;
+      if(previousGoogle&&result.error==='GOOGLE_LOGIN_CANCELLED'){
+        // Android discards the previous private grant before opening the chooser.
+        // A cancelled chooser leaves the previously verified account remembered.
+        result={...previousGoogle,message:'',error:result.error};
+      }
       // Complete the local, authenticated display restore before mounting asset pages.
       // No biometric request here: an active native access grant is required already.
       if (androidPlatform.current && ["boot","google_login","login","offline"].includes(String(request.action)) && !result.error && result.profile && result.access_id && result.mode!=="verification_pending") {
@@ -270,7 +291,7 @@ export function Identity({ engineering, bridge = nativeBridge }: { engineering?:
         return accepted;
       }
       if(isIdentityDisplayRead(request)&&retainsDisplaySession(state,accepted)){if(!quoteCollection)setError('');return accepted;}
-      setIdentityInitialized(true);setState(accepted); setSample(accepted.sample ?? ""); setError(assetAuthorizationLost ? "" : accountNeedsAssetRecovery && accepted.error === "IDENTITY_MISMATCH"
+      setIdentityInitialized(true);setState(accepted); setSample(accepted.sample ?? ""); setError(previousGoogle&&accepted.error==='GOOGLE_LOGIN_CANCELLED' ? '' : assetAuthorizationLost ? "" : accountNeedsAssetRecovery && accepted.error === "IDENTITY_MISMATCH"
         ? "资产访问已更新，请重新打开资产。" : accepted.error ? `${reasons[accepted.error] ?? accepted.error}${discardedDraft ? ` ${discardedDraft}` : ""}` : "");
       if (!result.error && ["boot", "google_login", "login", "offline", "logout", "activate"].includes(String(request.action))) setIdentityRecoveryAction(null);
       if (result.error === "NETWORK_UNAVAILABLE" || result.error === "AUTH_PROTOCOL") void checkService();
@@ -333,6 +354,7 @@ export function Identity({ engineering, bridge = nativeBridge }: { engineering?:
               ? "当前设备撤销结果不确定；财务访问保持隐藏，请重新检查当前会话。"
               : "会话核验结果不确定；财务访问保持隐藏，请重新检查当前会话。" } : previous);
         }
+        if(previousGoogle)setState(null);
         setError(`${String(e)}${discardedDraft}`);
         if (["google_login", "login", "offline", "logout", "activate"].includes(String(request.action))) setIdentityRecoveryAction(request.action as "login" | "google_login" | "offline" | "logout" | "activate");
       }
@@ -343,9 +365,9 @@ export function Identity({ engineering, bridge = nativeBridge }: { engineering?:
   useEffect(() => {
     if (!bridge.isAvailable()) return;
     let alive = true;
-    bridge.invoke<{ platform?: string; identity: boolean; foundationProbe: boolean; appVersion: string; gitCommit: string; sourceState?: string; buildEpochSeconds?: string }>("build_capabilities").then(c => {
+    bridge.invoke<BuildInfo & { identity: boolean; foundationProbe: boolean }>("build_capabilities").then(c => {
       if (alive) {androidPlatform.current=c.platform === "android";setAndroid(androidPlatform.current);}
-      if (alive) setBuildInfo({ platform: c.platform, appVersion: c.appVersion, gitCommit: c.gitCommit, sourceState: c.sourceState, buildEpochSeconds: c.buildEpochSeconds });
+      if (alive) setBuildInfo({ platform: c.platform, appVersion: c.appVersion, buildNumber: c.buildNumber, gitCommit: c.gitCommit, sourceState: c.sourceState, buildEpochSeconds: c.buildEpochSeconds });
       if (alive) setHasEngineering(c.foundationProbe === true);
       if (alive && c.identity) { setAvailable(true); void run({ action: "boot" }); void checkService(); }
       else if (alive) {setIdentityUnsupported(true);setServiceStatus("unavailable");}
@@ -419,12 +441,21 @@ export function Identity({ engineering, bridge = nativeBridge }: { engineering?:
       filePendingConfirmation.current=pending?{owner:key,pending}:null;
       if(!pending)pendingFileConfirmationRecovery.current=false;
     }} restoreFilePendingConfirmation={pendingFileConfirmationRecovery.current&&filePendingConfirmation.current?.owner===key?filePendingConfirmation.current.pending:null} transport={requestFinance} />; } : undefined;
-    return <BrokerCredentialsContext.Provider value={{scope:`${key}:${state.access_id}`,owner:profile.user_id,month:android?async command=>{if(state.mode==='verification_pending')throw Error('IDENTITY_VERIFYING');try{return await bridge.invoke<MonthReply>('identity_broker_month',{key,accessId:state.access_id,command});}catch(error){if(!hasCurrentGrant(key,state.access_id))throw error;if(/ASSET_ACCESS_|IDENTITY_MISMATCH|DEVICE_REVOKED|NOT_SIGNED_IN/.test(String(error)))await run({action:'boot'});else if(/CancelledOrStale/.test(String(error)))await financeQueue.current.enqueue(()=>hasCurrentGrant(key,state.access_id)?run({action:'check'},true):Promise.resolve(undefined));throw error;}}:undefined,request:command=>financeQueue.current.enqueue(async()=>{if(state.mode==='verification_pending')throw Error('IDENTITY_VERIFYING');try{return await bridge.invoke<BrokerStatus>('identity_broker_credentials',{key,accessId:state.access_id,command});}catch(error){if(!hasCurrentGrant(key,state.access_id))throw error;if(/ASSET_ACCESS_|IDENTITY_MISMATCH|DEVICE_REVOKED|NOT_SIGNED_IN/.test(String(error)))await run({action:'boot'});throw error;}})}}><ConfigurationBackupContext.Provider value={{scope:`${key}:${state.access_id}`,owner:key,authority:profile.authority,principal:profile.user_id,android,request:operation=>financeQueue.current.enqueue(async()=>{const result=await run({action:'configuration_backup',key,access_id:state.access_id,operation});if(!result||result.error||!result.configuration)throw Error(result?.error??'配置结果未核实。');return result.configuration}),file:operation=>bridge.invoke('configuration_backup_file',{request:operation})}}><ServiceSettingsContext.Provider value={{scope:`${key}:${state.access_id}`,writable:state.preferences?.ai_execution_enabled===true,route:(mode,risks,includePreparation)=>bridge.invoke('identity_ai_route',{mode,risks,includePreparation}),read:()=>bridge.invoke<ServiceSettings>('identity_ai_service_settings',{key,accessId:state.access_id,save:null}),readPending:async()=>{const result=await bridge.invoke<Result>('identity_action',{request:{action:'configuration_backup',key,access_id:state.access_id,operation:{action:'status'}}});if(result.error||!Array.isArray(result.configuration?.current_pending_bindings))throw Error('待绑定定义读取未核实。');return result.configuration.current_pending_bindings as PortableService[]},save:value=>bridge.invoke<ServiceSettings>('identity_ai_service_settings',{key,accessId:state.access_id,save:value}),connection:{supported:buildInfo?.platform==='windows'||buildInfo?.platform==='android',read:()=>bridge.invoke('identity_ai_connection_test',{key,accessId:state.access_id,test:null}),test:(revision,service,confirmed,retryAck)=>bridge.invoke('identity_ai_connection_test',{key,accessId:state.access_id,test:{revision,service,confirmed,retry_ack:retryAck}})}}}><ProviderKeyContext.Provider value={async(provider,secret)=>{
+    return <BrokerCredentialsContext.Provider value={{scope:`${key}:${state.access_id}`,owner:profile.user_id,month:android?async command=>{if(state.mode==='verification_pending')throw Error('IDENTITY_VERIFYING');try{return await bridge.invoke<MonthReply>('identity_broker_month',{key,accessId:state.access_id,command});}catch(error){if(!hasCurrentGrant(key,state.access_id))throw error;if(/ASSET_ACCESS_|IDENTITY_MISMATCH|DEVICE_REVOKED|NOT_SIGNED_IN/.test(String(error)))await run({action:'boot'});else if(/CancelledOrStale/.test(String(error)))await financeQueue.current.enqueue(()=>hasCurrentGrant(key,state.access_id)?run({action:'check'},true):Promise.resolve(undefined));throw error;}}:undefined,request:command=>financeQueue.current.enqueue(async()=>{if(state.mode==='verification_pending')throw Error('IDENTITY_VERIFYING');try{return await bridge.invoke<BrokerStatus>('identity_broker_credentials',{key,accessId:state.access_id,command});}catch(error){if(!hasCurrentGrant(key,state.access_id))throw error;if(/ASSET_ACCESS_|IDENTITY_MISMATCH|DEVICE_REVOKED|NOT_SIGNED_IN/.test(String(error)))await run({action:'boot'});throw error;}})}}><ConfigurationBackupContext.Provider value={state.access_id?{scope:`${key}:${state.access_id}`,owner:key,authority:profile.authority,principal:profile.user_id,android,request:operation=>financeQueue.current.enqueue(async()=>{const result=await run({action:'configuration_backup',key,access_id:state.access_id,operation});if(!result||result.error||!result.configuration)throw Error(result?.error??'配置结果未核实。');return result.configuration}),file:operation=>bridge.invoke('configuration_backup_file',{request:operation})}:undefined}><ServiceSettingsContext.Provider value={{scope:`${key}:${state.access_id}`,writable:state.preferences?.ai_execution_enabled===true&&state.mode!=='verification_pending'&&state.finance?.readonly!==true,route:(mode,risks,includePreparation)=>bridge.invoke('identity_ai_route',{mode,risks,includePreparation}),read:()=>bridge.invoke<ServiceSettings>('identity_ai_service_settings',{key,accessId:state.access_id,save:null}),reveal:async(reference,revision)=>{
+      const accessId=state.access_id;
+      const canReveal=()=>hasCurrentGrant(key,accessId)&&!!accessId&&reference.owner===profile.user_id
+        &&reconnectState.current.state?.mode!=='verification_pending'
+        &&reconnectState.current.state?.preferences?.ai_execution_enabled===true;
+      if(!canReveal())throw Error('AI_CREDENTIAL_UNAVAILABLE');
+      const secret=await bridge.invoke<string>('identity_provider_key_reveal',{key,accessId,revision,reference});
+      if(!canReveal())throw Error('AI_CREDENTIAL_UNAVAILABLE');
+      return secret;
+    },readPending:async()=>{const result=await bridge.invoke<Result>('identity_action',{request:{action:'configuration_backup',key,access_id:state.access_id,operation:{action:'status'}}});if(result.error||!Array.isArray(result.configuration?.current_pending_bindings))throw Error('待绑定定义读取未核实。');return result.configuration.current_pending_bindings as PortableService[]},save:value=>bridge.invoke<ServiceSettings>('identity_ai_service_settings',{key,accessId:state.access_id,save:value}),connection:{supported:buildInfo?.platform==='windows'||buildInfo?.platform==='android',read:()=>bridge.invoke('identity_ai_connection_test',{key,accessId:state.access_id,test:null}),test:(revision,service,confirmed,retryAck)=>bridge.invoke('identity_ai_connection_test',{key,accessId:state.access_id,test:{revision,service,confirmed,retry_ack:retryAck}})}}}><ProviderKeyContext.Provider value={async(provider,secret)=>{
       if(!profile||!state.access_id||state.mode==='verification_pending')throw Error('会话不可用');
       const reference=await bridge.invoke<ProviderCredential>('identity_provider_key_save',{key,accessId:state.access_id,provider,secret});
       if(reference.owner!==profile.user_id)throw Error('凭据身份回执不一致');
       return reference;
-    }}><InvestmentWorkspace key={key} foregroundFinance={collectCloses?<BrokerCloseCollection cache={assetDisplayCache} scope={JSON.stringify([key,state.access_id,state.finance?.location])} request={requestFinance}/>:undefined} ordinaryAccountNamespace={state.google_account ? ordinaryAccount.namespace : undefined} googleAccount={state.google_account===true} assetRestorePending={assetRestorePending} googleAvatar={state.google_avatar} profile={activeProfile} sessionMode={state?.mode} busy={busy} feedback={{ message: state?.message, error: entryRecoveryError || error }} devices={state?.devices ?? []} onCheck={() => void run({ action: android && state.mode === "remembered" ? "boot" : "check" })} onDevices={() => void run({ action: "devices" })} onLogout={() => void run({ action: "logout" })} onRevoke={device_id => void run({ action: "revoke", device_id })} ledger={ledger} engineering={hasEngineering ? engineering : undefined} sample={sample} onSampleChange={setSample} onSaveSample={() => void run({ action: "save_sample", key, value: sample })} sampleEnabled={Boolean(profile)} buildInfo={buildInfo} preferences={state?.preferences} onSavePreferences={async preferences => {
+    }}><InvestmentWorkspace key={key} foregroundFinance={collectCloses?<BrokerCloseCollection cache={assetDisplayCache} scope={JSON.stringify([key,state.access_id,state.finance?.location])} request={requestFinance}/>:undefined} ordinaryAccountNamespace={state.google_account ? ordinaryAccount.namespace : undefined} googleAccount={state.google_account===true} onAccountCheck={checkGoogleAccount} onSwitchGoogle={android?()=>void run({action:"google_login"}):undefined} assetRestorePending={assetRestorePending} googleAvatar={state.google_avatar} profile={activeProfile} sessionMode={state?.mode} busy={busy} feedback={{ message: state?.message, error: entryRecoveryError || error }} devices={state?.devices ?? []} onCheck={() => void run({ action: android && state.mode === "remembered" ? "boot" : "check" })} onDevices={() => void run({ action: "devices" })} onLogout={() => void run({ action: "logout" })} onRevoke={device_id => void run({ action: "revoke", device_id })} ledger={ledger} engineering={hasEngineering ? engineering : undefined} sample={sample} onSampleChange={setSample} onSaveSample={() => void run({ action: "save_sample", key, value: sample })} sampleEnabled={Boolean(profile)} buildInfo={buildInfo} preferences={state?.preferences} onSavePreferences={async preferences => {
       const result = await run({ action: "save_preferences", key, expected_revision: preferences.revision, feature_review: preferences.feature_review, hide_financial_data: preferences.hide_financial_data === true, report_currency: preferences.report_currency ?? null, ai_execution_enabled: preferences.ai_execution_enabled === true });
       if (!result || result.error || !result.preferences) throw new Error(result?.error ? reasons[result.error] ?? result.error : "设置保存未取得有效回执，请重读核对。");
       return result.preferences;

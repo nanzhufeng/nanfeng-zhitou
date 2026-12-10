@@ -20,6 +20,14 @@ impl<K:KeyRepository> Runtime<K> {
   if self.finance_workspace.is_some(){return Err("AI_READONLY_WORKSPACE".into())}
   if write&&!self.workspace.as_mut().ok_or("NOT_SIGNED_IN")?.read_preferences()?.ai_execution_enabled {self.ai.clear_previews();return Err("AI_CONNECTION_DISABLED".into())}Ok(())
  }
+ pub(crate) fn ai_reveal_provider_key(
+  &mut self,key:&str,access:&str,revision:u64,
+  reference:&nanfeng_core::ai_workflow::ProviderCredentialRef,
+  keys:&impl ProviderKeyRepository,transport:&mut impl Transport,
+ )->Result<Zeroizing<String>,String>{
+  self.ai_authorize(key,access,false,transport)?;
+  self.workspace.as_mut().ok_or("NOT_SIGNED_IN")?.reveal_saved_provider_key(revision,reference,keys)
+ }
  pub(crate) fn handle_ai(&mut self,operation:&crate::ledger::Request,now:i64)->Result<Option<crate::ledger::Response>,String>{
   use crate::ledger::Request as F;
   if !matches!(operation,F::AiPrepare{..}|F::AiConfirm{..}|F::AiSendPrepare{..}|F::AiSendConfirm{..}|F::AiSendCancel{..}){return Ok(None)}

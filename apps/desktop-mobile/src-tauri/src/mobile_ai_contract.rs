@@ -14,6 +14,41 @@ fn bound(owner:String)->(ProviderKey,AiService){
  let service=AiService{role:Role::Preliminary,display_model:DisplayModel::DeepSeekV4Pro,provider:ProviderBinding{provider:key.0.provider.clone(),endpoint:Some("https://fixture.invalid/v1/chat/completions".into()),model_id:Some("synthetic-exact-model".into()),verification:BindingVerification::Configured},credential:key.0.clone()};(key,service)
 }
 #[test]
+fn mobile_ai_reads_saved_configuration_without_transport_or_key_decryption() {
+    struct LocalOnly;
+    impl Transport for LocalOnly {
+        fn post(&mut self, _: &str, _: serde_json::Value, _: Option<&str>) -> Result<serde_json::Value, String> {
+            panic!("configuration read must not use identity transport");
+        }
+    }
+    struct UnreadableKey;
+    impl ProviderKeyRepository for UnreadableKey {
+        fn load(&self, _: &ProviderCredentialRef) -> Result<Zeroizing<String>, &'static str> {
+            panic!("reading settings must not decrypt the stored key");
+        }
+    }
+    std::thread::Builder::new().stack_size(8 * 1024 * 1024).spawn(|| {
+        let root = tempfile::tempdir().unwrap();
+        let mut runtime = Runtime::open(root.path().join("identity"), Arc::new(Keys::default())).unwrap();
+        let mut service = Service { mismatch: false, offline: false };
+        let access = runtime.dispatch(login(), &mut service).unwrap().access_id;
+        assert_eq!(runtime.mode, "online");
+        enable(&mut runtime, &mut service);
+        let key = profile().key();
+        let (repository, binding) = bound(profile().user_id);
+        let saved = runtime.ai_service_settings(&key, &access, Some(Settings {
+            revision: 0, services: vec![binding],
+        }), &repository, &mut service).unwrap();
+
+        let read = runtime.ai_service_settings(&key, &access, None, &UnreadableKey, &mut LocalOnly).unwrap();
+        assert_eq!(read, saved);
+        assert!(runtime.ai_service_settings(&key, "stale", None, &UnreadableKey, &mut LocalOnly).is_err());
+        runtime.deny(&key, "revoked").unwrap();
+        assert!(runtime.ai_service_settings(&key, &access, None, &UnreadableKey, &mut LocalOnly).is_err());
+    }).unwrap().join().unwrap();
+}
+
+#[test]
 fn mobile_ai_readonly_recovery_rejects_provider_key_creation_before_touching_secure_store(){
  std::thread::Builder::new().name("mobile-ai-readonly-key".into()).stack_size(8*1024*1024).spawn(||{
   let root=tempfile::tempdir().unwrap();let vault=Arc::new(Keys::default());let mut runtime=Runtime::open(root.path().join("identity"),vault).unwrap();let mut transport=Service{mismatch:false,offline:false};

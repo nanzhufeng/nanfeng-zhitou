@@ -21,7 +21,7 @@ body .workspace-product .settings-reference-page :is(.workspace-content-heading,
 body .workspace-product .settings-reference-page .workspace-content-heading {margin-bottom:16px;}
 body .workspace-product .settings-reference-page :is(h2,h3) {overflow-wrap:anywhere;}
 body .workspace-product .settings-reference-page :is(.workspace-form-actions,.settings-actions,.actions) {gap:10px;}
-body .workspace-product .settings-reference-page :is(input,textarea,select):not([type=checkbox]):not([type=radio]):not(.ai-key-field>input):not(:where(.broker-token-secret>input)) {background:var(--settings-control);border:0;box-shadow:none;max-width:100%;}
+body .workspace-product .settings-reference-page :is(input,textarea,select):not([type=checkbox]):not([type=radio]):not(.ai-key-input>input):not(:where(.broker-token-secret>input,.ai-custom-fields input)) {background:var(--settings-control);border:0;box-shadow:none;max-width:100%;}
 body .workspace-product .settings-reference-page input:not([type=checkbox]):not([type=radio]),body .workspace-product .settings-reference-page select {min-height:48px;border-radius:999px;}
 body .workspace-product .settings-reference-page textarea {border-radius:16px;}
 body .workspace-product .settings-reference-page .has-account-cards {padding:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
@@ -47,6 +47,9 @@ body .workspace-product .settings-reference-page .google-account-button svg {wid
 body .workspace-product .settings-reference-page .google-account-actions {display:block;overflow:hidden;padding:6px 18px;background:var(--settings-card);border-radius:24px;box-shadow:0 3px 16px #29292903;}
 body .workspace-product .settings-reference-page .google-account-actions>button {display:flex;align-items:center;gap:16px;box-sizing:border-box;width:100%;min-height:68px;margin:0;padding:14px 2px;border:0;border-radius:14px;background:transparent;box-shadow:none;color:var(--settings-ink);font:500 16px/24px var(--app-font-family);text-align:left;}
 body .workspace-product .settings-reference-page .google-account-actions>button>svg {width:24px;height:24px;flex-shrink:0;color:#c97087;}
+body .workspace-product .settings-reference-page .google-account-actions>button+button {border-top:1px solid var(--skin-divider,#eee);border-top-left-radius:0;border-top-right-radius:0;}
+body .workspace-product .settings-reference-page .google-account-actions>.google-account-switch>svg:first-child {color:var(--skin-accent,#a74700);}
+body .workspace-product .settings-reference-page .google-account-actions>.google-account-exit>svg:first-child {color:var(--skin-danger,#ab514d);}
 body .workspace-product .settings-reference-page .google-account-actions>button>svg:last-child {width:16px;height:16px;margin-left:auto;color:#969696;}
 body .workspace-product .settings-reference-page .google-account-actions>button>svg:last-child path:first-child {display:none;}
 body .workspace-product .settings-reference-page :is(.google-account-button,.google-account-check,.google-account-actions>button):focus-visible {outline:2px solid var(--ui-accent,#496f70);outline-offset:3px;}

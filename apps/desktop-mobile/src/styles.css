@@ -48,7 +48,7 @@
 .ledger-shell .review-check { display: flex; margin: 20px 0; }
 .ledger-shell .review-check input { width: 18px; min-height: 18px; margin: 2px 0; }
 .ledger-error { padding: 14px; background: #fff1ef; border-radius: 10px; overflow-wrap: anywhere; }
-.ledger-settings, .probe-access { margin: 24px auto; max-width: 1104px; padding: 0 16px; }
+.probe-access { margin: 24px auto; max-width: 1104px; padding: 0 16px; }
 .ledger-id { overflow-wrap: anywhere; }
 @media (max-width: 760px) { .ledger-form, .ledger-metrics { grid-template-columns: 1fr; } .ledger-preview-row { grid-template-columns: 110px 1fr; } }
 * { box-sizing: border-box; }

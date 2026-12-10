@@ -17,15 +17,24 @@ pub(super) fn service_settings<K:KeyRepository>(state:&Mutex<Option<Runtime<K>>>
     let workspace=runtime.workspace.as_mut().ok_or("NOT_SIGNED_IN")?;
     if let Some(save)=save {
         if !workspace.read_preferences()?.ai_execution_enabled {return Err("AI已关闭，未保存服务设置".into())}
-        nanfeng_storage::ai_service_settings::validate(&workspace.profile().user_id,&save.services)?;
-        for service in &save.services {
-            if !crate::ai_provider_http::valid_binding(&service.provider) {return Err("AI_SETTINGS_INVALID".into())}
-            // Check the immutable reference before saving it, without transport or retaining a secret.
-            drop(keys.load(&service.credential).map_err(|_|"AI凭据不可读取，服务设置未保存")?);
-        }
+        let saved = workspace.save_ai_service_settings_checked(save.revision, save.services, |service| {
+            if !crate::ai_provider_http::valid_binding(&service.provider) { return Err("AI_SETTINGS_INVALID".into()); }
+            keys.load(&service.credential).map(drop)
+                .map_err(|_| "AI凭据不可读取，服务设置未保存".into())
+        })?;
         runtime.ai_pending=None;runtime.ai_send_pending=None;
-        workspace.save_ai_service_settings(save.revision,save.services)
+        Ok(saved)
     } else {workspace.read_ai_service_settings()}
+}
+pub(super) fn reveal_key<K:KeyRepository>(
+    state:&Mutex<Option<Runtime<K>>>,key:String,access_id:String,revision:u64,
+    reference:&nanfeng_core::ai_workflow::ProviderCredentialRef,keys:&impl ProviderKeyRepository,
+)->Result<Zeroizing<String>,String>{
+    let mut guard=state.lock().map_err(|_|"身份服务需要重启")?;
+    let runtime=guard.as_mut().ok_or("NOT_SIGNED_IN")?;
+    runtime.act(Request::Finance {key,access_id,operation:Box::new(crate::ledger::Request::AiView)})?;
+    if runtime.finance_workspace.is_some(){return Err("AI_READONLY_WORKSPACE".into())}
+    runtime.workspace.as_mut().ok_or("NOT_SIGNED_IN")?.reveal_saved_provider_key(revision,reference,keys)
 }
 // Dedicated secret channel: no Debug/Serialize/request preview/diagnostic payload.
 pub(super) fn save_key<K:KeyRepository>(state:&Mutex<Option<Runtime<K>>>,key:String,access_id:String,

@@ -1,6 +1,6 @@
 /* Main workspace revision 2026-10-21 (settings follow their shared UI contract): white canvas, solid round icons, no resting gray buttons.
    Navigation keeps clear surfaces; shared forms own paired foreground/background colors. */
-body .investment-workspace.workspace-product:not([data-page=settings]) button:not([role=switch]):not(.watchlist-quick-edit-dialog button):not(:focus-visible):not(.personal-identity-card):not(.research-tool-card):not([data-research-tool-filter]):not(.workspace-form-layout button):not(.vol-periods > button):not(.account-analysis button):not(:where(.private-research-workbench .research-workbench-index button)),
+body .investment-workspace.workspace-product:not([data-page=settings]) button:not([role=switch]):not(.watchlist-quick-edit-dialog button):not(:focus-visible):not(.personal-identity-card):not(.research-tool-card):not([data-research-tool-filter]):not(.workspace-form-layout button):not(.background-task-tabs > button):not(.vol-periods > button):not(.account-analysis button):not(:where(.private-research-workbench .research-workbench-index button)),
 body .investment-workspace.workspace-product:not([data-page=settings]) details > summary:not(:focus-visible) {
  background-color:transparent !important;background-image:none !important;
  -webkit-tap-highlight-color:transparent;
@@ -9,10 +9,10 @@ body .investment-workspace.workspace-product:not([data-page=settings]) button:no
 body .investment-workspace.workspace-product :is(nav.workspace-section-tabs,.capsule-tabs)::before {
  background:transparent !important;
 }
-body .investment-workspace.workspace-product :is(nav.workspace-section-tabs,.capsule-tabs,.watchlist-primary-toolbar > nav,.asset-analysis-periods,.asset-analysis-mode-tabs) {
+body .investment-workspace.workspace-product :is(nav.workspace-section-tabs:not(.background-task-tabs),.capsule-tabs,.watchlist-primary-toolbar > nav,.asset-analysis-periods,.asset-analysis-mode-tabs) {
  background:transparent !important;box-shadow:none;
 }
-body .investment-workspace.workspace-product :is(nav.workspace-section-tabs,.capsule-tabs,.watchlist-primary-toolbar > nav,.asset-analysis-periods,.asset-analysis-mode-tabs) > button:is([aria-pressed=true],[aria-selected=true],[aria-current=page]) {
+body .investment-workspace.workspace-product :is(nav.workspace-section-tabs:not(.background-task-tabs),.capsule-tabs,.watchlist-primary-toolbar > nav,.asset-analysis-periods,.asset-analysis-mode-tabs) > button:is([aria-pressed=true],[aria-selected=true],[aria-current=page]) {
  color:var(--skin-accent,var(--ui-accent,#c6540a));font-weight:600;
  text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px;
 }

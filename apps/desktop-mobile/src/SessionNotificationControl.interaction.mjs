@@ -20,14 +20,14 @@ test('Android notification consent names the actual platform and unknown probe p
  const request=async operation=>{calls.push(operation);if(operation.action==='watch_notification_control')current={...current,registration_probe:{status:'removed',failed:null,activated:false}};return {watch_scheduler:{owner:'owner',notifications:current}}};
  try{
   await act(async()=>root.render(h(SessionNotificationControl,{owner:'owner',platform:'android',request})));
-  assert.match(host.textContent,/Android 本机通用提醒/);assert.doesNotMatch(host.textContent,/Windows|开始菜单/);
+  assert.ok(host.querySelector('[aria-label="本次会话Android通知"]'));assert.doesNotMatch(host.textContent,/Windows|开始菜单/);
   const button=text=>[...host.querySelectorAll('button')].find(b=>b.textContent===text);
-  await act(async()=>button('读取本机通知实际状态').click());assert.equal(button('启用本次会话Android通知').disabled,true);
+  await act(async()=>button('读取通知状态').click());assert.equal(button('启用本次会话Android通知').disabled,true);
   assert.equal(button('停止本次会话Android通知').disabled,false);
   await act(async()=>button('停止本次会话Android通知').click());
   assert.deepEqual(calls[1],{action:'watch_notification_control',enabled:false,confirmed:false});
   assert.equal(button('停止本次会话Android通知').disabled,true);
-  current=receipt();await act(async()=>button('读取本机通知实际状态').click());assert.match(host.textContent,/Android通知平台回执无法核实/);
+  current=receipt();await act(async()=>button('读取通知状态').click());assert.match(host.textContent,/Android通知平台回执无法核实/);
  }finally{await act(async()=>root.unmount())}
 });
 
@@ -62,14 +62,14 @@ test('sell scope requires separate consent and rejects mixed business receipts',
  try{
   await act(async()=>root.render(h(SessionNotificationControl,{owner:'owner',request})));
   assert.equal(host.querySelector('[aria-label="包含卖后到期通知"]').checked,false);
-  await act(async()=>button('读取本机通知实际状态').click());
+  await act(async()=>button('读取通知状态').click());
   await act(async()=>host.querySelector('[aria-label="包含卖后到期通知"]').click());
   assert.equal(button('启用本次会话Windows通知').disabled,true);
   await act(async()=>host.querySelector('[aria-label="授权本次会话Windows通知"]').click());
   await act(async()=>button('启用本次会话Windows通知').click());
   assert.deepEqual(calls.at(-1),{action:'watch_notification_control',enabled:true,confirmed:true,sell_due:true});
-  assert.match(host.textContent,/卖后到期：已授权/);assert.match(host.textContent,/卖后计划/);
-  ambiguous=true;await act(async()=>button('读取本机通知实际状态').click());assert.match(host.textContent,/身份或字段无法核实/);
+  assert.match(host.querySelector(".session-enabled-topics").textContent,/卖后到期/);assert.match(host.textContent,/卖后计划/);
+  ambiguous=true;await act(async()=>button('读取通知状态').click());assert.match(host.textContent,/身份或字段无法核实/);
  }finally{await act(async()=>root.unmount())}
 });
 
@@ -102,14 +102,14 @@ test('review scope requires separate consent and ambiguous mixed business receip
  try{
   await act(async()=>root.render(h(SessionNotificationControl,{owner:'owner',request})));
   assert.equal(host.querySelector('[aria-label="包含复盘行动到期通知"]').checked,false);
-  await act(async()=>button('读取本机通知实际状态').click());
+  await act(async()=>button('读取通知状态').click());
   await act(async()=>host.querySelector('[aria-label="包含复盘行动到期通知"]').click());
   assert.equal(button('启用本次会话Windows通知').disabled,true);
   await act(async()=>host.querySelector('[aria-label="授权本次会话Windows通知"]').click());
   await act(async()=>button('启用本次会话Windows通知').click());
   assert.deepEqual(calls.at(-1),{action:'watch_notification_control',enabled:true,confirmed:true,review_due:true});
-  assert.match(host.textContent,/复盘行动到期：已授权/);assert.match(host.textContent,/复盘版本/);assert.match(host.textContent,/当前系统历史存在/);
-  ambiguous=true;await act(async()=>button('读取本机通知实际状态').click());assert.match(host.textContent,/身份或字段无法核实/);
+  assert.match(host.querySelector(".session-enabled-topics").textContent,/复盘行动到期/);assert.match(host.textContent,/复盘版本/);assert.match(host.textContent,/当前系统历史存在/);
+  ambiguous=true;await act(async()=>button('读取通知状态').click());assert.match(host.textContent,/身份或字段无法核实/);
  }finally{await act(async()=>root.unmount())}
 });
 test('decision scope is explicit and mixed receipts reject ambiguous or fabricated business identity',async()=>{
@@ -124,12 +124,12 @@ test('decision scope is explicit and mixed receipts reject ambiguous or fabricat
  try{
   await act(async()=>root.render(h(SessionNotificationControl,{owner:'owner',request})));
   assert.equal(host.querySelector('[aria-label="包含决定验证到期通知"]').checked,false);
-  await act(async()=>button('读取本机通知实际状态').click());
+  await act(async()=>button('读取通知状态').click());
   await act(async()=>{host.querySelector('[aria-label="包含决定验证到期通知"]').click();host.querySelector('[aria-label="包含会议到期待办通知"]').click();host.querySelector('[aria-label="授权本次会话Windows通知"]').click()});
   await act(async()=>button('启用本次会话Windows通知').click());
   assert.deepEqual(calls.at(-1),{action:'watch_notification_control',enabled:true,confirmed:true,meeting_due:true,decision_due:true});
-  assert.match(host.textContent,/决定验证到期：已授权/);assert.match(host.textContent,/决定版本/);assert.match(host.textContent,/会议期间/);assert.doesNotMatch(host.textContent,/字段无法核实/);
-  ambiguous=true;await act(async()=>button('读取本机通知实际状态').click());assert.match(host.textContent,/身份或字段无法核实/);
+  assert.match(host.querySelector(".session-enabled-topics").textContent,/决定验证到期/);assert.match(host.textContent,/决定版本/);assert.match(host.textContent,/会议期间/);assert.doesNotMatch(host.textContent,/字段无法核实/);
+  ambiguous=true;await act(async()=>button('读取通知状态').click());assert.match(host.textContent,/身份或字段无法核实/);
  }finally{await act(async()=>root.unmount())}
 });
 test('decision notification navigation rechecks current root version, due time and handling cycle',async()=>{
@@ -158,13 +158,13 @@ test('meeting due scope defaults off, requires explicit opt-in and accepts canon
  try{
   await act(async()=>root.render(h(SessionNotificationControl,{owner:'owner',request})));
   assert.equal(host.querySelector('[aria-label="包含会议到期待办通知"]').checked,false);
-  await act(async()=>button('读取本机通知实际状态').click());
+  await act(async()=>button('读取通知状态').click());
   await act(async()=>host.querySelector('[aria-label="包含会议到期待办通知"]').click());
   assert.equal(button('启用本次会话Windows通知').disabled,true);
   await act(async()=>host.querySelector('[aria-label="授权本次会话Windows通知"]').click());
   await act(async()=>button('启用本次会话Windows通知').click());
   assert.deepEqual(calls.at(-1),{action:'watch_notification_control',enabled:true,confirmed:true,meeting_due:true});
-  assert.match(host.textContent,/会议到期：已授权/);assert.match(host.textContent,/会议期间/);assert.match(host.textContent,/当前系统历史存在/);
+  assert.match(host.querySelector(".session-enabled-topics").textContent,/会议到期待办/);assert.match(host.textContent,/会议期间/);assert.match(host.textContent,/当前系统历史存在/);
   assert.doesNotMatch(host.textContent,/字段无法核实/);
  }finally{await act(async()=>root.unmount())}
 });
@@ -175,25 +175,25 @@ test('Windows notifications require owner receipt and explicit opt-in; a lost st
  try{
   await act(async()=>root.render(h(SessionNotificationControl,{owner:'owner',request})));
   assert.equal(button('启用本次会话Windows通知').disabled,true);
-  await act(async()=>button('读取本机通知实际状态').click());assert.equal(button('启用本次会话Windows通知').disabled,true);
+  await act(async()=>button('读取通知状态').click());assert.equal(button('启用本次会话Windows通知').disabled,true);
   await act(async()=>host.querySelector('input').click());
   await act(async()=>{button('启用本次会话Windows通知').click();button('启用本次会话Windows通知').click()});
   assert.deepEqual(calls.filter(o=>o.action==='watch_notification_control'),[{action:'watch_notification_control',enabled:true,confirmed:true}]);
-  assert.match(host.textContent,/本次会话已开启/);lost=true;
+  assert.equal(host.querySelector(".notification-session-row dd")?.textContent,"已开启");lost=true;
   await act(async()=>button('停止本次会话Windows通知').click());assert.match(host.textContent,/lost stop receipt/);assert.equal(button('启用本次会话Windows通知').disabled,true);
-  await act(async()=>button('读取本机通知实际状态').click());assert.match(host.textContent,/未开启或已停止/);assert.equal(calls.filter(o=>o.enabled===true).length,1);
+  await act(async()=>button('读取通知状态').click());assert.equal(host.querySelector(".notification-session-row dd")?.textContent,"未开启");assert.equal(calls.filter(o=>o.enabled===true).length,1);
  }finally{await act(async()=>root.unmount())}
 });
 test('foreign ownership, malformed deliveries and failed OS receipt never become success or user-seen claims',async()=>{
  const host=document.createElement('div'),root=createRoot(host);let response={watch_scheduler:{owner:'foreign',notifications:receipt(true)}};
  try{
   await act(async()=>root.render(h(SessionNotificationControl,{owner:'owner',request:async()=>response})));
-  const read=()=>host.querySelector('button');await act(async()=>read().click());assert.match(host.textContent,/身份或字段无法核实/);assert.doesNotMatch(host.textContent,/本次会话已开启/);
+  const read=()=>host.querySelector('button');await act(async()=>read().click());assert.match(host.textContent,/身份或字段无法核实/);assert.notEqual(host.querySelector(".notification-session-row dd")?.textContent,"已开启");
   response={watch_scheduler:{owner:'owner',notifications:{...receipt(),deliveries:[{notification_id:'n'}]}}};await act(async()=>read().click());assert.match(host.textContent,/身份或字段无法核实/);
   response={watch_scheduler:{owner:'owner',notifications:{...receipt(),error:'Windows disabled',deliveries:[{notification_id:'notice',job_id:'job',run_id:'run',completion_id:'completion',status:'failed',failed:'failure code',activated:false,history:'absent'}]}}};
   await act(async()=>read().click());assert.match(host.textContent,/Windows disabled/);assert.match(host.textContent,/不会自动重发/);assert.doesNotMatch(host.textContent,/已看见|已送达/);
   response={watch_scheduler:{owner:'owner',notifications:{...receipt(),permission:'unknown',registration_probe:{status:'removed',failed:'registration permission unknown'}}}};
-  await act(async()=>read().click());assert.match(host.textContent,/通知身份注册探针：已提交并撤回/);assert.match(host.textContent,/registration permission unknown/);assert.match(host.textContent,/Windows权限：未核实/);assert.doesNotMatch(host.textContent,/本次会话已开启/);
+  await act(async()=>read().click());assert.match(host.textContent,/通知身份注册探针：已提交并撤回/);assert.match(host.textContent,/registration permission unknown/);assert.equal(host.querySelector(".notification-permission-row dd").textContent,"未核实");assert.notEqual(host.querySelector(".notification-session-row dd")?.textContent,"已开启");
  }finally{await act(async()=>root.unmount())}
 });
 
@@ -202,7 +202,7 @@ test('permission projection ignores a late response after the settings control u
  const host=document.createElement('div'),root=createRoot(host),projected=[];document.body.append(host);let release;
  try{
   await act(async()=>root.render(h(SettingsSourceHostContext.Provider,{value:{target:null,onNotificationPermission:value=>projected.push(value)}},h(SessionNotificationControl,{owner:'owner',request:()=>new Promise(resolve=>release=resolve)}))));
-  await act(async()=>[...host.querySelectorAll('button')].find(b=>b.textContent==='读取本机通知实际状态').click());
+  await act(async()=>[...host.querySelectorAll('button')].find(b=>b.textContent==='读取通知状态').click());
   await act(async()=>root.unmount());
   await act(async()=>{release({watch_scheduler:{owner:'owner',notifications:receipt()}});await Promise.resolve();});
   assert.equal(projected.includes('allowed'),false,'unmounted settings must not revive a permission snapshot');

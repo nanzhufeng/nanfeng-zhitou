@@ -8,6 +8,22 @@ pub struct Request {pub action:String,#[serde(default)]pub query:String,#[serde(
 pub fn endpoint(r:&Request)->Result<String,String>{
  let encode=|s:&str|s.as_bytes().iter().map(|b|format!("%{b:02X}")).collect::<String>();
  match r.action.as_str(){
+  "volatilityEvents" if r.symbol.is_empty()&&r.query.is_empty()&&r.symbols.is_empty()&&r.range.is_empty()=>Ok("https://www.federalreserve.gov/feeds/press_monetary.xml".into()),
+  "volatilityNewsIndex" if r.symbol.is_empty()&&r.symbols.is_empty()&&r.range.is_empty()=>{
+   let day=chrono::NaiveDate::parse_from_str(&r.query,"%Y-%m-%d")
+    .map_err(|_|"财经新闻日期无效。")?;
+   if r.query.len()!=10||day.format("%Y-%m-%d").to_string()!=r.query{return Err("财经新闻日期无效。".into())}
+   Ok(format!("https://news.rthk.hk/rthk/ch/news-archive.htm?archive_year={}&archive_month={}&archive_day={}&archive_cat=5",
+    day.format("%Y"),day.format("%m"),day.format("%d")))
+  },
+  "volatilityNewsArticle" if r.symbol.is_empty()&&r.symbols.is_empty()&&r.range.is_empty()=>{
+   let (id,day)=r.query.split_once('-').ok_or("财经原文编号无效。")?;
+   if id.len()!=7||day.len()!=8||!id.bytes().all(|b|b.is_ascii_digit())||!day.bytes().all(|b|b.is_ascii_digit())
+    ||chrono::NaiveDate::parse_from_str(day,"%Y%m%d").is_err(){
+    return Err("财经原文编号无效。".into());
+   }
+   Ok(format!("https://news.rthk.hk/rthk/ch/component/k2/{}.htm",r.query))
+  },
   "volatilityQuote" if ["^VIX","^VXN"].contains(&r.symbol.as_str())&&r.query.is_empty()&&r.symbols.is_empty()&&r.range.is_empty()=>Ok(format!("https://query1.finance.yahoo.com/v8/finance/chart/{}?range=1d&interval=1m",encode(&r.symbol))),
   "benchmarkFx" if r.symbol=="USDCNY"&&r.query.is_empty()&&r.symbols.is_empty()&&r.range.is_empty()=>Ok("https://query1.finance.yahoo.com/v8/finance/chart/CNY=X?range=5y&interval=1d".into()),
   "benchmarkHistory" if r.query.is_empty()&&r.symbols.is_empty()&&r.range.is_empty()=>match r.symbol.as_str(){
@@ -129,6 +145,28 @@ pub async fn public_market_request(app:tauri::AppHandle,request:Request)->Result
  #[test]fn tencent_market_routes_are_fixed_and_bounded(){let mut c=r("tencentChart");c.symbol="usMSFT.OQ".into();c.range="1mo".into();assert_eq!(endpoint(&c).unwrap(),"https://web.ifzq.gtimg.cn/appstock/app/usfqkline/get?param=usMSFT.OQ,day,,,32,qfq");c.range="1d".into();c.symbol="usMSFT".into();assert!(endpoint(&c).unwrap().contains("/UsMinute/query?code=usMSFT"));c.symbol="hk00700".into();assert!(endpoint(&c).unwrap().contains("/minute/query?code=hk00700"));c.symbol="usMSFT&redirect=x".into();assert!(endpoint(&c).is_err());c.symbol="sh600519".into();c.range="all".into();assert!(endpoint(&c).is_err());}
  #[test]fn treasury_is_fixed_and_year_bounded(){assert_eq!(endpoint(&r("treasuryFed")).unwrap(),"https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2,DGS10");let mut q=r("treasury");q.range="2026".into();assert!(endpoint(&q).unwrap().starts_with("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?"));for bad in ["2026/evil","1989","2101","abcd"]{q.range=bad.into();assert!(endpoint(&q).is_err())}}
  #[test]fn ranking_sources_are_fixed_and_include_hong_kong(){for (scope,expected) in [("CN","Market_Center.getHQNodeData"),("HK","Market_Center.getHKStockData"),("US","US_CategoryService.getList"),("SECTORS_CN","/q/view/newSinaHy.php")]{let mut q=r("rankings");q.symbol=scope.into();let url=endpoint(&q).unwrap();assert!(url.starts_with("https://"));assert!(url.contains(expected));assert!(!url.contains("push2.eastmoney.com"));}let mut q=r("rankings");q.symbol="HK&redirect=evil".into();assert!(endpoint(&q).is_err());}
+ #[test]fn volatility_event_feed_has_a_fixed_origin_and_no_parameters(){
+  let mut request=r("volatilityEvents");
+  assert_eq!(endpoint(&request).unwrap(),"https://www.federalreserve.gov/feeds/press_monetary.xml");
+  request.query="next=elsewhere".into();assert!(endpoint(&request).is_err());
+  request.query.clear();request.range="5y".into();assert!(endpoint(&request).is_err());
+  request.range.clear();request.symbol="^VIX".into();assert!(endpoint(&request).is_err());
+  request.symbol.clear();request.symbols.push("^VXN".into());assert!(endpoint(&request).is_err());
+ }
+ #[test]fn volatility_news_reads_only_a_fixed_archive_day_and_article_path(){
+  let mut request=r("volatilityNewsIndex");
+  request.query="2026-11-21".into();
+  assert_eq!(endpoint(&request).unwrap(),"https://news.rthk.hk/rthk/ch/news-archive.htm?archive_year=2026&archive_month=11&archive_day=21&archive_cat=5");
+  for bad in ["2026-02-30","2026-1-01","2026-11-21&foo=1","https://x"]{
+   request.query=bad.into();assert!(endpoint(&request).is_err());
+  }
+  request.action="volatilityNewsArticle".into();
+  request.query="1878662-20261121".into();
+  assert_eq!(endpoint(&request).unwrap(),"https://news.rthk.hk/rthk/ch/component/k2/1878662-20261121.htm");
+  for bad in ["1878662-20261121.htm","1878662-20261121?x=1","1878662-20261131","../1878662-20261121"]{
+   request.query=bad.into();assert!(endpoint(&request).is_err());
+  }
+ }
  #[test]fn volatility_quote_is_separate_from_daily_history_and_fixed_to_two_indices(){
   let mut q=r("volatilityQuote");
   for symbol in ["^VIX","^VXN"]{q.symbol=symbol.into();assert!(endpoint(&q).unwrap().ends_with("?range=1d&interval=1m"));}

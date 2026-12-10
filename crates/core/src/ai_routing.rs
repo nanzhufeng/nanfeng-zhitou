@@ -42,15 +42,19 @@ pub enum DisplayModel {
     DeepSeekV41Flash1017,
     #[serde(rename = "DeepSeek V4 Pro 0813")]
     DeepSeekV4Pro0813,
-    #[serde(rename = "GPT-6.1 Sol")]
-    Gpt61Sol,
+    #[serde(rename = "GPT-6.2 Sol")]
+    Gpt62Sol,
     #[serde(rename = "Claude Opus 5.5")]
     ClaudeOpus55,
+    #[serde(rename = "Claude Fable 5.2")]
+    ClaudeFable52,
+    // Historical identities keep their original serialized bytes and provider bindings.
+    #[serde(rename = "GPT-6.1 Sol")]
+    Gpt61Sol,
     #[serde(rename = "Claude Fable 5.1")]
     ClaudeFable51,
     #[serde(rename = "Grok 4.7")]
     Grok47,
-    // Historical identities keep their original serialized bytes and provider bindings.
     #[serde(rename = "DeepSeek V4 Flash")]
     DeepSeekV4Flash,
     #[serde(rename = "DeepSeek V4 Pro")]
@@ -72,9 +76,9 @@ impl DisplayModel {
             match model {
                 DisplayModel::DeepSeekV4Flash | DisplayModel::DeepSeekV41Flash1017 => 0,
                 DisplayModel::DeepSeekV4Pro | DisplayModel::DeepSeekV4Pro0813 => 1,
-                DisplayModel::Gpt56Sol | DisplayModel::Gpt61Sol => 2,
+                DisplayModel::Gpt56Sol | DisplayModel::Gpt61Sol | DisplayModel::Gpt62Sol => 2,
                 DisplayModel::ClaudeOpus5 | DisplayModel::ClaudeOpus55 => 3,
-                DisplayModel::ClaudeFable5 | DisplayModel::ClaudeFable51 => 4,
+                DisplayModel::ClaudeFable5 | DisplayModel::ClaudeFable51 | DisplayModel::ClaudeFable52 => 4,
                 DisplayModel::Grok41Fast | DisplayModel::Grok47 => 5,
             }
         }
@@ -106,6 +110,8 @@ pub struct Stage {
 pub enum RouteError {
     #[error("AUTO 深度必须有高风险原因")]
     MissingRisk,
+    #[error("实时舆情模式已停用")]
+    RetiredMode,
     #[error("任务冻结字段无效")]
     Invalid,
 }
@@ -184,6 +190,9 @@ impl FrozenPlan {
         budget_version: String,
         price_version: String,
     ) -> Result<Self, RouteError> {
+        if requested_mode == Mode::RealtimeSentiment {
+            return Err(RouteError::RetiredMode);
+        }
         let effective_mode = effective_mode(requested_mode, &risks)?;
         let stages = route(effective_mode, &risks)?;
         let plan = Self {
@@ -242,22 +251,23 @@ pub fn route(mode: Mode, risks: &[Risk]) -> Result<Vec<Stage>, RouteError> {
         Mode::AutoQuick => vec![stage(Role::Preliminary, DisplayModel::DeepSeekV4Pro0813)],
         Mode::AutoStandard => vec![
             stage(Role::Preliminary, DisplayModel::DeepSeekV4Pro0813),
-            stage(Role::CoreJudgment, DisplayModel::Gpt61Sol),
+            stage(Role::CoreJudgment, DisplayModel::Gpt62Sol),
         ],
         Mode::AutoDeep => vec![
-            stage(Role::CoreJudgment, DisplayModel::Gpt61Sol),
+            stage(Role::CoreJudgment, DisplayModel::Gpt62Sol),
             stage(Role::IndependentReview, DisplayModel::ClaudeOpus55),
         ],
         Mode::ManualQuick => vec![stage(Role::Preliminary, DisplayModel::DeepSeekV4Pro0813)],
-        Mode::ManualStandard => vec![stage(Role::CoreJudgment, DisplayModel::Gpt61Sol)],
+        Mode::ManualStandard => vec![stage(Role::CoreJudgment, DisplayModel::Gpt62Sol)],
         Mode::ManualDeep => vec![
-            stage(Role::CoreJudgment, DisplayModel::Gpt61Sol),
+            stage(Role::CoreJudgment, DisplayModel::Gpt62Sol),
             stage(Role::IndependentReview, DisplayModel::ClaudeOpus55),
         ],
         Mode::ManualExtreme => vec![
             stage(Role::IndependentReview, DisplayModel::ClaudeOpus55),
-            stage(Role::ExtremeReview, DisplayModel::ClaudeFable51),
+            stage(Role::ExtremeReview, DisplayModel::ClaudeFable52),
         ],
+        // Existing frozen plans and settings still validate against this retired route.
         Mode::RealtimeSentiment => vec![stage(Role::EvidenceOnly, DisplayModel::Grok47)],
     })
 }
@@ -315,10 +325,27 @@ mod tests {
         let models = [preparation_stage(), route(Mode::ManualQuick, &[]).unwrap()[0].clone(),
             route(Mode::ManualStandard, &[]).unwrap()[0].clone(),
             route(Mode::ManualExtreme, &[]).unwrap()[0].clone(),
-            route(Mode::ManualExtreme, &[]).unwrap()[1].clone(),
-            route(Mode::RealtimeSentiment, &[]).unwrap()[0].clone()];
+            route(Mode::ManualExtreme, &[]).unwrap()[1].clone()];
         let actual: Vec<String> = models.iter().map(|s|serde_json::to_value(s.display_model).unwrap().as_str().unwrap().to_string()).collect();
-        assert_eq!(actual, ["DeepSeek V4.1 Flash 1017", "DeepSeek V4 Pro 0813", "GPT-6.1 Sol", "Claude Opus 5.5", "Claude Fable 5.1", "Grok 4.7"]);
+        assert_eq!(actual, ["DeepSeek V4.1 Flash 1017", "DeepSeek V4 Pro 0813", "GPT-6.2 Sol", "Claude Opus 5.5", "Claude Fable 5.2"]);
+    }
+
+    #[test]
+    fn retired_realtime_mode_can_be_read_but_cannot_create_a_plan() {
+        let create = |mode| FrozenPlan::new(
+            "mc17-v1".into(), mode, vec![], 1, "p1".into(),
+            "s1".into(), "privacy1".into(), "budget1".into(), "price1".into(),
+        );
+        assert_eq!(create(Mode::RealtimeSentiment), Err(RouteError::RetiredMode));
+
+        let mut legacy = create(Mode::ManualQuick).unwrap();
+        legacy.requested_mode = Mode::RealtimeSentiment;
+        legacy.effective_mode = Mode::RealtimeSentiment;
+        legacy.stages = route(Mode::RealtimeSentiment, &[]).unwrap();
+        let original = serde_json::to_string(&legacy).unwrap();
+        let restored: FrozenPlan = serde_json::from_str(&original).unwrap();
+        restored.validate().unwrap();
+        assert_eq!(serde_json::to_string(&restored).unwrap(), original);
     }
 
     #[test]
@@ -348,7 +375,7 @@ mod tests {
                 .iter()
                 .map(|stage| stage.display_model)
                 .collect::<Vec<_>>(),
-            vec![DisplayModel::Gpt61Sol, DisplayModel::ClaudeOpus55]
+            vec![DisplayModel::Gpt62Sol, DisplayModel::ClaudeOpus55]
         );
     }
 
@@ -394,7 +421,7 @@ mod tests {
             route(Mode::AutoDeep, &[Risk::MaterialChange])
                 .unwrap()
                 .iter()
-                .all(|stage| stage.display_model != DisplayModel::ClaudeFable51)
+                .all(|stage| stage.display_model != DisplayModel::ClaudeFable52)
         );
     }
 }

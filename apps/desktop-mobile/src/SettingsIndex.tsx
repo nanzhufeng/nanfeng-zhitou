@@ -6,7 +6,7 @@ import {appSkin,defaultAppSkin,type AppSkinId} from './appSkins';
 export const settingGroups=[
  {name:'账号与显示',items:[['security','账号与安全','shield'],['appearance','外观与显示','palette']]},
  {name:'通知与资料',items:[['notifications','通知与后台','bell'],['data','数据与备份','backup']]},
- {name:'服务与应用',items:[['ai','AI与服务','brain'],['about','关于与功能审阅','info']]},
+ {name:'服务与应用',items:[['ai','AI与服务','brain'],['about','关于','info']]},
 ] as const;
 export function settingsTitle(id:string):string {for(const group of settingGroups)for(const item of group.items)if(item[0]===id)return item[1];return ({sources:'数据与备份',privacy:'隐私与授权',monitoring:'监测规则',devices:'登录设备',recovery:'账号恢复',login:'南枫账号',currency:'报表口径',broker:'盈透连接'} as Record<string,string>)[id]??'设置';}
 export function SettingsIndex({onOpen}:{onOpen:(id:string,trigger?:HTMLButtonElement)=>void}){

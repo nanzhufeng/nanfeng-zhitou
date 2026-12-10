@@ -29,7 +29,7 @@ function entries(){
  }}}catch{/* Unavailable or damaged display cache must not prevent opening a page. */}
  return memory;
 }
-export function publicSnapshotKey(kind:'quotes'|'chart',symbols:string[],range=''){return JSON.stringify([kind,symbols,range]);}
+export function publicSnapshotKey(kind:'quotes'|'chart'|'events',symbols:string[],range=''){return JSON.stringify([kind,symbols,range]);}
 export function readPublicSnapshot<T>(key:string,parse:(snapshot:Snapshot)=>T):T|undefined{
  const value=entries()[key];if(!value)return;try{return parse(value)}catch{delete entries()[key];return;}
 }

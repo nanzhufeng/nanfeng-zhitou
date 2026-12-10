@@ -8,6 +8,85 @@ fn service(owner:&str)->Service {
         credential:ProviderCredentialRef {owner:owner.into(),provider:"synthetic-provider".into(),id:"33333333333333333333333333333333".into(),version:1}}
 }
 #[test]
+fn replacing_a_shared_role_keeps_both_provider_keys_after_reopen() {
+    use nanfeng_storage::provider_credentials::ProviderKeyRepository;
+    use zeroize::Zeroizing;
+
+    struct ProviderKeys(Vec<(ProviderCredentialRef, &'static str)>);
+    impl ProviderKeyRepository for ProviderKeys {
+        fn load(&self, reference: &ProviderCredentialRef) -> Result<Zeroizing<String>, &'static str> {
+            self.0.iter().find(|(key, _)| key == reference)
+                .map(|(_, secret)| Zeroizing::new((*secret).to_owned())).ok_or("missing fixture key")
+        }
+    }
+
+    for router_first in [true, false] {
+        let root = tempfile::tempdir().unwrap();
+        let keys = Arc::new(TestKeys::default());
+        let p = profile("11111111111111111111111111111111");
+        let mut cache = IdentityCache::open(&root.path().join("cache"), keys.clone()).unwrap();
+        cache.save_verified(&p,"fixture",&session(&p)).unwrap();
+        let private = root.path().join("private");
+        std::fs::create_dir(&private).unwrap();
+        let mut workspace = PrivateWorkspace::open(&private, keys.clone(), cache.offline(&p.key()).unwrap()).unwrap();
+        workspace.save_preferences(0,&Default::default(),true,None,true).unwrap();
+
+        let mut router = service(&p.user_id);
+        router.provider.provider = "OpenRouter".into();
+        router.provider.endpoint = Some("https://openrouter.ai/api/v1/chat/completions".into());
+        router.credential.provider = router.provider.provider.clone();
+        let mut deepseek = service(&p.user_id);
+        deepseek.provider.provider = "deepseek".into();
+        deepseek.provider.endpoint = Some("https://api.deepseek.com/v1/chat/completions".into());
+        deepseek.credential.provider = deepseek.provider.provider.clone();
+        deepseek.credential.id = "44444444444444444444444444444444".into();
+        let secrets = ProviderKeys(vec![(router.credential.clone(),"router-fixture-secret"),
+            (deepseek.credential.clone(),"deepseek-fixture-secret")]);
+        let (first, second) = if router_first {(router,deepseek)} else {(deepseek,router)};
+        drop(workspace);
+
+        // Pre-upgrade settings contained the first key only in its model binding.
+        let old_value = serde_json::json!({"version":1,"services":[first.clone()]}).to_string();
+        let mut vault = ManagedVault::open(&private.join(p.key()), keys.clone()).unwrap();
+        vault.database().write(|tx| tx.execute("UPDATE ai_service_settings SET revision=1,value=?1",[old_value])).unwrap();
+        drop(vault);
+
+        let mut workspace = PrivateWorkspace::open(&private, keys.clone(), cache.offline(&p.key()).unwrap()).unwrap();
+        let migrated = workspace.read_ai_service_settings().unwrap();
+        assert_eq!(migrated.provider_keys[0].credential, first.credential);
+        assert!(workspace.save_ai_service_settings_checked(1, vec![second.clone()], |_| Err("unreadable".into())).is_err());
+        assert_eq!(workspace.read_ai_service_settings().unwrap(), migrated);
+        let receipt = workspace.save_ai_service_settings_checked(1, vec![second.clone()], |service| {
+            secrets.load(&service.credential).map(drop).map_err(str::to_owned)
+        }).unwrap();
+        assert_eq!(receipt.services, vec![second]);
+        assert_eq!(receipt.provider_keys.len(), 2);
+        drop(workspace);
+
+        let mut workspace = PrivateWorkspace::open(&private, keys.clone(), cache.offline(&p.key()).unwrap()).unwrap();
+        assert_eq!(workspace.read_ai_service_settings().unwrap(), receipt);
+        for (reference, secret) in &secrets.0 {
+            assert_eq!(workspace.reveal_saved_provider_key(receipt.revision, reference, &secrets).unwrap().as_str(), *secret);
+            assert_eq!(workspace.reveal_saved_provider_key(1, reference, &secrets).unwrap_err(), "AI_CREDENTIAL_STALE");
+        }
+        let mut foreign = first.credential.clone();
+        foreign.owner = "22222222222222222222222222222222".into();
+        assert_eq!(workspace.reveal_saved_provider_key(receipt.revision, &foreign, &secrets).unwrap_err(), "AI_CREDENTIAL_STALE");
+        let rebound = workspace.save_ai_service_settings_checked(receipt.revision, vec![first], |service| {
+            secrets.load(&service.credential).map(drop).map_err(str::to_owned)
+        }).unwrap();
+        assert_eq!(rebound.provider_keys.len(), 2);
+        for (reference, secret) in &secrets.0 {
+            assert_eq!(workspace.reveal_saved_provider_key(rebound.revision, reference, &secrets).unwrap().as_str(), *secret);
+        }
+        let snapshot = workspace.configuration_snapshot().unwrap();
+        let portable = serde_json::to_string(&snapshot).unwrap();
+        assert!(secrets.0.iter().all(|(reference, secret)| !portable.contains(&reference.id) && !portable.contains(secret)));
+        workspace.apply_configuration_snapshot(&snapshot, snapshot.preferences.revision, rebound.revision, true).unwrap();
+        assert!(workspace.read_ai_service_settings().unwrap().provider_keys.is_empty());
+    }
+}
+#[test]
 fn connection_receipts_reopen_keep_all_attempts_and_reject_changed_config_or_unsafe_fields() {
     use nanfeng_storage::ai_service_settings::{ConnectionReceipt,ConnectionStatus,session_hash};
     use nanfeng_core::ai_workflow::{Usage,UsageKind,CostStatus};
@@ -43,7 +122,7 @@ fn ai_settings_reopen_owner_isolation_conflict_and_old_preferences_do_not_replac
     cache.save_verified(&alice,"fixture",&session(&alice)).unwrap();
     let private=root.path().join("private");std::fs::create_dir(&private).unwrap();
     let mut a=PrivateWorkspace::open(&private,keys.clone(),cache.offline(&alice.key()).unwrap()).unwrap();
-    assert_eq!(a.read_ai_service_settings().unwrap(),Settings {revision:0,services:vec![]});
+    assert_eq!(a.read_ai_service_settings().unwrap(),Settings {revision:0,services:vec![],provider_keys:vec![]});
     assert!(!a.read_preferences().unwrap().ai_execution_enabled);
     let saved=a.save_ai_service_settings(0,vec![service(&alice.user_id)]).unwrap();
     a.save_preferences(0,&Default::default(),true,None,false).unwrap();
@@ -83,9 +162,14 @@ fn ai_settings_old_workspace_migrates_empty_and_unknown_version_is_not_overwritt
     let path=private.join(p.key());
     // Reconstruct the prior v3 schema only inside this disposable encrypted fixture.
     let mut db=ManagedVault::open(&path,keys.clone()).unwrap();db.database().write(|tx|tx.execute_batch(
-        "DROP TABLE configuration_apply_receipts; DROP TABLE ai_service_pending_bindings; DROP TABLE ai_connection_receipts; DROP TABLE ai_service_settings; DELETE FROM __nf_schema_migrations WHERE version>=4;")).unwrap();drop(db);
+        "DROP TABLE broker_secret_bindings;
+         DROP TABLE configuration_apply_receipts;
+         DROP TABLE ai_service_pending_bindings;
+         DROP TABLE ai_connection_receipts;
+         DROP TABLE ai_service_settings;
+         DELETE FROM __nf_schema_migrations WHERE version>=4;")).unwrap();drop(db);
     let mut a=PrivateWorkspace::open(&private,keys.clone(),cache.offline(&p.key()).unwrap()).unwrap();
-    assert_eq!(a.read_ai_service_settings().unwrap(),Settings {revision:0,services:vec![]});assert!(!a.read_preferences().unwrap().ai_execution_enabled);drop(a);
+    assert_eq!(a.read_ai_service_settings().unwrap(),Settings {revision:0,services:vec![],provider_keys:vec![]});assert!(!a.read_preferences().unwrap().ai_execution_enabled);drop(a);
     let mut db=ManagedVault::open(&path,keys.clone()).unwrap();db.database().write(|tx|tx.execute(
         "UPDATE ai_service_settings SET value='{\"version\":99,\"services\":[]}'",[])).unwrap();drop(db);
     let mut a=PrivateWorkspace::open(&private,keys.clone(),cache.offline(&p.key()).unwrap()).unwrap();
@@ -105,4 +189,139 @@ fn current_and_historical_service_bindings_preserve_provider_model_ids_on_reopen
     let mut current=old.clone();current.display_model=DisplayModel::DeepSeekV4Pro0813;current.provider.model_id=Some("deepseek/deepseek-v4-pro-0813".into());
     let saved=a.save_ai_service_settings(before.revision,vec![current.clone()]).unwrap();assert_eq!(current.credential,old.credential);drop(a);
     let mut a=PrivateWorkspace::open(&private,keys,cache.offline(&p.key()).unwrap()).unwrap();assert_eq!(a.read_ai_service_settings().unwrap(),saved);
+}
+
+#[test]
+fn reveal_saved_provider_key_requires_enabled_ai_and_the_current_owner_revision_and_reference() {
+    use nanfeng_storage::provider_credentials::ProviderKeyRepository;
+    use std::cell::Cell;
+    use zeroize::Zeroizing;
+
+    struct FixtureKey<'a> {
+        reference: &'a ProviderCredentialRef,
+        reads: Cell<usize>,
+    }
+    impl ProviderKeyRepository for FixtureKey<'_> {
+        fn load(&self, reference: &ProviderCredentialRef) -> Result<Zeroizing<String>, &'static str> {
+            assert_eq!(reference, self.reference);
+            self.reads.set(self.reads.get() + 1);
+            Ok(Zeroizing::new("SYNTHETIC_STORED_KEY".into()))
+        }
+    }
+
+    let root = tempfile::tempdir().unwrap();
+    let keys = Arc::new(TestKeys::default());
+    let alice = profile("11111111111111111111111111111111");
+    let mut cache = IdentityCache::open(&root.path().join("cache"), keys.clone()).unwrap();
+    let grant = cache.save_verified(&alice, "fixture", &session(&alice)).unwrap();
+    let private = root.path().join("private");
+    std::fs::create_dir(&private).unwrap();
+    let mut workspace = PrivateWorkspace::open(&private, keys.clone(), grant).unwrap();
+    let saved = workspace.save_ai_service_settings(0, vec![service(&alice.user_id)]).unwrap();
+    let reference = &saved.services[0].credential;
+    let key_store = FixtureKey { reference, reads: Cell::new(0) };
+    assert!(workspace.reveal_saved_provider_key(saved.revision, reference, &key_store).is_err());
+    workspace.save_preferences(0, &Default::default(), false, None, true).unwrap();
+
+    for mismatched in [
+        ProviderCredentialRef { owner: "22222222222222222222222222222222".into(), ..reference.clone() },
+        ProviderCredentialRef { version: 2, ..reference.clone() },
+        ProviderCredentialRef { id: "55555555555555555555555555555555".into(), ..reference.clone() },
+    ] {
+        assert!(workspace.reveal_saved_provider_key(saved.revision, &mismatched, &key_store).is_err());
+    }
+    assert!(workspace.reveal_saved_provider_key(0, reference, &key_store).is_err());
+    assert_eq!(key_store.reads.get(), 0);
+    drop(workspace);
+
+    let mut workspace = PrivateWorkspace::open(&private, keys, cache.offline(&alice.key()).unwrap()).unwrap();
+    assert_eq!(workspace.reveal_saved_provider_key(saved.revision, reference, &key_store).unwrap().as_str(), "SYNTHETIC_STORED_KEY");
+    let current = workspace.save_ai_service_settings(saved.revision, vec![]).unwrap();
+    assert!(workspace.reveal_saved_provider_key(current.revision, reference, &key_store).is_err());
+    assert_eq!(key_store.reads.get(), 1);
+    assert!(!serde_json::to_string(&saved).unwrap().contains("SYNTHETIC_STORED_KEY"));
+}
+
+#[test]
+fn saving_a_latest_model_consumes_a_restored_older_model_for_the_same_role() {
+    use nanfeng_storage::ai_service_settings::PortableService;
+
+    let root = tempfile::tempdir().unwrap();
+    let keys = Arc::new(TestKeys::default());
+    let owner = profile("11111111111111111111111111111111");
+    let mut cache = IdentityCache::open(&root.path().join("cache"), keys.clone()).unwrap();
+    cache.save_verified(&owner, "fixture", &session(&owner)).unwrap();
+    let private = root.path().join("private");
+    std::fs::create_dir(&private).unwrap();
+    let grant = cache.offline(&owner.key()).unwrap();
+    let mut workspace = PrivateWorkspace::open(&private, keys.clone(), grant).unwrap();
+
+    let previous = [
+        (Role::BackgroundEvidence, DisplayModel::DeepSeekV4Flash),
+        (Role::CoreJudgment, DisplayModel::Gpt61Sol),
+        (Role::IndependentReview, DisplayModel::ClaudeOpus55),
+        (Role::EvidenceOnly, DisplayModel::Grok47),
+    ].map(|(role, display_model)| Service { role, display_model, ..service(&owner.user_id) });
+    let original = workspace.save_ai_service_settings(0, previous.to_vec()).unwrap();
+    drop(workspace);
+
+    let pending = PortableService::from_bound(&service(&owner.user_id));
+    let unrelated_pending = PortableService::from_bound(&Service {
+        role: Role::CoreJudgment,
+        display_model: DisplayModel::Gpt62Sol,
+        ..service(&owner.user_id)
+    });
+    let mut vault = ManagedVault::open(&private.join(owner.key()), keys.clone()).unwrap();
+    let encoded = serde_json::json!({"version":1,"services":[pending.clone(), unrelated_pending.clone()]}).to_string();
+    vault.database().write(|tx| {
+        tx.execute("UPDATE ai_service_pending_bindings SET value=?1 WHERE id=1", [&encoded])
+    }).unwrap();
+    drop(vault);
+
+    let grant = cache.offline(&owner.key()).unwrap();
+    let mut workspace = PrivateWorkspace::open(&private, keys, grant).unwrap();
+    assert_eq!(workspace.read_ai_pending_bindings().unwrap(), vec![pending, unrelated_pending.clone()]);
+    let mut next = original.services.clone();
+    next.push(Service {
+        display_model: DisplayModel::DeepSeekV4Pro0813,
+        ..service(&owner.user_id)
+    });
+    let saved = workspace.save_ai_service_settings(original.revision, next).unwrap();
+    assert_eq!(saved.revision, original.revision + 1);
+    assert_eq!(&saved.services[..original.services.len()], &original.services);
+    assert_eq!(workspace.read_ai_pending_bindings().unwrap(), vec![unrelated_pending]);
+}
+
+#[test]
+fn saving_a_new_binding_does_not_need_access_to_an_untouched_retired_key() {
+    let root = tempfile::tempdir().unwrap();
+    let keys = Arc::new(TestKeys::default());
+    let owner = profile("11111111111111111111111111111111");
+    let mut cache = IdentityCache::open(&root.path().join("cache"), keys.clone()).unwrap();
+    let grant = cache.save_verified(&owner, "fixture", &session(&owner)).unwrap();
+    let mut workspace = PrivateWorkspace::open(root.path(), keys, grant).unwrap();
+
+    let retired = Service {
+        role: Role::EvidenceOnly,
+        display_model: DisplayModel::Grok47,
+        ..service(&owner.user_id)
+    };
+    let original = workspace.save_ai_service_settings(0, vec![retired.clone()]).unwrap();
+    let mut active = service(&owner.user_id);
+    active.credential.id = "44444444444444444444444444444444".into();
+    let check_key = |binding: &Service| {
+        if binding.credential == active.credential { Ok(()) } else { Err("FIXTURE_KEY_MISSING".into()) }
+    };
+
+    let saved = workspace.save_ai_service_settings_checked(
+        original.revision, vec![retired.clone(), active.clone()], check_key,
+    ).unwrap();
+    assert_eq!(saved.services, vec![retired.clone(), active.clone()]);
+
+    let mut invalid = active.clone();
+    invalid.credential = retired.credential.clone();
+    assert_eq!(workspace.save_ai_service_settings_checked(
+        saved.revision, vec![retired, invalid], check_key,
+    ).unwrap_err(), "FIXTURE_KEY_MISSING");
+    assert_eq!(workspace.read_ai_service_settings().unwrap(), saved);
 }

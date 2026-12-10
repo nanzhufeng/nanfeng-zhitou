@@ -1,3 +1,5 @@
+import {WorkspaceSectionHeading} from './WorkspaceSectionHeading';
+import {WorkspaceIcon} from './WorkspaceIcon';
 import { useState } from 'react';
 import type { Security } from './Ledger';
 export type WatchlistEntry = { catalog: string; instrument: string; listing: string; changed_ms: number; security: Security | null };
@@ -11,7 +13,7 @@ export function SecuritiesWatchlist({ state, securities, readonly, onRefresh, on
   const isFollowed = (s: Security) => state.view?.entries.some(e => e.catalog === s.catalog && e.listing === s.listing);
   const candidates = query.trim() ? securities.filter(s => `${s.symbol} ${s.name} ${s.venue}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())) : [];
   return <section className="securities-watchlist" aria-label="证券自选">
-    <header><h2>我的自选</h2><button type="button" disabled={state.busy} onClick={onRefresh}>刷新自选</button></header>
+    <WorkspaceSectionHeading title="我的自选" actions={<button type="button" aria-label="刷新自选" title="刷新自选" disabled={state.busy} onClick={onRefresh}><WorkspaceIcon name="sync"/></button>}/>
     <p>关注记录保存在当前身份的加密库。选择证券即可关注；不要求建立估值或观察任务。</p>
     {state.busy && <p role="status">正在核对自选…</p>}
     {state.error && <p role="alert">{state.error}</p>}

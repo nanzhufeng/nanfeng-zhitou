@@ -133,7 +133,8 @@ mod windows_file_source;
 #[derive(serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 struct BuildCapabilities {
-    app_version: &'static str,
+    app_version: Option<String>,
+    build_number: Option<u32>,
     git_commit: &'static str,
     source_state: &'static str,
     build_epoch_seconds: &'static str,
@@ -150,10 +151,10 @@ struct BuildCapabilities {
     platform: &'static str,
 }
 
-#[tauri::command]
-fn build_capabilities() -> BuildCapabilities {
+fn package_capabilities(app_version: Option<String>, build_number: Option<u32>) -> BuildCapabilities {
     BuildCapabilities {
-        app_version: env!("CARGO_PKG_VERSION"),
+        app_version,
+        build_number,
         git_commit: env!("NANFENG_BUILD_COMMIT"),
         source_state: env!("NANFENG_BUILD_SOURCE_STATE"),
         build_epoch_seconds: env!("NANFENG_BUILD_EPOCH_SECONDS"),
@@ -174,11 +175,46 @@ fn build_capabilities() -> BuildCapabilities {
     }
 }
 
+#[cfg(target_os = "android")]
+async fn android_package_release(window: &tauri::WebviewWindow) -> Option<(String, u32)> {
+    use jni::objects::JString;
+
+    let (sender, mut receiver) = tauri::async_runtime::channel(1);
+    window.with_webview(move |webview| {
+        webview.jni_handle().exec(move |env, activity, _| {
+            let release = env.with_local_frame(4, |env| -> jni::errors::Result<(String, u32)> {
+                let version = env.call_method(activity, "packagedVersionName", "()Ljava/lang/String;", &[])?.l()?;
+                let version: String = env.get_string(&JString::from(version))?.into();
+                let number = env.call_method(activity, "packagedVersionCode", "()I", &[])?.i()?;
+                Ok((version, number as u32))
+            });
+            let _ = sender.try_send(release.ok());
+        });
+    }).ok()?;
+    receiver.recv().await.flatten()
+}
+
+#[tauri::command]
+async fn build_capabilities(window: tauri::WebviewWindow) -> BuildCapabilities {
+    #[cfg(target_os = "android")]
+    {
+        if let Some((version, number)) = android_package_release(&window).await {
+            return package_capabilities(Some(version), Some(number));
+        }
+        package_capabilities(None, None)
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        use tauri::Manager;
+        package_capabilities(Some(window.app_handle().package_info().version.to_string()), None)
+    }
+}
+
 #[cfg(all(test, target_os = "windows"))]
 mod product_build_contract {
     #[test]
     fn default_windows_build_exposes_identity_and_finance_without_engineering_probes() {
-        let capabilities = super::build_capabilities();
+        let capabilities = super::package_capabilities(Some(env!("CARGO_PKG_VERSION").into()), None);
         assert!(capabilities.identity, "normal Windows build must support identity login");
         assert!(capabilities.ledger, "normal Windows build must support the encrypted ledger");
         if !cfg!(feature = "foundation-probe") {
@@ -269,6 +305,7 @@ pub fn run() {
         ordinary_research::ordinary_cash_capture,
         ordinary_research::ordinary_financial_capture,
         identity_client::identity_provider_key_save,
+        identity_client::identity_provider_key_reveal,
         identity_client::identity_broker_credentials,
         ordinary_backup::ordinary_backup_action,
         identity_client::identity_ai_route,
@@ -308,6 +345,7 @@ pub fn run() {
         ordinary_research::ordinary_cash_capture,
         ordinary_research::ordinary_financial_capture,
         identity_client::identity_provider_key_save,
+        identity_client::identity_provider_key_reveal,
         identity_client::identity_broker_credentials,
         ordinary_backup::ordinary_backup_action,
         identity_client::identity_ai_route,
@@ -325,6 +363,7 @@ pub fn run() {
         android_identity::identity_ai_route,
         android_identity::identity_ai_service_settings,
         android_identity::identity_provider_key_save,
+        android_identity::identity_provider_key_reveal,
         android_identity::identity_broker_credentials,
         android_identity::broker_month::identity_broker_month,
         android_identity::identity_ai_connection_test,
@@ -372,6 +411,7 @@ pub fn run() {
         ,android_identity::identity_ai_route
         ,android_identity::identity_ai_service_settings
         ,android_identity::identity_provider_key_save
+        ,android_identity::identity_provider_key_reveal
         ,android_identity::identity_broker_credentials
         ,android_identity::broker_month::identity_broker_month
         ,android_identity::identity_ai_connection_test

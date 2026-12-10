@@ -1,4 +1,4 @@
-import {serviceForStage} from './aiServicePresets';
+import {serviceForStage,supportsPreset} from './aiServicePresets';
 import {WorkspaceDisclosureSummary} from './WorkspaceDisclosureSummary';
 import {WorkspaceFormSection} from './WorkspaceFormSection';
 import {WorkspaceFormActions} from './WorkspaceFormActions';
@@ -14,11 +14,12 @@ export type Stage={role:string;display_model:string};
 type Binding={provider:{provider:string;endpoint:string;model_id:string;verification:'configured'};credential:ProviderCredential};
 export type ExternalConfiguration={stages:Binding[]};
 export type SavedService=Binding&Stage;
-export type ServiceSettings={revision:number;services:SavedService[]};
-export type ServiceSettingsStore={scope:string;writable?:boolean;read:()=>Promise<ServiceSettings>;readPending?:()=>Promise<PortableService[]>;save:(value:ServiceSettings)=>Promise<ServiceSettings>;connection?:ConnectionStore;route?:(mode:string,risks:string[],includePreparation:boolean)=>Promise<Stage[]>};
+export type ProviderKeyBinding={endpoint:string;credential:ProviderCredential};
+export type ServiceSettings={revision:number;services:SavedService[];provider_keys?:ProviderKeyBinding[]};
+export type ServiceSettingsStore={scope:string;writable?:boolean;read:()=>Promise<ServiceSettings>;reveal?:(reference:ProviderCredential,revision:number)=>Promise<string>;readPending?:()=>Promise<PortableService[]>;save:(value:ServiceSettings)=>Promise<ServiceSettings>;connection?:ConnectionStore;route?:(mode:string,risks:string[],includePreparation:boolean)=>Promise<Stage[]>};
 export const ServiceSettingsContext=createContext<ServiceSettingsStore|undefined>(undefined);
 type Draft={provider:string;endpoint:string;model:string;secret:string;credential:ProviderCredential|null};
-const labels:Record<string,string>={'DeepSeek V4.1 Flash 1017':'DeepSeek Flash · 资料处理','DeepSeek V4 Pro 0813':'DeepSeek Pro · 初判','GPT-6.1 Sol':'Sol · 核心判断','Claude Opus 5.5':'Opus · 独立复核','Claude Fable 5.1':'Fable · 手动极致','Grok 4.7':'Grok · 实时证据','DeepSeek V4 Flash':'DeepSeek Flash · 资料处理','DeepSeek V4 Pro':'DeepSeek Pro · 初判','GPT-5.6 Sol':'Sol · 核心判断','Claude Opus 5':'Opus · 独立复核','Claude Fable 5':'Fable · 手动极致','Grok 4.1 Fast':'Grok · 实时证据'};
+const labels:Record<string,string>={'DeepSeek V4.1 Flash 1017':'DeepSeek Flash · 资料处理','DeepSeek V4 Pro 0813':'DeepSeek Pro · 初判','GPT-6.2 Sol':'Sol · 核心判断','GPT-6.1 Sol':'Sol · 核心判断','Claude Opus 5.5':'Opus · 独立复核','Claude Fable 5.2':'Fable · 手动极致','Claude Fable 5.1':'Fable · 手动极致','Grok 4.7':'Grok · 实时证据','DeepSeek V4 Flash':'DeepSeek Flash · 资料处理','DeepSeek V4 Pro':'DeepSeek Pro · 初判','GPT-5.6 Sol':'Sol · 核心判断','Claude Opus 5':'Opus · 独立复核','Claude Fable 5':'Fable · 手动极致','Grok 4.1 Fast':'Grok · 实时证据'};
 export function AiServiceConfiguration({mode,risks,includePreparation,saveKey,onChange,loadRoute,compact=false}:{mode:string;risks:string[];includePreparation:boolean;saveKey?:SaveProviderKey;onChange:(config:ExternalConfiguration|null)=>void;loadRoute?:()=>Promise<Stage[]>;compact?:boolean}){
  const [route,setRoute]=useState<Stage[]>([]),[drafts,setDrafts]=useState<Draft[]>([]),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const [saved,setSaved]=useState<ServiceSettings|null>(null);
@@ -37,13 +38,14 @@ export function AiServiceConfiguration({mode,risks,includePreparation,saveKey,on
   setPending([]);
   void Promise.all([loadRoute?loadRoute():storage?.route?storage.route(mode,risks,includePreparation):invoke<Stage[]>('identity_ai_route',{mode,risks,includePreparation}),storage?storage.read():Promise.resolve({revision:0,services:[]} as ServiceSettings),storage?.readPending?storage.readPending():Promise.resolve([] as PortableService[])]).then(([stages,settings,definitions])=>{if(active){
     if(!Array.isArray(definitions)||definitions.length>6||definitions.some(s=>!s||Object.keys(s).sort().join(',')!=='display_model,endpoint,model_id,provider,role'))throw Error();
-    setPending(definitions);setSaved(settings);setRoute(stages);setDrafts(stages.map(s=>{const found=serviceForStage(settings.services,s),unbound=serviceForStage(definitions,s);return found?{provider:found.provider.provider,endpoint:found.provider.endpoint,model:found.provider.model_id,secret:'',credential:found.credential}:unbound?{provider:unbound.provider,endpoint:unbound.endpoint,model:unbound.model_id,secret:'',credential:null}:{provider:'',endpoint:'',model:'',secret:'',credential:null}}));
-    const selected=stages.map(s=>serviceForStage(settings.services,s));
+    const services=compact?settings.services.filter(({role,provider})=>supportsPreset(role,provider.provider,provider.endpoint)):settings.services;
+    setPending(definitions);setSaved({...settings,services});setRoute(stages);setDrafts(stages.map(s=>{const found=serviceForStage(services,s),unbound=serviceForStage(definitions,s);return found?{provider:found.provider.provider,endpoint:found.provider.endpoint,model:found.provider.model_id,secret:'',credential:found.credential}:unbound?{provider:unbound.provider,endpoint:unbound.endpoint,model:unbound.model_id,secret:'',credential:null}:{provider:'',endpoint:'',model:'',secret:'',credential:null}}));
+    const selected=stages.map(s=>serviceForStage(services,s));
     if(selected.length&&selected.every(Boolean))onChange({stages:selected.map(s=>({provider:s!.provider,credential:s!.credential}))});
     setMessage(selected.length&&selected.every(Boolean)?'已配置 · 本人设置已回显，仅用于新任务；测试状态见逐职责安全回执，当前可调用性与凭据可读性未知。':'未配置 · 请填写实际服务并安全保存；连接尚未验证。');
   }}).catch(()=>{if(active){setReadFailed(true);setMessage('本人服务设置或职责路由读取失败；未应用缓存，请重新读取配置。')}});
   return()=>{active=false};
- },[routeKey,onChange]);
+ },[routeKey,onChange,compact]);
  function update(index:number,patch:Partial<Draft>){onChange(null);setDrafts(old=>old.map((d,i)=>i===index?{...d,...patch}:d));}
  function cancelDraft(){if(!saved||busy||saveUnknown)return;
   const selected=route.map(s=>serviceForStage(saved.services,s));

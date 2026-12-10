@@ -51,3 +51,37 @@ test('drawing preserves gaps and extreme peaks while inspection reads original r
  const drawing=extremaRows(rows,800);assert.ok(drawing.length<1000);assert.ok(drawing.some(r=>r.vix===150));assert.ok(drawing.some(r=>r.vix===null));assert.equal(rowAtOrBefore(rows,5557).date,'5557');
  const segments=lineSegments(drawing,'vix',{start:0,end:9999},160);assert.equal(segments.length,2);assert.equal(areaSegments(segments).length,2);
 });
+
+test('an actual event owns the Chinese story and both indices; unsupported >30 days never become events',async()=>{
+ const {buildVolatilityEvents}=await import('./volatilityEvents.ts');
+ const rows=alignVolatility(
+  [{date:'2026-11-19',value:30},{date:'2026-11-20',value:35.89},{date:'2026-11-23',value:54}],
+  [{date:'2026-11-19',value:36.48},{date:'2026-11-20',value:45.25},{date:'2026-11-23',value:60}]);
+ assert.deepEqual(buildVolatilityEvents(rows,[]),[]);
+ const events=buildVolatilityEvents(rows);
+ const event=events.find(e=>e.id==='selloff-20261120');
+ assert.match(event?.detail??'',/人工智能.*纳斯达克/);
+ assert.equal(events.filter(e=>e.date==='2026-11-20').length,1);
+ assert.equal(events.some(e=>e.date==='2026-11-23'),false);
+ assert.deepEqual(event?.marketCloses,{date:'2026-11-20',vix:35.89,vxn:45.25});
+ assert.deepEqual(events.find(e=>e.id==='ant-20261119')?.marketCloses,{date:'2026-11-19',vix:30,vxn:36.48});
+});
+test('an explicitly sourced market-reaction day supplies both closes without moving the event date',async()=>{
+ const {buildVolatilityEvents}=await import('./volatilityEvents.ts');
+ const rows=alignVolatility(
+  [{date:'2025-04-02',value:21.51},{date:'2025-04-04',value:45.31},{date:'2025-04-07',value:46.98},{date:'2025-04-09',value:33.62}],
+  [{date:'2025-04-02',value:23.65},{date:'2025-04-04',value:37.65},{date:'2025-04-07',value:38.64},{date:'2025-04-09',value:34.8}]);
+ const event=buildVolatilityEvents(rows).find(e=>e.id==='tariffs-20250402');
+ assert.equal(event?.date,'2025-04-02');
+ assert.deepEqual(event?.marketCloses,{date:'2025-04-04',vix:45.31,vxn:37.65});
+});
+test('missing source values retain both index slots without borrowing a different trading day',async()=>{
+ const {buildVolatilityEvents}=await import('./volatilityEvents.ts');
+ const rows=[
+  {date:'2026-11-19',day:calendarDay('2026-11-19'),vix:28.44,vxn:36.48},
+  {date:'2026-11-20',day:calendarDay('2026-11-20'),vix:35.89,vxn:null},
+ ];
+ const events=buildVolatilityEvents(rows);
+ assert.deepEqual(events.find(e=>e.id==='selloff-20261120')?.marketCloses,{date:'2026-11-20',vix:35.89,vxn:null});
+ assert.deepEqual(events.find(e=>e.id==='fed-20261209')?.marketCloses,{date:'2026-12-09',vix:null,vxn:null});
+});
