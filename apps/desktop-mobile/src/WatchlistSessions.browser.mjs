@@ -5,17 +5,17 @@ import {mkdirSync,writeFileSync} from 'node:fs';
 const out=process.env.NF_WATCHLIST_QA_OUT;assert.ok(out,'NF_WATCHLIST_QA_OUT must name a fresh explicit QA output directory');mkdirSync(out,{recursive:true});
 import {createServer} from 'vite';
 const require=createRequire(process.env.PLAYWRIGHT_PACKAGE??'/Users/nanzhufeng/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/package.json'),{chromium}=require('playwright');
-const entry=`import React from 'react';import {createRoot} from 'react-dom/client';import {PreviewShell} from '/design/PreviewShell.tsx';import {WatchlistPageView} from '/src/WatchlistPageView.tsx';import '/src/workspace-clear-controls.css';const root=createRoot(document.getElementById('root'));window.show=(session,label,change,daily='-2.23%')=>root.render(React.createElement(PreviewShell,{page:'watchlist'},React.createElement(WatchlistPageView,{market:'全部',onMarket:()=>{},managing:false,onManage:()=>{},onAdd:()=>{},active:false,rows:[{id:'MSFT',name:'微软',symbol:'MSFT',subtitle:'MSFT · US',price:'521.08',change:daily,direction:'down',extended:session?{session,label,change}:undefined,onOpen:()=>{}},{id:'HK',name:'腾讯控股',symbol:'00700',subtitle:'00700 · HK',price:'600.00',change:'+1.50%',direction:'up',onOpen:()=>{}}]})));window.show('pre','盘前','-0.48%');`;
+const entry=`import React from 'react';import {createRoot} from 'react-dom/client';import {PreviewShell} from '/design/PreviewShell.tsx';import {WatchlistPageView} from '/src/WatchlistPageView.tsx';import '/src/workspace-clear-controls.css';const root=createRoot(document.getElementById('root'));window.show=(session,label,change,daily='-2.23%')=>root.render(React.createElement(PreviewShell,{page:'watchlist'},React.createElement(WatchlistPageView,{market:'全部',onMarket:()=>{},managing:false,onManage:()=>{},onAdd:()=>{},active:false,rows:[{id:'MSFT',name:'微软',symbol:'MSFT',subtitle:'MSFT · US',price:'521.08',change:daily,direction:'down',extended:session?{session,label,change}:undefined,onOpen:()=>{}},{id:'HK',name:'腾讯控股',symbol:'00700',subtitle:'00700 · HK',price:'600.00',change:'+1.50%',direction:'up',onOpen:()=>{}},...(location.search? [{id:'QQQM',name:'纳斯达克100指数ETF-Invesco',symbol:'QQQM',subtitle:'QQQM · 美股',onOpen:()=>{}},{id:'LONG',name:'名称特别长的测试证券完整名称需要保留',symbol:'LONG',subtitle:'LONG · 美股',onOpen:()=>{}}]:[])]})));window.show('pre','盘前','-0.48%');`;
 const plugin={name:'watchlist-session-check',configureServer(s){s.middlewares.use(async(req,res,next)=>{if(!req.url?.startsWith('/watchlist-session-check'))return next();res.setHeader('Content-Type','text/html;charset=utf-8');res.end(await s.transformIndexHtml(req.url,'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><div id="root"></div><script type="module" src="/@session-check.js"></script>'));});},resolveId(id){if(id==='/@session-check.js')return '\0session-check';},load(id){if(id==='\0session-check')return entry;}};
 const server=await createServer({root:fileURLToPath(new URL('..',import.meta.url)),plugins:[plugin],server:{host:'127.0.0.1',port:0,watch:null,hmr:false}});let browser;const results=[];
 const dailyFitOnly=process.argv.includes('--daily-change-fit');
 const sizes=dailyFitOnly?[[320,740],[360,896],[413,896],[600,896],[814,839],[1200,900]]:[[360,896],[413,896],[600,896],[814,839],[842,900]];
 try{await server.listen();browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
- for(const [width,height] of sizes){const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:2});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/watchlist-session-check`);
+ for(const [width,height] of sizes){const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:2});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/watchlist-session-check${dailyFitOnly?'?daily-fit':''}`);
   await page.waitForFunction(()=>typeof window.show==='function');
   if(dailyFitOnly){
    const pill=page.locator('[data-security-id="MSFT"] .watchlist-change-pill');
-   for(const daily of ['0.00%','-2.23%','+12.34%','-100.00%','+1250.51%']){
+   for(const daily of ['+3%','0.00%','-2.23%','+12.34%','-100.00%','+1250.51%']){
     await page.evaluate(daily=>window.show('post','盘后','+0.12%',daily),daily);
     await page.getByLabel('日涨跌幅 '+daily,{exact:true}).waitFor();
     const geometry=await pill.evaluate(el=>{
@@ -37,8 +37,20 @@ try{await server.listen();browser=await chromium.launch({headless:true,executabl
     assert.ok(geometry.contained&&geometry.noOverflow,JSON.stringify({width,daily,geometry}));
     assert.equal(geometry.extendedFont,'12px');
     assert.ok(geometry.extendedBelow);
-    if(daily==='-2.23%')assert.ok(geometry.inkRatio>=.7&&geometry.inkRatio<=.9,JSON.stringify({width,daily,geometry}));
+    const expectedWidth=width<=600?68:Math.min(131,Math.max(84,width*.1003));
+    const expectedHeight=width<=600?26.4:Math.min(17,Math.max(13,width*.01225))*1.2+Math.min(9,Math.max(6,width*.0069))*2;
+    assert.ok(Math.abs(geometry.room-expectedWidth)<.12,JSON.stringify({width,expectedWidth,geometry}));
+    assert.ok(Math.abs(geometry.height-expectedHeight)<.12,JSON.stringify({width,expectedHeight,geometry}));
+    assert.ok(geometry.inkRatio<=.82,JSON.stringify({width,daily,geometry}));
+    if(daily==='+3%'&&width>=814)assert.ok(geometry.inkRatio>=.7,JSON.stringify({width,daily,geometry}));
    }
+   const qqqm=page.locator('[data-security-id="QQQM"]');
+   assert.equal(await qqqm.locator('.watchlist-company-copy strong').innerText(),'纳指100ETF');
+   assert.match(await qqqm.getAttribute('aria-label'),/QQQM.*纳斯达克100指数ETF-Invesco/);
+   assert.equal(await qqqm.locator('small').innerText(),'QQQM · 美股');
+   const long=page.locator('[data-security-id="LONG"] .watchlist-company-copy strong');
+   const name=await long.evaluate(element=>{const style=getComputedStyle(element);return {overflow:style.textOverflow,wrap:style.whiteSpace,full:element.title,inlineFont:element.style.fontSize}});
+   assert.deepEqual(name,{overflow:'ellipsis',wrap:'nowrap',full:'名称特别长的测试证券完整名称需要保留',inlineFont:''});
    assert.deepEqual(errors,[]);
    await page.close();
    continue;

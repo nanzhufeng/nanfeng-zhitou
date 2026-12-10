@@ -1,7 +1,7 @@
 import type {CSSProperties} from 'react';
 import type {OrdinarySecurity} from './ordinaryWatchlistStore';
 import {WorkspaceSectionTabs} from './WorkspaceSectionTabs';
-import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
+import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {sortWatchlistRows,type WatchlistSort} from './watchlistSort';
 import {WorkspaceModuleHeading} from './WorkspaceModuleHeading';
 import {WorkspaceIcon} from './WorkspaceIcon';
@@ -42,15 +42,9 @@ function WatchlistOpenButton({row,active,namespace,children}:{row:WatchlistVisua
   onClick={event=>{if(held.current){event.preventDefault();held.current=false;return;}row.onOpen()}}>{children}</button>;
 }
 function WatchlistIdentity({name,symbol,subtitle,venue,kind}:{name:string;symbol:string;subtitle:string;venue?:string;kind?:'stock'|'etf'}){
- const nameRef=useRef<HTMLElement>(null);
- useLayoutEffect(()=>{
-  const element=nameRef.current;if(!element)return;
-  const fit=()=>{element.style.removeProperty('font-size');const size=parseFloat(getComputedStyle(element).fontSize);element.style.whiteSpace='nowrap';const width=element.scrollWidth;element.style.removeProperty('white-space');if(width>element.clientWidth&&element.clientWidth>0)element.style.fontSize=`${Math.max(10,size*element.clientWidth/width)}px`;};
-  let frame:number|null=null;
-  const observer=new ResizeObserver(()=>{if(frame===null)frame=requestAnimationFrame(()=>{frame=null;fit()})});
-  fit();observer.observe(element);return()=>{observer.disconnect();if(frame!==null)cancelAnimationFrame(frame)};
- },[name]);
- return <span className="research-company-identity watchlist-company-identity"><CompanyLogo name={name} symbol={symbol} venue={venue} kind={kind}/><span className="watchlist-company-copy"><strong ref={nameRef}>{name}</strong><small>{subtitle}</small></span></span>;
+ const isNasdaq100Fund=symbol.toUpperCase()==='QQQM'&&/^(纳斯达克\s*100(?:指数)?\s*ETF|Invesco\s+NASDAQ\s*100\s*ETF)/i.test(name.trim());
+ const displayName=isNasdaq100Fund?'纳指100ETF':name;
+ return <span className="research-company-identity watchlist-company-identity"><CompanyLogo name={name} symbol={symbol} venue={venue} kind={kind}/><span className="watchlist-company-copy"><strong title={name}>{displayName}</strong><small>{subtitle}</small></span></span>;
 }
 export function WatchlistPageView({market,onMarket,rows,managing,onManage,onAdd,onNotes,onSort,children,state,namespace,active=true,empty=false}:{market:string;onMarket:(value:string)=>void;rows:WatchlistVisualRow[];managing:boolean;onManage:()=>void;onAdd:()=>void;onNotes?:(trigger:HTMLButtonElement)=>void;onSort?:(key:'price'|'change')=>void;children?:ReactNode;state?:ReactNode;namespace?:string;indicatorReadActive?:boolean;active?:boolean;empty?:boolean}){
  const [sorting,setSorting]=useState<{namespace:string|undefined;value:WatchlistSort}>({namespace,value:null});
