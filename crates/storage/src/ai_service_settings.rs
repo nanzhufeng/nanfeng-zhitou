@@ -82,6 +82,32 @@ fn preset_provider(provider: &str, endpoint: &str) -> Option<&'static str> {
         _ => None,
     }
 }
+impl Settings {
+    /// A direct test may use the saved platform key for a shipped preset without changing a research route.
+    pub fn allows_connection_test(&self, service: &Service) -> bool {
+        if self.services.contains(service) {
+            return true;
+        }
+        let provider = &service.provider;
+        let Some(endpoint) = provider.endpoint.as_deref() else { return false };
+        let platform = preset_provider(&provider.provider, endpoint);
+        use nanfeng_core::ai_routing::{DisplayModel as Model, Role};
+        let preset = match (platform, service.role, service.display_model) {
+            (Some("OpenRouter"), Role::BackgroundEvidence, Model::DeepSeekV41Flash1017) => "deepseek/deepseek-v4.1-flash-1017",
+            (Some("OpenRouter"), Role::Preliminary, Model::DeepSeekV4Pro0813) => "deepseek/deepseek-v4-pro-0813",
+            (Some("OpenRouter"), Role::CoreJudgment, Model::Gpt62Sol) => "openai/gpt-6.2-sol",
+            (Some("OpenRouter"), Role::IndependentReview, Model::ClaudeOpus55) => "anthropic/claude-opus-5.5",
+            (Some("OpenRouter"), Role::ExtremeReview, Model::ClaudeFable52) => "anthropic/claude-fable-5.2",
+            (Some("DeepSeek"), Role::BackgroundEvidence, Model::DeepSeekV41Flash1017) => "deepseek-flash",
+            (Some("DeepSeek"), Role::Preliminary, Model::DeepSeekV4Pro0813) => "deepseek-v4-pro",
+            _ => return false,
+        };
+        provider.model_id.as_deref() == Some(preset)
+            && provider.verification == BindingVerification::Configured
+            && provider.provider == service.credential.provider
+            && self.provider_keys.iter().any(|key| key.endpoint == endpoint && key.credential == service.credential)
+    }
+}
 impl ProviderKeyBinding {
     fn platform(&self) -> Option<&'static str> {
         preset_provider(&self.credential.provider, &self.endpoint)
@@ -188,13 +214,25 @@ impl<K: KeyRepository> PrivateWorkspace<K> {
         let definitions=settings.services.iter().map(PortableService::from_bound).chain(pending.iter().cloned()).collect::<Vec<_>>();validate_portable(&definitions)?;Ok(pending)
     }
     pub fn latest_ai_connection(&mut self, service:&Service) -> Result<Option<ConnectionReceipt>,String> {
-        use rusqlite::OptionalExtension;
         let service_slot=slot(service)?;
-        let value:Option<String>=self.ai_settings_database().read(|cn|cn.query_row("SELECT value FROM ai_connection_receipts WHERE slot=?1 ORDER BY started_ms DESC,rowid DESC LIMIT 1",[service_slot],|r|r.get(0)).optional()).map_err(|_|"AI_CONNECTION_UNAVAILABLE")?;
-        value.map(|value| {
-            let receipt=serde_json::from_str(&value).map_err(|_|"AI_CONNECTION_INVALID")?;
-            validate_receipt(&self.profile().user_id,&receipt)?;Ok(receipt)
-        }).transpose()
+        let owner=self.profile().user_id.clone();
+        self.ai_settings_database().read(|cn| {
+            let mut query=cn.prepare("SELECT value FROM ai_connection_receipts WHERE slot=?1 ORDER BY started_ms DESC,rowid DESC")?;
+            let mut rows=query.query([service_slot])?;
+            while let Some(row)=rows.next()? {
+                let value:String=row.get(0)?;
+                let Ok(receipt)=serde_json::from_str::<ConnectionReceipt>(&value) else {
+                    return Ok(Err("AI_CONNECTION_INVALID".into()));
+                };
+                if let Err(error)=validate_receipt(&owner,&receipt) {
+                    return Ok(Err(error));
+                }
+                if &receipt.service==service {
+                    return Ok(Ok(Some(receipt)));
+                }
+            }
+            Ok(Ok(None))
+        }).map_err(|_|"AI_CONNECTION_UNAVAILABLE")?
     }
     pub fn read_ai_connection_receipts(&mut self) -> Result<Vec<ConnectionReceipt>,String> {
         let values: Vec<String> = self.ai_settings_database().read(|cn| {
@@ -210,7 +248,7 @@ impl<K: KeyRepository> PrivateWorkspace<K> {
         validate_receipt(&self.profile().user_id,receipt)?;
         self.read_ai_connection_receipts()?; // Never replace an unknown or corrupt format.
         let settings=self.read_ai_service_settings()?;
-        if settings.revision!=receipt.settings_revision || !settings.services.contains(&receipt.service)
+        if settings.revision!=receipt.settings_revision || !settings.allows_connection_test(&receipt.service)
             || receipt.status!=ConnectionStatus::ResultUnknown || receipt.actual_model.is_some() {
             return Err("AI_CONNECTION_STALE".into())
         }
@@ -224,7 +262,7 @@ impl<K: KeyRepository> PrivateWorkspace<K> {
         validate_receipt(&self.profile().user_id,receipt)?;
         let settings=self.read_ai_service_settings()?;
         let current=self.read_ai_connection_receipts()?;
-        if settings.revision!=expected.settings_revision || !settings.services.contains(&expected.service)
+        if settings.revision!=expected.settings_revision || !settings.allows_connection_test(&expected.service)
             || !current.contains(expected) || receipt.service!=expected.service
             || receipt.settings_revision!=expected.settings_revision || receipt.session_hash!=expected.session_hash
             || receipt.attempt_id!=expected.attempt_id || receipt.started_ms!=expected.started_ms {

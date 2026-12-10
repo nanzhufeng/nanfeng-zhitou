@@ -183,10 +183,34 @@ test('changing model within one platform keeps its edited key, while changing pl
  const f=fixture();try{await act(async()=>f.root.render(f.render()));await input(f.c,'API Key','SYNTHETIC_NOT_A_REAL_KEY');await role(f.c,'核心判断');assert.equal(f.c.querySelector('[aria-label="API Key"]').value,'SYNTHETIC_NOT_A_REAL_KEY');assert.equal(f.c.querySelector('[aria-label="API Key"]').type,'password');await click(f.c,'DeepSeek');assert.equal(f.c.querySelector('[aria-label="API Key"]').value,'');assert.equal(f.calls.length,0)}finally{await f.close()}
 });
 
+test('each preset tests directly with its saved platform key and never saves a route',async()=>{
+ const {aiRoles,aiPlatforms}=await server.ssrLoadModule('/src/aiServicePresets.ts');
+ const provider_keys=aiPlatforms.map(({id,endpoint},i)=>({endpoint,credential:{owner:'synthetic-owner',provider:id,id:'synthetic-reference-'+i,version:1}}));
+ const tests=[];
+ const f=fixture({settings:{revision:4,services:[],provider_keys},store:{connection:{read:async()=>[],test:async(...args)=>{tests.push(args);return []}}}});
+ try{
+  await act(async()=>f.root.render(f.render()));
+  for(const {id} of aiPlatforms){
+   if(id==='DeepSeek')await click(f.c,id);
+   for(const item of aiRoles.filter(role=>id==='OpenRouter'||'deepseek' in role)){
+    await role(f.c,item.name);
+    await click(f.c,'测试连接');
+    const [revision,service,confirmed,retry]=tests.at(-1);
+    assert.deepEqual([revision,service.role,service.provider.model_id,confirmed,retry],[4,item.role,id==='DeepSeek'?item.deepseek:item.slug,true,false]);
+    assert.deepEqual(service.credential,provider_keys.find(item=>item.credential.provider===id).credential);
+    assert.equal(f.c.querySelector('dialog'),null);
+   }
+  }
+  assert.equal(tests.length,7);assert.equal(f.calls.length,0);assert.equal(f.settings().revision,4);
+  await input(f.c,'API Key','SYNTHETIC_REPLACEMENT_NOT_SAVED');
+  assert.equal([...f.c.querySelectorAll('button')].find(b=>b.textContent==='测试连接').disabled,true);
+ }finally{await f.close()}
+});
+
 test('an in-flight billable connection test locks model, key and save until its receipt returns',async()=>{
  let release;
  const f=fixture({store:{connection:{supported:true,read:async()=>[],test:()=>new Promise(r=>release=r)}}});
- try{await act(async()=>f.root.render(f.render()));await input(f.c,'API Key','SYNTHETIC_NOT_A_REAL_KEY');await click(f.c,'保存');await click(f.c,'测试连接');assert.equal(f.c.querySelector('dialog input[type=checkbox]'),null);await click(f.c,'确认测试');
+ try{await act(async()=>f.root.render(f.render()));await input(f.c,'API Key','SYNTHETIC_NOT_A_REAL_KEY');await click(f.c,'保存');await click(f.c,'测试连接');assert.equal(f.c.querySelector('dialog'),null);
   assert.equal(f.c.querySelector('[aria-label="API Key"]').disabled,true,'a new key cannot invalidate the live attempt');
   assert.equal(f.c.querySelector('#ai-service-editor').disabled,true,'platform and model browser is locked during sending');
   await act(async()=>release([]));assert.equal(f.c.querySelector('#ai-service-editor').disabled,false);

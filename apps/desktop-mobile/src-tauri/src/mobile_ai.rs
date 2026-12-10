@@ -79,8 +79,8 @@ impl<K:KeyRepository> Runtime<K> {
   if !test.confirmed{return Err("AI_CONNECTION_NOT_AUTHORIZED".into())}
   if self.ai.connection.is_some(){return Err("AI_CONNECTION_BUSY".into())}
   let workspace=self.workspace.as_mut().ok_or("NOT_SIGNED_IN")?;let settings=workspace.read_ai_service_settings()?;
-  if settings.revision!=test.revision||!settings.services.contains(&test.service)||!crate::ai_provider_http::valid_binding(&test.service.provider){return Err("AI_CONNECTION_STALE".into())}
-  if workspace.latest_ai_connection(&test.service)?.is_some_and(|r|r.service==test.service&&matches!(r.status,ConnectionStatus::ResultUnknown|ConnectionStatus::TimeoutUnknown))&&!test.retry_ack{return Err("AI_CONNECTION_RETRY_ACK_REQUIRED".into())}
+  if settings.revision!=test.revision||!settings.allows_connection_test(&test.service)||!crate::ai_provider_http::valid_binding(&test.service.provider){return Err("AI_CONNECTION_STALE".into())}
+  if workspace.latest_ai_connection(&test.service)?.is_some_and(|r|matches!(r.status,ConnectionStatus::ResultUnknown|ConnectionStatus::TimeoutUnknown))&&!test.retry_ack{return Err("AI_CONNECTION_RETRY_ACK_REQUIRED".into())}
   let secret=keys.load(&test.service.credential).map_err(|_|"AI_CONNECTION_CREDENTIAL_UNREADABLE")?;
   let preferences_revision=workspace.read_preferences()?.revision;
   let receipt=ConnectionReceipt{version:1,settings_revision:test.revision,service:test.service,session_hash:session_hash(access),attempt_id:KeyId::generate().map_err(|_|"AI_CONNECTION_UNAVAILABLE")?.to_string(),started_ms:clock()?,elapsed_ms:0,status:ConnectionStatus::ResultUnknown,actual_model:None,usage:nanfeng_core::ai_workflow::Usage{input_tokens:None,output_tokens:None,cache_tokens:None,kind:nanfeng_core::ai_workflow::UsageKind::Unknown},cost:nanfeng_core::ai_workflow::CostStatus::Unknown};

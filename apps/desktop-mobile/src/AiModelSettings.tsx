@@ -228,6 +228,10 @@ function AiModelSettingsScope({snapshot,cacheScope}:{snapshot?:AiSettingsSnapsho
  const keyVisible=visible||!!revealedKey;
  const showSavedMask=keyIsStored&&!draft?.secret&&!revealedKey;
  const configured=same(binding,draft);
+ const selectedPreset=platform==='DeepSeek'&&'deepseek' in info?info.deepseek:info.slug;
+ const testService=configured?binding!:stage&&savedCredential&&keyIsStored&&!draft.secret&&draft.model===selectedPreset
+  ?{...stage,provider:{provider:draft.provider,endpoint:draft.endpoint,model_id:draft.model,verification:'configured' as const},credential:savedCredential}
+  :null;
  const canCancel=!!saved&&!configured&&(!!draft?.secret||!!binding);
  return <section className="ai-model-settings" aria-label="模型服务设置">
   {draft&&<fieldset id="ai-service-editor" className="ai-service-editor" aria-busy={loading||busy} disabled={loading||busy||testing||unknown||readFailed}>
@@ -255,7 +259,7 @@ function AiModelSettingsScope({snapshot,cacheScope}:{snapshot?:AiSettingsSnapsho
      aria-pressed={keyVisible} disabled={editingDisabled||!!savedCredential&&(!keyIsStored||!store?.reveal)&&!draft.secret}
      onClick={()=>void toggleKey()}><WorkspaceIcon name={keyVisible?'eye-off':'eye'}/></button>
    </div>
-   <AiConnectionTest compact onBusyChange={value=>{if(value)hideKey();setTesting(value)}} actions={<button type="button" className="ai-save-service" onClick={()=>void save()} disabled={editingDisabled||configured||!draft.model||(!draft.credential&&!draft.secret)}>保存</button>} store={loading||readFailed?undefined:store?.connection} scope={store?.scope??''} revision={saved?.revision??0} enabled={!disabled&&configured} service={configured?binding!:null}/>
+   <AiConnectionTest compact onBusyChange={value=>{if(value)hideKey();setTesting(value)}} actions={<button type="button" className="ai-save-service" onClick={()=>void save()} disabled={editingDisabled||configured||!draft.model||(!draft.credential&&!draft.secret)}>保存</button>} store={loading||readFailed?undefined:store?.connection} scope={store?.scope??''} revision={saved?.revision??0} enabled={!disabled} service={testService}/>
    {canCancel&&<button type="button" className="ai-cancel-edit" disabled={editingDisabled} onClick={cancel}>取消修改</button>}
   </fieldset>}
   {error&&<p role="alert" className="ai-model-error">{error}</p>}

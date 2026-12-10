@@ -68,7 +68,10 @@ const bridge={isAvailable:()=>true,invoke:async(command,args)=>{
   if(window.holdReveal)return new Promise(resolve=>window.finishReveal=()=>resolve('SYNTHETIC_STORED_KEY'));
   return args.reference.id===rotatedReference.id?rotatedKey:'SYNTHETIC_STORED_KEY';
  }
- if(command==='identity_ai_connection_test'){if(args.test!==null){window.checks.providerRequests++;throw Error('provider send forbidden')};return [];}
+ if(command==='identity_ai_connection_test'){if(args.test!==null){
+  if(!window.mockConnectionTest)throw Error('unexpected synthetic connection test');
+  window.checks.providerRequests++;window.lastTest=args.test;
+ };return [];}
  if(command==='identity_action'){
   const r=args.request;
   if(r.action==='boot'||r.action==='check')return result;
@@ -259,18 +262,12 @@ try{
    }
   }
   if(mode==='enabled'&&width===320){
+   await page.evaluate(()=>window.mockConnectionTest=true);
+   await editor.getByRole('radio',{name:/核心判断/}).click();
    await editor.getByRole('button',{name:'测试连接',exact:true}).click();
-   const confirm=page.getByRole('dialog',{name:'确认连接测试'});
-   assert.match(await confirm.innerText(),/只发送一条测试消息，可能产生费用/);
-   assert.equal(await confirm.getByRole('checkbox').count(),0);
-   assert.ok(await confirm.getByRole('button',{name:'确认测试'}).isEnabled());
-   assert.equal(await page.evaluate(()=>window.checks.providerRequests),0);
-   await confirm.getByRole('button',{name:'取消',exact:true}).click();
-   await confirm.waitFor({state:'detached'});
-   await editor.getByRole('button',{name:'测试连接',exact:true}).click();
-   await confirm.waitFor();
-   await page.evaluate(()=>window.dispatchEvent(new Event('nanfeng:android-back',{cancelable:true})));
-   await confirm.waitFor({state:'detached'});
+   await page.waitForFunction(()=>window.checks.providerRequests===1);
+   assert.equal(await page.getByRole('dialog',{name:'确认连接测试'}).count(),0);
+   assert.deepEqual(await page.evaluate(()=>[window.lastTest.confirmed,window.lastTest.service.provider.model_id]),[true,'openai/gpt-6.2-sol']);
    assert.ok(await field.isVisible());
    await editor.getByRole('tab',{name:'DeepSeek',exact:true}).click();
    await field.fill('SYNTHETIC_KEY_FOR_SAVE_REOPEN');

@@ -52,22 +52,20 @@ async function check(c,label){const f=c.querySelector(`[aria-label="${label}"]`)
 function setup(){const c=document.createElement('div');document.body.append(c);return {c,root:createRoot(c)}}
 const connectionService={...route[0],provider:{provider:reference.provider,endpoint:'https://synthetic.example.invalid/v1/chat/completions',model_id:'synthetic-model',verification:'configured'},credential:reference};
 function connectionView(status='response_verified',current_session=true){return {current_session,receipt:{version:1,settings_revision:1,service:connectionService,session_hash:'a'.repeat(64),attempt_id:'b'.repeat(32),started_ms:1,elapsed_ms:2,status,actual_model:status==='response_verified'?'synthetic-model':null,usage:{input_tokens:11,output_tokens:7,kind:'reported'},cost:'unknown'}}}
-test('connection settings sends once when the confirmation dialog is accepted',async()=>{
+test('connection settings sends once directly without opening a dialog',async()=>{
  const {c,root}=setup();const calls=[];const onChange=()=>{};
  const store={scope:'A:lease',writable:true,read:async()=>({revision:1,services:[connectionService]}),save:async v=>v,connection:{read:async()=>[],test:async(...args)=>{calls.push(args);return [connectionView()]}}};
  try{await act(async()=>root.render(h(ServiceSettingsContext.Provider,{value:store},h(AiServiceConfiguration,{mode:'manual_quick',risks:[],includePreparation:false,onChange,loadRoute:async()=>route}))));
-  assert.equal(calls.length,0);await click(c,'审阅单次连接测试');
-  const dialog=c.querySelector('dialog[open]');assert.ok(dialog);assert.equal(dialog.querySelector('input[type="checkbox"]'),null);
-  assert.match(dialog.textContent,/只发送一条测试消息，可能产生费用/);assert.equal(calls.length,0);
-  await click(c,'确认测试');assert.equal(calls.length,1);assert.deepEqual(calls[0],[1,connectionService,true,false]);assert.match(c.textContent,/本次响应已核验/);
-  await click(c,'审阅单次连接测试');assert.ok(c.querySelector('dialog[open]'));await click(c,'取消');assert.equal(calls.length,1);
+  assert.equal(calls.length,0);await click(c,'测试连接');
+  assert.equal(c.querySelector('dialog'),null);
+  assert.equal(calls.length,1);assert.deepEqual(calls[0],[1,connectionService,true,false]);assert.match(c.textContent,/本次响应已核验/);
  }finally{await act(async()=>root.unmount());c.remove()}
 });
 test('connection unknown result needs a separate retry acknowledgement even after a new lease',async()=>{
  const {c,root}=setup();const calls=[];const store={read:async()=>[connectionView('result_unknown',false)],test:async(...args)=>{calls.push(args);return [connectionView('authentication')]}};
  try{await act(async()=>root.render(h(AiConnectionTest,{store,scope:'A:new-lease',revision:1,service:connectionService,enabled:true})));
-  await click(c,'审阅单次连接测试');assert.equal(c.querySelector('[aria-label="确认未知测试可能重复计费"]').checked,false);
-  assert.equal([...c.querySelectorAll('button')].find(b=>b.textContent==='确认重试').disabled,true);await check(c,'确认未知测试可能重复计费');await click(c,'确认重试');
+  assert.equal(calls.length,0);assert.equal(c.querySelector('dialog'),null);
+  await click(c,'确认重试（可能重复收费）');
   assert.equal(calls.length,1);assert.equal(calls[0][3],true);assert.match(c.textContent,/鉴权失败/);assert.match(c.textContent,/费用未知/);
  }finally{await act(async()=>root.unmount());c.remove()}
 });
@@ -76,20 +74,19 @@ test('a lost connection response requires repeat-charge acknowledgement even if 
  const store={read:async()=>{throw Error('unavailable')},test:async()=>{calls++;throw Error('response lost')}};
  try{
   await act(async()=>root.render(h(AiConnectionTest,{store,scope:'A:lease',revision:1,service:connectionService,enabled:true,compact:true})));
-  await click(c,'测试连接');await click(c,'确认测试');assert.equal(calls,1);
-  await click(c,'测试连接');assert.ok(c.querySelector('[aria-label="确认未知测试可能重复计费"]'));
-  assert.equal([...c.querySelectorAll('button')].find(b=>b.textContent==='确认重试').disabled,true);
-  await click(c,'取消');assert.equal(calls,1);
+  await click(c,'测试连接');assert.equal(calls,1);
+  assert.ok([...c.querySelectorAll('button')].find(b=>b.textContent==='确认重试（可能重复收费）'));
+  assert.equal(c.querySelector('dialog'),null);assert.equal(calls,1);
  }finally{await act(async()=>root.unmount());c.remove()}
 });
 test('connection late response cannot apply after config change, lease change or real unmount',async()=>{
  for(const change of ['config','lease','toggle','unmount']){const {c,root}=setup();let release;let calls=0;const store={read:async()=>[],test:async()=>{calls++;return new Promise(r=>release=()=>r([connectionView()]))}};
    try{const render=(scope='A:lease',revision=1,enabled=true)=>h(AiConnectionTest,{store,scope,revision,service:connectionService,enabled});
-   await act(async()=>root.render(render()));await click(c,'审阅单次连接测试');await click(c,'确认测试');assert.equal(calls,1);
+   await act(async()=>root.render(render()));await click(c,'测试连接');assert.equal(calls,1);
    await act(async()=>root.render(change==='unmount'?null:render(change==='lease'?'A:new-lease':'A:lease',change==='config'?2:1)));
    if(change==='toggle'){await act(async()=>root.render(render('A:lease',1,false)));await act(async()=>root.render(render()));}
    await act(async()=>release());assert.ok(!c.textContent.includes('本次响应已核验'));assert.equal(calls,1);
-   if(change!=='unmount'){await click(c,'审阅单次连接测试');assert.ok(c.querySelector('dialog[open]'));}
+   if(change!=='unmount')assert.ok([...c.querySelectorAll('button')].some(b=>b.textContent==='测试连接'&&!b.disabled));
   }finally{await act(async()=>root.unmount());c.remove()}
  }
 });
@@ -97,13 +94,13 @@ test('connection AI-off shows history but never enables testing or claims curren
  const {c,root}=setup();let calls=0;const store={read:async()=>[connectionView('response_verified',false)],test:async()=>{calls++;return []}};
  try{await act(async()=>root.render(h(AiConnectionTest,{store,scope:'A:new-lease',revision:1,service:connectionService,enabled:false})));
   assert.match(c.textContent,/历史回执.*当前配置或会话未核验/);assert.match(c.textContent,/历史响应不保证现在可调用/);
-  assert.equal([...c.querySelectorAll('button')].find(b=>b.textContent==='审阅单次连接测试').disabled,true);assert.equal(calls,0);
+  assert.equal([...c.querySelectorAll('button')].find(b=>b.textContent==='测试连接').disabled,true);assert.equal(calls,0);
  }finally{await act(async()=>root.unmount());c.remove()}
 });
 test('unsupported platform reads safe history and disables connection sending even with AI permission',async()=>{
  const {c,root}=setup();let calls=0;const store={supported:false,read:async()=>[],test:async()=>{calls++;throw Error('must not send')}};
  try{await act(async()=>root.render(h(AiConnectionTest,{store,scope:'A:lease',revision:1,service:connectionService,enabled:true})));
-  assert.ok(c.textContent.includes('当前平台尚未接通连接测试'));assert.equal([...c.querySelectorAll('button')].find(b=>b.textContent==='审阅单次连接测试').disabled,true);assert.equal(calls,0);
+  assert.ok(c.textContent.includes('当前平台尚未接通连接测试'));assert.equal([...c.querySelectorAll('button')].find(b=>b.textContent==='测试连接').disabled,true);assert.equal(calls,0);
  }finally{await act(async()=>root.unmount());c.remove()}
 });
 test('independent settings are reachable with zero securities and valuations, including AI-off read-only echo',async()=>{

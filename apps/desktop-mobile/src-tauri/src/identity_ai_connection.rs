@@ -32,9 +32,9 @@ pub(super) fn run<K:KeyRepository>(state:&Mutex<Option<Runtime<K>>>,key:String,l
         let workspace=authorized(runtime,key.clone(),lease.clone(),true)?;
         let settings=workspace.read_ai_service_settings()?;
         let preferences_revision=workspace.read_preferences()?.revision;
-        if settings.revision!=test.revision || !settings.services.contains(&test.service)
+        if settings.revision!=test.revision || !settings.allows_connection_test(&test.service)
             || !crate::ai_provider_http::valid_binding(&test.service.provider) {return Err("AI_CONNECTION_STALE".into())}
-        if workspace.latest_ai_connection(&test.service)?.is_some_and(|old|old.service==test.service&&matches!(old.status,ConnectionStatus::ResultUnknown|ConnectionStatus::TimeoutUnknown))
+        if workspace.latest_ai_connection(&test.service)?.is_some_and(|old|matches!(old.status,ConnectionStatus::ResultUnknown|ConnectionStatus::TimeoutUnknown))
             && !test.retry_ack {return Err("AI_CONNECTION_RETRY_ACK_REQUIRED".into())}
         let secret=keys.load(&test.service.credential).map_err(|_|"AI_CONNECTION_CREDENTIAL_UNREADABLE")?;
         let pending=ConnectionReceipt {version:1,settings_revision:test.revision,service:test.service,

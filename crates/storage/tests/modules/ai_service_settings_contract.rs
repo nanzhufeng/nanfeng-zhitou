@@ -87,6 +87,100 @@ fn replacing_a_shared_role_keeps_both_provider_keys_after_reopen() {
     }
 }
 #[test]
+fn connection_tests_use_saved_platform_keys_without_saving_routes() {
+    use nanfeng_core::ai_workflow::{CostStatus, Usage, UsageKind};
+    use nanfeng_storage::ai_service_settings::{session_hash, ConnectionReceipt, ConnectionStatus};
+
+    let root = tempfile::tempdir().unwrap();
+    let keys = Arc::new(TestKeys::default());
+    let profile = profile("11111111111111111111111111111111");
+    let mut cache = IdentityCache::open(&root.path().join("cache"), keys.clone()).unwrap();
+    cache.save_verified(&profile, "fixture", &session(&profile)).unwrap();
+    let private = root.path().join("private");
+    std::fs::create_dir(&private).unwrap();
+    let mut workspace = PrivateWorkspace::open(&private, keys, cache.offline(&profile.key()).unwrap()).unwrap();
+
+    let mut router = service(&profile.user_id);
+    router.display_model = DisplayModel::DeepSeekV4Pro0813;
+    router.provider.provider = "OpenRouter".into();
+    router.provider.endpoint = Some("https://openrouter.ai/api/v1/chat/completions".into());
+    router.provider.model_id = Some("deepseek/deepseek-v4-pro-0813".into());
+    router.credential.provider = router.provider.provider.clone();
+    let mut direct = router.clone();
+    direct.provider.provider = "DeepSeek".into();
+    direct.provider.endpoint = Some("https://api.deepseek.com/v1/chat/completions".into());
+    direct.provider.model_id = Some("deepseek-v4-pro".into());
+    direct.credential.provider = direct.provider.provider.clone();
+    direct.credential.id = "44444444444444444444444444444444".into();
+    let saved_router = workspace.save_ai_service_settings(0, vec![router.clone()]).unwrap();
+    let settings = workspace.save_ai_service_settings(saved_router.revision, vec![direct.clone()]).unwrap();
+
+    let mut router_flash = router.clone();
+    router_flash.role = Role::BackgroundEvidence;
+    router_flash.display_model = DisplayModel::DeepSeekV41Flash1017;
+    router_flash.provider.model_id = Some("deepseek/deepseek-v4.1-flash-1017".into());
+    let mut direct_flash = direct.clone();
+    direct_flash.role = router_flash.role;
+    direct_flash.display_model = router_flash.display_model;
+    direct_flash.provider.model_id = Some("deepseek-flash".into());
+    assert!(!settings.services.contains(&router_flash));
+    assert!(!settings.services.contains(&direct_flash));
+
+    let pending = ConnectionReceipt {
+        version: 1,
+        settings_revision: settings.revision,
+        service: router_flash.clone(),
+        session_hash: session_hash("synthetic-session"),
+        attempt_id: "55555555555555555555555555555555".into(),
+        started_ms: 1,
+        elapsed_ms: 0,
+        status: ConnectionStatus::ResultUnknown,
+        actual_model: None,
+        usage: Usage { input_tokens: None, output_tokens: None, cache_tokens: None, kind: UsageKind::Unknown },
+        cost: CostStatus::Unknown,
+    };
+    workspace.begin_ai_connection(&pending).unwrap();
+    let direct_pending = ConnectionReceipt {
+        service: direct_flash.clone(),
+        attempt_id: "66666666666666666666666666666666".into(),
+        started_ms: 2,
+        ..pending.clone()
+    };
+    workspace.begin_ai_connection(&direct_pending).unwrap();
+    let done = ConnectionReceipt {
+        status: ConnectionStatus::ResponseVerified,
+        actual_model: direct_flash.provider.model_id.clone(),
+        ..direct_pending.clone()
+    };
+    workspace.finish_ai_connection(&direct_pending, &done).unwrap();
+    assert_eq!(workspace.latest_ai_connection(&router_flash).unwrap(), Some(pending.clone()));
+    assert_eq!(workspace.latest_ai_connection(&direct_flash).unwrap(), Some(done));
+
+    let wrong_id = ProviderBinding { model_id: Some("other-model".into()), ..router_flash.provider.clone() };
+    let wrong_endpoint = ProviderBinding {
+        endpoint: Some("https://other.invalid/chat/completions".into()),
+        ..router_flash.provider.clone()
+    };
+    let different_key = ProviderCredentialRef { version: 2, ..router_flash.credential.clone() };
+    let foreign_key = ProviderCredentialRef { owner: "77777777777777777777777777777777".into(), ..router_flash.credential.clone() };
+    let invalid_attempts = [
+        Service { provider: wrong_id, ..router_flash.clone() },
+        Service { provider: wrong_endpoint, ..router_flash.clone() },
+        Service { credential: different_key, ..router_flash.clone() },
+        Service { credential: foreign_key, ..router_flash.clone() },
+        Service { credential: direct.credential, ..router_flash.clone() },
+    ];
+    for service in invalid_attempts {
+        let invalid = ConnectionReceipt { service, ..pending.clone() };
+        assert!(workspace.begin_ai_connection(&invalid).is_err());
+    }
+    let stale = ConnectionReceipt { settings_revision: saved_router.revision, ..pending };
+    assert_eq!(workspace.begin_ai_connection(&stale).unwrap_err(), "AI_CONNECTION_STALE");
+    assert_eq!(workspace.read_ai_service_settings().unwrap(), settings);
+    assert_eq!(workspace.read_ai_connection_receipts().unwrap().len(), 2);
+}
+
+#[test]
 fn connection_receipts_reopen_keep_all_attempts_and_reject_changed_config_or_unsafe_fields() {
     use nanfeng_storage::ai_service_settings::{ConnectionReceipt,ConnectionStatus,session_hash};
     use nanfeng_core::ai_workflow::{Usage,UsageKind,CostStatus};
