@@ -1,5 +1,9 @@
 # 当前交接 — 2026-10-21
 
+## 180 Android 代码 checkpoint（2026-12-10）
+
+本地正式候选包内提交 `24281394ce0f9e74e1ece5189bbf8111be810a04`。本轮的 AI 连接测试复用已保存服务商 Key，点一次即测。自选涨跌框尺寸和长名显示已修正。OPPO 仍为 19:02 已覆盖版本。定向验证、扩大范围的失败及包哈希详见[核验记录](verification/2026-12-10-android-settings-checkpoint.md)。接续时保留既有工作区，主设备后续安装和真实供应商测试沿用户授权。
+
 先读[最新紧凑交接](UI_IMPLEMENTATION_CURRENT_HANDOFF_20261021.md)及[项目状态](PROJECT_STATUS.md)开头两项；复制提示词见[下一轮提示词](UI_IMPLEMENTATION_NEXT_PROMPT_20261014.md)。
 
 已正式签名安装真机、私有签名备份恢复验证通过，自选入口与控件新裁决已落地。真机逐页视觉与外屏实际折叠核对未完成，完整产品目标未完成。保全部WIP，不重建发行身份、不重跑首装脚本、不置前窗口，禁止 connected*AndroidTest。

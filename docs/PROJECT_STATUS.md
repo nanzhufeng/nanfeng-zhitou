@@ -1,3 +1,10 @@
+## 2026-12-10 Android 本地 checkpoint
+
+- Last verified: 2026-12-10T19:23+08:00，main，Code baseline `24281394ce0f9e74e1ece5189bbf8111be810a04`，COMMIT，LOCAL ONLY。补充回归夹具见 `4ef2602`。
+- 同服务商保存一次 Key 后，七个预设各自可直接测试，无需保存模型线路。自选恢复原尺寸，QQQM 显示「纳指100ETF」。
+- 92 项前端定向、9 项 AI 存储及独立冻结任务、Chromium 流程和 Android ARM64 原签名核验通过。扩大范围仍有旧自选、功能审阅、跨币种费用和定存用例失败，大型基金用例结果未出。
+- OPPO 仍为 19:02 原签名覆盖的 0.1.2（1002），本次候选仅本地验签。[核验记录](verification/2026-12-10-android-settings-checkpoint.md)
+
 <!-- asset-feedback-light-skins-current -->
 当前续办（2026-10-29）：五套浅色皮肤、右上小纹理/底部渐隐、顶部裁切、卡片去线框和删除总额≈已实现，完整页面及滚轮通过；首页保持无图案。Native冷启动/返回先本地恢复后后台Check已先红后绿，相关16项通过。广域身份测试中的cash activity测试栈溢出未计通过。最终合并正式包 180c9bc2c4bd 已验签/ARM64/非Debug/16KB与当前前端Native资源核对通过，候选/手机实装以 `.runtime/eastmoney-assets/CURRENT_HANDOFF.md` 与package/installation收据为准；OPPO在fresh prepare时断开，新版本未安装。新盈透摘要、东方财富清仓资料真实UI导入回读以及首帧/认证/断网/内外屏仍待真实验收，整批未完成。
 <!-- /asset-feedback-light-skins-current -->
