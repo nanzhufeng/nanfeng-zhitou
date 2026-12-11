@@ -16,9 +16,9 @@ export function securityShortName({name,symbol,venue}:{name:string;symbol?:strin
  return alias?.name.test(name.trim())?alias.display:undefined;
 }
 
-export function SecurityDisplayName({name,symbol,venue,className}:{name:string;symbol?:string;venue?:string;className?:string}) {
- const shortName=securityShortName({name,symbol,venue});
- return <strong className={className?`security-display-name ${className}`:'security-display-name'} title={name}>
+export function SecurityDisplayName({name,symbol,venue,className,layout='responsive'}:{name:string;symbol?:string;venue?:string;className?:string;layout?:'responsive'|'single-line'|'full'}) {
+ const shortName=layout==='full'?undefined:securityShortName({name,symbol,venue});
+ return <strong className={className?`security-display-name ${className}`:'security-display-name'} data-name-layout={layout} title={name}>
   {shortName&&shortName!==name?<>
    <span className="security-name-full">{name}</span>
    <span className="security-name-short">{shortName}</span>

@@ -8,7 +8,7 @@ body .workspace-product .activity-statement-sources table {width:100%;min-width:
 body .workspace-product .activity-statement-sources :is(th,td) {padding:10px 12px;white-space:nowrap;text-align:left;border:0;border-bottom:1px solid #e9e9e9;font-weight:400;}
 body .workspace-product .activity-statement-sources th {position:sticky;top:0;background:#f1f1f1;color:#737373;}
 body .workspace-product .activity-statement-sources td.activity-source-description {min-width:180px;max-width:320px;white-space:normal;overflow-wrap:anywhere;}
-body .workspace-product .activity-statement-sources .activity-source-scroll:focus-visible {outline:0;box-shadow:inset 0 0 0 2px #c4c4c4;}
+body .workspace-product .activity-statement-sources .activity-source-scroll:focus-visible {outline:0;box-shadow:none;background-color:var(--workspace-control-feedback,var(--skin-selected,#ecebea));}
 body .workspace-product .activity-statement-sources > .workspace-section-tabs > button {min-height:28px;padding:4px 12px;font-size:13px;line-height:20px;}
 @media(max-width:600px){
  body .workspace-product .activity-statement-sources table {display:block;min-width:0;}

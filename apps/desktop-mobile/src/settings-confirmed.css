@@ -29,7 +29,7 @@ body .workspace-product .confirmed-settings-page .confirmed-security-rows > :is(
 .confirmed-security-rows button > svg:last-child {width:14px;height:14px;margin-left:10px;flex-shrink:0;color:#737373;}
 .confirmed-security-rows > div > small {margin-right:24px;}
 body .workspace-product .confirmed-settings-page .confirmed-security-public-note {font-size:clamp(13px,1.225vw,16px);line-height:1.5;color:#737373;margin:clamp(14px,1.53vw,20px) clamp(14px,1.61vw,21px) 0;}
-body .workspace-product .confirmed-settings-page button:focus-visible {outline:0;box-shadow:inset 0 0 0 2px #d6d6d6;}
+body .workspace-product .confirmed-settings-page button:focus-visible {outline:0;box-shadow:none;background-color:var(--workspace-control-feedback,var(--skin-selected,#ecebea));}
 body .workspace-product .confirmed-settings-page button:active {background:#e7e7e7;}
 .confirmed-security-access-detail {margin-top:24px;}
 @media(max-width:600px){

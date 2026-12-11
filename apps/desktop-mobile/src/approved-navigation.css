@@ -21,7 +21,7 @@
 .personal-center-rows button:nth-child(even) > svg:first-child { color:#7c4bb0; }
 .personal-center-rows button:nth-child(3) > svg:first-child { color:#aa760f; }
 .personal-center-rows button > svg:last-child { width:15px; margin-left:auto; color:#737373; flex-shrink:0; }
-.workspace-product .personal-center-page button:focus-visible { outline:none; box-shadow:inset 0 0 0 2px #d6d6d6; }
+.workspace-product .personal-center-page button:focus-visible { outline:none; box-shadow:none; background-color:var(--workspace-control-feedback,var(--skin-selected,#ecebea)); }
 .workspace-product .personal-center-page button:hover { background:#f4f4f4; }
 .research-workspace-heading, .asset-workspace-heading { padding:20px 20px 14px; background:#fff; border-radius:16px 16px 0 0; margin-top:12px; }
 .research-workspace-heading h1, .asset-workspace-heading h1 { margin:0 0 18px; font-size:22px; color:#242424; }
@@ -72,11 +72,17 @@
 /* WebView's default tap tint paints a rectangular layer outside rounded controls. */
 .workspace-product { -webkit-tap-highlight-color:transparent; }
 .workspace-product :is(button,a,summary,[role="button"]):not(:disabled):active { box-shadow:inset 0 0 0 999px #0000000a; }
-.workspace-product :is(button,a,summary,input,select,textarea,[role="button"]):focus-visible,
-.workspace-product .mobile-bottom-nav button:focus-visible { outline:none; box-shadow:inset 0 0 0 2px #c4c4c4; }
+.workspace-product :is(button,a,summary,input,select,textarea,[role="button"]):focus-visible {
+  outline:0;
+  box-shadow:none;
+  background-color:var(--workspace-control-feedback,var(--skin-selected,#ecebea));
+}
 @media (forced-colors:active) {
-  .workspace-product :is(button,a,summary,input,select,textarea,[role="button"]):focus-visible,
-  .workspace-product .mobile-bottom-nav button:focus-visible { outline:2px solid Highlight; outline-offset:-2px; }
+  .workspace-product :is(button,a,summary,input,select,textarea,[role="button"]):focus-visible {
+    forced-color-adjust:none;
+    background-color:Highlight;
+    color:HighlightText;
+  }
 }
 .workspace-product .fund-asset-workspace p { color:#737373; }
 @media (max-width:1100px) {
@@ -88,4 +94,4 @@
   .personal-center-group { margin-bottom:18px; }
   .workspace-product .research-workspace-heading button { padding-inline:10px; font-size:13px; }
 }
-@media (forced-colors:active) { .workspace-product .personal-center-page button:focus-visible { outline:2px solid Highlight; } }
+@media (forced-colors:active) { .workspace-product .personal-center-page button:focus-visible { outline:0; forced-color-adjust:none; background-color:Highlight; color:HighlightText; } }

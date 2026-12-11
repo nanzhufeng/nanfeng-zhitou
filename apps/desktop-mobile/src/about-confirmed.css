@@ -42,3 +42,15 @@ body .workspace-product .workspace-about-card .about-metadata-value {
  font-size:11px;
  line-height:20px;
 }
+body .workspace-product .workspace-about-card dd:has(.about-repository-link) {
+ container-type:inline-size;
+}
+body .workspace-product .workspace-about-card .about-repository-link {
+ font-size:clamp(10px,5.4cqi,15px);
+}
+@media(max-width:359px) {
+ body .workspace-product .workspace-about-card .workspace-record-fields > div:has(.about-repository-link) {
+  grid-template-columns:minmax(0,1fr);
+  gap:2px;
+ }
+}

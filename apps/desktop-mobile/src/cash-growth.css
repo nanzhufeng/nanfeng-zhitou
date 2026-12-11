@@ -10,7 +10,7 @@ body .workspace-product .cash-growth-group .workspace-record-fields > div {paddi
 body .workspace-product .cash-growth-group .workspace-record-fields dd {min-height:48px;margin-top:6px;font-size:16px;line-height:24px;font-weight:600;}
 body .workspace-product .security-original-sources .cash-growth-data {margin:12px 0 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
 .cash-growth-data > summary {width:fit-content;max-width:100%;padding:7px 12px;border-radius:16px;background:#f1f1f1;cursor:pointer;font-size:13px;outline-offset:2px;}
-.cash-growth-data > summary:focus-visible {outline:2px solid #999;}
+.cash-growth-data > summary:focus-visible {outline:0;background-color:var(--workspace-control-feedback,var(--skin-selected,#ecebea));}
 .cash-growth-data p {font-size:13px;line-height:22px;color:#737373;overflow-wrap:anywhere;}
 .cash-growth-data h5 {margin:16px 0;font-size:14px;line-height:22px;overflow-wrap:anywhere;}
 .cash-growth-originals {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;}

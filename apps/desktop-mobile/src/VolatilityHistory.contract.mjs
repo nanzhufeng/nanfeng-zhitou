@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {parseCboeChart} from './publicMarket.ts';
-import {alignVolatility,areaSegments,calendarDay,calendarStart,clampRange,dailySma,extremaRows,latestDaily,lineSegments,periodRange,rowAtOrBefore,volatilityPeriods,volatilityStatistics} from './volatilityHistory.ts';
+import {alignVolatility,areaSegments,calendarDay,calendarStart,clampRange,clipVolatilityRows,dailySma,extremaRows,latestDaily,lineSegments,periodRange,rowAtOrBefore,volatilityPeriods,volatilityStatistics} from './volatilityHistory.ts';
 const csv=rows=>'DATE,OPEN,HIGH,LOW,CLOSE\n'+rows.map(([d,v])=>`${d},,,,${v}`).join('\n');
 const fetched=Date.parse('2026-10-23T06:00:00Z');
 const chart=rows=>parseCboeChart(csv(rows),'^VIX',fetched,'5y');
@@ -52,6 +52,58 @@ test('drawing preserves gaps and extreme peaks while inspection reads original r
  const segments=lineSegments(drawing,'vix',{start:0,end:9999},160);assert.equal(segments.length,2);assert.equal(areaSegments(segments).length,2);
 });
 
+test('fractional viewport edges clip existing segments without adding daily observations',()=>{
+ const rows=[
+  {date:'2025-05-30',day:0,vix:20,vxn:30},
+  {date:'2025-06-02',day:3,vix:26,vxn:36},
+  {date:'2025-06-03',day:4,vix:28,vxn:38},
+  {date:'2025-06-04',day:5,vix:34,vxn:44},
+ ].map(row=>({...row,day:calendarDay('2025-05-30')+row.day}));
+ const start=rows[0].day+1.5,end=rows[3].day-.5;
+ const drawing=clipVolatilityRows(rows,{start,end});
+ assert.deepEqual(drawing.map(row=>row.vix),[23,26,28,31]);
+ assert.deepEqual(drawing.map(row=>row.vxn),[33,36,38,41]);
+ assert.equal(rowAtOrBefore(rows,start),rows[0]);
+ assert.equal(rowAtOrBefore(rows,end),rows[2]);
+ assert.deepEqual(clipVolatilityRows(rows,{start,end:start+.5}).map(row=>row.vix),[23,24]);
+});
+
+test('viewport clipping leaves true gaps and unavailable endpoints empty',()=>{
+ const dates=['2022-06-17','2022-06-20','2022-06-21','2022-06-22','2022-06-23','2022-06-24'];
+ const rows=alignVolatility(
+  dates.map(date=>({date,value:22})),
+  [dates[0],dates[2],dates[4]].map((date,i)=>({date,value:30+i*4})),
+ );
+ const holiday=calendarDay(dates[1]),missing=calendarDay(dates[3]);
+ const clipped=clipVolatilityRows(rows,{start:holiday,end:missing+.5});
+ assert.equal(clipped[0].vxn,33);
+ assert.equal(clipped.at(-1).vxn,null);
+ assert.equal(clipped.at(-1).vix,22);
+ const fromMissingDay=clipVolatilityRows(rows,{start:missing,end:rows.at(-1).day});
+ assert.deepEqual(fromMissingDay.map(row=>row.vxn),[null,38,null]);
+ assert.equal(rowAtOrBefore(rows,holiday).vxn,null);
+ assert.equal(clipVolatilityRows(rows,{start:rows[0].day-1,end:rows[0].day})[0].vxn,null);
+});
+
+test('VXN draws across confirmed holidays and keeps actual trading-day gaps',()=>{
+ const dates=['2022-06-17','2022-06-20','2022-06-21','2022-06-22','2022-06-23'];
+ const vix=dates.map(date=>({date,value:22}));
+ const vxn=[dates[0],dates[2],dates[4]].map(date=>({date,value:30}));
+ const rows=alignVolatility(vix,vxn),range={start:rows[0].day,end:rows.at(-1).day};
+ assert.equal(rowAtOrBefore(rows,calendarDay(dates[1])).vxn,null);
+ assert.equal(rowAtOrBefore(rows,calendarDay(dates[3])).vxn,null);
+ const segments=lineSegments(extremaRows(rows), 'vxn',range,40);
+ assert.equal(segments.length,2);
+ assert.match(segments[0],/^M[^L]+ L[^L]+$/,'Juneteenth joins the adjacent actual closes');
+ assert.match(segments[1],/^M[^L]+$/,'the missing trading day remains a break');
+
+ const current=[
+  {date:'2026-07-02',vxn:32},
+  {date:'2026-07-03',vxn:null},
+  {date:'2026-07-06',vxn:34},
+ ].map(row=>({...row,day:calendarDay(row.date),vix:24}));
+ assert.equal(lineSegments(current,'vxn',{start:current[0].day,end:current[2].day},40).length,1);
+});
 test('an actual event owns the Chinese story and both indices; unsupported >30 days never become events',async()=>{
  const {buildVolatilityEvents}=await import('./volatilityEvents.ts');
  const rows=alignVolatility(

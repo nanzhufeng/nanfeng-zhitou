@@ -42,7 +42,8 @@ body .workspace-product .research-directory-view .research-directory-row { min-h
 body .workspace-product .research-directory-view .research-directory-row strong,
 body .workspace-product .research-directory-recent .research-company-identity strong { display:block; color:var(--skin-foreground,#242424); font-size:clamp(12px,1.38vw,18px); line-height:1.4; font-weight:600; overflow-wrap:anywhere; }
 body .workspace-product .research-directory-view .research-directory-row small,
-.research-company-identity small { display:block; margin-top:5px; color:var(--skin-muted,#737373); font-size:clamp(10px,1.07vw,14px); line-height:1.4; font-weight:400; }
+.research-company-identity small { margin-top:5px; color:var(--skin-muted,#737373); font-size:clamp(10px,1.07vw,14px); line-height:1.4; font-weight:400; }
+.research-topic small,.research-company-identity small:not(.security-market-code) {display:block;}
 .research-topic { padding-right:18px; }
 .research-directory-view .research-evidence { display:flex; align-items:center; justify-content:center; gap:8px; }
 .research-evidence .workspace-icon { width:16px; height:16px; color:#78539e; }

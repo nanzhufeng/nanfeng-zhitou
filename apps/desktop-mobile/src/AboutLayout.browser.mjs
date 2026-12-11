@@ -44,7 +44,7 @@ try {
  await server.listen();
  const site='http://127.0.0.1:'+server.httpServer.address().port;
  browser=await chromium.launch({headless:true,executablePath:process.env.NANFENG_CHROME});
- for(const [width,height,platform] of [[320,720,'android'],[413,947,'android'],[814,898,'android'],[814,898,'windows']]){
+ for(const [width,height,platform] of [[320,720,'android'],[360,800,'android'],[413,947,'android'],[814,898,'android'],[814,898,'windows']]){
   const page=await browser.newPage({viewport:{width,height},timezoneId:'Asia/Shanghai'});
   const pageErrors=[];
   page.setDefaultTimeout(8000);
@@ -106,13 +106,16 @@ try {
    return [row.querySelector('dt').textContent,{
     lines:new Set([...range.getClientRects()].map(rect=>Math.round(rect.top))).size,size:parseFloat(style.fontSize),family:style.fontFamily,
     clipped:text.scrollWidth>text.clientWidth+1,
+    lineWidth:range.getBoundingClientRect().width,availableWidth:text.clientWidth,
    }];
   })));
   for(const key of ['构建基准','源码与更新']){
    assert.equal(typography[key].lines,1,JSON.stringify({width,key,row:typography[key]}));
-   assert.ok(typography[key].size<typography['版本'].size);
-   if(width>=413)assert.equal(typography[key].clipped,false,JSON.stringify({width,key,row:typography[key]}));
+   if(width>=413||key==='源码与更新')assert.equal(typography[key].clipped,false,JSON.stringify({width,key,row:typography[key]}));
   }
+  assert.ok(typography['构建基准'].size<typography['版本'].size);
+  const repository=typography['源码与更新'];
+  assert.ok(repository.size>typography['构建基准'].size&&repository.size>=(width>=413?14:11.5),JSON.stringify({width,repository}));
   for(const key of ['版本','构建时间'])assert.doesNotMatch(typography[key].family,/Nanfeng Numeric/);
   const cdp=await page.context().newCDPSession(page);
   await cdp.send('DOM.enable');await cdp.send('CSS.enable');await page.evaluate(()=>document.fonts.ready);

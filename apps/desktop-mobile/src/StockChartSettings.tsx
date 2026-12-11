@@ -3,7 +3,7 @@ import {WorkspaceSectionHeading} from './WorkspaceSectionHeading';
 import {WorkspaceContentHeading} from './WorkspaceContentHeading';
 import {WorkspaceIcon} from './WorkspaceIcon';
 import {useMobileBack} from './mobileBack';
-import {stockPriceBasisLabels,type StockPriceBasis} from './stockChartPresentation';
+import {stockChartPeriods,stockMinuteChartPeriods,stockPriceBasisLabels,type StockPriceBasis} from './stockChartPresentation';
 
 export type StockChartOptions={style:'hollow'|'solid';panels:0|1|2;gaps:boolean;averages:boolean;boll:boolean;volume:boolean;macd:boolean};
 const defaults:StockChartOptions={style:'hollow',panels:2,gaps:false,averages:true,boll:false,volume:true,macd:true};
@@ -22,6 +22,28 @@ export function readStockChartOptions():StockChartOptions{
 }
 export function saveStockChartOptions(options:StockChartOptions){
  try{window.localStorage.setItem(storageKey,JSON.stringify(options));}catch{/* The current session can still use the selected options. */}
+}
+
+const periodStorageKey='nanfeng-zhitou.stock-chart-period.v1';
+const initialPeriod='日K';
+const chartPeriods=new Set<string>(['1日',...stockChartPeriods.map(([period])=>period),...stockMinuteChartPeriods.map(([,period])=>period)]);
+let unsavedPeriod:string|undefined;
+
+export function readStockChartPeriod(){
+ if(unsavedPeriod)return unsavedPeriod;
+ try{
+  const period=window.localStorage.getItem(periodStorageKey);
+  if(period&&chartPeriods.has(period))return period;
+ }catch{/* Storage may be unavailable in this session. */}
+ return initialPeriod;
+}
+
+export function saveStockChartPeriod(period:string){
+ if(!chartPeriods.has(period))return;
+ try{
+  window.localStorage.setItem(periodStorageKey,period);
+  unsavedPeriod=undefined;
+ }catch{unsavedPeriod=period;}
 }
 
 export function StockAdjustmentSelect({value,onChange,rawOnly=false}:{value:StockPriceBasis;onChange?:(basis:StockPriceBasis)=>void;rawOnly?:boolean}){

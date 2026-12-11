@@ -11,7 +11,7 @@ body .workspace-product .security-original-sources .cash-comparison-legend > li 
 .cash-comparison-note {margin:8px 0 0;color:#737373;font-size:12px;line-height:20px;overflow-wrap:anywhere;}
 body .workspace-product .security-original-sources .cash-comparison-data {margin:20px 0 0;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent;}
 .cash-comparison-data > summary {width:fit-content;max-width:100%;padding:7px 12px;border-radius:16px;background:#f1f1f1;font-size:13px;cursor:pointer;outline-offset:2px;}
-.cash-comparison-data > summary:focus-visible {outline:2px solid #999;}
+.cash-comparison-data > summary:focus-visible {outline:0;background-color:var(--workspace-control-feedback,var(--skin-selected,#ecebea));}
 body .workspace-product .security-original-sources .cash-comparison-data > ol {list-style:none;margin:0;padding:0;}
 .cash-comparison-data > ol > li {padding:16px 0;border-bottom:1px solid #e8e8e8;}
 .cash-comparison-data li > header {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;}

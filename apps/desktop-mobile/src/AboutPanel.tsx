@@ -44,7 +44,7 @@ export function AboutPanel({buildInfo,onBack,backLabel='返回设置'}: {
           <WorkspaceRecordFields rows={[
             ['开发者','席瑞'],
             ['联系邮箱','nanzhufeng.studio@gmail.com'],
-            ['源码与更新',<a className="about-metadata-value" href={projectUrl} target="_blank" rel="noopener noreferrer" onClick={event=>{
+            ['源码与更新',<a className="about-metadata-value about-repository-link" href={projectUrl} target="_blank" rel="noopener noreferrer" onClick={event=>{
               if (!isTauri()) return;
               event.preventDefault();
               setLinkError(false);

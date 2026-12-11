@@ -1,4 +1,5 @@
 import type {PublicChart,PublicDailyClose} from './publicMarket';
+import {isKnownUsCashEquityHoliday} from './accountBenchmarkMarketCalendar.ts';
 
 export const volatilityPeriods=['1M','3M','6M','1Y','3Y','5Y','10Y','全部'] as const;
 export type VolatilityPeriod=typeof volatilityPeriods[number];
@@ -34,9 +35,40 @@ export function clampRange(range:VolatilityRange,bounds:VolatilityRange):Volatil
  const minimum=Math.min(7,bounds.end-bounds.start),width=Math.max(minimum,Math.min(range.end-range.start,bounds.end-bounds.start));
  const start=Math.max(bounds.start,Math.min(range.start,bounds.end-width));return {start,end:start+width};
 }
+function firstRowAfter(rows:VolatilityRow[],day:number){
+ let lo=0,hi=rows.length;while(lo<hi){const mid=(lo+hi)>>>1;if(rows[mid].day<=day)lo=mid+1;else hi=mid;}return lo;
+}
 /** Read the original daily record on or before the requested calendar date. */
 export function rowAtOrBefore(rows:VolatilityRow[],day:number):VolatilityRow|undefined{
- let lo=0,hi=rows.length;while(lo<hi){const mid=(lo+hi)>>>1;if(rows[mid].day<=day)lo=mid+1;else hi=mid;}return rows[lo-1];
+ return rows[firstRowAfter(rows,day)-1];
+}
+type VolatilitySeries='vix'|'vxn';
+function isSeriesClosure(row:VolatilityRow,key:VolatilitySeries){
+ // VIX may have an observation on a Nasdaq holiday. VXN has no session to plot.
+ return key==='vxn'&&row[key]===null&&isKnownUsCashEquityHoliday(row.date,'all');
+}
+/** Clip existing segments to the viewport. Boundary points are for drawing only. */
+export function clipVolatilityRows(rows:VolatilityRow[],range:VolatilityRange):VolatilityRow[]{
+ if(!rows.length)return [];
+ const start=firstRowAfter(rows,range.start),end=firstRowAfter(rows,range.end);
+ function edge(day:number,index:number):VolatilityRow{
+  const exact=rows[index-1]?.day===day?rows[index-1]:undefined;
+  function valueAt(key:VolatilitySeries){
+   if(exact&&!isSeriesClosure(exact,key))return exact[key];
+   let before=index-1,after=index;
+   while(rows[before]&&isSeriesClosure(rows[before],key))before--;
+   while(rows[after]&&isSeriesClosure(rows[after],key))after++;
+   const left=rows[before],right=rows[after];
+   const a=left?.[key],b=right?.[key];
+   if(a==null||b==null)return null;
+   return a+(b-a)*(day-left.day)/(right.day-left.day);
+  }
+  return {day,date:exact?.date??dateText(day),vix:valueAt('vix'),vxn:valueAt('vxn')};
+ }
+ const first=edge(range.start,start);
+ if(range.start===range.end)return [first];
+ const lastInRange=rows[end-1]?.day===range.end?end-1:end;
+ return [first,...rows.slice(start,lastInRange),edge(range.end,end)];
 }
 export function latestDaily(chart:PublicChart|undefined){
  const points=chart?.dailyHistory??[];
@@ -74,9 +106,16 @@ export function extremaRows(rows:VolatilityRow[],budget=1000):VolatilityRow[]{
  }
  return [...kept].sort((a,b)=>a-b).map(i=>rows[i]);
 }
-export function lineSegments(rows:VolatilityRow[],key:'vix'|'vxn',range:VolatilityRange,ymax:number,height=260,width=1000):string[]{
+export function lineSegments(rows:VolatilityRow[],key:VolatilitySeries,range:VolatilityRange,ymax:number,height=260,width=1000):string[]{
  const segments:string[]= [];let path='';
- for(const row of rows){const value=row[key];if(value===null){if(path)segments.push(path);path='';continue;}
+ for(const row of rows){
+  const value=row[key];
+  if(value===null){
+   if(isSeriesClosure(row,key))continue;
+   if(path)segments.push(path);
+   path='';
+   continue;
+  }
   const x=(row.day-range.start)/Math.max(1,range.end-range.start)*width,y=height-value/ymax*height;
   path+=`${path?' L':'M'}${x.toFixed(2)},${y.toFixed(2)}`;
  }if(path)segments.push(path);return segments;

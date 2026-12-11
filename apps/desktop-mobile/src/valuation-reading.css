@@ -19,7 +19,7 @@
  .valuation-results > h3, .valuation-results > p, .valuation-results > section[aria-label="估值正式版本比较"] { grid-column: 1 / -1; }
 }
 @media (forced-colors: active) {
- .valuation-reading-card summary:focus-visible, .valuation-edit-section > summary:focus-visible { outline: 2px solid Highlight; }
+ .valuation-reading-card summary:focus-visible, .valuation-edit-section > summary:focus-visible { outline: 0; forced-color-adjust: none; background-color: Highlight; color: HighlightText; }
 }
 
 body .workspace-product .valuation-frozen-sources > .valuation-frozen-reference {margin:20px 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}

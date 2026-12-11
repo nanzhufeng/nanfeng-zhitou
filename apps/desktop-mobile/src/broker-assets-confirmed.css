@@ -14,7 +14,7 @@ body .workspace-product .broker-holding-reading .research-company-identity small
 body .workspace-product .broker-holding-source {margin:16px 0;padding:0;border:0;background:transparent;box-shadow:none;}
 .broker-holding-source > summary {width:fit-content;min-height:44px;box-sizing:border-box;padding:10px 0;color:#737373;font-size:13px;cursor:pointer;}
 body .workspace-product .broker-holding-reading .workspace-form-actions > button {min-height:44px;padding:8px 14px;border:0;border-radius:10px;background:#ededed;color:#242424;font-size:13px;line-height:20px;font-weight:400;overflow:hidden;}
-body .workspace-product .broker-holding-reading .workspace-form-actions > button:focus-visible {outline:0;box-shadow:inset 0 0 0 2px #c4c4c4;}
+body .workspace-product .broker-holding-reading .workspace-form-actions > button:focus-visible {outline:0;box-shadow:none;background-color:var(--workspace-control-feedback,var(--skin-selected,#ecebea));}
 body .workspace-product .confirmed-broker-page {display:grid;gap:var(--section-gap);min-width:0;color:#242424;}
 body .workspace-product .confirmed-asset-summary,body .workspace-product .confirmed-asset-holdings {padding:var(--surface-pad,21px);border:0;border-radius:var(--surface-radius,18px);background:#fff;box-shadow:none;min-width:0;box-sizing:border-box;}
 body .workspace-product .confirmed-asset-summary {padding-bottom:14px;}
@@ -38,7 +38,7 @@ body .workspace-product .confirmed-asset-actions .workspace-icon {width:clamp(22
 .confirmed-asset-actions > button:first-child svg,.confirmed-asset-actions > button:nth-child(3) svg {color:#78539e;}
 .confirmed-asset-actions > button:nth-child(2) svg {color:#a77520;}
 .confirmed-asset-actions > details > summary svg {color:#167b70;}
-body .workspace-product .confirmed-asset-actions > button:active,body .workspace-product .confirmed-asset-actions > button:focus-visible,body .workspace-product .confirmed-asset-actions > details > summary:active,body .workspace-product .confirmed-asset-actions > details > summary:focus-visible {outline:0;background:#e4e4e4;box-shadow:inset 0 0 0 2px #d2d2d2;}
+body .workspace-product .confirmed-asset-actions > button:active,body .workspace-product .confirmed-asset-actions > button:focus-visible,body .workspace-product .confirmed-asset-actions > details > summary:active,body .workspace-product .confirmed-asset-actions > details > summary:focus-visible {outline:0;background:#e4e4e4;box-shadow:none;}
 body .workspace-product .confirmed-asset-holdings {min-height:clamp(320px,38.13vw,498px);}
 .confirmed-asset-holdings > header {display:flex;align-items:center;gap:28px;}
 body .workspace-product .confirmed-asset-holdings h2 {font-size:clamp(18px,1.61vw,21px);line-height:1.4;margin:0;color:#242424;}

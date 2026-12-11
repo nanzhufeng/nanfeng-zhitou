@@ -7,5 +7,5 @@ body .investment-workspace.workspace-product .portfolio-total-summary>header .re
 body .investment-workspace.workspace-product .portfolio-total-summary>header>button:not(.research-choice-trigger){width:36px;min-width:36px;min-height:36px;padding:8px;background:transparent;border:0;box-shadow:none;color:#777;}
 body .investment-workspace.workspace-product .portfolio-total-summary>header>button:not(.research-choice-trigger)::before{background:transparent;}
 .portfolio-total-summary>header>button .workspace-icon{width:20px;height:20px;color:#777;}
-.portfolio-total-summary>header>button:focus-visible{outline:2px solid #a9a9a9;outline-offset:2px;}
+.portfolio-total-summary>header>button:focus-visible{outline:0;background-color:var(--workspace-control-feedback,var(--skin-selected,#ecebea));}
 .portfolio-total-number{display:block;margin-top:6px;font-size:32px;font-weight:600;line-height:1.25;font-variant-numeric:tabular-nums;}

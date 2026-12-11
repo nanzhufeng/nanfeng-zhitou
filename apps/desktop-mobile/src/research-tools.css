@@ -20,7 +20,7 @@ body .workspace-product .research-tool-filters button {display:flex;align-items:
 body .workspace-product .research-tool-filters button[aria-pressed=true] {color:#fff;background:#294253;box-shadow:0 3px 7px #29425322;}
 body .workspace-product .research-tool-filters button>span {font-size:inherit;}
 body .workspace-product .research-tool-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
-body .workspace-product .research-tool-card {--tool-accent:#7078c9;--tool-tint:#f8f7ff;--tool-line:#e9e6ff;display:flex;flex-direction:column;gap:16px;min-width:0;width:100%;padding:18px;border:1px solid #e8edf2;border-radius:22px;background:#fff;box-shadow:0 8px 25px #233c5808;text-align:left;color:#243449;font-weight:400;line-height:1.4;overflow:hidden;cursor:pointer;}
+body .workspace-product .research-tool-card {--tool-accent:#7078c9;--tool-tint:#f8f7ff;--tool-line:#e9e6ff;display:flex;flex-direction:column;gap:16px;min-width:0;width:100%;padding:18px;border:1px solid transparent;border-radius:22px;background:#fff;box-shadow:0 8px 25px #233c5808;text-align:left;color:#243449;font-weight:400;line-height:1.4;overflow:hidden;cursor:pointer;}
 body .workspace-product .research-tool-card[data-tool-kind=fundamentals] {--tool-accent:#138d80;--tool-tint:#f3fbf8;--tool-line:#e1f1ea;}
 body .workspace-product .research-tool-card[data-tool-kind=earnings] {--tool-accent:#bd7b24;--tool-tint:#f8f7f4;--tool-line:#eeece5;}
 body .workspace-product .research-tool-card[data-tool-kind=dca] {--tool-accent:#438fbb;--tool-tint:#f3f9ff;--tool-line:#e0ecff;}
@@ -34,14 +34,14 @@ body .workspace-product .research-tool-purpose {display:block;font-size:12px;lin
 body .workspace-product .research-tool-number {color:#aebbc9;font-size:11px;font-weight:600;padding-top:3px;}
 body .workspace-product .research-tool-preview {display:block;border:1px solid var(--tool-line);border-radius:16px;background:var(--tool-tint);padding:10px 12px;color:color-mix(in srgb,var(--tool-accent) 72%,#000);}
 body .workspace-product .research-tool-preview-title {display:block;color:#6a7d91;font-size:11px;font-weight:600;margin-bottom:6px;}
-body .workspace-product .research-tool-preview>svg {display:block;width:100%;height:112px;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;}
+body .workspace-product .research-tool-preview>svg {display:block;width:100%;height:112px;fill:none;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;}
 body .workspace-product .research-tool-footer {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;width:100%;margin-top:auto;padding-top:6px;}
 body .workspace-product .research-tool-tags {display:flex;flex-wrap:wrap;gap:5px;}
 body .workspace-product .research-tool-tags>span {padding:2px 6px;border:1px solid #e8edf2;border-radius:6px;background:#fbfcfe;color:var(--skin-muted,#7b8b9e);font-size:10px;line-height:1.5;}
 body .workspace-product .research-tool-action {display:flex;align-items:center;gap:4px;color:color-mix(in srgb,var(--tool-accent) 72%,#000);font-size:12px;font-weight:600;margin-left:auto;white-space:nowrap;}
 body .workspace-product .research-tool-action>svg {width:13px;height:13px;}
-body .workspace-product .research-tool-card:focus-visible,body .workspace-product .research-tool-filters button:focus-visible {outline:2px solid #497a90;outline-offset:3px;}
-@media(hover:hover){body .workspace-product .research-tool-card:hover {border-color:color-mix(in srgb,var(--tool-accent) 72%,#000);box-shadow:0 8px 24px #233c5810;}}
+body .workspace-product .research-tool-card:focus-visible,body .workspace-product .research-tool-filters button:focus-visible {outline:0;background-color:var(--workspace-control-feedback,var(--skin-selected,#ecebea));}
+@media(hover:hover){body .workspace-product .research-tool-card:hover {background-color:var(--skin-control,#f4f4f4);box-shadow:0 8px 24px #233c5810;}}
 body .workspace-product .research-tool-card:active {background:#fafbfd;}
 body .workspace-product .home-research-stack>.home-todo-reminders {display:flex;align-items:center;flex-wrap:wrap;gap:14px 24px;padding:16px 18px;border:1px solid #e8edf2;border-radius:18px;background:#fff;box-shadow:0 4px 16px #233c5805;}
 body .workspace-product .home-research-stack>.home-todo-reminders>header {min-width:110px;}
@@ -70,7 +70,7 @@ body .workspace-product .home-research-stack>.home-todo-reminders p {margin:0;fo
  body .workspace-product .home-research-stack>.home-todo-reminders {align-items:flex-start;padding:16px;gap:10px;}
  body .workspace-product .home-research-stack>.home-todo-reminders>.home-reminder-records {flex-basis:100%;}
 }
-@media(prefers-reduced-motion:no-preference){body .workspace-product .research-tool-card {transition:border-color .15s,box-shadow .15s;}}
+@media(prefers-reduced-motion:no-preference){body .workspace-product .research-tool-card {transition:background-color .15s,box-shadow .15s;}}
 
 body .investment-workspace.workspace-product[data-page=overview] .investment-topbar {background:linear-gradient(to bottom,var(--home-canvas) calc(100% - 12px),transparent);border:0;box-shadow:none;}
 

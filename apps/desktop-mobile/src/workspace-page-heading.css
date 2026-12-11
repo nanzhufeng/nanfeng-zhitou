@@ -3,7 +3,7 @@ body .workspace-product .workspace-page-heading > h1 {font-size:20px;line-height
 body .workspace-product .workspace-page-heading > button {display:grid;place-items:center;padding:12px;min-width:48px;width:48px;min-height:48px;height:48px;border:0;border-radius:50%;background:transparent;color:#242424;box-shadow:none;}
 .workspace-page-heading > button > svg {width:22px;height:22px;transform:rotate(180deg);}
 .workspace-page-heading > button > svg path:first-child {display:none;}
-body .workspace-product .workspace-page-heading > button:focus-visible {outline:0;box-shadow:inset 0 0 0 2px #c4c4c4;}
+body .workspace-product .workspace-page-heading > button:focus-visible {outline:0;box-shadow:none;background-color:var(--workspace-control-feedback,var(--skin-selected,#ecebea));}
 body .workspace-product[data-layout=detail] .investment-topbar {display:none;}
 body .workspace-product .secondary-workspace-page {margin:0;padding:0 var(--canvas-gap) 28px;border:0;border-radius:0;background:transparent;box-shadow:none;min-width:0;}
 body .workspace-product .secondary-workspace-content {padding:var(--surface-pad);border-radius:var(--surface-radius);background:var(--skin-surface,#fff);min-width:0;}

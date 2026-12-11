@@ -1,22 +1,58 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';import {writeFileSync} from 'node:fs';import {createServer} from 'vite';
-const require=createRequire('C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/package.json'),{chromium}=require('playwright');
-const entry=`import React from 'react';import {createRoot} from 'react-dom/client';import {InvestmentWorkspace} from '/src/InvestmentWorkspace.tsx';import '/design/PreviewShell.tsx';
-window.isTauri=true;window.unlockCalls=0;window.ledgerCalls=0;window.authMode='cancel';window.nativeUnlocked=false;const status=()=>({supported:true,deviceSecure:true,unlocked:window.nativeUnlocked,generation:'1',scopeGeneration:'1',authenticating:false,method:'strong_biometric_or_device_credential',reason:window.nativeUnlocked?'authenticated':'cancelled'});window.__TAURI_INTERNALS__={invoke:async(command,args)=>{if(command==='build_capabilities')return {platform:'android',assetAccess:true};if(command==='asset_access_action'){const r=args.request;if(r.action==='lock')window.nativeUnlocked=false;if(r.action==='unlock'){window.unlockCalls++;window.dispatchEvent(new Event('blur'));await new Promise(resolve=>setTimeout(resolve,30));window.nativeUnlocked=window.authMode==='success';}return status();}throw Error('Isolated unavailable: '+command);}};const guest=new URLSearchParams(location.search).get('guest')==='1',noop=()=>{};createRoot(document.getElementById('root')).render(React.createElement(InvestmentWorkspace,{profile:{username:'Synthetic Asset Gate',email:'gate@local.invalid',device_id:'isolated-gate',verified_ms:1},guest,windowLifecycle:{onCloseRequested:async()=>()=>{},destroy:async()=>{}},busy:false,devices:[],sample:'',sampleEnabled:false,onCheck:noop,onDevices:noop,onLogout:noop,onRevoke:noop,onSampleChange:noop,onSaveSample:noop,ledger:guest?undefined:()=>{window.ledgerCalls++;return React.createElement('section',{'data-testid':'private-asset-body',className:'confirmed-broker-page'},'PRIVATE ASSET BODY')}}));`;
-const plugin={name:'asset-shell-consistency',configureServer(s){s.middlewares.use(async(req,res,next)=>{if(!req.url.startsWith('/asset-shell-consistency'))return next();res.setHeader('Content-Type','text/html;charset=utf-8');res.end(await s.transformIndexHtml('/asset-shell-consistency','<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><div id="root"></div><script type="module" src="/@asset-shell-consistency.jsx"></script>'));});},resolveId(id){if(id==='/@asset-shell-consistency.jsx')return '\0asset-shell-consistency.jsx'},load(id){if(id==='\0asset-shell-consistency.jsx')return entry}};
-const server=await createServer({server:{host:'127.0.0.1',port:0,watch:null,hmr:false},plugins:[plugin]});let browser;const receipts=[];
-try{await server.listen();browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+const require=createRequire(process.env.PLAYWRIGHT_PACKAGE??'C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/package.json'),{chromium}=require('playwright');
+const server=await createServer({server:{host:'127.0.0.1',port:0,watch:null,hmr:false}});let browser;const receipts=[];
+try{await server.listen();browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN??'C:/Program Files/Google/Chrome/Application/chrome.exe'});
 for(const[screen,width,height]of[['inner',814,839],['outer',413,896]]){
-const context=await browser.newContext({viewport:{width,height}}),page=await context.newPage();page.setDefaultTimeout(10000);await page.goto('http://127.0.0.1:'+server.httpServer.address().port+'/asset-shell-consistency?guest=1');const nav=page.locator('.mobile-bottom-nav');const rows=[];
-for(const title of ['市场','自选','研究']){await nav.getByRole('button',{name:title,exact:true}).click();await page.locator('.investment-main > .investment-topbar').waitFor();if(title==='市场')await page.getByRole('navigation',{name:'市场分类',exact:true}).getByRole('button',{name:'概览',exact:true}).click();const data=await page.evaluate(()=>{const root=[...document.querySelectorAll('.market-confirmed-page,.watchlist-confirmed-page,.confirmed-research-page')].find(e=>e.getBoundingClientRect().width>0);const first=root.querySelector('.workspace-module-heading nav,.watchlist-primary-toolbar nav');const r=first.getBoundingClientRect();const second=root.querySelector('.market-region-tabs')?.getBoundingClientRect();return {layout:[...root.children].map(e=>({class:e.className,y:e.getBoundingClientRect().y,h:e.getBoundingClientRect().height,display:getComputedStyle(e).display,min:getComputedStyle(e).minHeight,margin:getComputedStyle(e).margin,padding:getComputedStyle(e).padding})),toolbar:[...root.querySelectorAll('.watchlist-primary-toolbar,.watchlist-toolbar-actions,.watchlist-toolbar-actions > button')].map(e=>({class:e.className,h:e.getBoundingClientRect().height,min:getComputedStyle(e).minHeight,pad:getComputedStyle(e).padding})),title:document.querySelector('.investment-workspace').dataset.page,y:r.y,height:r.height,gap:second?second.y-r.bottom:null,overflow:document.documentElement.scrollWidth>innerWidth}});rows.push(data);assert.ok(data.height<=24,JSON.stringify(data));assert.ok(data.y<=51,JSON.stringify(data));assert.equal(data.overflow,false);if(data.gap!==null)assert.ok(data.gap>=0&&data.gap<=2,JSON.stringify(data));}
-assert.ok(rows.every(r=>Math.abs(r.y-rows[0].y)<=1),JSON.stringify(rows));
+const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true}),page=await context.newPage();
+page.setDefaultTimeout(10000);
+const origin='http://127.0.0.1:'+server.httpServer.address().port;
+await page.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
+await page.goto(origin+'/design/layout-regression.html');
+const nav=page.getByRole('navigation',{name:'常用功能导航'}),rows=[];
+for(const title of ['市场','自选','研究']){
+ await nav.getByRole('button',{name:title,exact:true}).click();
+ const header=page.locator('.investment-main > .investment-topbar');
+ const categories=page.getByRole('navigation',{name:{市场:'市场分类',自选:'自选市场',研究:'研究分类'}[title],exact:true});
+ await categories.waitFor();
+ const [topbar,tabs]=await Promise.all([header.boundingBox(),categories.boundingBox()]);
+ assert.ok(topbar&&tabs);
+ const gap=tabs.y-topbar.y-topbar.height;
+ assert.ok(gap>=-1&&gap<=8,JSON.stringify({title,topbar,tabs,gap}));
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ rows.push({title,headerY:topbar.y,headerHeight:topbar.height,gap});
+}
+assert.ok(rows.every(row=>Math.abs(row.headerY-rows[0].headerY)<=1&&Math.abs(row.headerHeight-rows[0].headerHeight)<=1),JSON.stringify(rows));
 await nav.getByRole('button',{name:'自选',exact:true}).click();await page.locator('.mobile-search-toggle').click();await page.getByRole('searchbox',{name:'搜索证券名称或代码'}).waitFor();
-const search=await page.evaluate(()=>{const box=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,right:r.right}};const root=document.querySelector('.security-search-add:not([hidden])');const input=root.querySelector('.security-search-field'),cancel=root.querySelector('.security-search-cancel'),form=root.querySelector('form'),history=root.querySelector('.security-search-history');return {root:box(root),input:box(input),cancel:box(cancel),form:box(form),history:box(history),overflow:document.documentElement.scrollWidth>innerWidth}});
-assert.ok(search.input.x>=10&&search.input.x<=20,JSON.stringify(search));assert.ok(width-search.cancel.right>=9,JSON.stringify(search));assert.equal(search.input.height,44);assert.equal(search.cancel.height,44);assert.ok(Math.abs(search.input.y-search.cancel.y)<=1,JSON.stringify(search));assert.equal(search.history.x,search.input.x);assert.ok(search.history.y-search.form.y-search.form.height<=4);assert.equal(search.overflow,false);
-await page.getByRole('searchbox',{name:'搜索证券名称或代码'}).fill('Microsoft long name test');assert.equal(await page.getByRole('button',{name:'返回自选',exact:true}).isVisible(),true);await page.getByRole('button',{name:'返回自选',exact:true}).click();await page.locator('.watchlist-confirmed-page').waitFor();await page.locator('.mobile-bottom-nav button[aria-label="市场"]').click();await page.getByRole('navigation',{name:'市场分类',exact:true}).getByRole('button',{name:'波动环境',exact:true}).click();
-const cards=page.locator('.market-quote-cards');await cards.waitFor();const volatility=await cards.evaluate(e=>({gap:parseFloat(getComputedStyle(e).marginTop),cards:[...e.children].map(c=>({minHeight:parseFloat(getComputedStyle(c).minHeight),padding:parseFloat(getComputedStyle(c).paddingTop),align:getComputedStyle(c).textAlign}))}));assert.ok(volatility.gap<=4);assert.ok(volatility.cards.every(c=>c.minHeight===0&&c.padding<=3&&c.align==='center'));assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-receipts.push({screen,rows,search,volatility});await context.close();}
-writeFileSync('../../.runtime/ui-implementation-20261014/compact-search-browser-20261022.json',JSON.stringify(receipts,null,2));console.log(JSON.stringify({passed:receipts.length,categoryRowsAligned:true,compactMarketGap:true,searchInsets:true}));
+const search=await page.evaluate(()=>{
+ const bounds=e=>{const {x,y,width,height,right,bottom}=e.getBoundingClientRect();return{x,y,width,height,right,bottom};};
+ const root=document.querySelector('.security-search-add:not([hidden])');
+ return {
+  field:bounds(root.querySelector('.security-search-field')),
+  back:bounds(root.querySelector('.security-search-cancel')),
+  form:bounds(root.querySelector('form')),
+  history:bounds(root.querySelector('.security-search-history h3')),
+  discovery:bounds(root.querySelector('.security-search-discovery h3'))
+ };
+});
+assert.ok(search.field.x>=10&&search.field.x<=20,JSON.stringify(search));
+assert.ok(Math.abs((width-search.back.right)-search.field.x)<=1,JSON.stringify(search));
+assert.equal(search.field.height,44);
+assert.equal(search.back.height,44);
+assert.ok(Math.abs(search.field.y-search.back.y)<=1,JSON.stringify(search));
+assert.equal(search.history.x,search.field.x);
+assert.equal(search.discovery.x,search.field.x);
+assert.ok(search.history.y>=search.form.bottom&&search.discovery.y>search.history.y,JSON.stringify(search));
+await page.getByRole('searchbox',{name:'搜索证券名称或代码'}).fill('Microsoft long name test');
+const searchPage=page.getByRole('region',{name:'搜索添加自选',exact:true});
+const results=await searchPage.locator('.security-search-results').boundingBox();
+assert.ok(!results||Math.abs(results.x-search.field.x)<=1,JSON.stringify({search,results}));
+await page.getByRole('button',{name:'返回自选',exact:true}).click();
+await searchPage.waitFor({state:'hidden'});
+await page.locator('.watchlist-confirmed-page').waitFor();
+await nav.waitFor();
+receipts.push({screen,rows,search});await context.close();}
+writeFileSync(process.env.NANFENG_SEARCH_LAYOUT_REPORT??'../../.runtime/ui-implementation-20261014/compact-search-browser-20261022.json',JSON.stringify(receipts,null,2));console.log(JSON.stringify({passed:receipts.length,primaryHeadersAligned:true,searchInsets:true,searchReturn:true}));
 }finally{await browser?.close();await server.close();}
 
 

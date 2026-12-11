@@ -1,4 +1,4 @@
-body .workspace-product .security-display-name {
+body .workspace-product .security-display-name[data-name-layout="responsive"] {
  display:block;
  min-width:0;
  white-space:normal;
@@ -6,10 +6,18 @@ body .workspace-product .security-display-name {
  text-overflow:clip;
 }
 
+body .workspace-product .security-display-name[data-name-layout="single-line"] {
+ display:block;
+ min-width:0;
+ overflow:hidden;
+ white-space:nowrap;
+ text-overflow:ellipsis;
+}
+
 .security-display-name .security-name-short {display:none;}
 
 @media(max-width:600px){
- body .workspace-product .security-display-name {
+ body .workspace-product .security-display-name[data-name-layout="responsive"] {
   overflow:hidden;
   white-space:nowrap;
   text-overflow:ellipsis;

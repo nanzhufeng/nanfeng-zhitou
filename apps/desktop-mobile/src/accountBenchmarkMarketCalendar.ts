@@ -6,7 +6,11 @@ import usSessions from '../../../crates/core/src/us_cash_equity_sessions.json' w
 // Nasdaq 2026: https://www.nasdaqtrader.com/Trader.aspx?id=Calendar
 // Both exchanges closed 2025-01-09: https://www.nasdaqtrader.com/TraderNews.aspx?id=UTP2024-20
 const usClosures = new Set(usSessions.closures);
-export const isKnownUsCashEquityHoliday = (date: string) => usClosures.has(date);
+// NYSE 2022–2024 full-day closures archived for historical charts.
+// https://ir.theice.com/press/news-details/2021/NYSE-Group-Announces-2022-2023-and-2024-Holiday-and-Early-Closings-Calendar/default.aspx
+const archivedUsClosures = new Set(usSessions.archived_closures);
+export const isKnownUsCashEquityHoliday = (date: string, coverage: 'current'|'all' = 'current') =>
+  usClosures.has(date) || (coverage === 'all' && archivedUsClosures.has(date));
 // https://www.nyse.com/trade/hours-calendars and https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-69
 const usEarlyCloses = new Set(usSessions.early_closes);
 const usFullSession = {regularEnd:16*60,postEnd:20*60};

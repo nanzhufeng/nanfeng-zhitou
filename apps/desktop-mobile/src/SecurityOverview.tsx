@@ -31,6 +31,7 @@ import './security-overview.css';
 import {SecurityPageLayout,type SecurityPrimaryTab} from './SecurityPageLayout';
 import {SecurityArchiveSection} from './SecurityArchiveSection';
 import {StockOverviewView} from './StockOverviewView';
+import {readStockChartPeriod,saveStockChartPeriod} from './StockChartSettings';
 import {formatSecurityPrice,formatSecurityQuoteTime,isStockAdjustmentPeriod,stockPointChange,stockPriceBasisLabels,type StockPriceBasis} from './stockChartPresentation';
 import {stockMinuteCandles,stockSessionLabels,type StockTradingSession} from './stockIntradaySeries';
 import {regularStockSession} from './watchlistIntraday';
@@ -53,7 +54,11 @@ export function SecurityOverview({namespace,entry,active=true,readBlocked=false,
  const [quoteSelection,setQuoteSelection]=useState<{security:string;session:StockTradingSession;date?:string}>();
  const quoteSession=quoteSelection?.security===entry.id?quoteSelection.session:'regular';
  const requestedDate=quoteSelection?.security===entry.id?quoteSelection.date:undefined;
- const [quotePeriod,setQuotePeriod]=useState('日K'),[sourcesOpen,setSourcesOpen]=useState(false);
+ const [quotePeriod,setQuotePeriod]=useState(readStockChartPeriod),[sourcesOpen,setSourcesOpen]=useState(false);
+ function chooseQuotePeriod(next:string){
+  setQuotePeriod(next);
+  saveStockChartPeriod(next);
+ }
  const [basisByMarket,setBasisByMarket]=useState<{key:string;basis:StockPriceBasis}|null>(null);
  const marketBasis=basisByMarket?.key===entry.id?basisByMarket.basis:entry.venue==='HK'?'raw':'adjusted';
  const adjustable=isStockAdjustmentPeriod(quotePeriod);
@@ -113,7 +118,6 @@ export function SecurityOverview({namespace,entry,active=true,readBlocked=false,
  const rawQuote=currentQuote?.regular??currentQuote;
  const quoteFacts:[string,string|number|undefined][]=[['今开',rawQuote?.open],['昨收',rawQuote?.previousClose??history?.previousClose],['最高',rawQuote?.high],['最低',rawQuote?.low]];
  const marketFacts=quoteFacts.map(([label,value])=>({label,value:formatSecurityPrice(value,entry.venue)}));
- if(history?.facts?.week52High&&history.facts.week52Low)marketFacts.push({label:'52周区间',value:`${formatSecurityPrice(history.facts.week52Low,entry.venue)} – ${formatSecurityPrice(history.facts.week52High,entry.venue)}`});
  const current=useOrdinaryOverview(namespace,entry,active,revision);
  const capture=useEarningsCapture(namespace,entry,current,active&&page==='盈利预期'&&sourcesOpen,()=>setRevision(value=>value+1));
  const earnings=useEarningsRevision({namespace,entry,view:current.estimates,active:active&&page==='盈利预期',metric,year:earningsYear});
@@ -148,7 +152,7 @@ export function SecurityOverview({namespace,entry,active=true,readBlocked=false,
   onAdjustment={basis=>setBasisByMarket({key:entry.id,basis})}
   baseline={intradayPeriod?selectedSession?.baseline:history?.seriesBaseline}
   timeZone={entry.venue==='HK'?'Asia/Hong_Kong':timeZone}
-  period={quotePeriod} onPeriod={setQuotePeriod} onSources={openSources}/>
+  period={quotePeriod} onPeriod={chooseQuotePeriod} onSources={openSources}/>
  </>}
  <SecuritySourceSection rootRef={sourceSection} open={sourcesOpen||page==='综合复核'} onBack={page==='综合复核'?()=>setPage('盈利预期'):closeSources} title={page==='综合复核'?'综合复核':page==='财务报表'?'财报来源与记录':page==='财务指标'?'指标口径与来源':'资料来源'} label={page==='综合复核'?'综合复核资料':page==='财务报表'?'财报来源与记录':page==='财务指标'?'财务指标口径与来源':'证券资料来源'} backLabel={page==='综合复核'?'返回财务':'返回原位置'}>
  {page==='盈利预期'&&<EarningsReadControls value={earnings}/>}

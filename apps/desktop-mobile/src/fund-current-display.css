@@ -25,7 +25,7 @@ body .investment-workspace.workspace-product .fund-asset-business .fund-platform
 body .investment-workspace.workspace-product .confirmed-fund-platform-tools>button{flex:none;width:auto}
 body .investment-workspace.workspace-product .confirmed-fund-platform-tools button::before{background:var(--skin-control,#f3f3f3)}
 body .investment-workspace.workspace-product .fund-asset-business .fund-platform-filter button::before{background:transparent;box-shadow:none}
-body .investment-workspace.workspace-product .fund-asset-business .fund-platform-filter :is(button,select):focus-visible{outline:2px solid #a9a9a9;outline-offset:2px}
+body .investment-workspace.workspace-product .fund-asset-business .fund-platform-filter :is(button,select):focus-visible{outline:0;background-color:var(--workspace-control-feedback,var(--skin-selected,#ecebea))}
 body .investment-workspace.workspace-product .confirmed-fund-platform-tools button>span:last-child{margin:0;color:inherit}
 body .investment-workspace.workspace-product .fund-refresh-action{display:inline-flex;align-items:center;gap:5px}
 body .investment-workspace.workspace-product .fund-refresh-action svg{width:16px;height:16px;color:#168579}
@@ -36,7 +36,7 @@ body .investment-workspace.workspace-product .fund-current-table col:not(.fund-i
 body .investment-workspace.workspace-product .fund-current-table th{height:44px;padding:0 3px;font-size:11px;line-height:18px;font-weight:400;background:var(--skin-surface,#fff)}
 body .investment-workspace.workspace-product .fund-current-table th button{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:44px;min-width:0;width:auto;padding:6px 0;border:0;border-radius:0;box-shadow:none;background:transparent;color:inherit;font-size:11px;font-weight:400;white-space:nowrap}
 body .investment-workspace.workspace-product .fund-current-table th button::before{background:transparent;border:0;box-shadow:none}
-body .investment-workspace.workspace-product .fund-current-table th button:focus-visible{outline:2px solid #a97536;outline-offset:-2px;border-radius:4px}
+body .investment-workspace.workspace-product .fund-current-table th button:focus-visible{outline:0;border-radius:4px;background-color:var(--workspace-control-feedback,var(--skin-selected,#ecebea))}
 body .investment-workspace.workspace-product .fund-current-table th[aria-sort]:not([aria-sort=none]) button{color:#b15914}
 body .investment-workspace.workspace-product .fund-current-table :is(td,tr:first-child td){padding:14px 4px!important;height:auto;min-height:68px;vertical-align:middle;font-size:16px;font-weight:500;background:var(--skin-surface,#fff)}
 body .investment-workspace.workspace-product .fund-current-table td:not(:first-child) strong{font-size:var(--asset-figure-size);line-height:1.45;font-weight:var(--asset-number-weight);font-variant-numeric:tabular-nums;white-space:nowrap}

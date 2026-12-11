@@ -44,8 +44,8 @@ body .investment-workspace.workspace-product :is(.watchlist-toolbar-actions > bu
  body .investment-workspace.workspace-product :is(.watchlist-toolbar-actions > button,.workspace-list-toolbar > div > button,.workspace-content-heading-actions > button,.stock-sources-entry,.ordinary-watchlist-remove,.research-directory-actions > button,.research-directory-recent header > button,.home-confirmed-page header > button,.home-open-research,.market-bottom-actions > button,.confirmed-fund-platform-tools button):focus-visible::before {background:var(--skin-selected,#e9e9e9);box-shadow:none;}
 }
 @media(forced-colors:active) {
- body .investment-workspace.workspace-product :is(nav.workspace-section-tabs,.capsule-tabs) > button::before {border:1px solid ButtonText;}
- body .investment-workspace.workspace-product :is(nav.workspace-section-tabs,.capsule-tabs) > button:is([aria-pressed=true],[aria-current=page],[aria-selected=true])::before {border:2px solid Highlight;}
+ body .investment-workspace.workspace-product :is(nav.workspace-section-tabs,.capsule-tabs) > button::before {border:0;}
+ body .investment-workspace.workspace-product :is(nav.workspace-section-tabs,.capsule-tabs) > button:is([aria-pressed=true],[aria-current=page],[aria-selected=true])::before {border:0;}
 }
 
 /* Shared one-line actions and compact selectors own one capsule silhouette.

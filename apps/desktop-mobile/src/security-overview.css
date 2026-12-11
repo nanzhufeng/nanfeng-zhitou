@@ -29,7 +29,7 @@
 .workspace-product .security-overview button {min-height:44px;max-width:100%;font-size:14px;border:0;border-radius:10px;padding:10px 14px;background:#f2f0ed;color:#443b34;white-space:normal}
 .workspace-product .security-overview button.security-overview-primary {background:#f8e5d6;color:#914e20;margin:10px 0}
 .workspace-product .security-overview button:hover {background:#e9e9e9}
-.workspace-product .security-overview button:focus-visible {outline:2px solid #b86b37;outline-offset:2px}
+.workspace-product .security-overview button:focus-visible {outline:0;background-color:var(--workspace-control-feedback,var(--skin-selected,#ecebea))}
 .workspace-product .security-overview button:disabled {opacity:.5}
 .workspace-product .security-overview-actions {display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 @media (max-width:700px) {

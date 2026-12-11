@@ -8,7 +8,7 @@ export const settingGroups=[
  {name:'通知与资料',items:[['notifications','通知与后台','bell'],['data','数据与备份','backup']]},
  {name:'服务与应用',items:[['ai','AI与服务','brain'],['about','关于','info']]},
 ] as const;
-export function settingsTitle(id:string):string {for(const group of settingGroups)for(const item of group.items)if(item[0]===id)return item[1];return ({sources:'数据与备份',privacy:'隐私与授权',monitoring:'监测规则',devices:'登录设备',recovery:'账号恢复',login:'南枫账号',currency:'报表口径',broker:'盈透连接'} as Record<string,string>)[id]??'设置';}
+export function settingsTitle(id:string):string {for(const group of settingGroups)for(const item of group.items)if(item[0]===id)return item[1];return ({sources:'数据与备份',privacy:'隐私与授权',monitoring:'监测规则',devices:'登录设备',recovery:'账号恢复',login:'南枫账号',currency:'报表口径',broker:'盈透连接','backup-ordinary':'普通资料','backup-private':'私人资产','backup-configuration':'应用配置'} as Record<string,string>)[id]??'设置';}
 export function SettingsIndex({onOpen}:{onOpen:(id:string,trigger?:HTMLButtonElement)=>void}){
  return <div className="settings-index">{settingGroups.map(group=><section key={group.name} className="settings-index-group"><h2>{group.name}</h2><div className="settings-index-items">{group.items.map(([id,label,icon])=><button type="button" key={id} data-settings-entry={id} onClick={event=>onOpen(id,event.currentTarget)}><WorkspaceIcon name={icon}/><span>{label}</span><WorkspaceIcon name="arrow"/></button>)}</div></section>)}</div>;
 }

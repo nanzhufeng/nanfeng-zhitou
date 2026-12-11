@@ -23,7 +23,7 @@
 }
 .workspace-confirm-dialog .workspace-confirm-actions > button:hover { background:#e9e9e9; }
 .workspace-confirm-dialog .workspace-confirm-actions > button:active { background:#dedede; }
-.workspace-confirm-dialog .workspace-confirm-actions > button:focus-visible { outline:0; box-shadow:inset 0 0 0 2px #aaa; }
+.workspace-confirm-dialog .workspace-confirm-actions > button:focus-visible { outline:0; box-shadow:none; background-color:var(--workspace-control-feedback,var(--skin-selected,#ecebea)); }
 .workspace-confirm-dialog .workspace-confirm-actions > button.danger-button { color:#ae392f; }
 .workspace-confirm-dialog .workspace-confirm-actions > button:disabled { opacity:.55; cursor:default; }
 @media (max-width:600px) {

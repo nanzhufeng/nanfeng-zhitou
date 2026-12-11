@@ -10,7 +10,7 @@ body .workspace-product .ledger-record-row small,body .workspace-product .ledger
 body .workspace-product .ledger-record-row small {margin-top:4px;}
 body .workspace-product .ledger-record-row > svg {width:14px;height:14px;color:#737373;}
 body .workspace-product button.ledger-record-row:is(:hover,:active) {background:#e9e9e9;}
-body .workspace-product button.ledger-record-row:focus-visible {outline:none;background:#ededed;box-shadow:inset 0 0 0 2px #c4c4c4;}
+body .workspace-product button.ledger-record-row:focus-visible {outline:none;background:#ededed;box-shadow:none;}
 body .workspace-product .ledger-record-history .ledger-record-detail {margin:0;padding:0;border:0;}
 body .workspace-product .ledger-record-detail > .workspace-section-heading {margin:0 0 20px;}
 body .workspace-product .ledger-record-detail .workspace-section-heading h2 {margin:0;}

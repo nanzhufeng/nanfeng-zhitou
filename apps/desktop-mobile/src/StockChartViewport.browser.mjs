@@ -30,11 +30,20 @@ createRoot(document.getElementById('root')).render(<PreviewShell page="watchlist
 const intradayEntry=`import React from 'react';import{createRoot}from'react-dom/client';import{PreviewShell}from'/design/PreviewShell';import{SecurityOverview}from'/src/SecurityOverview';
 const entry={id:'US:NVDA:USD:stock',venue:'US',symbol:'NVDA',name:'英伟达',kind:'stock',currency:'USD',changed_ms:1};
 const stamp=${fixtureFetchedMs},raw=${JSON.stringify(stockIntradayFixture)};
+window.chartRequests=[];
 const fields=Array(85).fill('');Object.assign(fields,{1:entry.name,2:'NVDA.OQ',3:'103',4:'100',5:'101',30:'20261021093200',32:'3',33:'104',34:'100'});
 window.isTauri=true;window.__TAURI_INTERNALS__={invoke:async(command,{request}={})=>{
  if(command!=='public_market_request')throw Error('isolated chart data fixture');
  if(request.action==='quotes')return {body:'v_usNVDA="'+fields.join('~')+'";',fetchedMs:stamp};
+ if(['intraday','sessions','tencentChart'].includes(request.action))window.chartRequests.push(request.range);
  if(request.action==='intraday')return {body:JSON.stringify(raw),fetchedMs:stamp};
+ if(request.action==='sessions'&&request.range==='5d'){
+  const {meta}=raw.chart.result[0];
+  const sessions=[[15,2],[16,3],[19,2],[20,4],[21,1]];
+  const timestamp=sessions.flatMap(([date,count])=>Array.from({length:count},(_,index)=>Date.UTC(2026,9,date,13,30)/1000+index*300));
+  const close=[100,102,103,101,100,101,99,100,102,103,102,104];
+  return {body:JSON.stringify({chart:{result:[{meta:{...meta,dataGranularity:'5m',fiftyTwoWeekHigh:130,fiftyTwoWeekLow:70},timestamp,indicators:{quote:[{close}]}}]}}),fetchedMs:stamp};
+ }
  if(request.action==='tencentChart'&&request.range==='kday')return {fetchedMs:stamp,body:JSON.stringify({code:0,data:{'usNVDA.OQ':{qt:{'usNVDA.OQ':fields},qfqday:[['2026-10-20','99','100','101','98','30']]}}})};
  throw Error('only intraday or daily test receipts are configured');
 }};
@@ -65,14 +74,54 @@ const plugin={name:'stock-chart-viewport',
 const server=await createServer({server:{host:'127.0.0.1',port:0,watch:null,hmr:false},plugins:[plugin]});let browser;const receipts=[];
 const focusAppearance=control=>control.evaluate(element=>{
  const css=getComputedStyle(element);
- return {focusVisible:element.matches(':focus-visible'),border:css.borderTopWidth,outline:css.outlineWidth,shadow:css.boxShadow,fill:css.backgroundColor};
+ return {focusVisible:element.matches(':focus-visible'),border:css.borderTopWidth,outline:css.outlineWidth,outlineStyle:css.outlineStyle,outlineColor:css.outlineColor,shadow:css.boxShadow,fill:css.backgroundColor};
 });
 function assertSoftFocus(focus,width){
  assert.ok(focus.focusVisible&&focus.border==='0px'&&focus.outline==='0px'&&focus.shadow==='none'&&focus.fill!=='rgba(0, 0, 0, 0)',JSON.stringify({width,focus}));
 }
 try{
  await server.listen();browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN??'C:/Program Files/Google/Chrome/Application/chrome.exe'});
- {
+ const focusOnly=process.argv.includes('--focus-only');
+ if(!process.argv.includes('--gaps-only')){
+  const adjustmentFocus=[];
+  for(const [width,height,skin] of [[320,740,'classic'],[413,947,'classic'],[814,898,'classic'],[413,947,'dark']]){
+   const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true});
+   const page=await context.newPage();
+   page.setDefaultTimeout(10000);
+   await page.addInitScript(selectedSkin=>{
+    localStorage.setItem('nanfeng.display.v1',JSON.stringify({theme:'orange',density:'comfortable',up:'red',skin:selectedSkin}));
+    localStorage.setItem('nanfeng.ordinary-watchlist.v1:guest',JSON.stringify({version:1,revision:1,entries:[
+     {id:'US:SYNQ:USD:stock',symbol:'SYNQ',name:'返回核对证券',venue:'US',currency:'USD',kind:'stock',changed_ms:1}
+    ]}));
+   },skin);
+   await page.route('**/*',route=>route.request().url().startsWith('http://127.0.0.1:')?route.continue():route.abort());
+   await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/design/layout-regression.html`);
+   await page.locator('.mobile-bottom-nav').getByRole('button',{name:'自选',exact:true}).click();
+   await page.getByRole('button',{name:'查看 SYNQ · 返回核对证券 · US · 股票'}).click();
+   assert.equal(await page.locator('.investment-workspace').getAttribute('data-skin'),skin);
+   const control=page.getByLabel('复权类型');
+   await control.waitFor();
+   const rest=await focusAppearance(control);
+   assert.equal(rest.border,'0px');
+   assert.ok(rest.outline==='0px'||rest.outlineStyle==='none',JSON.stringify(rest));
+   assert.equal(rest.shadow,'none');
+   await page.getByRole('button',{name:'K 线指标设置',exact:true}).focus();
+   await page.keyboard.press('Tab');
+   assert.equal(await control.evaluate(element=>document.activeElement===element),true);
+   const focus=await focusAppearance(control);
+   if(process.argv.includes('--focus-only'))console.log(JSON.stringify({width,skin,rest,focus}));
+   assertSoftFocus(focus,width);
+   assert.notEqual(focus.fill,rest.fill);
+   assert.equal(await control.evaluate(element=>getComputedStyle(element).borderRadius),'999px');
+   await control.selectOption('raw');
+   assert.equal(await control.inputValue(),'raw');
+   adjustmentFocus.push({width,skin,rest,focus});
+   await context.close();
+  }
+  writeFileSync(output+'adjustment-focus.json',JSON.stringify(adjustmentFocus,null,2));
+  console.log('PASS adjustment focus: three widths, light and dark, no hard frame');
+ }
+ if(!focusOnly){
   const gapReceipts=[];
   for(const width of [320,413,814]){
    const context=await browser.newContext({viewport:{width,height:880},isMobile:true,hasTouch:true});
@@ -131,7 +180,7 @@ try{
   writeFileSync(output+'gaps.json',JSON.stringify(gapReceipts,null,2));
   console.log('PASS gaps: three widths, touch pan, anchor visibility and no crossing');
  }
- if(!process.argv.includes('--gaps-only')){
+ if(!focusOnly&&!process.argv.includes('--gaps-only')){
  for(const[screen,width,height]of[['inner',814,898],['outer',413,947],['compact',320,740]]){
   const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true}),page=await context.newPage(),errors=[];page.setDefaultTimeout(10000);page.on('pageerror',e=>errors.push(e.message));
   await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/stock-chart-viewport`);const plot=page.locator('.stock-price-plot');await plot.waitFor();
@@ -343,6 +392,42 @@ try{
   assert.equal(await picker.count(),0,'from daily candles the first tap opens the intraday chart');
   const line=chart.locator('.stock-intraday-line');
   await line.waitFor();
+  const checkPriceTrend=async()=>{
+   const fill=chart.locator('.stock-price-trend-area');
+   await fill.first().waitFor({state:'attached'});
+   assert.equal(await fill.count(),1);
+   const {stroke,width,stops,outline,polygon,bottom}=await fill.evaluate(area=>{
+    const line=area.nextElementSibling;
+    const gradient=document.getElementById(area.getAttribute('fill').slice(5,-1));
+    const stops=[...gradient.querySelectorAll('stop')].map(stop=>getComputedStyle(stop));
+    return {stroke:getComputedStyle(line).stroke,width:line.getAttribute('stroke-width'),
+     stops:stops.map(style=>[style.stopColor,Number(style.stopOpacity)]),
+     outline:Array.from(line.points,point=>[point.x,point.y]),
+     polygon:Array.from(area.points,point=>[point.x,point.y]),bottom:area.ownerSVGElement.viewBox.baseVal.height};
+   });
+   assert.equal(stroke,'rgb(22, 135, 237)');
+   assert.equal(Number(width),0.85);
+   assert.ok(stops.every(([color])=>color===stroke)&&stops[0][1]>stops[1][1]);
+   assert.deepEqual(polygon,[...outline,[outline.at(-1)[0],bottom],[outline[0][0],bottom]]);
+   return outline;
+  };
+  const grid=()=>chart.locator('.stock-plot-price .stock-plot-grid').evaluateAll(lines=>({
+   vertical:lines.filter(line=>line.x1.baseVal.value===line.x2.baseVal.value).map(line=>line.x1.baseVal.value),
+   horizontal:lines.filter(line=>line.y1.baseVal.value===line.y2.baseVal.value).map(line=>line.y1.baseVal.value),
+  }));
+  await checkPriceTrend();
+  const intradayGrid=await grid();
+  assert.deepEqual(intradayGrid.vertical,[]);
+  assert.equal(intradayGrid.horizontal.length,await chart.locator('.stock-intraday-axis-percent').count());
+  const averageLine=chart.locator('polyline[stroke="var(--stock-intraday-average)"]');
+  assert.equal(Number(await averageLine.getAttribute('stroke-width')),0.55);
+  assert.equal(await averageLine.evaluate(line=>getComputedStyle(line).stroke),'rgb(196, 122, 34)');
+  if(width===413){
+   const workspace=page.locator('main.workspace-product');
+   await workspace.evaluate(root=>{root.dataset.skin='dark';});
+   assert.equal(await averageLine.evaluate(line=>getComputedStyle(line).stroke),'rgb(255, 202, 128)');
+   await workspace.evaluate(root=>{delete root.dataset.skin;});
+  }
   assert.match(await chart.locator('.stock-chart-legend[aria-label="走势"]').innerText(),/均价估算.*最新 103.00.*2026-10-21/s);
   const ticks=await chart.locator('.stock-plot-dates > span').allTextContents();
   assert.deepEqual(ticks,['09:30','12:45','16:00']);
@@ -388,12 +473,37 @@ try{
   await picker.waitFor();
   await page.evaluate(()=>window.dispatchEvent(new Event('nanfeng:android-back',{cancelable:true})));
   await picker.waitFor({state:'hidden'});
-  intradayChecks.push({width,height,ticks,lineEnd,historical:true,extended:true,minutes:true});
+  await chart.getByRole('button',{name:'五日',exact:true}).tap();
+  const outline=await checkPriceTrend();
+  const fiveDaysGrid=await grid();
+  const fiveDayQuoteLabels=await page.locator('.stock-overview-metrics dt').allTextContents();
+  assert.deepEqual(fiveDayQuoteLabels,['今开','昨收','最高','最低']);
+  assert.deepEqual(fiveDaysGrid.vertical,[0,200,400,600,800,1000]);
+  assert.deepEqual(await chart.locator('.stock-plot-dates > span').allTextContents(),['10/15','10/16','10/19','10/20','10/21']);
+  assert.deepEqual(outline.reduce((counts,[x])=>{counts[Math.floor(x/200)]++;return counts;},[0,0,0,0,0]),[2,3,2,4,1]);
+  if(width===413){
+   await page.locator('main.workspace-product').evaluate(root=>{root.dataset.skin='dark';});
+   await checkPriceTrend();
+   await page.reload();
+   assert.equal(await chart.getByRole('button',{name:'五日',exact:true}).getAttribute('aria-pressed'),'true','reload should restore the selected period');
+   await checkPriceTrend();
+   const chartRequests=await page.evaluate(()=>window.chartRequests);
+   assert.ok(chartRequests.includes('5d')&&!chartRequests.includes('kday'),'restoring the selection must request five days directly');
+   await chart.getByLabel('分钟周期').selectOption('60');
+   await chart.locator('[data-candle]').first().waitFor();
+   await page.reload();
+   assert.equal(await chart.getByLabel('分钟周期').inputValue(),'60','reload should restore the selected minute period');
+  }
+  intradayChecks.push({width,height,ticks,lineEnd,historical:true,extended:true,minutes:true,priceTrendFill:true,
+   fiveDayFill:true,thinAmberAverage:true,intradayGrid,fiveDaysGrid,fiveDayQuoteLabels});
   await context.close();
  }
  const routing=await browser.newContext({viewport:{width:413,height:947},isMobile:true,hasTouch:true});
  const routingPage=await routing.newPage();routingPage.setDefaultTimeout(10000);
- await routingPage.addInitScript(()=>localStorage.setItem('nanfeng.ordinary-watchlist.v1:guest',JSON.stringify({version:1,revision:1,entries:[{id:'US:SYNQ:USD:stock',symbol:'SYNQ',name:'返回核对证券',venue:'US',currency:'USD',kind:'stock',changed_ms:1}]})));
+ await routingPage.addInitScript(()=>localStorage.setItem('nanfeng.ordinary-watchlist.v1:guest',JSON.stringify({version:1,revision:1,entries:[
+  {id:'US:SYNQ:USD:stock',symbol:'SYNQ',name:'返回核对证券',venue:'US',currency:'USD',kind:'stock',changed_ms:1},
+  {id:'US:SYNB:USD:stock',symbol:'SYNB',name:'第二只核对证券',venue:'US',currency:'USD',kind:'stock',changed_ms:2},
+ ]})));
  await routingPage.goto(`http://127.0.0.1:${server.httpServer.address().port}/design/layout-regression.html`);
  const nav=routingPage.locator('.mobile-bottom-nav');
  await nav.getByRole('button',{name:'自选',exact:true}).click();
@@ -517,7 +627,11 @@ try{
  await darkMinute.focus();
  const darkFocus=await focusAppearance(darkMinute);
  assertSoftFocus(darkFocus,413);
+ await security.getByRole('button',{name:'周K',exact:true}).click();
+ await security.getByRole('button',{name:'返回自选列表'}).click();
+ await routingPage.getByRole('button',{name:'查看 SYNB · 第二只核对证券 · US · 股票'}).click();
+ assert.equal(await security.getByRole('button',{name:'周K',exact:true}).getAttribute('aria-pressed'),'true','switching stocks should preserve the chosen period');
  await routing.close();
- writeFileSync(output+'browser-verification.json',JSON.stringify({passed:receipts.length,failed:0,adjustmentIsolation:true,detailReturnIsolation:true,fullPageInsets,settingsCards,darkCard,darkFocus,settingsSwitches,intradayChecks,firstBarFields,scope:'actual stock chart and security layout, isolated OHLC fixture, browser viewport only; no native device',receipts},null,2));console.log(JSON.stringify({passed:receipts.length,failed:0}));
+ writeFileSync(output+'browser-verification.json',JSON.stringify({passed:receipts.length,failed:0,adjustmentIsolation:true,detailReturnIsolation:true,chartPeriodRestored:true,fullPageInsets,settingsCards,darkCard,darkFocus,settingsSwitches,intradayChecks,firstBarFields,scope:'actual stock chart and security layout, isolated OHLC fixture, browser viewport only; no native device',receipts},null,2));console.log(JSON.stringify({passed:receipts.length,failed:0}));
 }
 }finally{await browser?.close();await server.close();}

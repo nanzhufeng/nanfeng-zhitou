@@ -54,6 +54,20 @@ test('security keeps one privacy entry in asset protection and returns to that r
 test('backup opened from recovery returns to recovery then security',async()=>run(async host=>{
  await settings(host);await click(host,'[data-settings-entry="security"]');await label(host,'账号恢复');await label(host,'恢复本机备份');assert.equal(host.querySelector('.investment-workspace').dataset.settingsGroup,'data');await nativeBack();assert.equal(host.querySelector('.investment-workspace').dataset.settingsGroup,'recovery');await nativeBack();assert.equal(host.querySelector('.investment-workspace').dataset.settingsGroup,'security');
 }));
+test('guest backup shows only ordinary data, with one-level back and row focus',async()=>run(async host=>{
+ await settings(host);
+ await click(host,'[data-settings-entry="data"]');
+ const backup=host.querySelector('[aria-label="备份与恢复"]');
+ const rows=[...backup.querySelectorAll('button')];
+ assert.deepEqual(rows.map(row=>row.querySelector('strong').textContent),['普通资料']);
+ assert.equal(backup.querySelector('details'),null);
+ await label(host,'普通资料');
+ assert.equal(host.querySelector('.investment-workspace').dataset.settingsGroup,'backup-ordinary');
+ assert.equal(backup.closest('.settings-data-overview').hidden,true);
+ await nativeBack();
+ assert.equal(host.querySelector('.investment-workspace').dataset.settingsGroup,'data');
+ assert.equal(document.activeElement,rows[0]);
+}));
 test('about opens directly, contains no diagnostics, and returns to the settings index',async()=>run(async host=>{
  await settings(host);
  await click(host,'[data-settings-entry="about"]');

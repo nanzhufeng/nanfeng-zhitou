@@ -22,7 +22,7 @@ body .workspace-product .identity-auth-main .workspace-form-fields {display:grid
 body .investment-workspace.workspace-product .identity-entry-layout .identity-auth-main input {min-height:44px;border:1px solid #dedede;border-radius:10px;background:#fff;padding:10px 12px;font-size:15px;}
 body .workspace-product .identity-auth-main .workspace-form-actions {display:flex;flex-direction:column;align-items:stretch;gap:8px;}
 body .workspace-product .identity-auth-main button {min-height:44px;border:0;border-radius:10px;background:transparent;color:#242424;box-shadow:none;}
-body .workspace-product .identity-auth-main button[type=submit] {border:1px solid #d7d7d7;color:var(--ui-accent,#c6540a);font-size:16px;font-weight:600;}
+body .workspace-product .identity-auth-main button[type=submit] {border:1px solid transparent;color:var(--ui-accent,#c6540a);font-size:16px;font-weight:600;}
 body .workspace-product .identity-entry-layout>.identity-entry-known,body .workspace-product .identity-entry-layout>.identity-entry-reset {width:100%;max-width:420px;margin:0 auto;}
 .identity-auth-main>small {color:#737373;display:block;text-align:center;font-size:12px;}
 body .workspace-product .identity-security-tools {margin:20px 0;padding:0;border:0;background:transparent;}

@@ -1,7 +1,9 @@
 import assert from'node:assert/strict';import{readFileSync,readdirSync}from'node:fs';
 let rules=0;const violations=[];
 for(const name of readdirSync('src').filter(n=>n.endsWith('.css'))){const css=readFileSync('src/'+name,'utf8');for(const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)){
- const selector=m[1];if(!/\.investment-topbar(?:\[[^\]]*\]|:not\([^)]*\))*\s*$/.test(selector))continue;
+ const selector=m[1];
+ if(name!=='workspace-chrome.css'&&/(?:^|;)\s*--chrome-(?:bar-(?:height|pad|inline-pad)|rendered-height)\s*:/.test(m[2]))violations.push({name,selector:selector.trim()});
+ if(!/\.investment-topbar(?:\[[^\]]*\]|:not\([^)]*\))*\s*$/.test(selector))continue;
  if(!/(?:^|;)\s*(?:height|min-height|max-height|padding|padding-top|padding-bottom|padding-block|top|margin-top)\s*:/.test(m[2]))continue;rules++;
  if(name!=='workspace-chrome.css'&&!selector.includes(':not([data-topbar-kind])'))violations.push({name,selector:selector.trim()});
 }}

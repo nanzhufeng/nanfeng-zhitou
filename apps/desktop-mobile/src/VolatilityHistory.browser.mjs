@@ -31,6 +31,50 @@ try{
    assert.equal(await page.locator('.vol-value').allTextContents().then(x=>x.join('')),'——','loading never flashes example values');
   }
   await page.evaluate(()=>{window.hold=false;window.pending.forEach(fn=>fn());});await page.locator('.vol-line-vix').first().waitFor();
+  for(const [symbol,stroke,marker] of [['vix','#ef6052','rgb(239, 96, 82)'],['vxn','#1394cf','rgb(19, 148, 207)']]){
+   const line=page.locator(`.vol-line-${symbol}`).first();
+   const spark=page.locator(`.vol-quote.vol-${symbol} .vol-spark path`).first();
+   assert.equal(await line.getAttribute('stroke'),stroke);
+   assert.equal(await line.getAttribute('stroke-width'),'0.8');
+   assert.equal(await spark.getAttribute('stroke'),stroke);
+   assert.equal(await spark.getAttribute('stroke-width'),'0.75');
+   const legendMarker=page.getByRole('button',{name:new RegExp(`^${symbol.toUpperCase()}（`)}).locator('i');
+   assert.equal(await legendMarker.evaluate(element=>getComputedStyle(element).backgroundColor),marker);
+   assert.equal(await page.locator(`.vol-navigator path[stroke="${stroke}"]`).first().getAttribute('stroke-width'),'0.45');
+  }
+  const fillToggle=page.getByLabel('显示填充区域',{exact:true});
+  await fillToggle.uncheck();
+  assert.equal(await page.locator('.vol-area').count(),0);
+  await fillToggle.check();
+  const blueToggle=page.getByRole('button',{name:'VXN（纳斯达克100）',exact:true});
+  await blueToggle.click();
+  assert.ok(await page.locator('.vol-area').evaluate(canvas=>{
+   const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+   return pixels.some((value,index)=>index%4===3&&value>0)&&
+    pixels.every((value,index)=>index%4!==3||value===0||pixels[index-3]>200);
+  }),'hiding VXN removes its contribution to the painted fill');
+  await blueToggle.click();
+  const controls=page.locator('.vol-controls');
+  assert.deepEqual(await controls.locator(':scope > *').allTextContents(),['显示填充区域','显示事件标注','技术指标']);
+  const positionsInRow=await controls.locator(':scope > *').evaluateAll(elements=>elements.map(element=>{
+   const {left,right,top,height}=element.getBoundingClientRect();
+   return {left,right,center:top+height/2};
+  }));
+  assert.ok(positionsInRow.every(({center})=>Math.abs(center-positionsInRow[0].center)<1),`${width}px: all three controls stay on one row: ${JSON.stringify(positionsInRow)}`);
+  assert.ok(positionsInRow.every(({left},i)=>i===0||left>=positionsInRow[i-1].right),'controls do not overlap');
+
+  const technicalButton=controls.getByRole('button',{name:'技术指标',exact:true});
+  const technicalDialog=page.getByRole('dialog',{name:'技术指标',exact:true});
+  assert.equal(await page.locator('.vol-ma').count(),0);
+  await technicalButton.click();
+  const averageToggle=technicalDialog.getByLabel('显示 SMA20 移动平均线',{exact:true});
+  await averageToggle.check();
+  assert.equal(await page.locator('.vol-ma').first().getAttribute('stroke-width'),'0.6');
+  await averageToggle.uncheck();
+  assert.equal(await page.locator('.vol-ma').count(),0);
+  await page.keyboard.press('Escape');
+  await technicalDialog.waitFor({state:'detached'});
+  assert.equal(await technicalButton.evaluate(button=>document.activeElement===button),true);
   const periods=page.getByRole('navigation',{name:'波动趋势期间',exact:true}),plot=page.locator('.vol-plot');
   const eventSlotLayout=()=>page.locator('.volatility-panel').evaluate(panel=>{
    const plot=panel.querySelector('.vol-chart').getBoundingClientRect();
@@ -49,6 +93,7 @@ try{
   await annotationToggle.check();
   assert.deepEqual(await eventSlotLayout(),visibleLayout,'showing labels again preserves the reserved space');
   if(eventSlotOnly){
+   const fiveYearVxnSegments=await page.locator('.vol-line-vxn').count();
    for(const period of ['1M','全部']){
     await periods.getByRole('button',{name:period,exact:true}).click();
     await annotationToggle.uncheck();
@@ -56,8 +101,102 @@ try{
     await annotationToggle.check();
     assert.deepEqual(await eventSlotLayout(),visibleLayout,'ranges with different event counts keep the same annotation space');
    }
+   const fullVxnSegments=await page.locator('.vol-line-vxn').count();
+   const assertPlotEdges=async selection=>{
+    for(const symbol of ['vix','vxn']){
+     const lines=await page.locator(`.vol-line-${symbol}`).evaluateAll(paths=>paths.map(path=>path.getAttribute('d')));
+     assert.match(lines[0],/^M0\.00,/, `${selection} ${symbol} line reaches the left grid edge`);
+     assert.match(lines.at(-1),/ L1000\.00,[\d.-]+$/, `${selection} ${symbol} line reaches the right grid edge`);
+
+    }
+    const reachesBothEdges=await page.locator('.vol-area').evaluate(canvas=>{
+     const context=canvas.getContext('2d');
+     return [0,canvas.width-1].every(x=>context.getImageData(x,0,1,canvas.height).data.some((value,i)=>i%4===3&&value>0));
+    });
+    assert.ok(reachesBothEdges,`${selection} fill reaches both grid edges`);
+   };
+   for(const period of ['3Y','1M','3M','6M','1Y','5Y','10Y','全部']){
+    await periods.getByRole('button',{name:period,exact:true}).click();
+    await assertPlotEdges(period);
+   }
+   await periods.getByRole('button',{name:'1M',exact:true}).click();
+   await plot.focus();
+   await plot.press('+');
+   await page.waitForFunction(()=>!document.querySelector('.vol-periods [aria-pressed=true]'));
+   await assertPlotEdges('custom zoom');
+   const zoomedRange=await page.locator('.vol-nav-selection').getAttribute('aria-label');
+   await plot.press('Shift+ArrowLeft');
+   await page.waitForFunction(previous=>document.querySelector('.vol-nav-selection')?.getAttribute('aria-label')!==previous,zoomedRange);
+   await assertPlotEdges('custom pan');
+   const fillDepthChecks=[];
+   if(screen==='inner'){
+    const svg=plot.locator(':scope > svg');
+    for(const period of ['1M','3M','6M','1Y','3Y','5Y','10Y','全部']){
+     await periods.getByRole('button',{name:period,exact:true}).click();
+     for(const [symbol,other,channel,color,expected] of [['vix','vxn',2,82,.07275],['vxn','vix',0,19,.0958]]){
+      const legend=page.getByRole('navigation',{name:'波动序列',exact:true});
+      const toggle=key=>legend.getByRole('button',{name:new RegExp(`^${key.toUpperCase()}（`)});
+      if(await toggle(symbol).getAttribute('aria-pressed')==='false')await toggle(symbol).click();
+      if(await toggle(other).getAttribute('aria-pressed')==='true')await toggle(other).click();
+      const locations=await svg.evaluate((node,key)=>{
+       const segments=[...node.querySelectorAll(`.vol-line-${key}`)].map(path=>
+        [...path.getAttribute('d').matchAll(/[ML]([\d.-]+),([\d.-]+)/g)].map(match=>[Number(match[1]),Number(match[2])]));
+       const width=node.getBoundingClientRect().width;
+       const yAt=x=>{
+        for(const points of segments){
+         const right=points.findIndex(point=>point[0]>=x);
+         if(right<1)continue;
+         const [a,b]=points.slice(right-1,right+1);
+         return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);
+        }
+       };
+       return [.17,.365,.64,.825].map(target=>{
+        const center=Math.floor(width*target);
+        let sample;
+        for(let pixel=center-12;pixel<=center+12;pixel++){
+         const x=(pixel+.5)/width;
+         const levels=[-1,-.5,0,.5,1].map(offset=>yAt((x+offset/width)*1000));
+         if(levels.some(value=>value===undefined))continue;
+         const slope=Math.max(...levels)-Math.min(...levels);
+         if(!sample||slope<sample.slope)sample={x,y:levels[2],slope};
+        }
+        if(!sample)throw Error("No continuous fill near sample position");
+        return [sample.x,(sample.y+(260-sample.y)*.1)/260];
+       });
+      },symbol);
+      assert.equal(locations.length,4);
+      await svg.evaluate(node=>node.scrollIntoView({block:'center'}));
+      await fillToggle.uncheck();
+      const bare=await svg.screenshot({scale:'css'});
+      await fillToggle.check();
+      const painted=await svg.screenshot({scale:'css'});
+      const strengths=await page.evaluate(async ({images,locations,channel,color})=>{
+       const pixels=await Promise.all(images.map(async data=>{
+        const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();
+        const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
+        const context=canvas.getContext('2d');context.drawImage(image,0,0);
+        return locations.map(([x,y])=>context.getImageData(Math.floor(x*image.width),Math.floor(y*image.height),1,1).data[channel]);
+       }));
+       return pixels[0].map((base,i)=>(base-pixels[1][i])/(base-color));
+      },{images:[bare,painted].map(data=>data.toString('base64')),locations,channel,color});
+      fillDepthChecks.push({period,symbol,actual:strengths.map(value=>Number(value.toFixed(3)))});
+      assert.ok(strengths.every(value=>Math.abs(value-expected)<.018),`${period} ${symbol} local fill opacity: ${strengths}`);
+     }
+    }
+   }
+   if(screen==='narrow'){
+    await page.addStyleTag({content:'.volatility-panel{font-size:20px}.volatility-panel button,.vol-controls{font-size:1em!important}'});
+    const allControlsFit=await controls.evaluate(row=>{
+     const bounds=row.getBoundingClientRect();
+     return [...row.children].every(child=>{
+      const rect=child.getBoundingClientRect();
+      return rect.left>=bounds.left&&rect.right<=bounds.right+1;
+     });
+    });
+    assert.ok(allControlsFit,'enlarged text keeps all controls inside the panel');
+   }
    assert.deepEqual(errors,[]);
-   receipts.push({screen,viewport:{width,height},eventSlotLayout:visibleLayout,reservedAcrossTogglesAndPeriods:true});
+   receipts.push({screen,viewport:{width,height},eventSlotLayout:visibleLayout,controlsOnOneRow:true,largeTextControlsFit:screen==='narrow'?true:undefined,technicalDialogAndFocus:true,vxnFillOpacity:.13,presetAndCustomEdges:true,fillDepthChecks,reservedAcrossTogglesAndPeriods:true,fiveYearVxnSegments,fullVxnSegments});
    await page.close();
    continue;
   }
@@ -67,7 +206,6 @@ try{
   await page.waitForTimeout(200);
   const selectedColor=await periods.getByRole('button',{name:'5Y',exact:true}).evaluate(e=>getComputedStyle(e).backgroundColor);assert.equal(selectedColor,'rgb(233, 233, 233)');assert.equal(await periods.getByRole('button',{name:'5Y',exact:true}).evaluate(e=>getComputedStyle(e).color),'rgb(185, 80, 10)');const sizes=await periods.locator('button').evaluateAll(es=>es.map(e=>({w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height,shadow:getComputedStyle(e).boxShadow})));assert.ok(Math.max(...sizes.map(s=>s.w))-Math.min(...sizes.map(s=>s.w))<1);assert.ok(sizes.every(s=>s.shadow==='none'));
   assert.deepEqual(await page.locator('.vol-value').allTextContents(),['19.03','28.72']);assert.ok((await page.locator('.vol-statistics').textContent()).includes('9.69'));assert.ok((await page.locator('.vol-statistics').textContent()).includes('+50.9%'));
-  assert.equal(await page.locator('.vol-line-vxn').first().getAttribute('stroke'),'#d88727','latest approved warm orange is consistent');
   const structure=await page.locator('.volatility-panel').evaluate(e=>({cards:[...e.querySelectorAll('.vol-quote')].map(e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height}}),statistics:[...e.querySelectorAll('.vol-statistics article')].map(e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width}}),overflow:document.documentElement.scrollWidth>innerWidth,panel:e.getBoundingClientRect().width}));
   assert.equal(structure.overflow,false);assert.equal(structure.cards[0].y,structure.cards[1].y);if(screen==='inner')assert.ok(structure.statistics.every(e=>e.y===structure.statistics[0].y),'inner screen four statistics in one row');else assert.equal(structure.statistics[0].y,structure.statistics[1].y);
   if(process.argv.includes('--period-controls')){await periods.getByRole('button',{name:'3Y',exact:true}).click();assert.equal(await periods.getByRole('button',{name:'3Y',exact:true}).getAttribute('aria-pressed'),'true');await periods.getByRole('button',{name:'5Y',exact:true}).click();if(!process.env.NANFENG_TEST_SKIP_IMAGES)await page.screenshot({path:output+screen+'-periods.png'});receipts.push({screen,periods:true,readableSelection:true,equalWidth:true});await page.close();continue;}
@@ -117,7 +255,6 @@ try{
   assert.equal(await page.locator('[data-event-date="2020-03-15"]').count(),1,'Sunday event retains its actual date');
   await periods.getByRole('button',{name:'5Y',exact:true}).click();assert.equal(await page.locator('.vol-event-line').count(),annotationsFor('5Y').length);
   assert.equal(await periods.getByRole('button',{name:'5Y',exact:true}).evaluate(e=>getComputedStyle(e).borderRadius),'9px');
-  await page.getByLabel('显示移动平均线',{exact:true}).check();assert.ok(await page.locator('.vol-ma').count()>0);await page.getByRole('button',{name:'技术指标',exact:true}).click();await page.getByRole('dialog').waitFor();await page.getByLabel('显示 SMA20 移动平均线',{exact:true}).uncheck();await page.keyboard.press('Escape');assert.equal(await page.getByRole('dialog').count(),0);assert.equal(await page.locator('.vol-ma').count(),0);assert.equal(await page.getByRole('button',{name:'技术指标',exact:true}).evaluate(e=>document.activeElement===e),true);
   const legend=page.getByRole('navigation',{name:'波动序列',exact:true});await legend.getByRole('button').first().click();assert.equal(await page.locator('.vol-line-vix').count(),0);await legend.getByRole('button').last().click();assert.ok(await page.locator('.vol-line-vxn').count()>0,'cannot hide both');await legend.getByRole('button').first().click();
   await page.getByRole('button',{name:'波动率说明与数据口径',exact:true}).click();await page.getByText(/源文件仅提供交易日/).waitFor();await page.getByRole('button',{name:'原始数据与口径',exact:true}).click();await page.locator('.market-source-detail').waitFor();await page.getByRole('button',{name:'返回上一页',exact:true}).click();await plot.waitFor();assert.equal(await periods.getByRole('button',{name:'5Y',exact:true}).getAttribute('aria-pressed'),'true');
   await page.evaluate(()=>{window.fail=true;const realNow=Date.now.bind(Date);Date.now=()=>realNow()+16*60*1000;window.dispatchEvent(new Event('online'));});await page.getByText(/保留上次收盘数据/).waitFor();assert.deepEqual(await page.locator('.vol-value').allTextContents(),['19.03','28.72']);await page.evaluate(()=>window.fail=false);await page.getByRole('button',{name:'重新读取',exact:true}).click();await page.locator('.vol-notice').waitFor({state:'detached'});

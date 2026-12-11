@@ -38,8 +38,8 @@ body .workspace-product .security-confirmed-page .stock-chart-workbench {
  --stock-chart-flat:#777b83;
  --stock-inspection-up:#cc263b;
  --stock-inspection-down:#007b50;
- --stock-intraday-price:#2c80c6;
- --stock-intraday-average:#a65d10;
+ --stock-price-trend:#1687ed;
+ --stock-intraday-average:#c47a22;
  margin-top:8px;
  padding:0;
  border:0;
@@ -51,8 +51,7 @@ body .workspace-product .security-confirmed-page .stock-chart-workbench {
 body .workspace-product[data-skin=dark] .security-confirmed-page .stock-chart-workbench {
  --stock-inspection-up:#ff7f89;
  --stock-inspection-down:#47dca2;
- --stock-intraday-price:#69b2ef;
- --stock-intraday-average:#f2b66d;
+ --stock-intraday-average:#ffca80;
 }
 
 body .workspace-product .security-confirmed-page .stock-chart-workbench .stock-chart-controls {
@@ -176,6 +175,19 @@ body .workspace-product .stock-chart-actions .stock-adjustment-control {
  color:var(--skin-foreground,#343434);
  background:transparent;
  border:0;
+ border-radius:999px;
+ outline:0;
+ box-shadow:none;
+ -webkit-tap-highlight-color:transparent;
+}
+body .workspace-product .stock-chart-actions .stock-adjustment-control:is(:focus-visible,:not(:disabled):active) {
+ background:var(--workspace-control-feedback,var(--skin-selected,#ecebea));
+}
+@media (forced-colors:active) {
+ body .workspace-product .stock-chart-actions .stock-adjustment-control:focus-visible {
+  background:Highlight;
+  color:HighlightText;
+ }
 }
 .stock-chart-inspection {
  min-width:0;

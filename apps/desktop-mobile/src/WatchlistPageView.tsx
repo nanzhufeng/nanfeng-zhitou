@@ -7,10 +7,11 @@ import {WorkspaceModuleHeading} from './WorkspaceModuleHeading';
 import {WorkspaceIcon} from './WorkspaceIcon';
 import {CompanyLogo} from './CompanyLogo';
 import {SecurityDisplayName} from './SecurityDisplayName';
+import {SecurityMarketCode} from './SecurityMarketCode';
 import {WatchlistSparkline} from './WatchlistSparkline';
 import type {WatchlistSession} from './watchlistSessions';
 import './watchlist-confirmed.css';
-export type WatchlistVisualRow={extended?:import('./watchlistSessions').WatchlistExtended;id:string;name:string;symbol:string;subtitle:string;kind?:'stock'|'etf';declaration?:OrdinarySecurity;openLabel?:string;removeLabel?:string;price?:string;change?:string;direction?:'up'|'down';points?:{x:number;y:number}[];onOpen:()=>void;onQuickEdit?:()=>void;onRemove?:()=>void;removeDisabled?:boolean};
+export type WatchlistVisualRow={extended?:import('./watchlistSessions').WatchlistExtended;id:string;name:string;symbol:string;subtitle:string;venue?:OrdinarySecurity['venue'];kind?:'stock'|'etf';declaration?:OrdinarySecurity;openLabel?:string;removeLabel?:string;price?:string;change?:string;direction?:'up'|'down';points?:{x:number;y:number}[];onOpen:()=>void;onQuickEdit?:()=>void;onRemove?:()=>void;removeDisabled?:boolean};
 function WatchlistSessionBadge({session}:{session:WatchlistSession}){
  const label={pre:'盘前',post:'盘后',overnight:'夜盘'}[session];
  return <span className={`watchlist-session-badge is-${session}`} data-session={session} aria-hidden="true">{label}</span>;
@@ -47,7 +48,7 @@ function WatchlistIdentity({name,symbol,subtitle,venue,kind}:{name:string;symbol
   <CompanyLogo name={name} symbol={symbol} venue={venue} kind={kind}/>
   <span className="watchlist-company-copy">
    <SecurityDisplayName name={name} symbol={symbol} venue={venue}/>
-   <small>{subtitle}</small>
+   {venue?<SecurityMarketCode symbol={symbol} venue={venue}/>:<small>{subtitle}</small>}
   </span>
  </span>;
 }
@@ -61,9 +62,9 @@ export function WatchlistPageView({market,onMarket,rows,managing,onManage,onAdd,
  return <section className="watchlist-confirmed-page" aria-label="自选列表"><WorkspaceModuleHeading title="自选"/>
   <div className="watchlist-primary-toolbar"><WorkspaceSectionTabs secondary label="自选市场" items={['全部','港股','美股','A股']} value={market} onChange={onMarket}/><div className="watchlist-toolbar-actions"><button type="button" aria-pressed={managing} aria-label={managing?'完成管理':'管理'} onClick={onManage}><WorkspaceIcon name="sliders"/><span className="watchlist-manage-label" data-width-label="完成"><span>{managing?'完成':'管理'}</span></span></button></div></div>
   {state}{children}
-  {empty?<div className="watchlist-empty-state"><WorkspaceIcon name="star"/><p>添加你关注的股票</p><button type="button" onClick={onAdd}><WorkspaceIcon name="plus"/>添加自选</button></div>:<div className="watchlist-quotes-table" role="table" aria-label="自选行情"><div className="watchlist-quotes-columns" role="row"><span role="columnheader">名称 / 代码</span><span role="columnheader">走势</span><span role="columnheader" aria-sort={sort?.key==='price'?sort.direction:'none'}><button type="button" aria-pressed={sort?.key==='price'} onClick={()=>changeSort('price')}>最新价<WorkspaceIcon name="sort"/></button></span><span role="columnheader" aria-sort={sort?.key==='change'?sort.direction:'none'}><button type="button" aria-pressed={sort?.key==='change'} onClick={()=>changeSort('change')}>涨跌幅<WorkspaceIcon name="sort"/></button></span></div>
+  {empty?<div className="watchlist-empty-state"><WorkspaceIcon name="star"/><p>添加你关注的股票</p><button type="button" onClick={onAdd}><WorkspaceIcon name="plus"/>添加自选</button></div>:<div className="watchlist-quotes-table" role="table" aria-label="自选行情"><div className="watchlist-quotes-columns" role="row"><span role="columnheader">名称 / 代码</span><span role="columnheader">走势图</span><span role="columnheader" aria-sort={sort?.key==='price'?sort.direction:'none'}><button type="button" aria-pressed={sort?.key==='price'} onClick={()=>changeSort('price')}><span>最新价</span><WorkspaceIcon name="sort"/></button></span><span role="columnheader" aria-sort={sort?.key==='change'?sort.direction:'none'}><button type="button" aria-pressed={sort?.key==='change'} onClick={()=>changeSort('change')}><span>涨跌幅</span><WorkspaceIcon name="sort"/></button></span></div>
    <div className="ordinary-watchlist-list" aria-label="已关注证券">{sorted.map(row=><article className="watchlist-quote-entry" key={row.id}><WatchlistOpenButton row={row} active={active} namespace={namespace}>
-    <WatchlistIdentity name={row.name} symbol={row.symbol} subtitle={row.subtitle} venue={row.declaration?.venue} kind={row.kind??row.declaration?.kind}/>
+    <WatchlistIdentity name={row.name} symbol={row.symbol} subtitle={row.subtitle} venue={row.declaration?.venue??row.venue} kind={row.kind??row.declaration?.kind}/>
     <WatchlistSparkline entry={row.declaration} points={row.points} tone={row.direction} active={active}/>
     <span className="watchlist-row-prices">
      <span className={`watchlist-row-price is-${row.direction??'neutral'}`}>{row.price??'—'}</span>

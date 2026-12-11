@@ -18,16 +18,16 @@
 .personal-menu-entries strong { font-size:16px; }
 .personal-menu-entries small { color: #77808c; font-size:13px; }
 .all-functions-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 20px 0; }
-.workspace-product .all-functions-grid button { min-height: 58px; color: #25282d; background: #f7f7f5; border: 1px solid #eee; font-size:15px; }
+.workspace-product .all-functions-grid button { min-height: 58px; color: #25282d; background: #f7f7f5; border: 1px solid transparent; font-size:15px; }
 .workspace-product .personal-menu button:hover { background: #fff1e6; }
-.workspace-product .personal-menu button:focus-visible, .mobile-bottom-nav button:focus-visible, .mobile-avatar:focus-visible { outline: 2px solid #f27a2a; outline-offset: 2px; }
+.workspace-product .personal-menu button:focus-visible, .mobile-bottom-nav button:focus-visible, .mobile-avatar:focus-visible { outline: 0; background-color: var(--workspace-control-feedback,var(--skin-selected,#ecebea)); }
 .mobile-home { display: grid; gap: 14px; }
 .mobile-home article, .securities-watchlist article { min-width: 0; overflow-wrap: anywhere; padding: 12px 0; border-bottom: 1px solid #edf0f3; }
 .securities-watchlist { min-width: 0; overflow-wrap: anywhere; }
 .securities-watchlist header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .securities-watchlist > label { display: grid; gap: 8px; margin: 16px 0; }
 .securities-watchlist input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; color: #25282d; background: #fff; border: 1px solid #dce3e6; border-radius: 12px; font: inherit; }
-.securities-watchlist input:focus-visible { outline: 2px solid #ec7023; outline-offset: 2px; }
+.securities-watchlist input:focus-visible { outline: 0; background-color: var(--workspace-control-feedback,var(--skin-selected,#ecebea)); }
 :where(.ordinary-watchlist header) h2 { margin: 0; font-size:23px; }
 :where(.ordinary-watchlist header) p { margin: 5px 0 0; color: #666b73; font-size:13px; }
 .ordinary-watchlist button { min-height: 48px; }
@@ -44,7 +44,7 @@
 .ordinary-watchlist-management { display: flex; align-items: center; gap: 12px; font-size:13px; }
 .ordinary-watchlist-add { margin: 16px 0; padding: 0 16px; background: #fff; border-radius: 14px; }
 .ordinary-watchlist-add summary, .market-tool-note summary { min-height: 48px; align-content: center; cursor: pointer; color: #a64c10; }
-.ordinary-watchlist-security:hover, .ordinary-watchlist-security:focus-visible { background: #fff7ef; outline: none; box-shadow: inset 0 0 0 2px #edb180; }
+.ordinary-watchlist-security:hover, .ordinary-watchlist-security:focus-visible { background: #fff7ef; outline: none; box-shadow: none; }
 .ordinary-research-target { padding: 16px; background: #fff; border-radius: 16px; margin-bottom: 16px; overflow-wrap: anywhere; }
 .ordinary-research-target h2 { font-size:18px; margin: 0; }
 .ordinary-research-target p { font-size:13px; color: #666b73; line-height: 1.6; }
@@ -55,7 +55,7 @@
 .market-tool-card > a { order: 1; display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 12px; border-radius: 12px; background: #fff7ef; color: #a64c10; text-decoration: none; }
 .market-tool-card > details { order: 2; font-size:13px; }
 .market-tool-card > button { order: 3; min-height: 48px; }
-.market-tool-card > a:focus-visible { outline: none; box-shadow: inset 0 0 0 2px #edb180; }
+.market-tool-card > a:focus-visible { outline: none; box-shadow: none; background-color: var(--workspace-control-feedback,var(--skin-selected,#ecebea)); }
 @media (min-width: 720px) { .ordinary-watchlist-list { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 600px) { .market-tool-registry .market-tool-grid { grid-template-columns: minmax(0,1fr); } }
 .mobile-home-section { min-width: 0; padding: 20px; background: #fff; border-radius: 16px; }
@@ -94,7 +94,7 @@
 .asset-visual-page > header h2 { font-size:24px; }
 .asset-visual-page > p { color: #77808c; }
 .asset-visual-page nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 24px 0; }
-.workspace-product .asset-visual-page button { min-height: 44px; padding: 10px; color: #5c6169; background: #fff; border: 1px solid #eee; }
+.workspace-product .asset-visual-page button { min-height: 44px; padding: 10px; color: #5c6169; background: #fff; border: 1px solid transparent; }
 .workspace-product .asset-visual-page button[aria-pressed="true"] { color: #a64c10; background: #fff1e6; border-color: #f5c9a8; }
 .workspace-product .asset-analysis-canvas { min-height: 55dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px; border-radius: 16px; background: #fff; text-align: center; }
 .asset-analysis-canvas p { max-width: 560px; color: #77808c; line-height: 1.8; }
@@ -199,7 +199,7 @@
 .asset-analysis-canvas article { max-width: none; scroll-margin-top: calc(84px + env(safe-area-inset-top)); }
 .asset-analysis-sources { border-radius: 12px; padding: 12px; background: #f7f7f5; margin-bottom: 16px; }
 .asset-analysis-sources summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-size:14px; }
-.workspace-product .asset-visual-page button:focus-visible, .asset-analysis-sources summary:focus-visible { outline: none; box-shadow: inset 0 0 0 2px #a64c10; }
+.workspace-product .asset-visual-page button:focus-visible, .asset-analysis-sources summary:focus-visible { outline: none; box-shadow: none; background-color: var(--workspace-control-feedback,var(--skin-selected,#ecebea)); }
 @media (min-width: 680px) {
   .asset-position-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .workspace-product .asset-positions .ledger-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -246,13 +246,13 @@ body .workspace-product.is-short-editor .investment-topbar:not([data-topbar-kind
 .workspace-product .personal-menu-entries { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
 .workspace-product .personal-menu-entries button { padding: 14px; border: 0; border-radius: 12px; background: #f6f6f4; }
 .workspace-product .personal-menu-entries .personal-menu-primary { background: #fff1e6; color: #a64c10; }
-.workspace-product .personal-menu button:focus-visible { outline: none; box-shadow: inset 0 0 0 2px #f5bd96; background: #fff1e6; }
+.workspace-product .personal-menu button:focus-visible { outline: none; box-shadow: none; background: #fff1e6; }
 .settings-group { min-width: 0; scroll-margin-top: 100px; }
 .settings-group > h2 { margin: 24px 0 12px; font-size:19px; color: #25282d; }
 .settings-group-navigation { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 20px; }
 .workspace-product .settings-group-navigation button { min-height: 48px; padding: 10px 14px; border: 0; border-radius: 12px; background: #fff; color: #555e67; }
 .workspace-product .settings-group-navigation button:hover, .workspace-product .settings-group-navigation button:focus-visible { background: #fff1e6; color: #a64c10; }
-.settings-group:focus, .settings-card:focus { outline: none; box-shadow: 0 0 0 2px #f5bd96; }
+.settings-group:focus, .settings-card:focus { outline: none; box-shadow: none; }
 @media (max-width: 540px) {
   .mobile-home-intro { flex-direction: column; gap: 8px; }
   .mobile-home-intro h1 { font-size:23px; }
@@ -265,7 +265,7 @@ body .workspace-product.is-short-editor .investment-topbar:not([data-topbar-kind
   .workspace-product .personal-menu header button, .workspace-product .personal-menu-return, .workspace-product .all-functions-grid button, .mobile-home-section header button { min-height: 48px; }
 }
 @media (forced-colors: active) {
-  .workspace-product .personal-menu button:focus-visible, .settings-group:focus, .settings-card:focus { outline: 2px solid Highlight; }
+  .workspace-product .personal-menu button:focus-visible { outline: 0; forced-color-adjust: none; background-color: Highlight; color: HighlightText; }
 }
 
 @media (max-width: 1100px) {
@@ -286,5 +286,7 @@ body .workspace-product.is-short-editor .investment-topbar:not([data-topbar-kind
 .workspace-product .decision-editor { margin-top: 20px; padding: 16px; background: var(--skin-surface,#fff); border: 0; border-radius: 16px; }
 .decision-editor > summary { min-height: 44px; align-content: center; font-weight: 600; }
 @media (forced-colors: active) {
-  .workspace-product .decision-reading-layout > nav button:focus-visible { outline: 2px solid Highlight; }
+  .workspace-product .decision-reading-layout > nav button:focus-visible { outline: 0; forced-color-adjust: none; background-color: Highlight; color: HighlightText; }
 }
+
+.workspace-product .securities-watchlist form select {border-color:transparent;box-shadow:none;}

@@ -19,4 +19,4 @@ body .workspace-product .reminder-feedback{margin:0 0 16px;padding:12px 14px;bor
 body .workspace-product .reminder-feedback p{margin:0;}
 body .workspace-product .reminder-feedback details{margin-top:6px;}
 body .workspace-product .reminder-help{margin-top:18px;font-size:12px;line-height:21px;color:var(--skin-muted,#737373);}
-body .workspace-product .reminder-workbench button:focus-visible{outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--skin-accent,#c6540a) 18%,transparent);}
+body .workspace-product .reminder-workbench button:focus-visible{outline:0;box-shadow:none;background-color:var(--workspace-control-feedback,var(--skin-selected,#ecebea));}

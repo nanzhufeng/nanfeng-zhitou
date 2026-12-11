@@ -1,6 +1,6 @@
-import {useLayoutEffect,useMemo,useRef,useState} from 'react';
+import {useId,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {useChartViewport} from './useChartViewport';
-import {averagePeriods,formatStockChartPrice,stockChartIndicators,stockPriceBounds,stockPriceGaps,nearestStockPoint,stockChartPeriods,isStockAdjustmentPeriod,stockInspectionTime,stockPointChange,type StockChartPoint,type StockPriceBasis} from './stockChartPresentation';
+import {averagePeriods,formatStockChartPrice,stockChartIndicators,stockFiveDayLayout,stockPriceBounds,stockPriceGaps,nearestStockPoint,stockChartPeriods,stockMinuteChartPeriods,isStockAdjustmentPeriod,stockInspectionTime,stockPointChange,type StockChartPoint,type StockPriceBasis} from './stockChartPresentation';
 import {WorkspaceSeriesEmpty} from './WorkspaceSeriesEmpty';
 import {WorkspaceIcon} from './WorkspaceIcon';
 import {WorkspaceSectionTabs} from './WorkspaceSectionTabs';
@@ -31,6 +31,9 @@ function ChartLegendValue({color,label,value}:{color:string;label:string;value:s
 
 export function StockOverviewView({period,onPeriod,onSources,series,labels,metrics,session='regular',onSession,sessionDates=[],sessionDate,intraday,usMarket=false,basis,adjustment=basis??'adjusted',onAdjustment,baseline,timeZone=usMarket?'America/New_York':'Asia/Shanghai',emptyTitle='暂无价格历史',emptyDescription='可在公司资料与数据来源中核对。'}:StockOverviewProps){
  const candle=period.endsWith('K'),rawOnly=!isStockAdjustmentPeriod(period),intradayView=period==='1日';
+ const fiveDayView=period==='5日';
+ const filledPriceView=intradayView||fiveDayView;
+ const priceFillId=useId();
  const [options,setOptions]=useState(readStockChartOptions),[settingsOpen,setSettingsOpen]=useState(false);
  const [sessionPicker,setSessionPicker]=useState(false);
  useMobileBack(sessionPicker,()=>setSessionPicker(false),1100);
@@ -55,14 +58,18 @@ export function StockOverviewView({period,onPeriod,onSources,series,labels,metri
   return ()=>observer.disconnect();
  },[]);
  const signedPrices=candle&&basis==='adjusted';
- const data=useMemo(()=>{
+ const {data,days}=useMemo(()=>{
   const valid=(series??[]).filter(point=>Number.isFinite(point.x)&&point.x>=0&&point.x<=1&&Number.isFinite(point.value)&&(signedPrices||point.value>0));
-  if(!candle)return stockChartIndicators(period==='5日'?valid.map((point,i)=>({...point,x:(i+.5)/valid.length})):valid);
+  if(fiveDayView){
+   const layout=stockFiveDayLayout(valid,timeZone);
+   return {data:stockChartIndicators(layout.points),days:layout.days};
+  }
+  if(!candle)return {data:stockChartIndicators(valid),days:[]};
   const bars=valid.filter(point=>point.open!==undefined&&point.high!==undefined&&point.low!==undefined&&
    Number.isFinite(point.open)&&Number.isFinite(point.high)&&Number.isFinite(point.low)&&(signedPrices||point.low>0)&&
    point.high>=Math.max(point.open,point.value)&&point.low<=Math.min(point.open,point.value));
-  return stockChartIndicators(bars.map((point,i)=>({...point,x:(i+.5)/bars.length})));
- },[series,candle,period,signedPrices]);
+  return {data:stockChartIndicators(bars.map((point,i)=>({...point,x:(i+.5)/bars.length}))),days:[]};
+ },[series,candle,fiveDayView,signedPrices,timeZone]);
  const defaultBars=Math.max(28,Math.floor(((chartWidth||390)-54)/5));
  const viewport=useChartViewport(`${session}:${period}:${intraday?.date??sessionDate}:${rawOnly?'raw':adjustment}:${basis}`,data.length,{
   start:candle&&data.length>defaultBars?1-defaultBars/data.length:0,end:1
@@ -92,7 +99,10 @@ export function StockOverviewView({period,onPeriod,onSources,series,labels,metri
  }):[];
  const dateFormat=new Intl.DateTimeFormat('zh-CN',period==='1日'||period==='1分'||period.endsWith('分K')?{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone}:{month:'2-digit',day:'2-digit',timeZone});
  const dateSlots=timeWindow?[0,.5,1]:visible.length>1?[0,.33,.67,1]:[.5];
- const timePoints=dateSlots.map((slot,index)=>{
+ const timePoints=fiveDayView?days.flatMap(day=>{
+  const left=Math.max(start,day.start),right=Math.min(end,day.end);
+  return right>left?[{x:chartX((left+right)/2)/widthUnits,label:day.label}]:[];
+ }):dateSlots.map((slot,index)=>{
   if(timeWindow)return {x:slot,label:dateFormat.format((timeWindow.start+(start+slot*(end-start))*(timeWindow.end-timeWindow.start))*1000)};
   const point=nearestStockPoint(visible,start+slot*(end-start));
   const x=point?(point.x-start)/(end-start):slot;
@@ -101,6 +111,10 @@ export function StockOverviewView({period,onPeriod,onSources,series,labels,metri
  });
  const edgeBand=42/(chartWidth||390);
  const datedLabels=timePoints.filter((tick,index)=>tick.label&&timePoints.findIndex(other=>other.label===tick.label)===index);
+ const verticalGrid=intradayView?[]:fiveDayView
+  ?[0,...days.map(day=>day.end)].filter(x=>x>=start&&x<=end).map(chartX)
+  :datedLabels.map(tick=>tick.x*widthUnits);
+ const pricePoints=candle?'':visible.map(point=>`${chartX(point.x)},${chartY(point.value)}`).join(' ');
  const volumeRows=(candle&&options.volume||intradayView)?visible.filter(point=>point.volume!==undefined&&Number.isFinite(point.volume)&&point.volume>=0):[];
  const volumeMax=Math.max(0,...volumeRows.map(point=>point.volume!));
  const momentum=candle&&options.macd?visible.flatMap(point=>point.macd?[{x:point.x,...point.macd}]:[]):[];
@@ -112,7 +126,7 @@ export function StockOverviewView({period,onPeriod,onSources,series,labels,metri
  const reference=candle?data[inspectedIndex-1]?.value:baseline;
  const change=inspected?stockPointChange(inspected,reference):null;
  const comparison=candle?'较前周期':'较昨收';
- const lineColor=color(last?last.value-(baseline??visible[0]?.value??last.value):0);
+ const lineColor=filledPriceView?'var(--stock-price-trend)':color(last?last.value-(baseline??visible[0]?.value??last.value):0);
  const currentSample=data.at(-1);
  const currentMove=intradayView&&currentSample?stockPointChange(currentSample,baseline):null;
  const minuteAverages=useMemo(()=>{
@@ -148,15 +162,7 @@ export function StockOverviewView({period,onPeriod,onSources,series,labels,metri
    inspectionFields.push(inspectionPrice('价',inspected.value),percent,difference,tradedVolume);
   }
  }
- const minute=period==='1分'?'1':period.endsWith('分K')?period.slice(0,-2):'';
- const fiveDaySegments:Record<string,typeof visible>={};
- if(period==='5日'){
-  const sessionDay=new Intl.DateTimeFormat('sv-SE',{timeZone,year:'numeric',month:'2-digit',day:'2-digit'});
-  for(const point of visible){
-   const day=point.sessionDate??sessionDay.format((point.time??0)*1000);
-   (fiveDaySegments[day]??=[]).push(point);
-  }
- }
+ const minute=stockMinuteChartPeriods.find(([,value])=>value===period)?.[0]??'';
  return <div className="stock-overview-confirmed" ref={wrapper}>
   <div className="stock-chart-main" hidden={settingsOpen} inert={settingsOpen}>
   {!!metrics?.length&&<dl className="stock-overview-metrics">{metrics.map(({label,value})=>
@@ -173,9 +179,12 @@ export function StockOverviewView({period,onPeriod,onSources,series,labels,metri
      const next=stockChartPeriods.find(([,text])=>text===label);
      if(next)onPeriod(next[0]);
     }}/>
-    <select className="stock-minute-control" aria-label="分钟周期" value={minute} onChange={event=>onPeriod(event.target.value==='1'?'1分':event.target.value+'分K')}>
-     <option value="" disabled>分钟</option><option value="1">1分</option>
-     {['5','15','30','60'].map(minutes=><option key={minutes} value={minutes}>{minutes}分</option>)}
+    <select className="stock-minute-control" aria-label="分钟周期" value={minute} onChange={event=>{
+     const next=stockMinuteChartPeriods.find(([minutes])=>minutes===event.target.value);
+     if(next)onPeriod(next[1]);
+    }}>
+     <option value="" disabled>分钟</option>
+     {stockMinuteChartPeriods.map(([minutes])=><option key={minutes} value={minutes}>{minutes}分</option>)}
     </select>
    </header>
    <div className={`stock-chart-readout${inspected?' has-inspection':''}`}>
@@ -219,8 +228,12 @@ export function StockOverviewView({period,onPeriod,onSources,series,labels,metri
         data-direction={direction(tick.percent)} style={{top:`${tick.at*100}%`}}>{signedNumber.format(tick.percent)}%</span>)}
       </div>}
       <svg className="stock-plot-svg" viewBox={`0 0 ${widthUnits} ${priceHeight}`} preserveAspectRatio="none" aria-hidden="true">
+       {filledPriceView&&<defs><linearGradient id={priceFillId} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="var(--stock-price-trend)" stopOpacity=".22"/>
+        <stop offset="1" stopColor="var(--stock-price-trend)" stopOpacity=".02"/>
+       </linearGradient></defs>}
        {yTicks.map(tick=><line className="stock-plot-grid" key={tick.at} x1="0" x2={widthUnits} y1={tick.at*priceHeight} y2={tick.at*priceHeight} vectorEffect="non-scaling-stroke"/>)}
-       {datedLabels.map(tick=><line className="stock-plot-grid" key={tick.x} x1={tick.x*widthUnits} x2={tick.x*widthUnits} y1="0" y2={priceHeight} vectorEffect="non-scaling-stroke"/>)}
+       {verticalGrid.map(x=><line className="stock-plot-grid" key={x} x1={x} x2={x} y1="0" y2={priceHeight} vectorEffect="non-scaling-stroke"/>)}
        {intradayView&&baseline!==undefined&&<line className="stock-intraday-reference" x1="0" x2={widthUnits} y1={chartY(baseline)} y2={chartY(baseline)} vectorEffect="non-scaling-stroke"/>}
        {gaps.filter(gap=>gap.previous>=start&&gap.formed<=end&&gap.start<end&&gap.end>start).map(gap=>{
         const left=chartX(Math.max(start,gap.start)),right=chartX(Math.min(end,gap.end));
@@ -243,9 +256,13 @@ export function StockOverviewView({period,onPeriod,onSources,series,labels,metri
          stroke={averageColors[index]} strokeWidth="1.2" fill="none" vectorEffect="non-scaling-stroke"/>)}
         {options.boll&&(['upper','middle','lower'] as const).map((band,index)=><polyline key={band} points={visible.flatMap(point=>point.boll?[`${chartX(point.x)},${chartY(point.boll[band])}`]:[]).join(' ')} stroke={averageColors[index]} strokeWidth="1.2" fill="none" vectorEffect="non-scaling-stroke"/>)}
        </>:<>
-        {(period==='5日'?Object.values(fiveDaySegments):[visible]).map((segment,index)=><polyline key={index} className={intradayView?'stock-intraday-line':undefined} points={segment.map(point=>`${chartX(point.x)},${chartY(point.value)}`).join(' ')} stroke={intradayView?'var(--stock-intraday-price)':lineColor} strokeWidth="1.7" fill="none" vectorEffect="non-scaling-stroke"/>)}
-        {minuteAverages.length>0&&<polyline points={minuteAverages.filter(point=>point.x>=start&&point.x<=end).map(point=>`${chartX(point.x)},${chartY(point.value)}`).join(' ')} stroke="var(--stock-intraday-average)" strokeWidth="1.2" fill="none" vectorEffect="non-scaling-stroke"/>}
-        <circle cx={Math.max(4,Math.min(widthUnits-4,chartX(last.x)))} cy={chartY(last.value)} r="3" fill={intradayView?'var(--stock-intraday-price)':lineColor} strokeWidth="1.2" vectorEffect="non-scaling-stroke"/>
+        {filledPriceView&&visible.length>1&&<polygon className="stock-price-trend-area"
+         points={`${pricePoints} ${chartX(last.x)},${priceHeight} ${chartX(visible[0].x)},${priceHeight}`}
+         fill={`url(#${priceFillId})`}/>}
+        <polyline className={intradayView?'stock-intraday-line':undefined} points={pricePoints} stroke={lineColor}
+         strokeWidth={filledPriceView ? 0.85 : 1.7} fill="none" vectorEffect="non-scaling-stroke"/>
+        {minuteAverages.length>0&&<polyline points={minuteAverages.filter(point=>point.x>=start&&point.x<=end).map(point=>`${chartX(point.x)},${chartY(point.value)}`).join(' ')} stroke="var(--stock-intraday-average)" strokeWidth="0.55" fill="none" vectorEffect="non-scaling-stroke"/>}
+        <circle cx={Math.max(4,Math.min(widthUnits-4,chartX(last.x)))} cy={chartY(last.value)} r="3" fill={lineColor} strokeWidth="1.2" vectorEffect="non-scaling-stroke"/>
        </>}
       </svg>
       {inspected&&coordinate&&<div className="stock-crosshair" aria-hidden="true">
@@ -254,7 +271,7 @@ export function StockOverviewView({period,onPeriod,onSources,series,labels,metri
        <span className="stock-crosshair-price" style={{top:`clamp(9px, ${coordinate.y*100}%, calc(100% - 9px))`}}>{formatStockChartPrice(inspectedPrice,usMarket?'US':undefined)}</span>
       </div>}
      </div>
-     <div className="stock-plot-dates" aria-hidden="true">{datedLabels.map(tick=><span key={tick.x} data-edge={tick.x<edgeBand?'start':tick.x>1-edgeBand?'end':undefined} style={{left:`${tick.x*100}%`,visibility:inspected?'hidden':undefined}}>{tick.label}</span>)}{inspected&&<span className="stock-crosshair-date" style={{left:`clamp(68px, ${selectedX*100}%, calc(100% - 68px))`}}>{selectionTime}</span>}</div>
+     <div className="stock-plot-dates" aria-hidden="true">{datedLabels.map(tick=><span key={tick.x} data-edge={fiveDayView?undefined:tick.x<edgeBand?'start':tick.x>1-edgeBand?'end':undefined} style={{left:`${tick.x*100}%`,visibility:inspected?'hidden':undefined}}>{tick.label}</span>)}{inspected&&<span className="stock-crosshair-date" style={{left:`clamp(68px, ${selectedX*100}%, calc(100% - 68px))`}}>{selectionTime}</span>}</div>
      {panelOrder.includes('volume')&&<div className="stock-plot-panel" aria-label="成交量">
       <div className="stock-chart-legend">成交量 {(intradayView?observedVolume:last.volume)!==undefined&&<strong>{compactNumber.format((intradayView?observedVolume:last.volume)!)}</strong>}</div>
       <div className="stock-plot-axis" aria-hidden="true"><span>{compactNumber.format(volumeMax)}</span></div>

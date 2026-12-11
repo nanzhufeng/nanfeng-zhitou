@@ -1,0 +1,33 @@
+body .workspace-product .security-market-code {
+ display:flex;
+ align-items:center;
+ gap:4px;
+ min-width:0;
+}
+body .workspace-product .security-market-ticker {
+ min-width:0;
+ overflow:hidden;
+ color:var(--skin-muted,#737373);
+ font-size:11px;
+ font-weight:400;
+ line-height:14px;
+ white-space:nowrap;
+ text-overflow:ellipsis;
+}
+body .workspace-product .security-market-badge {
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ box-sizing:border-box;
+ flex:none;
+ min-width:16px;
+ height:13px;
+ padding:0 2px;
+ border-radius:2px;
+ background:#398fc9;
+ color:#fff;
+ font:500 9px/13px Arial,sans-serif;
+ letter-spacing:0;
+}
+body .workspace-product .security-market-badge[data-market="HK"] {background:#df655e;}
+body .workspace-product .security-market-badge[data-market="CN"] {background:#507bca;}

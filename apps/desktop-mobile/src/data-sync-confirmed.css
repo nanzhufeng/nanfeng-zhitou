@@ -24,7 +24,7 @@ body .workspace-product[data-page=settings][data-settings-group=sources] .worksp
 body .workspace-product .settings-source-detail .source-settings {margin:0;padding:21px;border:0;border-radius:18px;background:#fff;color:#242424;box-shadow:none;}
 .settings-source-detail .source-settings :is(small,span,p) {color:#737373;}
 .settings-source-detail .source-settings :is(h2,h3,strong) {color:#242424;}
-body .workspace-product .data-sync-settings-view button:focus-visible {outline:0;box-shadow:inset 0 0 0 2px #d2d2d2;}
+body .workspace-product .data-sync-settings-view button:focus-visible {outline:0;box-shadow:none;background-color:var(--workspace-control-feedback,var(--skin-selected,#ecebea));}
 body .workspace-product .data-sync-settings-view button:active {background:#ededed;}
 @media(max-width:600px){
  body .workspace-product .data-sync-settings-view {gap:var(--canvas-gap,16px);}

@@ -25,7 +25,7 @@
 
 .workspace-session-status button {
   flex-shrink: 0;
-  border: 1px solid #e97128;
+  border: 1px solid transparent;
   background: #fff;
   color: #a9470b;
 }

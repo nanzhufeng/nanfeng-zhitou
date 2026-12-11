@@ -9,4 +9,4 @@ body .workspace-product .workspace-version-nav > button.workspace-version-choice
 body .workspace-product .workspace-version-nav > button.workspace-version-choice:active {background:var(--skin-selected,#dedede);}
 body .workspace-product .workspace-version-nav > button.workspace-version-choice:focus-visible {outline:none;background:var(--skin-control,#ededed);box-shadow:none;}
 @media(max-width:600px){body .workspace-product .workspace-version-nav {grid-template-columns:minmax(0,1fr);}body .workspace-product .workspace-version-nav > button.workspace-version-choice {min-height:72px;}}
-@media(forced-colors:active){body .workspace-product .workspace-version-nav > button.workspace-version-choice:focus-visible{outline:2px solid Highlight;}}
+@media(forced-colors:active){body .workspace-product .workspace-version-nav > button.workspace-version-choice:focus-visible{outline:0;forced-color-adjust:none;background-color:Highlight;color:HighlightText;}}

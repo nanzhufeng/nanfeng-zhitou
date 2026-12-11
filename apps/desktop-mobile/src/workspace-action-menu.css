@@ -1,5 +1,5 @@
 body .workspace-product .asset-more-actions > nav {border:0;border-radius:11px;background:#fff;box-shadow:0 2px 24px rgb(0 0 0 / 14%);}
 body .workspace-product .asset-more-actions > nav > button,
 body .workspace-product .asset-more-actions > nav > details > summary {box-sizing:border-box;min-height:44px;padding:10px 12px;border:0;border-radius:6px;color:#242424;font:inherit;font-size:14px;line-height:24px;font-weight:400;overflow:hidden;-webkit-tap-highlight-color:transparent;}
-body .workspace-product .asset-more-actions > nav :is(button,summary):focus-visible {outline:0;background:#f0f0f0;box-shadow:inset 0 0 0 2px #c4c4c4;}
+body .workspace-product .asset-more-actions > nav :is(button,summary):focus-visible {outline:0;background:#f0f0f0;box-shadow:none;}
 body .workspace-product .asset-more-actions > nav :is(button,summary):active {background:#e5e5e5;}

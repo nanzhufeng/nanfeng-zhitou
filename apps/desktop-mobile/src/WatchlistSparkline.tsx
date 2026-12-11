@@ -18,6 +18,6 @@ export function WatchlistSparkline({entry,points,active=true,tone}:{entry?:Ordin
  return <span ref={root} className="watchlist-row-trend" title={title}>{valid?
   <svg role="img" className={`watchlist-sparkline is-${direction}`} viewBox="0 0 184 60" preserveAspectRatio="none" aria-description={title} aria-label={`${entry?.symbol??'证券'}价格走势`}>
    {session?.referenceY!==undefined&&<line x1="0" x2="184" y1={session.referenceY} y2={session.referenceY} className="watchlist-sparkline-reference" vectorEffect="non-scaling-stroke"/>}
-   <polyline points={shown.map(p=>`${p.x},${p.y}`).join(' ')} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>
+   <polyline points={shown.map(p=>`${p.x},${p.y}`).join(' ')} fill="none" stroke="currentColor" strokeWidth="0.75" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>
   </svg>:<span>{live.loading&&active&&inView?'读取中':'暂无走势'}</span>}</span>;
 }

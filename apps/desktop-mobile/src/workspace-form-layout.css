@@ -8,7 +8,7 @@ body .workspace-product .workspace-form-layout label > textarea {min-height:120p
 body .workspace-product .workspace-form-layout label > .research-choice-trigger {width:100%;min-height:var(--form-field-height);border-radius:999px;}
 .workspace-form-layout .workspace-form-actions {display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-width:0;}
 body .workspace-product .workspace-form-layout .workspace-form-actions > button {max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box;}
-body .workspace-product .workspace-form-layout :is(button,input,textarea,select):focus-visible {outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--skin-accent,#c6540a) 18%,transparent);}
+body .workspace-product .workspace-form-layout :is(button,input,textarea,select):focus-visible {outline:0;box-shadow:none;background-color:var(--workspace-control-feedback,var(--skin-selected,#ecebea));}
 body .workspace-product .workspace-form-layout :is(input,select):not([type=checkbox]):not([type=radio]) {min-height:var(--form-field-height);}
 body .workspace-product .workspace-form-layout textarea {min-height:96px;resize:vertical;}
 body .workspace-product .workspace-form-layout summary {min-height:var(--form-control-height);box-sizing:border-box;padding-block:calc((var(--form-control-height) - 20px)/2);line-height:20px;border-radius:var(--form-control-radius);cursor:pointer;overflow-wrap:anywhere;}

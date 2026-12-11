@@ -105,8 +105,8 @@ body .workspace-product .background-task-content .background-task-create {
 }
 body .workspace-product .background-task-content .background-task-icon:focus-visible,
 body .workspace-product .background-task-content .background-task-create:focus-visible {
-  outline:2px solid var(--skin-accent,#a74700);
-  outline-offset:2px;
+  outline:0;
+  background-color:var(--workspace-control-feedback,var(--skin-selected,#ecebea));
 }
 body .workspace-product .background-task-content .background-task-empty {
   align-content:center;

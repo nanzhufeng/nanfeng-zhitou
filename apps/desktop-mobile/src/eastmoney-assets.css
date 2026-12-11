@@ -10,5 +10,5 @@
 
 body .investment-workspace.workspace-product .eastmoney-assets button{color:#343434;background:transparent;border:0;border-radius:10px;box-shadow:none;min-height:36px;padding:7px 10px;font-weight:500}
 body .investment-workspace.workspace-product .eastmoney-assets .em-column-heads button{color:#707070;padding:7px 0;text-align:right;font-size:12px}
-body .investment-workspace.workspace-product .eastmoney-assets .em-import>button{color:#b9500a;background:#f4ede7;border:1px solid #eddfd2}
+body .investment-workspace.workspace-product .eastmoney-assets .em-import>button{color:#b9500a;background:#f4ede7;border:1px solid transparent}
 @media(pointer:coarse){body .investment-workspace.workspace-product .eastmoney-assets button{min-height:44px}}

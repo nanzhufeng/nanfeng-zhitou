@@ -18,6 +18,11 @@ const fixture = ${fixtureCode};
 const research = ${JSON.stringify(researchFixture)};
 let valuationText=JSON.stringify(${JSON.stringify(valuationFixture)});
 const researchScope=research.reopened.research_view.scope;
+const emptyCompanies=[['CSIQ','阿特斯太阳能'],['QA-LONG','完整公司名称在窄屏显示空间不足时应该自动省略研究验收样本'],['CEG','Constellation Energy']].map(([symbol,name],index)=>{
+ const declaration={id:'US:'+symbol+':USD:stock',symbol,name,venue:'US',currency:'USD',kind:'stock'};
+ const security={...research.reopened.securities[0],symbol,name,instrument:'identity-layout-'+index};
+ return {declaration,result:{securities:[security],research_view:{scope:{...researchScope,entity:security.instrument},facts:[]}}};
+});
 for(const record of fixture.typed.typed_decision_view.decisions){
  record.draft.catalog=researchScope.catalog;
  record.draft.instrument=researchScope.entity;
@@ -32,7 +37,7 @@ const ledger = () => React.createElement('p', null, '隔离私人入口样本');
 const noop = () => undefined;
 const locked = location.search === '?locked';
 window.isTauri = true;
-localStorage.setItem('nanfeng.ordinary-watchlist.v1:account%3Ajournal-layout-qa',JSON.stringify({version:1,revision:1,entries:[{...research.security,changed_ms:1}]}));
+localStorage.setItem('nanfeng.ordinary-watchlist.v1:account%3Ajournal-layout-qa',JSON.stringify({version:1,revision:1,entries:[research.security,emptyCompanies[0].declaration,emptyCompanies[2].declaration].map(entry=>({...entry,changed_ms:1}))}));
 window.__TAURI_INTERNALS__ = {
   transformCallback: () => 1,
   invoke: async (command, args) => {
@@ -40,9 +45,10 @@ window.__TAURI_INTERNALS__ = {
     if (command === 'build_capabilities') return {platform:'android',assetAccess:true};
     if (command === 'asset_access_action') return {supported:true,deviceSecure:true,unlocked:!locked,generation:'1',scopeGeneration:'1',authenticating:false,method:'device_credential',reason:'layout-fixture'};
     if (command === 'ordinary_backup_action') return {namespace:args.request.namespace,readonly:false,active:null,pending:false,workspaces:[]};
-    if (command === 'ordinary_security_overview')return {...research.reopened,valuation_view:valuation};
+    const company=emptyCompanies.find(company=>company.declaration.symbol===args?.request?.security?.symbol);
+    if (command === 'ordinary_security_overview')return company?.result??{...research.reopened,valuation_view:valuation};
     if (command === 'ordinary_research_action') {
-      if (operation.action === 'accounts') return args.request.security?research.boot:{ordinary_securities:[research.security]};
+      if (operation.action === 'accounts') return args.request.security?(company?.result??research.boot):{ordinary_securities:[research.security,...emptyCompanies.map(company=>company.declaration)]};
       if (operation.action === 'research_view') return research.reopened;
       if (operation.action === 'valuation_view')return {valuation_view:valuation};
       if (operation.action === 'watch_view') return {watch_view:{items:[]}};
@@ -86,7 +92,57 @@ try {
     const main=page.locator('.investment-main');
     const top=page.locator('.investment-topbar');
     const tab=label=>nav.getByRole('button',{name:label,exact:true});
-    await dock.getByRole('button',{name:'研究',exact:true}).click();
+    const headerGeometry=()=>top.evaluate(header=>{
+     const rect=element=>{
+      const {x,y,width,height}=element.getBoundingClientRect();
+      return {x,y,width,height,cx:x+width/2,cy:y+height/2};
+     };
+     const box=rect(header);
+     const title=rect(header.querySelector('.mobile-brand > :is(strong,button)'));
+     const start=header.querySelector('.mobile-avatar,.research-topbar-more');
+     const search=rect(header.querySelector('.mobile-search-toggle'));
+     const alerts=rect(header.querySelector('.topbar-meta > button'));
+     return {safeTop:box.y,height:box.height,centerX:box.cx,titleX:title.cx,titleY:title.cy,titleRight:title.x+title.width,searchLeft:search.x,searchX:search.cx,searchY:search.cy,alertsX:alerts.cx,alertsY:alerts.cy,start:start?rect(start):null};
+    });
+    await page.evaluate(()=>document.documentElement.style.setProperty('--native-header-top','28px'));
+    const peers={};
+    for(const label of ['首页','市场','自选','资产','研究']){
+     await dock.getByRole('button',{name:label,exact:true}).click();
+     await top.waitFor();
+     peers[label]=await headerGeometry();
+     if(label==='自选'&&!process.argv.includes('--topbar-only')){
+      const row=page.getByRole('button',{name:/查看 CSIQ · 阿特斯太阳能/});
+      await row.waitFor();
+      const badge=row.getByRole('img',{name:'美股',exact:true});
+      assert.equal(await badge.count(),1,'the watchlist uses the accessible US badge');
+      assert.equal(await badge.textContent(),'US');
+      assert.deepEqual(await badge.evaluate(e=>({color:getComputedStyle(e).backgroundColor,height:e.offsetHeight})),{color:'rgb(57, 143, 201)',height:13});
+      assert.deepEqual(await row.locator('small').first().evaluate(e=>({display:getComputedStyle(e).display,gap:getComputedStyle(e).gap,text:e.textContent})),{display:'flex',gap:'4px',text:'USCSIQ'});
+      assert.equal(await page.getByRole('button',{name:/查看 CEG · Constellation Energy/}).locator('.security-display-name').innerText(),width<=413?'星座能源':'Constellation Energy');
+     }
+     if(label==='资产'){
+      const platform=top.getByRole('button',{name:'资产平台',exact:true});
+      await platform.click();
+      const menu=page.getByRole('dialog',{name:'资产平台选项',exact:true});
+      await menu.getByRole('option',{name:'东方财富',exact:true}).click();
+      await platform.getByText('东方财富',{exact:true}).waitFor();
+      peers[label]=await headerGeometry();
+      assert.ok(peers[label].titleRight<=peers[label].searchLeft,JSON.stringify({width,asset:peers[label]}));
+     }
+    }
+    const shared=peers['首页'];
+    for(const label of ['市场','自选','资产','研究']){
+     const current=peers[label];
+     for(const slot of ['safeTop','height','titleY','searchY','alertsX','alertsY']){
+      assert.ok(Math.abs(current[slot]-shared[slot])<=1,JSON.stringify({width,label,slot,current,shared}));
+     }
+     assert.ok(Math.abs(current.titleX-current.centerX)<=1,JSON.stringify({width,label,current}));
+     assert.ok(Math.abs(current.searchX-shared.searchX)<=1,JSON.stringify({width,label,current,shared}));
+    }
+    assert.ok(Math.abs(shared.safeTop-28)<=1,JSON.stringify({width,shared}));
+    assert.deepEqual(peers['研究'].start,peers['资产'].start);
+    records.push({width,label:'主导航顶部栏',peers});
+    if(process.argv.includes('--topbar-only')){await page.close();continue;}
     const baseline=await top.boundingBox();
     const geometry=()=>page.evaluate(()=>{
      const rect=selector=>{
@@ -111,6 +167,28 @@ try {
      await check(label);
      const noOverflow=await main.evaluate(e=>e.scrollWidth<=e.clientWidth+1);
      assert.ok(noOverflow,label+'内容横向溢出');
+     if(label==='公司研究'){
+      const directory=page.getByRole('group',{name:'研究公司目录',exact:true});
+      const company=directory.getByRole('button',{name:'查看阿特斯太阳能研究',exact:true});
+      await company.waitFor();
+      assert.deepEqual(await company.locator('.security-market-code').evaluate(e=>({display:getComputedStyle(e).display,gap:getComputedStyle(e).gap,text:e.textContent})),{display:'flex',gap:'4px',text:'USCSIQ'});
+      const companyName=company.getByText('阿特斯太阳能',{exact:true});
+      const longName=directory.locator('.research-company-identity strong').filter({hasText:/^完整公司名称/});
+      const nameGeometry=name=>name.evaluate(e=>{const style=getComputedStyle(e);return {wrap:style.whiteSpace,overflow:style.textOverflow,clipped:e.scrollWidth>e.clientWidth+1,oneLine:e.clientHeight<=parseFloat(style.lineHeight)+1,title:e.title};});
+      assert.deepEqual(await nameGeometry(companyName),{wrap:'nowrap',overflow:'ellipsis',clipped:false,oneLine:true,title:'阿特斯太阳能'});
+      const long=await nameGeometry(longName);
+      assert.equal(long.wrap,'nowrap');assert.equal(long.overflow,'ellipsis');assert.ok(long.oneLine);
+      assert.equal(long.clipped,width<=413);
+      const alias=directory.getByRole('button',{name:'查看Constellation Energy研究',exact:true}).locator('.security-display-name');
+      assert.equal(await alias.innerText(),width<=413?'星座能源':'Constellation Energy');
+      assert.equal(await alias.getAttribute('title'),'Constellation Energy');
+      const empty=await company.getByText('尚无已保存研究',{exact:true}).evaluate(e=>{
+       const summary=e.parentElement,arrow=summary.nextElementSibling;
+       return {alignment:getComputedStyle(summary).textAlign,gap:arrow.getBoundingClientRect().left-summary.getBoundingClientRect().right};
+      });
+      assert.equal(empty.alignment,'end');assert.ok(empty.gap>=0&&empty.gap<=12);
+      records.push({width,label:'证券名称与空研究状态',long,empty});
+     }
      if(label==='估值'){
       await page.getByRole('button',{name:'选择估值公司',exact:true}).waitFor();
       assert.equal(await page.getByRole('region',{name:'正式估值摘要'}).count(),0);
@@ -141,6 +219,14 @@ try {
     await row.scrollIntoViewIfNeeded();
     assert.ok(await main.evaluate(e=>e.scrollTop)>40);
     await check('日志长列表滚动后');
+    if(width===320){
+     const largerTitle=await page.addStyleTag({content:'.investment-topbar .mobile-brand strong {font-size:44px !important;}'});
+     await page.waitForFunction(()=>document.querySelector('.investment-topbar').getBoundingClientRect().height>64);
+     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+     await check('放大标题后滚动');
+     await largerTitle.evaluate(node=>node.remove());
+     await page.waitForFunction(()=>document.querySelector('.investment-topbar').getBoundingClientRect().height<=57);
+    }
     await row.focus();
     await page.keyboard.press('Enter');
     const back=page.getByRole('button',{name:'返回日志与会议',exact:true});

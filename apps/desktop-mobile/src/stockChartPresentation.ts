@@ -5,8 +5,33 @@ export type StockChartPoint={
  x:number;value:number;time?:number;open?:number;high?:number;low?:number;volume?:number;sessionDate?:string;
 };
 
+export function stockFiveDayLayout(points:readonly StockChartPoint[],timeZone:string){
+ const formatter=new Intl.DateTimeFormat('sv-SE',{timeZone,year:'numeric',month:'2-digit',day:'2-digit'});
+ const grouped=new Map<string,StockChartPoint[]>();
+ for(const point of points){
+  const date=(point.sessionDate??(point.time===undefined?'':formatter.format(point.time*1000))).replaceAll('-','');
+  if(!date)return {points:points.map((sample,index)=>({...sample,x:(index+.5)/points.length})),days:[]};
+  const group=grouped.get(date);
+  if(group)group.push(point);
+  else grouped.set(date,[point]);
+ }
+ const sessions=[...grouped].slice(-5);
+ const days=sessions.map(([date],index)=>({
+  label:`${date.slice(4,6)}/${date.slice(6,8)}`,start:index/sessions.length,end:(index+1)/sessions.length,
+ }));
+ return {
+  points:sessions.flatMap(([,samples],day)=>samples.map((point,index)=>({
+   ...point,x:(day+(index+.5)/samples.length)/sessions.length,
+  }))),
+  days,
+ };
+}
+
 export const stockChartPeriods=[
  ['5日','五日'],['日K','日K'],['周K','周K'],['月K','月K'],['季K','季K'],['年K','年K'],
+] as const;
+export const stockMinuteChartPeriods=[
+ ['1','1分'],['5','5分K'],['15','15分K'],['30','30分K'],['60','60分K'],
 ] as const;
 export const isStockAdjustmentPeriod=(period:string)=>['日K','周K','月K','季K','年K'].includes(period);
 

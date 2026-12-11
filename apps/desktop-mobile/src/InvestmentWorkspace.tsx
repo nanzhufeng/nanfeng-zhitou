@@ -381,8 +381,10 @@ export function InvestmentWorkspace({ ordinaryAccountNamespace, assetRestorePend
   useMobileBack(googleAccountAction!==null,closeGoogleAccountAction,1100);
   useEffect(() => { if (!ledger) { setDraftState({dirty:false,uncertain:false,label:""}); setPendingLogout(false); } }, [Boolean(ledger)]);
   const [settingsGroup,setSettingsGroup]=useState('index');
+  const backupSettingsOpen=['backup-ordinary','backup-private','backup-configuration'].includes(settingsGroup);
   type SettingsOrigin={owner:string;group:string;scroll:number;focus:HTMLElement|null};
   const settingsTrail=useRef<SettingsOrigin[]>([]),settingsReturn=useRef<SettingsOrigin|null>(null);
+  const backupParent=settingsTrail.current.at(-1)?.group==='recovery'?'账号恢复':'数据与备份';
   const settingsCurrent=useRef(settingsGroup);settingsCurrent.current=settingsGroup;
   useLayoutEffect(()=>{const origin=settingsReturn.current;if(!origin)return;settingsReturn.current=null;if(origin.owner!==navigationOwner)return;const main=viewportRoot.current?.querySelector<HTMLElement>('.investment-main');if(main)main.scrollTop=origin.scroll;if(origin.focus?.isConnected&&!origin.focus.closest('[hidden]'))origin.focus.focus({preventScroll:true});},[view,settingsGroup,navigationOwner]);
   useEffect(()=>{settingsTrail.current=[];settingsReturn.current=null;},[navigationOwner]);
@@ -421,7 +423,6 @@ export function InvestmentWorkspace({ ordinaryAccountNamespace, assetRestorePend
     const returned=sourceSettingsReturn.current;if(returned&&!sourceDetailsOpen){sourceSettingsReturn.current=null;if(returned.scope===sourceOverviewScope&&returned.focus.isConnected){main.scrollTop=returned.scroll;returned.focus.focus({preventScroll:true});}}
   },[view,settingsGroup,sourceDetailsOpen,sourceOverviewScope]);
   useEffect(()=>{if(sourceOverviewOrigin.current?.scope!==sourceOverviewScope){sourceOverviewOrigin.current=null;sourceOverviewTransition.current=null;}if(sourceSettingsChild.current&&(sourceSettingsChild.current.scope!==sourceOverviewScope||view!=='settings'||settingsGroup!==sourceSettingsChild.current.group))sourceSettingsChild.current=null;},[sourceOverviewScope,view,settingsGroup]);
-  const privateBackupDetails=useRef<HTMLDetailsElement>(null);
 
   const stockSearchOrigin=useRef<WorkspaceView|null>(null);
   const [stockSearchEntry,setStockSearchEntry]=useState<{namespace:string;query:string;revision:number}|null>(null);
@@ -583,6 +584,7 @@ export function InvestmentWorkspace({ ordinaryAccountNamespace, assetRestorePend
     const financialOrigin=financialSettingsOrigin.current;
     if(financialOrigin?.scope===financialSettingsScope){financialSettingsOrigin.current=null;secondaryReturnFocus.current={owner:navigationOwner,view:financialOrigin.view,focus:financialOrigin.focus};readingPositions.current.set(financialOrigin.view,financialOrigin.scroll);navigate(financialOrigin.view);return;}
 
+    if(backupSettingsOpen){settingsCurrent.current='data';setSettingsGroup('data');return;}
     if(settingsGroup==='broker'){openSettingsGroup('data');return;}
     if(personalDestination.current&&settingsGroup==='login'){returnToPersonal();return;}
     if(settingsGroup!=='index'){openSettingsGroup('index',settingsIndexOrigin.current?.owner!==navigationOwner);return;}
@@ -737,7 +739,7 @@ export function InvestmentWorkspace({ ordinaryAccountNamespace, assetRestorePend
         {view==='holdings'&&sourceFileOrigin.current?.owner===navigationOwner&&!assetAccess.blocked&&!privacyHidden&&<WorkspaceSectionHeading className="source-file-return-heading" title={sourceFileOrigin.current.fileOnly?"文件来源核对":"账户与来源"} backLabel="返回已归档来源" onBack={returnToArchivedSources}/>}
         {assetEntryMode?<AssetEntryGate mode={assetEntryMode} pending={assetEntryMode==='restore'&&assetAccess.required&&!feedback?.error||assetEntryMode==='unlock'&&assetAccess.required&&!assetAccess.error&&(!assetAccess.status||assetAccess.status.deviceSecure&&assetEntryIntent===navigationOwner)} busy={assetEntryMode==='unlock'&&assetAccess.isAuthenticating()||assetEntryMode==='restore'&&busy} deviceSecure={assetAccess.status?.deviceSecure!==false} error={assetEntryMode==='restore'?feedback?.error:assetAccess.error} onUnlock={()=>void assetAccess.request(assetAccess.status?.deviceSecure===false?'configure':'unlock')} onResume={onCheck} onLogin={()=>openConfigurationFromWorkspace('login',document.activeElement instanceof HTMLElement?document.activeElement:null)} onPrivacy={()=>openConfigurationFromWorkspace('privacy',document.activeElement instanceof HTMLElement?document.activeElement:null)}/>:assetAccess.blocked ? !guest && !['settings','overview','watchlist','research','valuation','opportunities','journal','alerts','tasks','ai-records','market'].includes(view) && <div className="workspace-private-access"><AssetAccessPanel access={assetAccess} /></div> : privacyHidden ? ["portfolio","funds","holdings"].includes(view) && <section className="workspace-privacy-curtain workspace-private-access asset-access-panel workspace-form-layout" aria-label="财务内容已隐藏"><WorkspaceContentHeading title="财务内容已隐藏" description="隐私设置已隐藏财务内容，原资料仍保留在加密库。"/><WorkspaceFormActions><button type="button" onClick={event=>openConfigurationFromWorkspace('privacy',event.currentTarget)}>打开隐私设置</button></WorkspaceFormActions></section> : <details ref={isResearchWorkspace?privateResearchEntry:undefined} hidden={view==="settings"} onToggle={event=>{if(isResearchWorkspace&&!event.currentTarget.open){privateResearchReturn.current?.focus({preventScroll:true});privateResearchReturn.current=null;}}} className={["research","valuation","opportunities","journal"].includes(view) ? "workspace-private-research-entry workspace-form-layout" : "workspace-ledger-container"} open={!["research","valuation","opportunities","journal"].includes(view) || undefined} aria-label={view === "journal" ? "身份私有投资日志" : (view === "valuation"||view === "opportunities") ? "身份私有估值档案" : view === "research" ? "身份私有研究档案" : undefined}><WorkspaceDisclosureSummary hidden={!["research","valuation","opportunities","journal"].includes(view)}>{view === "journal" ? "私人日志与会议" : (view === "valuation"||view === "opportunities") ? "私人估值与机会" : "私人公司研究"}</WorkspaceDisclosureSummary><SettingsSourceReturnContext.Provider value={view==='holdings'&&sourceFileOrigin.current?.owner===navigationOwner}><SourceFileReadingContext.Provider value={view==='holdings'&&sourceFileOrigin.current?.owner===navigationOwner&&sourceFileOrigin.current.fileOnly===true}><ResearchWorkspaceToolsContext.Provider value={null}>{ledger?.(view,navigate,setDraftState,renderHome)}</ResearchWorkspaceToolsContext.Provider></SourceFileReadingContext.Provider></SettingsSourceReturnContext.Provider></details>}
       </WorkspacePanel>
-      <WorkspacePanel retainWhileHidden refreshToken={panelRefresh} active={view === "settings" && settingsGroup !== "about"}><SettingsPageLayout title={settingsGroup==='index'?'设置':settingsTitle(settingsGroup)} backLabel={financialSettingsOrigin.current?.scope===financialSettingsScope?(financialSettingsOrigin.current?.view==='market'?'返回市场':financialSettingsOrigin.current?.view==='portfolio'?'返回盈透更多':'返回来源页面'):sourceSettingsChild.current?.scope===sourceOverviewScope&&sourceSettingsChild.current.group===settingsGroup?'返回数据与备份':settingsGroup==='broker'?'返回数据与备份':settingsGroup==='data'&&sourceDetailsOpen?'返回数据与备份':settingsGroup==='index'?(privateAccessOrigin.current?'返回资产':personalDestination.current?'返回个人中心':'返回上一页'):'返回设置'} onBack={returnFromSettings}>
+      <WorkspacePanel retainWhileHidden refreshToken={panelRefresh} active={view === "settings" && settingsGroup !== "about"}><SettingsPageLayout title={settingsGroup==='index'?'设置':settingsTitle(settingsGroup)} backLabel={backupSettingsOpen?`返回${backupParent}`:financialSettingsOrigin.current?.scope===financialSettingsScope?(financialSettingsOrigin.current?.view==='market'?'返回市场':financialSettingsOrigin.current?.view==='portfolio'?'返回盈透更多':'返回来源页面'):sourceSettingsChild.current?.scope===sourceOverviewScope&&sourceSettingsChild.current.group===settingsGroup?'返回数据与备份':settingsGroup==='broker'?'返回数据与备份':settingsGroup==='data'&&sourceDetailsOpen?'返回数据与备份':settingsGroup==='index'?(privateAccessOrigin.current?'返回资产':personalDestination.current?'返回个人中心':'返回上一页'):'返回设置'} onBack={returnFromSettings}>
         {settingsGroup==='index'&&<SettingsIndex onOpen={(id,trigger)=>openSettingsGroup(id,true,trigger)}/>}
         <section hidden={settingsGroup!=='appearance'}><AppearanceSettings value={displayPreferences} onChange={setDisplayPreferences} onReportCurrency={!guest?()=>openSettingsGroup('currency'):undefined}/></section>
         <section hidden={settingsGroup!=='login'} className={`settings-card preference-settings-card account-session-settings workspace-form-layout has-account-cards`} aria-label="登录与账号管理">{guest?identitySettings:googleAccount?<GoogleAccountDetails avatar={googleAvatar} owner={navigationOwner} name={profile.username} email={profile.email} active={view==='settings'&&settingsGroup==='login'&&personalMenu===null} busy={busy} onCheck={onAccountCheck} onLogout={()=>setGoogleAccountAction('logout')} onSwitch={onSwitchGoogle?()=>setGoogleAccountAction('switch'):undefined}/>:<AccountProfileCard name={profile.username} email={profile.email} avatar={googleAvatar} owner={navigationOwner}><button type="button" className="google-account-check" onClick={()=>openSettingsGroup('devices')}>管理登录设备</button></AccountProfileCard>}</section>
@@ -750,9 +752,9 @@ export function InvestmentWorkspace({ ordinaryAccountNamespace, assetRestorePend
           <div ref={setBrokerHost}/>
         </section>
         <section hidden={settingsGroup!=='monitoring'} className="monitoring-settings-mount"><MonitoringSettingsView key={`${ordinaryNamespace}:${ordinarySourceId}`} namespace={ordinaryNamespace} sourceId={ordinarySourceId} onStateChange={setMonitoringState} onWatchlist={()=>navigate('watchlist')} onMarket={()=>navigate('market')} onTasks={()=>navigate('tasks')}/></section>
-        <section hidden={settingsGroup!=='recovery'} className="settings-card preference-settings-card account-session-settings workspace-form-layout"><p>使用原账号登录；本地加密备份的恢复与登录账号恢复分别核对。</p><WorkspaceFormActions>{guest?<button type="button" onClick={()=>openSettingsGroup('login')}>返回登录</button>:<button type="button" onClick={()=>openSettingsGroup('devices')}>查看登录设备</button>}<button type="button" onClick={()=>{if(privateBackupDetails.current)privateBackupDetails.current.open=true;openSettingsGroup('data')}}>恢复本机备份</button></WorkspaceFormActions></section>
-        <section hidden={settingsGroup!=='data'} id="settings-data" tabIndex={-1} className="settings-group settings-data-layout workspace-form-layout" aria-label="数据与备份">
-          <div hidden={sourceDetailsOpen} className="settings-data-overview">
+        <section hidden={settingsGroup!=='recovery'} className="settings-card preference-settings-card account-session-settings workspace-form-layout"><p>使用原账号登录；本地加密备份的恢复与登录账号恢复分别核对。</p><WorkspaceFormActions>{guest?<button type="button" onClick={()=>openSettingsGroup('login')}>返回登录</button>:<button type="button" onClick={()=>openSettingsGroup('devices')}>查看登录设备</button>}<button type="button" onClick={event=>openSettingsGroup(guest?'data':'backup-private',true,event.currentTarget)}>恢复本机备份</button></WorkspaceFormActions></section>
+        <section hidden={settingsGroup!=='data'&&!backupSettingsOpen} id="settings-data" tabIndex={-1} className="settings-group settings-data-layout workspace-form-layout" aria-label={settingsTitle(settingsGroup)}>
+          <div hidden={settingsGroup!=='data'||sourceDetailsOpen} className="settings-data-overview">
             <section className="settings-management-card settings-management-group" aria-label="来源与连接">
               <h2>来源与连接</h2>
               <button className="settings-management-link" type="button" onClick={event=>openSourceDetails(event.currentTarget)}>
@@ -764,27 +766,30 @@ export function InvestmentWorkspace({ ordinaryAccountNamespace, assetRestorePend
             </section>
             <section className="settings-management-card settings-management-group" aria-label="备份与恢复">
               <h2>备份与恢复</h2>
-              <details className="settings-management-disclosure" key={'ordinary:'+ordinaryNamespace}>
-                <WorkspaceDisclosureSummary><SettingsManagementRow icon="book" title="普通资料" description="自选与公开资料"/></WorkspaceDisclosureSummary>
-                <div className="settings-management-detail">
-                  <OrdinaryBackupPanel embedded key={ordinaryNamespace} namespace={ordinaryNamespace} blocked={busy||auxiliaryDirty||ordinaryUncertain} transientBlocked={busy&&!auxiliaryDirty&&!ordinaryUncertain} blockedReason={busy?'当前操作尚未结束，请完成后再备份或切换资料。':ordinaryUncertain?`${ordinaryRecovery.recoveryLabel}结果待核对，请先查询原结果；不要重复保存。`:`${auxiliaryLabel}尚未处理。请先核对并保留草稿，或完成保存，再备份或切换资料。`} onResolveBlocked={!busy?resumeAuxiliaryDraft:undefined} onStatus={setOrdinarySource} />
-                </div>
-              </details>
-              {!guest&&<details className="settings-management-disclosure" key={'private:'+navigationOwner} ref={privateBackupDetails}>
-                <WorkspaceDisclosureSummary><SettingsManagementRow icon="shield" title="私人资产" description="账本与加密备份"/></WorkspaceDisclosureSummary>
-                <div className="settings-management-detail">
-                  {(assetAccess.blocked||privacyHidden||!ledger)&&<p>{assetAccess.blocked?'解锁资产后可管理备份。':privacyHidden?'关闭财务隐藏后可管理备份。':'打开资料库后可管理备份。'}</p>}
-                  <div className="settings-private-data workspace-form-layout" ref={setDataHost}/>
-                </div>
-              </details>}
-              {!guest&&!assetAccess.blocked&&<details className="settings-management-disclosure" key={'configuration:'+navigationOwner}>
-                <WorkspaceDisclosureSummary><SettingsManagementRow icon="sliders" title="应用配置" description="偏好设置与 AI 配置"/></WorkspaceDisclosureSummary>
-                <div className="settings-management-detail">
-                  {view==='settings'&&settingsGroup!=='about'&&<ConfigurationBackupPanel embedded blocked={busy||auxiliaryDirty}/>}
-                </div>
-              </details>}
+              <button className="settings-management-link" type="button" onClick={event=>openSettingsGroup('backup-ordinary',true,event.currentTarget)}>
+                <SettingsManagementRow icon="book" title="普通资料" description="自选与公开资料"/><WorkspaceIcon name="arrow"/>
+              </button>
+              {!guest&&<button className="settings-management-link" type="button" onClick={event=>openSettingsGroup('backup-private',true,event.currentTarget)}>
+                <SettingsManagementRow icon="shield" title="私人资产" description="账本与加密备份"/><WorkspaceIcon name="arrow"/>
+              </button>}
+              {!guest&&!assetAccess.blocked&&<button className="settings-management-link" type="button" onClick={event=>openSettingsGroup('backup-configuration',true,event.currentTarget)}>
+                <SettingsManagementRow icon="sliders" title="应用配置" description="偏好设置与 AI 配置"/><WorkspaceIcon name="arrow"/>
+              </button>}
             </section>
           </div>
+          <div className="settings-backup-page" hidden={settingsGroup!=='backup-ordinary'}>
+            <OrdinaryBackupPanel embedded key={ordinaryNamespace} namespace={ordinaryNamespace} blocked={busy||auxiliaryDirty||ordinaryUncertain} transientBlocked={busy&&!auxiliaryDirty&&!ordinaryUncertain} blockedReason={busy?'当前操作尚未结束，请完成后再备份或切换资料。':ordinaryUncertain?`${ordinaryRecovery.recoveryLabel}结果待核对，请先查询原结果；不要重复保存。`:`${auxiliaryLabel}尚未处理。请先核对并保留草稿，或完成保存，再备份或切换资料。`} onResolveBlocked={!busy?resumeAuxiliaryDraft:undefined} onStatus={setOrdinarySource} />
+          </div>
+          {!guest&&<div className="settings-backup-page" hidden={settingsGroup!=='backup-private'} key={navigationOwner}>
+            {(assetAccess.blocked||privacyHidden||!ledger)&&<div className="settings-management-card">
+              <p>{assetAccess.blocked?'解锁资产后可管理备份。':privacyHidden?'关闭财务隐藏后可管理备份。':'打开资料库后可管理备份。'}</p>
+            </div>}
+            <div className="settings-private-data workspace-form-layout" ref={setDataHost}/>
+          </div>}
+          {!guest&&<div className="settings-backup-page" hidden={settingsGroup!=='backup-configuration'}>
+            {assetAccess.blocked?<div className="settings-management-card"><p>解锁资产后可管理备份。</p></div>
+              :view==='settings'&&settingsGroup!=='about'&&<ConfigurationBackupPanel embedded blocked={busy||auxiliaryDirty}/>}
+          </div>}
           <div hidden={!sourceDetailsOpen} className="settings-source-detail" ref={setSourceHost}/>
         </section>
         <section id="settings-security" hidden={settingsGroup!=='security'} tabIndex={-1} className="settings-group workspace-form-layout" aria-label="账号与安全"><AccountSecuritySettings key={`security:${guest?'guest':profile.username}`} guest={guest} access={assetAccess} onDevices={()=>openSettingsGroup('devices')} onRecovery={()=>openSettingsGroup('recovery')} onPrivacy={trigger=>openSettingsGroup('privacy',true,trigger)}/>{identityProtectionSettings}</section>

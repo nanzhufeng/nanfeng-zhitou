@@ -7,7 +7,7 @@ body .workspace-product .activity-cash-workspace :is(input:not([type=checkbox]),
 body .workspace-product .activity-cash-workspace button {min-height:var(--form-control-height);max-width:100%;padding:8px 14px;border:0;border-radius:10px;background:#ededed;color:#242424;font-size:13px;line-height:20px;font-weight:400;overflow-wrap:anywhere;box-shadow:none;}
 body .workspace-product .activity-cash-workspace .workspace-form-actions {margin:16px 0;}
 body .workspace-product .activity-cash-workspace button:active:not(:disabled) {background:#e1e1e1;}
-body .workspace-product .activity-cash-workspace :is(button,input,select,summary):focus-visible {outline:0;box-shadow:inset 0 0 0 2px #c4c4c4;}
+body .workspace-product .activity-cash-workspace :is(button,input,select,summary):focus-visible {outline:0;box-shadow:none;background-color:var(--workspace-control-feedback,var(--skin-selected,#ecebea));}
 body .workspace-product .activity-cash-workspace details {margin:16px 0;padding:8px 0 0;border:0;border-top:1px solid #e5e5e5;border-radius:0;background:transparent;box-shadow:none;min-width:0;}
 body .workspace-product .activity-cash-workspace summary {font-size:13px;font-weight:400;color:#242424;}
 body .workspace-product .activity-cash-workspace :is(p,small) {font-size:13px;line-height:22px;color:#737373;overflow-wrap:anywhere;}

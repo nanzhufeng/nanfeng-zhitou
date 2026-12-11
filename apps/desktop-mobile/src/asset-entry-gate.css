@@ -2,8 +2,8 @@ body .investment-workspace.workspace-product .asset-entry-gate {display:flex;fle
 body .investment-workspace.workspace-product .asset-entry-gate > svg {width:36px;height:36px;color:var(--skin-muted,#737373);}
 body .investment-workspace.workspace-product .asset-entry-gate h1 {margin:0;font-size:20px;line-height:1.4;}
 body .investment-workspace.workspace-product .asset-entry-gate p {margin:0;color:var(--skin-muted,#737373);font-size:14px;line-height:1.6;}
-body .investment-workspace.workspace-product .asset-entry-gate button {min-width:96px;min-height:44px;margin:8px 0 0;padding:10px 18px;border:1px solid #ddd;border-radius:999px;background:transparent;color:var(--skin-foreground,#242424);font-size:15px;box-shadow:none;}
-body .investment-workspace.workspace-product .asset-entry-gate button:focus-visible {outline:2px solid #aaa;outline-offset:2px;}
+body .investment-workspace.workspace-product .asset-entry-gate button {min-width:96px;min-height:44px;margin:8px 0 0;padding:10px 18px;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--skin-foreground,#242424);font-size:15px;box-shadow:none;}
+body .investment-workspace.workspace-product .asset-entry-gate button:focus-visible {outline:0;background-color:var(--workspace-control-feedback,var(--skin-selected,#ecebea));}
 body .investment-workspace.workspace-product .asset-entry-skeleton {justify-content:flex-start;align-items:stretch;background:transparent;text-align:left;gap:24px;}
 .asset-entry-status {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
 .asset-entry-skeleton i {display:block;height:14px;border-radius:999px;background:color-mix(in srgb,currentColor 8%,transparent);width:35%;}
