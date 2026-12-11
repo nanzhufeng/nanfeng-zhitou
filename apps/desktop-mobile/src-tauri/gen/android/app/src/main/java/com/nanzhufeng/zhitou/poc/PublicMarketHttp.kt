@@ -54,6 +54,7 @@ object PublicMarketHttp {
    "home.treasury.gov" -> Regex("/resource-center/data-chart-center/interest-rates/daily-treasury-rates\\.csv/(199[0-9]|20[0-9]{2}|2100)/all").matches(uri.path)
    "fund.eastmoney.com" -> Regex("/pingzhongdata/[0-9]{6}\\.js").matches(uri.path) && uri.rawQuery==null
    "searchapi.eastmoney.com" -> uri.path=="/api/suggest/get"
+   "push2his.eastmoney.com" -> uri.path=="/api/qt/stock/kline/get"
    "push2.eastmoney.com" -> uri.path=="/api/qt/clist/get"
    "vip.stock.finance.sina.com.cn" -> uri.path in setOf("/quotes_service/api/json_v2.php/Market_Center.getHQNodeData","/quotes_service/api/json_v2.php/Market_Center.getHKStockData","/q/view/newSinaHy.php")
    "stock.finance.sina.com.cn" -> uri.rawPath=="/usstock/api/jsonp.php/var%20rank=/US_CategoryService.getList"
@@ -61,7 +62,7 @@ object PublicMarketHttp {
    "finance.yahoo.com" -> overnight
    "query1.finance.yahoo.com" -> uri.path.startsWith("/v8/finance/chart/")
    "ifzq.gtimg.cn" -> uri.path=="/appstock/app/kline/mkline"
-   "web.ifzq.gtimg.cn" -> uri.path in setOf("/appstock/app/fqkline/get","/appstock/app/usfqkline/get","/appstock/app/minute/query","/appstock/app/UsMinute/query")
+   "web.ifzq.gtimg.cn" -> uri.path in setOf("/appstock/app/fqkline/get","/appstock/app/usfqkline/get","/appstock/app/hkfqkline/get","/appstock/app/minute/query","/appstock/app/UsMinute/query","/appstock/app/day/query")
    "cdn-api.cboe.com" -> uri.path in setOf("/api/global/us_indices/daily_prices/VIX_History.csv","/api/global/us_indices/daily_prices/VXN_History.csv")
    else -> false
   })

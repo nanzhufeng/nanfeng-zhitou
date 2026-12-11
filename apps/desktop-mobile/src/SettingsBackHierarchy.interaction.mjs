@@ -59,7 +59,7 @@ test('about opens directly, contains no diagnostics, and returns to the settings
  await click(host,'[data-settings-entry="about"]');
  const about=host.querySelector('[aria-label="关于南枫智投"]');
  assert.ok(about);
- assert.deepEqual([...about.querySelectorAll('h2')].map(node=>node.textContent),['产品信息','版本信息','开发者信息']);
+ assert.deepEqual([...about.querySelectorAll('h2')].map(node=>node.textContent),['南枫智投','版本信息','开发者信息']);
  assert.equal(about.querySelectorAll('button').length,1);
  assert.equal(about.querySelector('details,textarea'),null);
  assert.equal(host.querySelector('[aria-label="本机诊断"]'),null);

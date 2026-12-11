@@ -1,15 +1,17 @@
 import type {VolatilityQuote} from './volatilityQuote';
+import {aggregateStockMonths,type StockPriceBasis} from './stockChartPresentation.ts';
 import type {OrdinarySecurity} from './ordinaryWatchlistStore';
 import {invoke,isTauri} from '@tauri-apps/api/core';
 import {marketRefresh,chartRefreshMs} from './marketRefresh.ts';
 import {usCashEquitySessionEnds} from './accountBenchmarkMarketCalendar.ts';
+import {stockIntradayHistory,type StockIntradaySeries} from './stockIntradaySeries.ts';
 export type PublicRegularQuote={price:string;change:string;direction:'up'|'down';time:string;source:string;fetchedMs?:number;open?:string;previousClose?:string;high?:string;low?:string;chartKey?:string};
 export type PublicQuote=PublicRegularQuote & {session?:'regular'|'pre'|'post'|'overnight';sessionChange?:string;regular?:PublicRegularQuote;sessions?:PublicSessions};
 export type PublicSessions=Partial<Record<'pre'|'post'|'overnight',PublicSessionQuote>>;
 export type PublicMarketFacts={name?:string;exchange?:string;volume?:number;week52High?:number;week52Low?:number};
 export type PublicSessionQuote={session:'pre'|'post'|'overnight';price:string;change:string;time:number;source:string;referencePrice?:string;fetchedMs?:number};
 export type PublicDailyClose={date:string;value:number|null};
-export type PublicChart={previousClose?:number;currentQuote?:VolatilityQuote;currentQuoteError?:string;symbol:string;currency:string;price:string;change:string;changeAmount?:string;time:number;fetchedMs:number;source:string;dailyHistory?:PublicDailyClose[];frequency?:'daily_close';tradingDate?:string;facts?:PublicMarketFacts;sessions?:PublicSessions;session?:PublicQuote['session'];sessionChange?:string;regular?:PublicRegularQuote;series:{x:number;value:number;time:number;open?:number;high?:number;low?:number}[];range:{min:number;max:number}};
+export type PublicChart={previousClose?:number;seriesBaseline?:number;currentQuote?:VolatilityQuote;currentQuoteError?:string;symbol:string;currency:string;price:string;change:string;changeAmount?:string;time:number;fetchedMs:number;source:string;dailyHistory?:PublicDailyClose[];frequency?:'daily_close';tradingDate?:string;facts?:PublicMarketFacts;sessions?:PublicSessions;session?:PublicQuote['session'];sessionChange?:string;regular?:PublicRegularQuote;basis?:StockPriceBasis;intraday?:StockIntradaySeries[];series:{x:number;value:number;time:number;open?:number;high?:number;low?:number;volume?:number}[];range:{min:number;max:number}};
 export function marketSourceLabel(values:Record<string,PublicChart>){const names=[...new Set(Object.values(values).map(v=>v.source.split(' · ')[0]))];return names.length?names.join(' / ')+' · 参考行情，可能延迟':undefined;}
 const object=(v:unknown):Record<string,unknown>=>v&&typeof v==='object'&&!Array.isArray(v)?v as Record<string,unknown>:{};
 const str=(v:unknown)=>typeof v==='string'?v:'';
@@ -83,22 +85,75 @@ export function parseQuotes(body:string,keys:string[],fetchedMs=Date.now()):Reco
  * reuses a successful parse; changed bytes, fetch time, symbol or period validate again. */
 export function createPublicChartReader(){
  const values=new Map<string,{body:string;fetchedMs:number;chart:PublicChart}>();
- return (body:string,symbol:string,fetchedMs:number,range='1mo'):PublicChart=>{
-  const key=JSON.stringify([symbol,range]),saved=values.get(key);
+ return (body:string,symbol:string,fetchedMs:number,range='1mo',adjustment?:StockPriceBasis):PublicChart=>{
+  const key=JSON.stringify([symbol,range,adjustment]),saved=values.get(key);
   if(saved&&saved.body===body&&saved.fetchedMs===fetchedMs)return saved.chart;
-  const chart=parseChart(body,symbol,fetchedMs,range);
+  const chart=parseChart(body,symbol,fetchedMs,range,adjustment);
   values.delete(key);values.set(key,{body,fetchedMs,chart});
   if(values.size>8)values.delete(values.keys().next().value!);
   return chart;
  };
 }
-export function parseChart(body:string,symbol:string,fetchedMs:number,range='1mo'):PublicChart{
+const stockKlinePeriods=['kday','kweek','kmonth','kquarter','kyear'];
+const usStockSymbol=/^[A-Z][A-Z0-9]{0,21}(?:[.-][A-Z])?$/;
+const eastmoneyUsMarket:Record<string,string>={OQ:'105',N:'106',A:'107',AM:'107',P:'107'};
+
+function adjustedStockNumber(value:unknown){
+ return typeof value==='string'&&/^-?\d+(\.\d+)?$/.test(value)?num(Number(value)):num(value);
+}
+
+function validStockCandle(open:number|undefined,close:number|undefined,high:number|undefined,low:number|undefined){
+ return open!==undefined&&close!==undefined&&high!==undefined&&low!==undefined&&high>=Math.max(open,close)&&low<=Math.min(open,close);
+}
+
+function parseEastmoneyStockChart(root:Record<string,unknown>,symbol:string,fetchedMs:number,range:string,basis:StockPriceBasis):PublicChart{
+ const data=object(root.data);
+ if(root.rc!==0||!usStockSymbol.test(symbol)||!sameChartSymbol(str(data.code),symbol)||![105,106,107].includes(num(data.market)??NaN)||
+    !Array.isArray(data.klines)||!data.klines.length||data.klines.length>500)throw Error('备用行情证券或历史范围无法核实。');
+ const price=basis==='adjusted'?adjustedStockNumber:positiveMarketNumber;
+ let previous=0;
+ let points=data.klines.map(line=>{
+  const [date,opening,closing,highest,lowest,quantity]=str(line).split(',');
+  const time=marketEpoch(date,'0000',true),open=price(opening),value=price(closing),high=price(highest),low=price(lowest);
+  if(!Number.isFinite(time)||time<=previous||time*1000>fetchedMs+300000||!validStockCandle(open,value,high,low))throw Error('备用K线时间或开高低收无效。');
+  previous=time;
+  const volume=adjustedStockNumber(quantity);
+  return {time,open,value:value!,high,low,volume:volume!==undefined&&volume>=0?volume:undefined};
+ });
+ if(range==='kquarter'||range==='kyear')points=aggregateStockMonths(points,'America/New_York',range==='kquarter'?3:12);
+ if(!points.length)throw Error('同口径月线不足以生成此周期。');
+ const start=points[0].time,time=points.at(-1)!.time;
+ const min=Math.min(...points.map(point=>point.low!)),max=Math.max(...points.map(point=>point.high!));
+ const padding=min===max?(Math.abs(min)*.01||.01):0;
+ const label={adjusted:'前复权',backward:'后复权',raw:'不复权'}[basis];
+ const aggregate=range==='kquarter'||range==='kyear'?' · 同口径月线汇总':'';
+ return {
+  symbol,currency:'USD',price:'',change:'',time,fetchedMs,basis,source:'东方财富 · '+label+'参考走势，可能延迟'+aggregate,
+  series:points.map(point=>({...point,x:time>start?(point.time-start)/(time-start):0})),range:{min:min-padding,max:max+padding},
+  facts:{name:str(data.name)||undefined},
+ };
+}
+
+export function parseChart(body:string,symbol:string,fetchedMs:number,range='1mo',adjustment?:StockPriceBasis):PublicChart{
+ if(adjustment&&body.trimStart().startsWith('DATE,'))throw Error('此来源未提供所选复权口径。');
  if(body.trimStart().startsWith('DATE,'))return parseCboeChart(body,symbol,fetchedMs,range);
  const root=object(JSON.parse(body));
- if(root.code!==undefined)return parseTencentChartData(root,symbol,fetchedMs,range);
+ if(root.code!==undefined)return parseTencentChartData(root,symbol,fetchedMs,range,adjustment);
+ if(root.rc!==undefined&&adjustment&&stockKlinePeriods.includes(range))return parseEastmoneyStockChart(root,symbol,fetchedMs,range,adjustment);
+ if(adjustment)throw Error('此来源未提供所选复权口径。');
  const chart=object(root.chart);if(chart.error||!Array.isArray(chart.result)||chart.result.length!==1)throw Error('此证券的走势暂不可用。');
  const row=object(chart.result[0]),meta=object(row.meta);if(!sameChartSymbol(str(meta.symbol),symbol))throw Error('行情返回的证券不一致。');
  const price=num(meta.regularMarketPrice),time=num(meta.regularMarketTime),currency=str(meta.currency);if(price===undefined||price<=0||time===undefined||time<=0||time*1000>fetchedMs+300000)throw Error('行情价格或时间无法核实。');
+ if(range==='intraday'){
+  const intraday=stockIntradayHistory(row,fetchedMs);
+  if(!intraday.length)throw Error('行情源未返回近期可核对的分钟走势。');
+  const regular=intraday.filter(group=>group.session==='regular').at(-1);
+  const series=regular?.series??[],values=series.map(point=>point.value);
+  return {symbol,currency,price:String(price),time,fetchedMs,source:'Yahoo Finance · 分钟走势，可能延迟',basis:'raw',change:'',
+   intraday,series,previousClose:regular?.baseline,seriesBaseline:regular?.baseline,
+   range:{min:values.length?Math.min(...values):price,max:values.length?Math.max(...values):price}};
+ }
+ if(range==='5d'&&(meta.dataGranularity!=='5m'||meta.range!=='5d'))throw Error('五日分时采样范围无法核实。');
  const timestamps=Array.isArray(row.timestamp)?row.timestamp:[],quotes=object(row.indicators).quote,close=object(Array.isArray(quotes)?quotes[0]:null).close;
  const data=timestamps.slice(0,4096).flatMap((t,i)=>{const v=Array.isArray(close)?num(close[i]):undefined;return typeof t==='number'&&Number.isSafeInteger(t)&&t>0&&t*1000<=fetchedMs+300000&&v!==undefined&&v>0?[{time:t,value:v}]:[];});
  if(data.some((p,i)=>i>0&&p.time<=data[i-1].time))throw Error('走势时间顺序无效。');
@@ -109,7 +164,7 @@ export function parseChart(body:string,symbol:string,fetchedMs:number,range='1mo
  const previous=num(meta.previousClose)??(meta.range==='1d'?num(meta.chartPreviousClose):undefined),pct=previous&&previous>0?(price-previous)/previous*100:undefined;
  const positive=(v:unknown)=>{const n=num(v);return n!==undefined&&n>0?n:undefined},text=(v:unknown)=>{const s=str(v);return s&&s.length<=160&&!/[\u0000-\u001f]/.test(s)?s:undefined};
  const facts={name:text(meta.longName)??text(meta.shortName),exchange:text(meta.exchangeName),volume:positive(meta.regularMarketVolume),week52High:positive(meta.fiftyTwoWeekHigh),week52Low:positive(meta.fiftyTwoWeekLow)};
- return {symbol,currency,price:String(price),time,fetchedMs,previousClose:previous&&previous>0?previous:undefined,source:'Yahoo Finance · 参考行情，可能延迟',facts,sessions:yahooSessions(row,price,time,previous,fetchedMs),changeAmount:previous&&previous>0?(price-previous).toFixed(2):undefined,change:pct===undefined?'':(pct>0?'+':'')+pct.toFixed(2)+'%',series,range:{min,max}};
+ return {symbol,currency,price:String(price),time,fetchedMs,basis:range==='5d'?'raw':undefined,previousClose:previous&&previous>0?previous:undefined,source:'Yahoo Finance · 参考行情，可能延迟',facts,sessions:yahooSessions(row,price,time,previous,fetchedMs),changeAmount:previous&&previous>0?(price-previous).toFixed(2):undefined,change:pct===undefined?'':(pct>0?'+':'')+pct.toFixed(2)+'%',series,range:{min,max}};
 }
 export function tencentSymbol(symbol:string):string{
  const indices:Record<string,string>={'^HSI':'hkHSI','^GSPC':'usINX','^IXIC':'usIXIC','^DJI':'usDJI','^HSCE':'hkHSCEI','HSTECH.HK':'hkHSTECH'};
@@ -136,34 +191,71 @@ export function marketEpoch(date:string,time:string,us:boolean):number{
  if(marketEpochs.size>=marketEpochLimit)marketEpochs.delete(marketEpochs.keys().next().value!);
  marketEpochs.set(key,value/1000);return value/1000;
 }
-export function parseTencentChart(body:string,symbol:string,fetchedMs:number,range:string):PublicChart{
- return parseTencentChartData(object(JSON.parse(body)),symbol,fetchedMs,range);
+export function parseTencentChart(body:string,symbol:string,fetchedMs:number,range:string,adjustment?:StockPriceBasis):PublicChart{
+ return parseTencentChartData(object(JSON.parse(body)),symbol,fetchedMs,range,adjustment);
 }
-function parseTencentChartData(root:Record<string,unknown>,symbol:string,fetchedMs:number,range:string):PublicChart{
+function parseTencentChartData(root:Record<string,unknown>,symbol:string,fetchedMs:number,range:string,adjustment?:StockPriceBasis):PublicChart{
  const base=tencentSymbol(symbol),data=object(root.data),keys=Object.keys(data).filter(k=>k===base||base.startsWith('us')&&k.startsWith(base+'.')&&/\.(OQ|N|A|AM|P|O|Z)$/.test(k));
- if(root.code!==0||keys.length!==1||!base)throw Error('此证券的走势暂不可用。');
+ if(root.code!==0||keys.length!==1||!base)throw Error(adjustment?'来源未返回所选复权口径的数据。':'此证券的走势暂不可用。');
  const key=keys[0],row=object(data[key]),qt=object(row.qt),fields=Array.isArray(qt[key])?qt[key] as unknown[]:Array.isArray(qt[base])?qt[base] as unknown[]:[];
  const positive=(v:unknown)=>{const n=typeof v==='string'&&/^\d+(\.\d+)?$/.test(v)?Number(v):num(v);return n!==undefined&&n>0?n:undefined};
  const price=positive(fields[3]),rawTime=str(fields[30]).replace(/[^0-9]/g,''),time=rawTime.length===14?marketEpoch(rawTime.slice(0,8),rawTime.slice(8),key.startsWith('us')):NaN;
  if(price===undefined||!Number.isFinite(time)||time*1000>fetchedMs+300000)throw Error('行情价格或时间无法核实。');
- let points:{time:number;value:number;open?:number;high?:number;low?:number}[]=[];
- if(range==='1d'){
-  const minute=object(row.data);if(!Array.isArray(minute.data))throw Error('分时走势暂不可用。');
-  points=minute.data.slice(0,1500).flatMap(v=>{const parts=str(v).trim().split(/\s+/),value=positive(parts[1]),t=marketEpoch(str(minute.date),parts[0],key.startsWith('us'));return value!==undefined&&Number.isFinite(t)&&t*1000<=fetchedMs+300000?[{time:t,value}]:[]});
+ let points:{time:number;value:number;open?:number;high?:number;low?:number;volume?:number;sessionDate?:string}[]=[];
+ let basis:PublicChart['basis'];
+ let seriesBaseline:number|undefined;
+ if(adjustment&&adjustment!=='raw'&&(['1d','5d'].includes(range)||/^m(5|15|30|60)$/.test(range)))throw Error('分时与分钟K线只提供原始价。');
+ const volumeAt=(value:unknown)=>{
+  const number=positive(value);
+  return number??(value===0||typeof value==='string'&&/^0+(?:\.0+)?$/.test(value)?0:undefined);
+ };
+ if(range==='1d'||range==='5d'){
+  basis='raw';
+  const days=range==='5d'?row.data:[row.data];
+  if(!Array.isArray(days)||!days.length||days.length>5)throw Error('分时走势暂不可用。');
+  const ordered=days.map(object).sort((a,b)=>str(a.date).localeCompare(str(b.date)));
+  points=ordered.flatMap(day=>{
+   const date=str(day.date).replaceAll('-','');
+   if(!Array.isArray(day.data))throw Error('分时来源缺少交易记录。');
+   return day.data.slice(0,1500).flatMap(v=>{
+    const parts=str(v).trim().split(/\s+/),value=positive(parts[1]),t=marketEpoch(date,parts[0],key.startsWith('us'));
+    return value!==undefined&&Number.isFinite(t)&&t*1000<=fetchedMs+300000?[{time:t,value,sessionDate:date}]:[];
+   });
+  });
+  if(range==='1d'&&points[0]?.sessionDate===rawTime.slice(0,8))seriesBaseline=positive(fields[4]);
  }else if(/^m(5|15|30|60)$/.test(range)){
+  basis='raw';
   const rows=row[range];if(!Array.isArray(rows)||!/^s[hz]|^bj/.test(key))throw Error('此证券暂不支持分钟K线。');
-  points=rows.slice(-500).map(v=>{if(!Array.isArray(v))throw Error('分钟K线格式无效。');const stamp=str(v[0]),t=marketEpoch(stamp.slice(0,8),stamp.slice(8),false),open=positive(v[1]),value=positive(v[2]),high=positive(v[3]),low=positive(v[4]);if(!/^\d{12}$/.test(stamp)||!Number.isFinite(t)||open===undefined||value===undefined||high===undefined||low===undefined||high<Math.max(open,value)||low>Math.min(open,value))throw Error('分钟K线开高低收字段无效。');return {time:t,open,value,high,low}});
+  points=rows.slice(-500).map(v=>{if(!Array.isArray(v))throw Error('分钟K线格式无效。');const stamp=str(v[0]),t=marketEpoch(stamp.slice(0,8),stamp.slice(8),false),open=positive(v[1]),value=positive(v[2]),high=positive(v[3]),low=positive(v[4]);if(!/^\d{12}$/.test(stamp)||!Number.isFinite(t)||open===undefined||value===undefined||high===undefined||low===undefined||high<Math.max(open,value)||low>Math.min(open,value))throw Error('分钟K线开高低收字段无效。');return {time:t,open,value,high,low,volume:volumeAt(v[5])}});
  }else{
-  const period=range==='kmonth'?'month':range==='5y'||range==='kweek'?'week':'day',values=row['qfq'+period]??row[period];if(!Array.isArray(values))throw Error('历史走势暂不可用。');
-  points=values.slice(-500).flatMap(v=>{if(!Array.isArray(v))return [];const value=positive(v[2]),open=positive(v[1]),high=positive(v[3]),low=positive(v[4]),t=marketEpoch(str(v[0]),'0000',key.startsWith('us'));if(range.startsWith('k')&&(open===undefined||high===undefined||low===undefined||value===undefined||high<Math.max(open,value)||low>Math.min(open,value)))throw Error('K线开高低收字段不完整或无效。');return value!==undefined&&Number.isFinite(t)?[{time:t,value,open,high,low}]:[]});
-  const days=({'1mo':31,'3mo':93,'6mo':186,'1y':366,'5y':1830,'kday':366,'kweek':1830,'kmonth':11000} as Record<string,number>)[range];if(!days)throw Error('行情期间无效。');
+  const period=['kmonth','kquarter','kyear'].includes(range)?'month':range==='5y'||range==='kweek'?'week':'day';
+  const fieldsByBasis={adjusted:`qfq${period}`,backward:`hfq${period}`,raw:period};
+  basis=adjustment??(Array.isArray(row[fieldsByBasis.adjusted])?'adjusted':'raw');
+  const values=row[fieldsByBasis[basis]];
+  if(!Array.isArray(values)||!values.length)throw Error(adjustment?'来源未返回所选复权口径的数据。':'历史走势暂不可用。');
+  const candle=stockKlinePeriods.includes(range);
+  const candlePrice=candle&&basis==='adjusted'?adjustedStockNumber:positive;
+  points=values.slice(-500).flatMap(v=>{
+   if(!Array.isArray(v))return [];
+   const value=candlePrice(v[2]),open=candlePrice(v[1]),high=candlePrice(v[3]),low=candlePrice(v[4]);
+   const t=marketEpoch(str(v[0]),'0000',key.startsWith('us'));
+   if(candle&&!validStockCandle(open,value,high,low))throw Error('K线开高低收字段不完整或无效。');
+   return value!==undefined&&Number.isFinite(t)?[{time:t,value,open,high,low,volume:volumeAt(v[5])}]:[];
+  });
+  const days=({'1mo':31,'3mo':93,'6mo':186,'1y':366,'5y':1830,'kday':366,'kweek':1830,'kmonth':11000,'kquarter':11000,'kyear':11000} as Record<string,number>)[range];if(!days)throw Error('行情期间无效。');
   const end=points.at(-1)?.time??time;points=points.filter(p=>p.time>=end-days*86400);
  }
  if(!points.length||points.some((p,i)=>p.time*1000>fetchedMs+300000||i>0&&p.time<=points[i-1].time))throw Error('走势日期或顺序无法核实。');
- const start=points[0].time,end=points.at(-1)!.time,series=points.map(p=>({...p,x:end>start?(p.time-start)/(end-start):0})),values=points.flatMap(p=>[p.value,...((range.startsWith('k')||/^m(5|15|30|60)$/.test(range))?[p.high??p.value,p.low??p.value]:[])]);let min=Math.min(...values),max=Math.max(...values);if(min===max){min*=.99;max*=1.01;}
+ if(range==='kquarter'||range==='kyear'){
+  points=aggregateStockMonths(points,key.startsWith('us')?'America/New_York':'Asia/Shanghai',range==='kquarter'?3:12);
+  if(!points.length)throw Error('同口径月线不足以生成此周期。');
+ }
+ const start=points[0].time,end=points.at(-1)!.time,series=points.map(p=>({...p,x:end>start?(p.time-start)/(end-start):0})),values=points.flatMap(p=>[p.value,...((range.startsWith('k')||/^m(5|15|30|60)$/.test(range))?[p.high??p.value,p.low??p.value]:[])]);let min=Math.min(...values),max=Math.max(...values);if(min===max){const pad=Math.abs(min)*.01||.01;min-=pad;max+=pad;}
  const previous=positive(fields[4]),pct=previous?(price-previous)/previous*100:undefined;
  const sessions=key.startsWith('us')?tencentSessions(row,time,price,previous,fetchedMs):{};
- return {symbol,previousClose:previous,currency:key.startsWith('us')?'USD':key.startsWith('hk')?'HKD':'CNY',price:String(price),changeAmount:previous?(price-previous).toFixed(2):undefined,change:pct===undefined?'':(pct>0?'+':'')+pct.toFixed(2)+'%',time,fetchedMs,source:range==='1d'?'腾讯财经 · 分时参考行情，可能延迟':/^m(5|15|30|60)$/.test(range)?'腾讯财经 · 分钟K线来源原始价，可能延迟':'腾讯财经 · 前复权参考走势，可能延迟',sessions,series,range:{min,max},facts:{name:str(fields[1])||undefined}};
+ const source=['1d','5d'].includes(range)?'腾讯财经 · 分时参考行情，可能延迟':/^m(5|15|30|60)$/.test(range)?'腾讯财经 · 分钟K线来源原始价，可能延迟':basis==='adjusted'?'腾讯财经 · 前复权参考走势，可能延迟':basis==='backward'?'腾讯财经 · 后复权参考走势，可能延迟':'腾讯财经 · 原始价（不复权）参考走势，可能延迟';
+ const isAggregate=range==='kquarter'||range==='kyear';
+ return {symbol,previousClose:previous,seriesBaseline,currency:key.startsWith('us')?'USD':key.startsWith('hk')?'HKD':'CNY',price:String(price),changeAmount:previous?(price-previous).toFixed(2):undefined,change:pct===undefined?'':(pct>0?'+':'')+pct.toFixed(2)+'%',time,fetchedMs,source:isAggregate?source+' · 同口径月线汇总':source,sessions,series,range:{min,max},basis,facts:{name:str(fields[1])||undefined}};
 }
 
 function tencentSessions(row:Record<string,unknown>,time:number,price:number,previous:number|undefined,fetchedMs:number):PublicSessions{
@@ -219,7 +311,7 @@ export function parseRankings(body:string,scope:PublicRankingScope):PublicRankin
  if(Number(data.total)>0&&!rows.length)throw Error('市场排行返回内容无法核对。');
  return rows.slice(0,10);
 }
-type Request={action:'volatilityNewsIndex'|'volatilityNewsArticle'|'volatilityEvents'|'volatilityQuote'|'benchmarkFx'|'benchmarkHistory'|'search'|'quotes'|'sessions'|'overnightQuote'|'chart'|'tencentChart'|'rankings'|'treasury'|'treasuryFed'|'creditSpread'|'putCall'|'earningsForecast';query?:string;symbols?:string[];symbol?:string;range?:string};
+type Request={action:'volatilityNewsIndex'|'volatilityNewsArticle'|'volatilityEvents'|'volatilityQuote'|'benchmarkFx'|'benchmarkHistory'|'search'|'quotes'|'sessions'|'intraday'|'overnightQuote'|'chart'|'tencentChart'|'eastmoneyStockChart'|'rankings'|'treasury'|'treasuryFed'|'creditSpread'|'putCall'|'earningsForecast';query?:string;symbols?:string[];symbol?:string;range?:string;adjustment?:StockPriceBasis};
 const cache=new Map<string,{at:number;value:string;fetchedMs:number}>(),pending=new Map<string,Promise<{body:string;fetchedMs:number}>>();
 const recoveryPending=new Map<string,Promise<{body:string;fetchedMs:number}>>();
 let running=0;const queue:(()=>void)[]=[];
@@ -232,13 +324,18 @@ export async function publicMarketRequest(request:Request,force=false):Promise<{
  // The ordinary/Tencent identity keeps its dot; only Yahoo's adapter uses a hyphen.
  if(request.action==='sessions'||request.action==='overnightQuote')request={...request,symbol:chartSymbol({symbol:request.symbol??'',venue:'US'})};
  if(request.action==='chart'){
+  const requested=request.symbol??'';
+  if(request.range==='intraday')request={action:'intraday',symbol:chartSymbol({symbol:requested,venue:'US'}),range:'intraday'};
+  else if(request.range==='5d'&&tencentSymbol(requested).startsWith('us'))request={action:'sessions',symbol:chartSymbol({symbol:requested,venue:'US'}),range:'5d'};
+ }
+ if(request.action==='chart'){
   let symbol=tencentSymbol(request.symbol??'');
   if(symbol){
-   if(symbol.startsWith('us')&&!['usINX','usIXIC','usDJI'].includes(symbol)&&request.range!=='1d'){
+   if(symbol.startsWith('us')&&!['usINX','usIXIC','usDJI'].includes(symbol)&&!['1d','5d'].includes(request.range??'')){
     const quote=await publicMarketRequest({action:'quotes',symbols:[symbol]},force),resolved=parseQuotes(quote.body,[symbol])[symbol]?.chartKey;
     if(!resolved)throw Error('此证券的历史代码尚无法核实。');symbol=resolved;
    }
-   request={action:'tencentChart',symbol,range:request.range};
+   request={action:'tencentChart',symbol,range:request.range,adjustment:request.adjustment};
   }
  }
  const key=JSON.stringify(request),old=cache.get(key),ttl=request.action==='overnightQuote'?marketRefresh.overnight:request.action==='volatilityQuote'?marketRefresh.intraday:request.action==='quotes'?marketRefresh.quotes:request.action==='search'?marketRefresh.search:request.action==='rankings'?(request.symbol==='SECTORS_CN'?marketRefresh.sectors:marketRefresh.rankings):['treasury','treasuryFed','creditSpread','putCall','earningsForecast','volatilityEvents'].includes(request.action)?marketRefresh.daily:chartRefreshMs([request.symbol??''],request.range??'1mo');
@@ -253,6 +350,27 @@ export async function publicMarketRequest(request:Request,force=false):Promise<{
  }
  const call=limited(async()=>{const r=await invoke<{body:string;fetchedMs:number}>('public_market_request',{request});if(typeof r?.body!=='string'||r.body.length>1048576||!Number.isSafeInteger(r.fetchedMs))throw Error('行情响应无法读取。');if(cache.size>=128)cache.delete(cache.keys().next().value!);cache.set(key,{at:Date.now(),value:r.body,fetchedMs:r.fetchedMs});return r;},request.action==='quotes'||request.action==='search').finally(()=>pending.delete(key));pending.set(key,call);return call;
 }
+/** Use one validated provider per chart. A missing adjustment field never falls back to raw bars. */
+export async function loadPublicChart(symbol:string,range:string,adjustment:StockPriceBasis|undefined,force:boolean,decode:ReturnType<typeof createPublicChartReader>){
+ try {
+  const receipt=await publicMarketRequest({action:'chart',symbol,range,adjustment},force);
+  return {receipt,chart:decode(receipt.body,symbol,receipt.fetchedMs,range,adjustment)};
+ } catch (primaryError) {
+  if(!adjustment||!stockKlinePeriods.includes(range)||!usStockSymbol.test(symbol))throw primaryError;
+  const key=tencentSymbol(symbol);
+  const quote=await publicMarketRequest({action:'quotes',symbols:[key]}).catch(()=>undefined);
+  const exchange=quote&&parseQuotes(quote.body,[key],quote.fetchedMs)[key]?.chartKey?.split('.').at(-1);
+  const market=exchange&&eastmoneyUsMarket[exchange];
+  if(!market)throw primaryError;
+  try {
+   const receipt=await publicMarketRequest({action:'eastmoneyStockChart',symbol:market+'.'+symbol,range,adjustment},force);
+   return {receipt,chart:decode(receipt.body,symbol,receipt.fetchedMs,range,adjustment)};
+  } catch {
+   throw Error('暂未取得可核验的K线，可稍后重试或切换口径。',{cause:primaryError});
+  }
+ }
+}
+
 export const marketIndices={hsi:'^HSI',sp500:'^GSPC',csi300:'000300.SS',vix:'^VIX',vxn:'^VXN',nasdaq:'^IXIC',dow:'^DJI',hscei:'^HSCE',hstech:'HSTECH.HK',sse:'000001.SS',szse:'399001.SZ'} as const;
 
 const positiveMarketNumber=(v:unknown)=>{const n=typeof v==='string'&&/^\d+(\.\d+)?$/.test(v)?Number(v):num(v);return n!==undefined&&n>0?n:undefined};

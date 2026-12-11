@@ -36,3 +36,21 @@ test('quick edit atomically saves pin and groups through the existing owner and 
  assert.throws(()=>management.writeWatchlistManagement(f.storage,'account:test',f.read().revision,before,{type:'quick-edit',id:securities[0].id,pinned:false,groups:[]}),/其他窗口/);assert.equal(f.storage.getItem(management.watchlistManagementKey('account:test')),saved);
  f.save({type:'quick-edit',id:securities[0].id,pinned:false,groups:[]});assert.deepEqual(f.layout().pinned,[]);assert.deepEqual(f.layout().members[securities[0].id],[]);
 });
+
+test('remarks extend existing management data without changing the watchlist and stay bound to its active entry',()=>{
+ const f=fixture(),id=securities[0].id,scope='account:test';
+ const original=f.storage.getItem(list.ordinaryWatchlistKey(scope));
+ assert.equal(f.layout().notes,undefined);
+ f.save({type:'note',id,text:'  关注财报\r\n核对估算  '});
+ assert.deepEqual(f.layout().notes,{[id]:'关注财报\n核对估算'});
+ assert.equal(f.storage.getItem(list.ordinaryWatchlistKey(scope)),original);
+ assert.equal(management.readWatchlistManagement(f.storage,'account:other').notes,undefined);
+ f.save({type:'note',id,text:'   '});
+ assert.deepEqual(f.layout().notes,{});
+ f.save({type:'note',id,text:'原自选备注'});
+ list.writeOrdinaryWatchlist(f.storage,scope,f.read().revision,securities[0],false,900);
+ assert.deepEqual(management.currentWatchlistManagement(f.layout(),f.read()).notes,{});
+ list.writeOrdinaryWatchlist(f.storage,scope,f.read().revision,securities[0],true,901);
+ assert.deepEqual(management.currentWatchlistManagement(f.layout(),f.read()).notes,{});
+ assert.throws(()=>f.save({type:'note',id,text:'长'.repeat(management.watchlistNoteLimit+1)}),/备注格式/);
+});

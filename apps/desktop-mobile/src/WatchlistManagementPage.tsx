@@ -6,9 +6,11 @@ import {WorkspaceConfirmDialog} from './WorkspaceConfirmDialog';
 import {useMobileBack} from './mobileBack';
 import './watchlist-management.css';
 function ManagementIcon({kind}:{kind:'back'|'top'|'drag'|'edit'|'plus'}){return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={kind==='back'?'m14 5-7 7 7 7':kind==='top'?'M5 4h14M12 21V8m-6 6 6-6 6 6':kind==='drag'?'M4 6h16M4 12h16M4 18h16':kind==='plus'?'M12 5v14M5 12h14':'m4 16 12-12 4 4L8 20H4v-4ZM14 6l4 4M4 23h16'}/></svg>}
+const managementTabs=['编辑自选','管理分组'] as const;
+export type WatchlistManagementTab=typeof managementTabs[number];
 type Dialog={type:'create'|'rename'|'delete-group'|'assign'|'delete';id?:string};
-export function WatchlistManagementPage({view,layout,visibleIds,blocked,busy,error,onSave,onRemove,onRefresh,onClose}:{view:OrdinaryWatchlist;layout:WatchlistManagement;visibleIds:string[];blocked:boolean;busy:boolean;error:string;onSave:(action:WatchlistManagementAction)=>Promise<boolean>;onRemove:(ids:string[])=>Promise<boolean>;onRefresh:()=>void;onClose:()=>void}){
- const [tab,setTab]=useState('编辑自选'),[selected,setSelected]=useState<string[]>([]),[dialog,setDialog]=useState<Dialog|null>(null),[name,setName]=useState(''),[groups,setGroups]=useState<string[]>([]),[dragId,setDragId]=useState<string|null>(null),[dropTarget,setDropTarget]=useState<string|null>(null);
+export function WatchlistManagementPage({initialTab='编辑自选',view,layout,visibleIds,blocked,busy,error,onSave,onRemove,onRefresh,onClose}:{initialTab?:WatchlistManagementTab;view:OrdinaryWatchlist;layout:WatchlistManagement;visibleIds:string[];blocked:boolean;busy:boolean;error:string;onSave:(action:WatchlistManagementAction)=>Promise<boolean>;onRemove:(ids:string[])=>Promise<boolean>;onRefresh:()=>void;onClose:()=>void}){
+ const [tab,setTab]=useState<WatchlistManagementTab>(initialTab),[selected,setSelected]=useState<string[]>([]),[dialog,setDialog]=useState<Dialog|null>(null),[name,setName]=useState(''),[groups,setGroups]=useState<string[]>([]),[dragId,setDragId]=useState<string|null>(null),[dropTarget,setDropTarget]=useState<string|null>(null);
  const root=useRef<HTMLElement>(null),drag=useRef<{id:string;target:string;pointer:number;y:number;moved:boolean}|null>(null);
  const effective=currentWatchlistManagement(layout,view),rows=orderedWatchlist(view,layout).filter(e=>visibleIds.includes(e.id)),selectedIds=selected.filter(id=>rows.some(e=>e.id===id)),disabled=busy||blocked;
  useMobileBack(true,()=>{if(dialog)setDialog(null);else if(!busy)onClose()},55);
@@ -26,7 +28,7 @@ export function WatchlistManagementPage({view,layout,visibleIds,blocked,busy,err
  const dialogTitle=dialog?.type==='create'?'新建分组':dialog?.type==='rename'?'重命名分组':dialog?.type==='delete-group'?'删除分组':dialog?.type==='assign'?'修改分组':'删除自选';
  return <section data-navigation-depth="detail" ref={root} data-viewport-surface="page" className="watchlist-management-page" aria-label="自选管理">
   <header><button type="button" aria-label="返回自选" disabled={busy} onClick={onClose}><ManagementIcon kind="back"/></button><h2>管理</h2><button type="button" disabled={busy} onClick={onClose}>完成</button></header>
-  <nav aria-label="管理方式">{['编辑自选','管理分组'].map(value=><button key={value} type="button" aria-pressed={tab===value} onClick={()=>setTab(value)}>{value}</button>)}</nav>
+  <nav aria-label="管理方式">{managementTabs.map(value=><button key={value} type="button" aria-pressed={tab===value} onClick={()=>setTab(value)}>{value}</button>)}</nav>
   {error&&<div className="management-error" role="alert">{error}<button type="button" disabled={busy} onClick={onRefresh}>重试</button></div>}
   {tab==='编辑自选'?<><div className="management-columns"><span>本页股票</span><span>置顶</span><span>排序</span></div><div className="management-scroll">
    {rows.map(e=><div key={e.id} data-manage-id={e.id} className={`management-stock${dragId===e.id?' is-dragging':''}${dropTarget===e.id&&dropTarget!==dragId?' is-drop-target':''}`}>

@@ -19,7 +19,7 @@ function fixture(options={}){
  const render=()=>h(ServiceSettingsContext.Provider,{value:store},h(ProviderKeyContext.Provider,{value:writer},h(AiModelSettings)));
  return {c,root,calls,store,render,settings:()=>settings,close:async()=>{await act(async()=>root.unmount());c.remove()}};
 }
-async function click(c,text){const b=[...c.querySelectorAll('button')].find(b=>b.textContent===text||b.getAttribute('aria-label')===text);assert.ok(b,text);assert.equal(b.disabled,false,text);await act(async()=>b.click())}
+async function click(c,text){const b=[...c.querySelectorAll('button')].find(b=>b.textContent===text||text==='保存'&&b.textContent==='保存线路'||b.getAttribute('aria-label')===text);assert.ok(b,text);assert.equal(b.disabled,false,text);await act(async()=>b.click())}
 async function role(c,name){const b=[...c.querySelectorAll('[aria-label="设置模型"] button')].find(b=>b.getAttribute('aria-label').endsWith(name));assert.ok(b);await act(async()=>b.click())}
 const keyValue=c=>c.querySelector('[aria-label="API Key"]').value;
 async function input(c,label,value){const e=c.querySelector(`[aria-label="${label}"]`);assert.ok(e,label);await act(async()=>{Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set.call(e,value);e.dispatchEvent(new window.Event('input',{bubbles:true}))})}
@@ -41,7 +41,11 @@ test('one save securely stores a key and exact metadata; a second responsibility
   await input(f.c,'API Key','SYNTHETIC_NOT_A_REAL_KEY');await click(f.c,'保存');
   assert.equal(f.settings().revision,1);assert.equal(f.settings().services[0].provider.model_id,'deepseek/deepseek-v4-pro-0813');
   assert.match(keyValue(f.c),/^•{32}$/);
-  await role(f.c,'核心判断');await click(f.c,'保存');
+  await role(f.c,'核心判断');
+  assert.match(f.c.querySelector('.ai-model-heading').textContent,/服务商已配置/);
+  assert.match(keyValue(f.c),/^•{32}$/);
+  assert.equal(f.settings().revision,1,'browsing a model does not write its route or the shared key');
+  await click(f.c,'保存线路');
   assert.equal(f.settings().revision,2);assert.equal(f.settings().services.length,2);
   assert.equal(f.settings().services[1].provider.model_id,'openai/gpt-6.2-sol');
   assert.deepEqual(f.settings().services[1].credential,f.settings().services[0].credential);
@@ -109,7 +113,7 @@ test('incomplete save receipt blocks retries until explicit reread and preserves
  const untouched={...stages[0],provider:{provider:'custom-original',endpoint:'https://fixture.invalid/v1/chat/completions',model_id:'source-exact',verification:'configured'},credential:{owner:'synthetic-owner',provider:'custom-original',id:'original-reference',version:7}};
  const f=fixture({settings:{revision:4,services:[untouched]},store:{save:async()=>({revision:5,services:[]})}});
  try{await act(async()=>f.root.render(f.render()));await input(f.c,'API Key','SYNTHETIC_NOT_A_REAL_KEY');await click(f.c,'保存');
-  assert.match(f.c.textContent,/保存结果待核对/);assert.equal([...f.c.querySelectorAll('button')].find(b=>b.textContent==='保存').disabled,true);
+  assert.match(f.c.textContent,/保存结果待核对/);assert.equal([...f.c.querySelectorAll('button')].find(b=>/^保存(?:线路)?$/.test(b.textContent)).disabled,true);
   assert.deepEqual(f.settings().services,[untouched]);await click(f.c,'重新读取模型设置');assert.ok(!f.c.textContent.includes('保存结果待核对'));
  }finally{await f.close()}
 });
@@ -258,7 +262,7 @@ for(const oldOutcome of ['success','failure'])test(`late old settings ${oldOutco
   await input(f.c,'API Key','SYNTHETIC_NOT_A_REAL_KEY');await click(f.c,'保存');assert.equal(requests.length,2);
   await act(async()=>oldOutcome==='success'?releases[0].resolve({...requests[0],revision:1}):releases[0].reject(Error('SYNTHETIC_OLD_RECEIPT_LOST')));
   assert.equal(f.c.querySelector('[aria-label="API Key"]').disabled,true,'new save remains pending despite the old finally');
-  assert.equal([...f.c.querySelectorAll('button')].find(b=>b.textContent==='保存').disabled,true);
+  assert.equal([...f.c.querySelectorAll('button')].find(b=>/^保存(?:线路)?$/.test(b.textContent)).disabled,true);
   assert.equal(f.c.querySelector('[role="alert"]'),null,'old receipt must not mark the new scope unknown');
   await act(async()=>releases[1].resolve({...requests[1],revision:1}));
   assert.equal(f.c.querySelector('[aria-label="API Key"]').disabled,false);
@@ -305,7 +309,7 @@ test('the stored mask is visible inside the password input and is never written 
   const field=f.c.querySelector('[aria-label="API Key"]');
   assert.equal(field.type,'password');
   assert.match(field.value,/^•{24,}$/);
-  const save=[...f.c.querySelectorAll('button')].find(b=>b.textContent==='保存');
+  const save=[...f.c.querySelectorAll('button')].find(b=>/^保存(?:线路)?$/.test(b.textContent));
   assert.ok(save.disabled);
   await input(f.c,'API Key',field.value+'SYNTHETIC_NOT_A_REAL_KEY');
   await click(f.c,'保存');

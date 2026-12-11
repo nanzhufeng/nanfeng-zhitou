@@ -1,40 +1,69 @@
 /* Scope the editor above watchlist's generic two-column add-security form. */
-body .workspace-product .watchlist-quick-edit-dialog {width:min(420px,calc(100% - 32px));padding:20px;border-radius:24px;}
+body .workspace-product .watchlist-quick-edit-dialog {width:min(420px,calc(100% - 32px));padding:18px 20px;border-radius:24px;background:var(--skin-surface,#fff);color:var(--skin-foreground,#292929);}
 body .workspace-product .watchlist-quick-edit-dialog .workspace-confirm-heading {display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px;margin-bottom:16px;}
-body .workspace-product .watchlist-quick-edit {display:grid;gap:20px;color:#292929;min-width:0;}
-body .workspace-product .quick-edit-security {display:grid;gap:4px;min-width:0;}
-body .workspace-product .quick-edit-security strong {font-size:19px;line-height:26px;overflow-wrap:anywhere;}
-body .workspace-product .quick-edit-security>span {color:#777;font-size:13px;line-height:20px;}
+body .workspace-product .watchlist-quick-edit {display:grid;gap:16px;color:var(--skin-foreground,#292929);min-width:0;outline:0;}
 body .workspace-product .watchlist-quick-edit form {display:grid;grid-template-columns:minmax(0,1fr);gap:20px;min-width:0;margin:0;}
-body .workspace-product .watchlist-quick-edit .quick-edit-pin {display:flex;flex-direction:row;align-items:center;gap:10px;min-height:52px;padding:4px 12px;box-sizing:border-box;background:#f5f5f4;border-radius:16px;}
+body .workspace-product .watchlist-quick-edit .quick-edit-pin {display:flex;flex-direction:row;align-items:center;gap:10px;min-height:52px;padding:4px 12px;box-sizing:border-box;background:transparent;border-radius:999px;}
 body .workspace-product .quick-edit-pin>svg {width:20px;height:20px;flex:0 0 20px;color:var(--ui-accent,#b16b22);}
 body .workspace-product .quick-edit-pin>span {flex:1;font-size:15px;}
 body .workspace-product .watchlist-quick-edit .quick-edit-pin>input {appearance:none;box-sizing:border-box;width:44px;min-width:44px;max-width:44px;height:28px;min-height:28px;max-height:28px;flex:0 0 44px;margin:0;padding:3px;border:0;border-radius:999px;background:#d8d8d6;cursor:pointer;}
 body .workspace-product .quick-edit-pin>input::before {content:"";display:block;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0 / .15);transform:translateX(0);transition:transform .16s ease;}
 body .workspace-product .quick-edit-pin>input:checked {background:var(--ui-accent,#b16b22);}
 body .workspace-product .quick-edit-pin>input:checked::before {transform:translateX(16px);}
-body .workspace-product .watchlist-quick-edit fieldset {min-width:0;padding:0;border:0;margin:0;}
-body .workspace-product .watchlist-quick-edit legend {width:100%;padding:0;margin:0 0 10px;font-size:14px;line-height:22px;font-weight:600;}
-body .workspace-product .watchlist-quick-edit legend>span {float:right;color:#888;font-size:12px;font-weight:400;}
-body .workspace-product .watchlist-quick-edit p {margin:0;color:#737373;font-size:14px;line-height:22px;}
-body .workspace-product .quick-edit-groups {display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;max-height:min(32dvh,240px);overflow:auto;padding:2px;}
-body .workspace-product .quick-edit-groups>label {position:relative;display:flex;flex-direction:row;align-items:center;gap:6px;min-width:0;max-width:100%;min-height:44px;padding:8px 14px;box-sizing:border-box;background:#f4f4f3;border-radius:999px;color:#606060;cursor:pointer;font-size:14px;line-height:22px;}
-body .workspace-product .watchlist-quick-edit .quick-edit-groups input {appearance:none;position:absolute;inset:0;width:100%;min-width:0;height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:inherit;background:transparent;cursor:pointer;}
-body .workspace-product .quick-edit-groups>label>svg {width:16px;height:16px;flex:0 0 16px;visibility:hidden;}
-body .workspace-product .quick-edit-groups>label>span {overflow-wrap:anywhere;}
-body .workspace-product .quick-edit-groups>label.is-selected {background:#f2ede3;color:var(--ui-accent,#b16b22);}
-body .workspace-product .quick-edit-groups>label.is-selected>svg {visibility:visible;}
-body .workspace-product .watchlist-quick-edit button.quick-edit-remove {display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;padding:8px 16px;border:0;border-radius:999px;background:transparent;color:#a33f58;font:500 14px/22px var(--app-font-family);cursor:pointer;}
-body .workspace-product .quick-edit-remove>svg {width:18px;height:18px;}
+body .workspace-product .watchlist-quick-edit p {margin:0;color:var(--skin-muted,#737373);font-size:14px;line-height:22px;}
 body .workspace-product .watchlist-quick-edit [role=alert] {padding:12px 16px;background:#fff2eb;border-radius:16px;color:#8c4f2d;}
 body .workspace-product .watchlist-quick-edit [role=alert]>button {min-height:44px;border:0;border-radius:999px;background:#f3e4d8;color:#794626;padding:8px 14px;}
 body .workspace-product .watchlist-quick-edit-dialog .workspace-confirm-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px;}
 body .workspace-product .watchlist-quick-edit-dialog .workspace-confirm-actions>button {min-height:46px;padding:10px 18px;border:0;border-radius:999px;background:#f1f1f0;color:#414141;font-size:15px;box-shadow:none;}
 body .workspace-product .watchlist-quick-edit-dialog .workspace-confirm-actions>button[type=submit]:not(:disabled) {background:#f2ede3;color:var(--ui-accent,#b16b22);font-weight:600;}
-body .workspace-product .watchlist-quick-edit-dialog :is(button,input):focus-visible {outline:0;box-shadow:0 0 0 4px rgb(171 143 86 / .18);}
 body .workspace-product .watchlist-quick-edit-dialog .workspace-confirm-header-action>button:focus-visible {background:#f2ede3;box-shadow:none;}
-body .workspace-product .watchlist-quick-edit button.quick-edit-remove:not(:disabled):hover {background:#faeff2;}
 body .workspace-product .watchlist-quick-edit :disabled {opacity:.5;cursor:default;}
-body .workspace-product .quick-edit-groups>label:has(input:disabled) {opacity:.5;cursor:default;}
 .watchlist-quote-row[aria-haspopup=dialog] {touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
 @media(prefers-reduced-motion:reduce) {body .workspace-product .quick-edit-pin>input::before {transition:none;}}
+
+body .workspace-product .quick-edit-menu {
+ display:grid;
+ gap:3px;
+}
+body .workspace-product .quick-edit-menu .quick-edit-menu-row {
+ display:flex;
+ align-items:center;
+ gap:12px;
+ min-height:48px;
+ width:100%;
+ padding:8px 12px;
+ border:0;
+ border-radius:999px;
+ background:transparent;
+ box-shadow:none;
+ color:var(--skin-foreground,#292929);
+ text-align:left;
+ font:inherit;
+}
+.quick-edit-menu-row > span {flex:1;}
+.quick-edit-menu-row > svg {width:19px;height:19px;}
+.quick-edit-menu-row > svg:last-child:not(:first-child) {width:14px;height:14px;color:var(--skin-muted,#686868);}
+.quick-edit-menu-row:not(.quick-edit-remove) > svg:first-child {color:var(--skin-accent,#a65c24);}
+.quick-edit-menu-row > small {font-size:12px;color:var(--skin-muted,#686868);}
+body .workspace-product .quick-edit-menu .quick-edit-remove {color:var(--skin-danger,#a33f58);}
+body .workspace-product .watchlist-quick-edit-dialog .watchlist-quick-edit :is(button,input,textarea):focus-visible {
+ outline:0;
+ box-shadow:none;
+}
+body .workspace-product .watchlist-quick-edit-dialog .workspace-confirm-heading h2:focus {outline:0;}
+body .workspace-product .watchlist-quick-edit-dialog .quick-edit-menu-row:is(:active,:focus-visible),
+body .workspace-product .watchlist-quick-edit-dialog .quick-edit-pin:has(input:is(:active,:focus-visible)) {
+ background:var(--skin-selected,#edeae7);
+}
+body .workspace-product .watchlist-quick-edit textarea {
+ width:100%;
+ min-height:106px;
+ resize:vertical;
+ border:0;
+ border-radius:16px;
+ padding:12px;
+ background:var(--skin-control,#f5f5f4);
+ color:var(--skin-foreground,#292929);
+ font:inherit;
+}
+body .workspace-product .watchlist-quick-edit textarea:focus-visible {background:var(--skin-selected,#edeae7);}

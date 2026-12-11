@@ -192,7 +192,11 @@ function ResearchPanelContent({resumeEditRevision,resumeEditActive=false,readonl
   const [pendingResearch,setPendingResearch]=useState<FrozenResearchTarget|null>(null);
   const [openedPublication,setOpenedPublication]=useState<{id:string;revision:number}|null>(null);
   const receivedFrozenResearch=useRef<number|undefined>(undefined);
-  useEffect(()=>{if(!frozenResearchRequest||frozenResearchRequest.revision===receivedFrozenResearch.current)return;receivedFrozenResearch.current=frozenResearchRequest.revision;setNavigationTouched(true);stageFrozenResearch(frozenResearchRequest.target)},[frozenResearchRequest,securities]);
+  useEffect(()=>{
+   if(!frozenResearchRequest){if(receivedFrozenResearch.current!==undefined)setPendingResearch(null);return;}
+   if(frozenResearchRequest.revision===receivedFrozenResearch.current)return;
+   receivedFrozenResearch.current=frozenResearchRequest.revision;setNavigationTouched(true);stageFrozenResearch(frozenResearchRequest.target);
+  },[frozenResearchRequest,securities]);
   const [reviewDecisionSeed,setReviewDecisionSeed]=useState<ReviewDecisionSeed|null>(null);
   const [sellFollowupSeed,setSellFollowupSeed]=useState<SellFollowupSeed|null>(null);
  const [pendingHolding,setPendingHolding]=useState<string|null>(null);

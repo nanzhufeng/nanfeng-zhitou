@@ -2,9 +2,18 @@ import { useEffect, useRef } from 'react';
 
 const eventName = 'nanfeng:android-back';
 const handlers = new Map<symbol, { priority: number; close: () => void; eligible: () => boolean }>();
-function dispatch(event: Event) {
+function firstEligibleLayer(priority?: number) {
   // Only the foremost registered UI owns this request; never broadcast Escape.
-  const top = [...handlers.values()].filter(handler=>handler.eligible()).reverse().sort((a, b) => b.priority - a.priority)[0];
+  return [...handlers.values()].filter(handler=>(priority===undefined||handler.priority===priority)&&handler.eligible()).reverse().sort((a, b) => b.priority - a.priority)[0];
+}
+export function closeMobileBackLayer(priority: number): boolean {
+  const top = firstEligibleLayer(priority);
+  if (!top) return false;
+  top.close();
+  return true;
+}
+function dispatch(event: Event) {
+  const top = firstEligibleLayer();
   if (!top) return;
   event.preventDefault();
   top.close();

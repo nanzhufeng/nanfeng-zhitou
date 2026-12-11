@@ -16,25 +16,23 @@ export function AboutPanel({buildInfo,onBack,backLabel='返回设置'}: {
 }) {
   const [linkError,setLinkError] = useState(false);
   const build = readBuildInformation(buildInfo);
+  const version = build.version ?? '不可用';
   const versionRows: [string, ReactNode][] = [
-    ['平台', build.platform ?? '不可用'],
-    ['版本', build.version ?? '不可用'],
+    ['版本', build.platform ? `${build.platform} · ${version}` : version],
   ];
   if (build.platform === 'Android') versionRows.push(['构建号', build.androidBuild ?? '不可用']);
   versionRows.push(
     ['构建时间', build.date
       ? <time dateTime={build.date.toISOString()}>{localBuildTime(build.date)}</time> : '未嵌入'],
-    ['构建基准 Commit', build.commit ? <code title={build.commit}>{build.commit}</code> : '未嵌入'],
+    ['构建基准', build.commit ? <code className="about-metadata-value" title={build.commit}>{build.commit}</code> : '未嵌入'],
   );
-  if (build.sourceState) versionRows.push(['源码状态', build.sourceState]);
 
   return <section className="workspace-about secondary-workspace-page" aria-label="关于南枫智投">
     <WorkspacePageHeading title="关于" onBack={onBack} backLabel={backLabel}/>
     <div className="secondary-workspace-content">
       <div className="workspace-about-card">
         <section>
-          <WorkspaceContentHeading title="产品信息"/>
-          <p><strong>南枫智投</strong></p>
+          <WorkspaceContentHeading title="南枫智投"/>
           <p>本地优先的个人投资决策工作区。</p>
         </section>
         <section>
@@ -46,12 +44,12 @@ export function AboutPanel({buildInfo,onBack,backLabel='返回设置'}: {
           <WorkspaceRecordFields rows={[
             ['开发者','席瑞'],
             ['联系邮箱','nanzhufeng.studio@gmail.com'],
-            ['源码与更新',<><a href={projectUrl} target="_blank" rel="noopener noreferrer" onClick={event=>{
+            ['源码与更新',<a className="about-metadata-value" href={projectUrl} target="_blank" rel="noopener noreferrer" onClick={event=>{
               if (!isTauri()) return;
               event.preventDefault();
               setLinkError(false);
               void openUrl(projectUrl).catch(()=>setLinkError(true));
-            }}>GitHub · nanzhufeng/nanfeng-zhitou</a> <span className="about-repository-access">需仓库访问权限</span></>],
+            }}>GitHub · nanzhufeng/nanfeng-zhitou</a>],
             ['版权所有','© 2026 席瑞'],
           ]}/>
           {linkError&&<p role="alert">无法打开 GitHub，请检查系统浏览器后重试。</p>}

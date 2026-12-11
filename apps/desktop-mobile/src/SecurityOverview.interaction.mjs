@@ -13,6 +13,7 @@ const server=await createServer({server:{middlewareMode:true,watch:null,ws:false
 const {OrdinaryWatchlist}=await server.ssrLoadModule('/src/OrdinaryWatchlist.tsx');
 const {SecurityOverview}=await server.ssrLoadModule('/src/SecurityOverview.tsx');
 const {ValuationPanel}=await server.ssrLoadModule('/src/ValuationPanel.tsx');
+const {OrdinaryResearch}=await server.ssrLoadModule('/src/OrdinaryResearch.tsx');
 after(async()=>{await server.close();await window.happyDOM.close()});
 const actual=JSON.parse(readFileSync(process.env.NANFENG_RESEARCH_NATIVE_RECEIPT??new URL('../tests/fixtures/research-ordinary-native.json',import.meta.url),'utf8'));
 const entry={...actual.security,changed_ms:1};
@@ -34,7 +35,7 @@ test('system back closes the current source before the owning security detail an
   assert.equal(await back(),false,'closed source and detail must not retain a back handler');
  }finally{await act(async()=>root.unmount());host.remove();delete globalThis.isTauri;delete window.__TAURI_INTERNALS__}
 });
-test('watchlist opens the same-security public overview and carries exact declarations to research, valuation and opportunities',async()=>{
+test('watchlist keeps all six tabs on the same security and only hands off through the workbench actions',async()=>{
  const host=document.createElement('div');document.body.append(host);const root=createRoot(host),calls=[],handoffs=[];
  globalThis.isTauri=true;
  window.__TAURI_INTERNALS__={invoke:async(command,{request})=>{
@@ -52,9 +53,24 @@ test('watchlist opens the same-security public overview and carries exact declar
    const source=fact.fact.canonical_source??fact.fact.source;assert.ok(overview.textContent.includes(source.archive??source.url));
   }
   assert.match(overview.textContent,/尚无正式估值/);assert.match(overview.textContent,/个人仓位.*未知/s);
-  await click(overview,'进入同证券研究');await click(overview,'查看同证券估值');await click(overview,'查看同证券机会');
+  await click(overview,'返回原位置');
+  assert.equal(overview.querySelector('[aria-label="证券资料来源"]').hidden,true);
+  const tabs=overview.querySelector('[aria-label="证券分类"]');
+  for(const [tab,content] of [['财务','盈利预期'],['研究',publication.frozen_candidate.title],['估值','尚无正式估值'],['机会','尚无已保存机会观察'],['AI分析','普通研究AI任务记录'],['概览','行情走势']]){
+   await click(tabs,tab);
+   assert.deepEqual([...tabs.querySelectorAll('[aria-pressed="true"]')].map(button=>button.textContent),[tab]);
+   assert.equal(host.querySelector('[aria-label="个股概览"]'),overview);
+   assert.equal(overview.querySelector('h1').textContent,entry.name);
+   assert.ok([...overview.querySelectorAll('section, nav')].some(element=>!element.closest('[hidden]')&&(element.getAttribute('aria-label')===content||element.textContent.includes(content))),tab);
+  }
+  assert.deepEqual(handoffs,[]);
+  for(const [tab,action] of [['研究','进入同证券研究'],['估值','查看同证券估值'],['机会','查看同证券机会']]){
+   await click(tabs,tab);
+   await click(overview,action);
+  }
   assert.deepEqual(handoffs.map(([m])=>m),['research','valuation','opportunities']);assert.ok(handoffs.every(([,s])=>s.id===entry.id&&s.venue==='US'));
   assert.deepEqual(calls,['ordinary_security_overview']);
+  await click(overview,'返回自选列表');assert.equal(host.querySelector('[aria-label="个股概览"]'),null);
  }finally{await act(async()=>root.unmount());host.remove();delete globalThis.isTauri;delete window.__TAURI_INTERNALS__}
 });
 test('overview rejects mismatched scopes, ignores late old-market results and reads archived research while drafts remain',async()=>{
@@ -108,4 +124,25 @@ test('each indicator entry opens its matching page and comprehensive review uses
   finally{await act(async()=>root.unmount());host.remove();}
  }assert.deepEqual(calls,Array(3).fill('ordinary_security_overview'));}
  finally{delete globalThis.isTauri;delete window.__TAURI_INTERNALS__;}
+});
+
+test('an unconfirmed security handoff never shows the ordinary company catalog under that security title',async()=>{
+ const host=document.createElement('div');document.body.append(host);const root=createRoot(host);
+ const unmatched={id:'US:NVDA:USD:stock',symbol:'NVDA',name:'英伟达',venue:'US',currency:'USD',kind:'stock',changed_ms:1};
+ const props={namespace:'guest',embedded:true,entries:[entry],onDraftChange(){},onWatchlist(){}};
+ const settle=()=>new Promise(resolve=>setTimeout(resolve,30));
+ globalThis.isTauri=true;window.__TAURI_INTERNALS__={invoke:async(command,{request})=>{
+  assert.equal(command,'ordinary_research_action');assert.equal(request.operation.action,'accounts');
+  return request.security?actual.boot:{ordinary_securities:[entry]};
+ }};
+ try{
+  await act(async()=>{root.render(h(OrdinaryResearch,{...props,watchlistTarget:{security:unmatched,revision:1,fromDetail:true,origin:'security'}}));await settle()});
+  assert.ok(host.querySelector('.ordinary-research-target').textContent.includes('NVDA'));
+  assert.equal(host.querySelector('.ordinary-research-target header').hasAttribute('data-navigation-depth'),false);
+  assert.match(host.textContent,/当前证券的研究资料尚未核对/);
+  assert.equal(host.querySelector('.ordinary-research-shell')?.hidden,true);
+  await act(async()=>{root.render(h(OrdinaryResearch,props));await settle()});
+  assert.equal(host.querySelector('.ordinary-research-target'),null);
+  assert.match(host.querySelector('.research-index-workspace').textContent,new RegExp(entry.symbol));
+ }finally{await act(async()=>root.unmount());host.remove();delete globalThis.isTauri;delete window.__TAURI_INTERNALS__}
 });

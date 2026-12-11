@@ -1,6 +1,8 @@
 # 开发与隔离验收
 
-代码按 MASTER_CONTROL_PLAN.md 开发；实际进度见 IMPLEMENTATION_PROGRESS.md。当前金融原语与存储 PoC 位于 crates/core、crates/storage。
+实现范围和业务规则见 [合同索引](CONTRACT_INDEX.md)，当前环境及已通过的验收见 [项目状态](PROJECT_STATUS.md)。下面的 V00/V02 工程用例保留历史环境和隔离测试路径。
+
+## 基础领域与历史隔离用例
 
 单账户/单币种现金计算见 [V00_CASH_CALCULATION_VALIDATION.md](V00_CASH_CALCULATION_VALIDATION.md)、ADR-021。core::cash_projection重放明确期初后的已确认现金；cash_analysis将资金解释与估值独立处理；xirr是唯一非线性近似边界。存储使用 `save_analysis` / `read_analysis`，保存输入及精确事件引用，结果按原known_seq重算；外部流总额/盈亏采用精确批次净额。含计算表的现金备份为数据4/审计4，旧v2/v3仍严格兼容。新cash_analysis.sql只安装新临时catalog，不升级已有App样本。定向合同：`./scripts/cargo.ps1 @('test','--offline','-p','nanfeng-core','-p','nanfeng-storage','--test','cash_projection_contract','--test','cash_analysis_contract','--test','xirr_contract','--test','cash_analysis_process_contract','--features','platform-credential-tests')`；进程81/82代表封口前/提交后退出。当前无真实证券持仓、费税、FX或多币种收益。
 
@@ -30,11 +32,12 @@ pwsh -NoProfile -File scripts/bootstrap-windows.ps1
 ./scripts/cargo.ps1 @('clippy', '--workspace', '--all-targets', '--features', 'foundation-probe', '--', '-D', 'warnings')
 pnpm install --frozen-lockfile
 pnpm check
-./scripts/app.ps1 build
-./scripts/app.ps1 dev
+./scripts/app.ps1 -Mode build
+./scripts/app.ps1 -Mode dev
+./scripts/app.ps1 -Mode release -PlanOnly
 ```
 
-`app.ps1 build` 生成 target/debug/nanfeng-zhitou.exe，启用 foundation-probe，暂不生成安装包。浏览器预览用 pnpm web:dev；浏览器中本地验证按钮必须禁用。正式功能尚未替代工程探针，默认图标也不是最终品牌验收结果。
+`app.ps1 -Mode build` 是本地 Debug；需要旧工程探针时显式加 `-FoundationProbe`。Windows 普通 Release 使用 `app.ps1 -Mode release`，按 [Windows Release 合同](G06_WINDOWS_RELEASE_ENTRY_20260929.md) 核对固定缓存、产品 EXE、身份服务与解析资源。构建记录与真实 Windows 交付分别核验。
 
 系统凭据真实写入测试单独运行：`./scripts/cargo.ps1 test -p nanfeng-storage --features platform-credential-tests --test credential_contract`。只创建随机 ID 的本应用测试凭据，测试后删除；普通测试不接触凭据存储。不枚举现有密钥，不打印密钥值。
 
@@ -42,9 +45,9 @@ pnpm check
 
 可移交恢复合同：`./scripts/cargo.ps1 @('test','--offline','-p','nanfeng-storage','--test','recovery_contract')`。Windows 独立进程恢复：`./scripts/cargo.ps1 @('test','--offline','-p','nanfeng-storage','--test','recovery_process_contract','--features','platform-credential-tests')`。后者只用新 TempDir/随机平台测试凭据，移除这些原测试密钥以演练设备密钥丢失，恢复材料通过匿名 stdin 管道传递并不落盘；退出 31/32 分别表示发布前/后故障注入。recovery-process-probe 仅是特性控制的测试辅助进程，不用于真实资料或安装包。详见 [恢复格式与证据](V00_RECOVERY_VALIDATION.md)。
 
-生产调用顺序为 ManagedVault::create_recovery_backup → 独立安全保管返回的 RecoveryCode；VerifiedBackup::open_in → 审阅经过校验的 manifest → restore_to_new 新目标并提供领域整体读取验证。恢复码是敏感材料，不能 Debug/serde/写日志/传模型；当前没有产品 UI 或自动文件保存。open_in 的暂存父目录和恢复目标应由应用拥有，失败候选不自动续建，旧代不自动清理。
+早期工程恢复用例使用 `ManagedVault::create_recovery_backup` → `VerifiedBackup::open_in` → 审阅 `audit()` → `restore_to_new`。恢复码保持独立保管；现行入口及资料范围按 [MC-09](MASTER_CONTROL_PLAN.md#mc-09) 与 [MC-19](MASTER_CONTROL_PLAN.md#mc-19)。
 
-后续工程UI已接入，正式产品入口仍未完成：Windows窗口“备份与恢复工程验证”只在 AppLocalData/foundation-recovery-v1 生成新合成源；系统对话框保存材料、选择备份、选择相配材料，保管确认与新目标恢复确认分开。完整恢复码不跨WebView，材料是本用户目录中的明文秘密文件，不能提交、日志输出或交给模型。新13文件/2凭据保留，见 [真实恢复GUI记录](V00_RECOVERY_UI_VALIDATION.md)。仅选中备份不会创建恢复目标；先展示未解密元数据，再核验材料，最后明确确认。工作流定向检查：`./scripts/cargo.ps1 @('test','--offline','-p','nanfeng-zhitou','--lib','--features','foundation-probe','recovery_workflow::tests')`。
+工程探针的 Windows 恢复界面用合成资料验证，证据见 [V00 恢复工程记录](V00_RECOVERY_UI_VALIDATION.md)。现行产品通过「数据与备份」分开处理普通资料、私人资产和应用配置。
 
 桌面持久化探针仅写入 `com.nanzhufeng.zhitou.poc/foundation-managed-v1` 的 AppLocalData 目录，平台密钥为本应用随机 Local 凭据。可保存后重启、读取、轮换；当前保留样本用于继续验收，详见 V00_MANAGED_STORAGE_VALIDATION.md。
 
@@ -64,7 +67,35 @@ Windows 参考汇率工程入口由 `crates/market-data` 拥有来源合同及�
 
 来源合同与加密往返：`./scripts/cargo.ps1 test -p nanfeng-market-data --test ecb_contract`。固定官方 XML 样本及来源说明位于 crates/market-data/tests/fixtures；单测不联网、不接触既有 Windows/Android 样本。缓存标旧阈值只是工程保守策略，不包含 TARGET 日历或交叉汇率计算。Android 目前不暴露 FX 按钮/HTTP 请求，只共用 Schema 4 与数据代码；独立 AVD 的 Schema 2→3→4 升级已通过，见 V00_ANDROID_SCHEMA_UPGRADE_VALIDATION.md，其他设备/ABI仍须独立验收。
 
-## Android 工程验证
+## Node 测试入口
+
+从仓库根目录运行既有测试脚本，或用通用入口运行临时 Node 回归。
+
+```sh
+npm --prefix apps/desktop-mobile run test:google-account
+npm --prefix apps/desktop-mobile run test:node -- --test src/GoogleAccountEntry.interaction.mjs
+npm --prefix apps/desktop-mobile run test:node-guard
+```
+
+每次 Node 调用默认使用 2 GiB V8 旧生代堆上限、3 GiB 测试进程树内存阈值和 120 秒超时。macOS 优先采样物理内存占用并同时检查 RSS。堆外分配和测试启动的子进程也计入阈值。超限后的清理只针对本轮测试进程树。退出码 137 表示内存超限，124 表示超时，125 表示监测或清理异常。测试原有的退出码会保留在未触发守卫的运行里。
+
+需要收紧资源限制时，从 `apps/desktop-mobile` 直接运行 `node ../../scripts/run-node-test.mjs --memory-mib 768 --timeout-ms 45000 -- --test src/GoogleAccountEntry.interaction.mjs`。阈值只能收紧，超时时间可按测试需要调整。每轮的命令、测试输出、终止原因和内存峰值写入 `.runtime/node-test-logs/`，单轮测试正文上限为 2 MiB。优先使用合成资料，测试参数和输出均应避免凭据与真实账本。
+
+## 升级与维护核对
+
+1. 用 [合同索引](CONTRACT_INDEX.md) 确认唯一领域所有者和受影响入口。文档、源码现状、冻结历史和验收状态分别更新。
+2. 涉及数据格式时，在隔离副本上验证现有版本打开、已发行迁移、升级后冷重开及恢复。已发行脚本和冻结事件需要保持可识别性，追加变更由现有兼容层处理。正式资料保持原 owner、来源和引用。
+3. 涉及模型目录时同步核对前端型号、核心路由、原生测试授权与历史兼容。涉及设置或权限时从正常入口覆盖访客、当前身份、返回、取消与失败。
+4. 交付分别记录工作区源码、构建包、系统覆盖与真实业务证据。签名和备份范围按发行身份及资料所有者核对。沿原回执复用已证结论，缺口留在 [项目状态](PROJECT_STATUS.md)。
+
+## Android 构建、验证与覆盖
+
+- macOS 构建使用 `python3 scripts/android-build-mac.py --release --target aarch64`。该入口要求 Node 24.15 至 24.x，可用 `NANFENG_NODE` 指向受控版本，工具链按脚本及项目锁文件检查。
+- Windows 隔离构建沿 `scripts/android-build.ps1`，原签名正式构建入口见 [Android 签名合同](ANDROID_RELEASE_SIGNING.md)。
+- 构建只产出 APK。正式包由 `scripts/verify-android-package.py --release` 检查包名、签名、ABI、不可调试和对齐。主设备按签名合同保数据覆盖；隔离 AVD 按 [AVD 政策](ANDROID_QA_RUNTIME_POLICY.md) 管理。所有环境永久禁止 `connected*AndroidTest`。
+- 账本、恢复和迁移验证使用临时合成数据。升级检查对应的已发行迁移兼容、恢复内容与原身份，不能只比较界面或 APK 版本号。
+
+以下 Windows NDK、盘符和工程探针说明供对应开发环境使用。
 
 已验证项目本地 NDK 29/API 36、共享 Android Studio jbr 21 和 x86_64/aarch64 Rust target 的构建组合，详见 [Android 构建与运行记录](V00_ANDROID_BUILD_VALIDATION.md) 及 [arm64 静态核验](V00_ANDROID_ARM64_VALIDATION.md)。现可在物理中文项目根直接执行 `pwsh -NoProfile -File scripts/android-build.ps1 -BuildTarget x86_64 -Offline` 或改为 `-BuildTarget aarch64`；入口自动准备所需 ASCII 别名并核对/回收，见 [盘符生命周期验证](V00_ANDROID_BUILD_ALIAS_VALIDATION.md)。
 
@@ -80,14 +111,14 @@ Windows 参考汇率工程入口由 `crates/market-data` 拥有来源合同及�
 
 命令出现大量原生输出时先重定向至 .runtime/logs，保存 `$LASTEXITCODE` 后再汇总日志，避免后续汇总命令掩盖失败。MSVC 的 DLL 导入库创建提示会被当前 Rust 记录为 linker_messages 警告；不会把它称为编译错误。
 
-Cargo 统一使用根配置的 target 目录；不要为版本号另建构建树。测试样本通过 tempfile 创建，不能将正式账本路径传给契约测试。当前产品代码未接通券商/行情/AI；V00 单独做了 ECB 公开参考汇率请求和用户指定 IBKR CSV 的本地只读核对，详见各可行性报告，不要把真实样本加入测试夹具或仓库。Windows 内存保护和密钥轮换的已知边界见 ADR-004/005。
+使用现有项目构建缓存。工程 PoC 的 ECB 与 IBKR CSV 样本核对只适用于对应记录；当前行情、券商与 AI 的生产入口和真实服务验证见 [合同索引](CONTRACT_INDEX.md) 与 [项目状态](PROJECT_STATUS.md)。真实样本、凭据和正式账本不传给测试夹具。
 
 环境错误不算行为测试红灯，编译/单测通过也不代表真实桌面、设备、账户或正式发布完成。便携依赖和构建结果由本项目管理；本仓库尚未选择对外分发许可，所有 crate 禁止发布到包注册表。
 
-成交交收现金影响见 [V02_TRADE_CASH_EFFECT_VALIDATION.md](V02_TRADE_CASH_EFFECT_VALIDATION.md)、ADR-032：它是与不可变现金事件账显式关联的可复算视图，要求明确期初现金；未实现银行/券商对账、FX、估值或真实导入。
+成交交收现金影响的 V02 工程起点见 [V02_TRADE_CASH_EFFECT_VALIDATION.md](V02_TRADE_CASH_EFFECT_VALIDATION.md)、ADR-032：它是与不可变现金事件账显式关联的可复算视图，要求明确期初现金；该收据只证明当时的交收现金路径。
 
 期初及截点余额对账见 [V02_OPENING_BALANCE_RECONCILIATION_VALIDATION.md](V02_OPENING_BALANCE_RECONCILIATION_VALIDATION.md)、ADR-033：声明余额是不可变证据，成交对账只报告结果，不生成校正现金。
 
-完整交易账本协调层见 [V02_TRADE_LEDGER_REPLAY_VALIDATION.md](V02_TRADE_LEDGER_REPLAY_VALIDATION.md)、ADR-034：它统一读取成交、持仓、交收效果与声明余额，不产生调账或事实写入。
+完整交易账本协调层的 V02 工程起点见 [V02_TRADE_LEDGER_REPLAY_VALIDATION.md](V02_TRADE_LEDGER_REPLAY_VALIDATION.md)、ADR-034：它统一读取成交、持仓、交收效果与声明余额，不产生调账或事实写入。
 
 公司行为人工审阅提案见 [V02_CORPORATE_ACTION_PROPOSAL_VALIDATION.md](V02_CORPORATE_ACTION_PROPOSAL_VALIDATION.md)、ADR-035：本阶段不自动入账。

@@ -23,10 +23,10 @@ export function compareAnalysisDecimal(a:string,b:string){
  const parse=(v:string)=>{if(!/^-?\d+(?:\.\d+)?$/.test(v))throw Error('金额格式无效');const [n,f='']=v.replace('-','').split('.');return {n:BigInt(n+f)*(v.startsWith('-')?-1n:1n),s:f.length}};
  const x=parse(a),y=parse(b),s=Math.max(x.s,y.s),v=x.n*10n**BigInt(s-x.s)-y.n*10n**BigInt(s-y.s);return v<0n?-1:v>0n?1:0;
 }
-export function profitRows(rows:SecurityProfit[],filter:ProfitFilter){
+export function profitRows(rows:SecurityProfit[],filter:ProfitFilter,shortName?:(row:SecurityProfit)=>string|undefined){
  const search=filter.search.trim().toLocaleLowerCase(),rate=filter.sort.startsWith('rate'),ascending=filter.sort.endsWith('asc');
  const currency=profitComparisonCurrency(rows);
- return rows.filter(r=>(!filter.category||r.category===filter.category)&&(!search||[r.name,r.symbol,r.conid].some(s=>s.toLocaleLowerCase().includes(search)))&&(filter.sign==='all'||r.profit!=null&&(filter.sign==='gain'?compareAnalysisDecimal(r.profit,'0')>0:filter.sign==='loss'?compareAnalysisDecimal(r.profit,'0')<0:compareAnalysisDecimal(r.profit,'0')===0))).sort((a,b)=>{
+ return rows.filter(r=>(!filter.category||r.category===filter.category)&&(!search||[r.name,r.symbol,r.conid,shortName?.(r)].some(s=>s?.toLocaleLowerCase().includes(search)))&&(filter.sign==='all'||r.profit!=null&&(filter.sign==='gain'?compareAnalysisDecimal(r.profit,'0')>0:filter.sign==='loss'?compareAnalysisDecimal(r.profit,'0')<0:compareAnalysisDecimal(r.profit,'0')===0))).sort((a,b)=>{
   if(!rate&&!currency&&a.currency!==b.currency)return a.currency.localeCompare(b.currency);
   const x=rate?(a.reported_rate_percent??a.rate):currency?reportingProfitAmount(a,currency):a.profit,y=rate?(b.reported_rate_percent??b.rate):currency?reportingProfitAmount(b,currency):b.profit;
   if(x==null||y==null)return x==null?(y==null?a.conid.localeCompare(b.conid):1):-1;

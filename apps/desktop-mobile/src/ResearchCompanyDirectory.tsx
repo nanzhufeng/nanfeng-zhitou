@@ -11,7 +11,7 @@ const date=(ms:number)=>Number.isFinite(ms)&&ms>0&&ms<=253402300799999?new Date(
 
 /** Reads the existing ordinary owner only; the original workbench owns every edit. */
 export function ResearchCompanyDirectory({namespace,securities,mapping,active,onOpen,onTasks}:{namespace:string;securities:Security[];mapping:Map<string,OrdinarySecurity>;active:boolean;onOpen:(security:Security|null,trigger?:HTMLButtonElement)=>void;onTasks?:(trigger:HTMLButtonElement)=>void}){
- const [query,setQuery]=useState(''),[filterOpen,setFilterOpen]=useState(false);
+ const [query,setQuery]=useState(''),[filterOpen,setFilterOpen]=useState(false),[readRevision,setReadRevision]=useState(0);
  // Keep a refresh in its existing content slot, but never reuse rows across a
  // namespace, Native identity or ordinary declaration change.
  const directoryKey=JSON.stringify([namespace,securities.filter(s=>s.kind==='stock').map(s=>[s.catalog,s.instrument,s.symbol,s.name,s.venue,s.currency,s.kind,mapping.has(s.instrument)?ordinarySecurityDeclaration(mapping.get(s.instrument)!):null])]);
@@ -38,11 +38,11 @@ export function ResearchCompanyDirectory({namespace,securities,mapping,active,on
    if(current)setLoaded({key:directoryKey,companies,loading:false});
   })();
   return()=>{current=false};
- },[namespace,directoryKey,mapping,active]);
+ },[namespace,directoryKey,mapping,active,readRevision]);
  const companies=loaded.key===directoryKey?loaded.companies:[];
- const visible=companies.filter(c=>c.security.kind==='stock'&&`${c.security.name} ${c.security.symbol} ${c.studies.map(s=>s.title).join(' ')}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+ const visible=companies.filter(c=>c.security.kind==='stock'&&`${c.security.name} ${c.security.symbol} ${c.studies.map(s=>s.title).join(' ')}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).sort((a,b)=>(b.studies[0]?.modifiedMs??0)-(a.studies[0]?.modifiedMs??0));
  const shortDate=(ms:number)=>{if(date(ms)==='未提供时间')return '—';const d=new Date(ms),today=new Date();today.setHours(0,0,0,0);const day=new Date(ms);day.setHours(0,0,0,0);const days=Math.floor((today.getTime()-day.getTime())/86400000);return days===0?'今天':days===1?'昨天':days>1&&days<7?`${days}天前`:days>=7&&days<14?'上周':d.toLocaleDateString('zh-CN',{month:'2-digit',day:'2-digit'});};
- return <ResearchIndexView filterOpen={filterOpen} onFilter={()=>setFilterOpen(v=>!v)} query={query} onQuery={setQuery} onNew={trigger=>onOpen(null,trigger)} onTasks={onTasks} loading={loaded.key!==directoryKey||loaded.loading}
+ return <ResearchIndexView filterOpen={filterOpen} onFilter={()=>setFilterOpen(v=>!v)} query={query} onQuery={setQuery} onRead={()=>setReadRevision(value=>value+1)} onNew={trigger=>onOpen(null,trigger)} onTasks={onTasks} loading={loaded.key!==directoryKey||loaded.loading}
   items={visible.map(company=>{const study=company.studies[0];return {id:company.security.instrument,name:company.security.name,symbol:company.security.symbol,title:study?.title??(company.error?'读取失败':'尚无已保存研究'),subtitle:company.error||`${company.studies.length} 项研究`,evidence:study?study.evidenceIds.length:null,status:company.error?'待重读':study?company.published.has(`${study.thesisId}:${study.branch}`)?'已发布':'草稿':'待资料',date:study?shortDate(study.modifiedMs):'—',dateTitle:study?date(study.modifiedMs):undefined,onOpen:trigger=>onOpen(company.security,trigger)};})}
  />
 }

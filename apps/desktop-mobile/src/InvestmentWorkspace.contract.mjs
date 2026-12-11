@@ -31,9 +31,9 @@ test('native close confirmation can actually destroy the window after an explici
 
 test('About marks an unembedded source commit as unavailable', () => {
   const html = renderToStaticMarkup(createElement(AboutPanel, { buildInfo: { appVersion: '0.1.0', gitCommit: 'unavailable' }, onBack() {} }));
-  assert.match(html, /构建基准 Commit<\/dt><dd>未嵌入/);
+  assert.match(html, /构建基准<\/dt><dd>未嵌入/);
   assert.match(html, /构建时间<\/dt><dd>未嵌入/);
-  assert.doesNotMatch(html, /构建基准 Commit<\/dt><dd>0\.1\.0/);
+  assert.doesNotMatch(html, /构建基准<\/dt><dd>0\.1\.0/);
   assert.doesNotMatch(html, /<dt>构建号<\/dt>/);
 });
 
@@ -41,14 +41,13 @@ test('About displays the embedded build date rather than a fixed development yea
   const buildEpochSeconds = String(Date.UTC(2026, 8, 28) / 1000);
   const html = renderToStaticMarkup(createElement(AboutPanel, { buildInfo: { appVersion: '0.1.0', gitCommit: 'a'.repeat(40), buildEpochSeconds }, onBack() {} }));
   assert.match(html, /datetime="2026-09-28T00:00:00.000Z"/i);
-  assert.match(html, /构建基准 Commit<\/dt><dd><code title="a{40}">a{40}<\/code>/);
+  assert.match(html, /构建基准<\/dt><dd><code class="about-metadata-value" title="a{40}">a{40}<\/code>/);
 });
 
-test('About shows the real base commit and separately warns of uncommitted build inputs', () => {
+test('About shows the real base commit without a separate source-state row', () => {
   const html = renderToStaticMarkup(createElement(AboutPanel, { buildInfo: { appVersion: '0.1.0', gitCommit: 'b'.repeat(40), sourceState: 'dirty' }, onBack() {} }));
-  assert.match(html, /构建基准 Commit<\/dt><dd><code title="b{40}">b{40}<\/code>/);
-  assert.match(html, /含未提交改动/);
-  assert.match(html, /不能仅凭该提交重建本构建/);
+  assert.match(html, /构建基准<\/dt><dd><code class="about-metadata-value" title="b{40}">b{40}<\/code>/);
+  assert.doesNotMatch(html, /源码状态|含未提交改动/);
 });
 
 test('authenticated workspace exposes the actual successful operation receipt', () => {

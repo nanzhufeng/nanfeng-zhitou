@@ -12,6 +12,17 @@
 
 重启后正常系统 PIN 解锁；以 RUNNING_UNLOCKED 与已解析的实际 Launcher 为依据，随后只启动一次。确认本 App PID/socket准备好后再正常 UI 输入。CE锁定时Activity不可解析、sdcard不可用和刚启动socket未就绪分别属于平台/夹具状态，不能靠重复安装、重启、PIN或金融命令消除。
 
+## macOS 单轮测试自动退出
+
+新启动的自动化验收使用 [android_qa_session.py](../scripts/android_qa_session.py) 在同一个会话内运行启动、同步测试和退出。该入口沿用 macOS 只读启动模式，单轮测试产生的模拟器改动在退出后舍弃，原 AVD 磁盘保持原状。启动时禁用旧快照读写，并等待验收命令结束后退出本轮启动的模拟器。测试失败、启动超时及收到中断信号时也执行清理。已被占用的端口直接退出，原会话继续运行。需要跨批次共用同一台模拟器时，把各批次放到同一个同步脚本，等待子任务全部返回后再退出。
+
+```sh
+python3 scripts/android_qa_session.py --avd NanfengZhitouNavQA_20261101 --port 5600 -- \
+  sh -c '"$NANFENG_QA_ADB" -s "$ANDROID_SERIAL" shell getprop sys.boot_completed'
+```
+
+实际验收把例子中的只读检查换成测试脚本，ADB 命令统一显式使用本轮的 `ANDROID_SERIAL`。依赖真实用户确认或分多轮人工操作的已启动模拟器，需要等本轮操作和取证完成，由所有者确认 AVD 名称、目标序列号及进程归属后正常退出。
+
 ## 资料和恢复点
 
 重开后核实际包/完整身份user-device-key-root及各独立owner状态。金融、普通公开资料、身份偏好、AI设置、系统凭据与WebView localStorage分开；金融查询投影的允许差异不能覆盖其他owner真实变化，不能用新零状态替换旧基线。

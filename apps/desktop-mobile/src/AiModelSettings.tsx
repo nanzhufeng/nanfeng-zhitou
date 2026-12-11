@@ -6,7 +6,8 @@ import {WorkspaceIcon} from './WorkspaceIcon';
 import {aiPlatforms,aiRoles,serviceForStage,platformOf,supportsPreset,validAiEndpoint,type AiPlatformId} from './aiServicePresets';
 import './ai-model-settings.css';
 import {publishAiSettings} from './aiSettingsChanges';
-import {SettingsSourceHostContext,type AiSettingsSnapshot} from './SettingsSourcePortal';
+import {SettingsSourceHostContext} from './SettingsSourcePortal';
+import {aiSettingsScope,readAiSettings,type AiSettingsSnapshot} from './aiSettingsSnapshot';
 
 type Draft={provider:string;endpoint:string;model:string;secret:string;credential:ProviderCredential|null};
 const signature=(service:SavedService)=>JSON.stringify([service.role,service.display_model,service.provider.provider,service.provider.endpoint,service.provider.model_id,service.provider.verification,service.credential.owner,service.credential.provider,service.credential.id,service.credential.version]);
@@ -61,7 +62,7 @@ function groupKeys(event:KeyboardEvent<HTMLElement>){
 export function AiModelSettings(){
  const store=useContext(ServiceSettingsContext);
  const snapshot=useContext(SettingsSourceHostContext)?.aiSnapshot;
- const cacheScope=JSON.stringify([snapshot?.epoch,store?.scope,store?.writable]);
+ const cacheScope=aiSettingsScope(snapshot,store);
  return <AiModelSettingsScope key={cacheScope} snapshot={snapshot} cacheScope={cacheScope}/>;
 }
 function AiModelSettingsScope({snapshot,cacheScope}:{snapshot?:AiSettingsSnapshot;cacheScope:string}){
@@ -72,11 +73,12 @@ function AiModelSettingsScope({snapshot,cacheScope}:{snapshot?:AiSettingsSnapsho
  const [drafts,setDrafts]=useState<Record<string,Draft>>(initial.drafts);
  const [role,setRole]=useState(initial.role),[busy,setBusy]=useState(false),[error,setError]=useState(''),[readFailed,setReadFailed]=useState(false),[unknown,setUnknown]=useState(false),[reload,setReload]=useState(0),[visible,setVisible]=useState(false);
  const [browsePlatform,setBrowsePlatform]=useState(initial.platform);
- const [testing,setTesting]=useState(false),[loading,setLoading]=useState(true);
+ const [testing,setTesting]=useState(false),[loading,setLoading]=useState(!saved);
  const mounted=useRef(true),pending=useRef(false),generation=useRef(0);
  const scope=`${store?.scope}:${store?.writable}:${reload}`,current=useRef(scope);current.current=scope;
  const [revealedKey,setRevealedKey]=useState(''),[revealing,setRevealing]=useState(false);
  const revealVersion=useRef(0),touchedRoles=useRef(new Set<string>());
+ const coldSelection=useRef<{role:string;platform:AiPlatformId}|null>(null);
  function hideKey(){
   revealVersion.current++;setRevealing(false);setRevealedKey('');setVisible(false);
  }
@@ -97,25 +99,40 @@ function AiModelSettingsScope({snapshot,cacheScope}:{snapshot?:AiSettingsSnapsho
   };
  },[]);
  useEffect(()=>{
-  let active=true;generation.current++;touchedRoles.current.clear();hideKey();
-  setLoading(true);setError('');setReadFailed(false);setUnknown(false);
+  let active=true;
+  const issued=++generation.current;
+  const currentRead=()=>active&&issued===generation.current;
+  const warmed=reload===0?saved:null;
+  touchedRoles.current.clear();coldSelection.current=null;hideKey();
+  setLoading(!warmed);setError('');setReadFailed(false);setUnknown(false);
   const storage=latest.current;
   void (async()=>{
    try{
-    const settings=await storage?.read();
-    if(!active)return;
-    if(!settings||!Array.isArray(settings.services)||!Number.isSafeInteger(settings.revision)||settings.revision<0)throw Error();
-    const {drafts:next,role:initialRole,platform}=editorFrom(settings);
-    if(snapshot)snapshot.current={scope:cacheScope,settings};
-    setSaved(settings);setDrafts(next);setRole(initialRole);setLoading(false);
-    setBrowsePlatform(platform);
+    const settings=await readAiSettings(snapshot,storage);
+    if(!currentRead())return;
+    const refreshed=!warmed||warmed.revision!==settings.revision;
+    if(warmed&&refreshed&&touchedRoles.current.size){
+     hideKey();setReadFailed(true);setError('模型线路已更新，请重新读取设置。');return;
+    }
+    const editor=editorFrom(settings);
+    const chosen=coldSelection.current;
+    let initialRole=editor.role;
+    let platform=editor.platform;
+    if(chosen){
+     initialRole=chosen.role;platform=chosen.platform;
+     const info=aiRoles.find(info=>info.role===initialRole)!;
+     const binding=editableBindings(settings.services).find(s=>s.role===initialRole&&platformOf(s.provider.provider,s.provider.endpoint)===platform);
+     editor.drafts[initialRole]=presetDraft(info,platform,settings,binding);
+    }
+    setSaved(settings);setLoading(false);
+    if(refreshed){hideKey();setDrafts(editor.drafts);setRole(initialRole);setBrowsePlatform(platform);}
 
-    // Restore definitions apply to untouched, unbound lines without delaying saved settings.
+    // Restore definitions are independent of reading the confirmed model settings.
     try{
      const definitions:PortableService[]=await storage?.readPending?.()??[];
-     if(!active||!Array.isArray(definitions))return;
+     if(!currentRead()||!Array.isArray(definitions))return;
      const supported=definitions.filter(({role,provider,endpoint})=>supportsPreset(role,provider,endpoint));
-     const untouched=stages.filter(stage=>!touchedRoles.current.has(stage.role)&&!next[stage.role]?.credential);
+     const untouched=stages.filter(stage=>!touchedRoles.current.has(stage.role)&&!editor.drafts[stage.role]?.credential);
      const updates=Object.fromEntries(untouched.flatMap(stage=>{
       const definition=serviceForStage(supported,stage);
       return definition?[[stage.role,pendingDraft(definition)]]:[];
@@ -126,7 +143,10 @@ function AiModelSettingsScope({snapshot,cacheScope}:{snapshot?:AiSettingsSnapsho
       if(initial&&!touchedRoles.current.size)setBrowsePlatform(platformOf(initial.provider,initial.endpoint)??aiPlatforms[0].id);
      }
     }catch{return}
-   }catch{if(active){setLoading(false);setReadFailed(true);setError(saved?'未能重新读取模型设置，当前显示上次确认的配置。':'模型设置读取失败，请重新读取。')}}
+   }catch{if(currentRead()){
+    setLoading(false);
+    if(!warmed){setReadFailed(true);setError(saved?'未能重新读取模型设置，当前显示上次确认的配置。':'模型设置读取失败，请重新读取。');}
+   }}
   })();
   return()=>{active=false};
  },[scope]);
@@ -150,7 +170,8 @@ function AiModelSettingsScope({snapshot,cacheScope}:{snapshot?:AiSettingsSnapsho
   return prior&&platformOf(prior.provider,prior.endpoint)===id?{...preset,model:prior.model}:preset;
  }
  function selectRole(value:string){
-  if(loading||busy||testing||unknown||readFailed||!saved||value===role)return;
+  if(busy||testing||unknown||readFailed||value===role&&(!loading||coldSelection.current))return;
+  if(loading)coldSelection.current={role:value,platform};
   touchedRoles.current.add(value);hideKey();
   const next=platformDraft(value,platform);
   const secret=draft&&draft.provider===next.provider&&draft.endpoint===next.endpoint?draft.secret:'';
@@ -158,8 +179,9 @@ function AiModelSettingsScope({snapshot,cacheScope}:{snapshot?:AiSettingsSnapsho
   setRole(value);setError('');
  }
  function selectPlatform(id:AiPlatformId){
-  if(!draft||loading||busy||testing||unknown||readFailed||!saved||id===platform)return;
+  if(!draft||busy||testing||unknown||readFailed||id===platform)return;
   const target=id==='DeepSeek'&&!('deepseek' in info)?'preliminary':role;
+  if(loading)coldSelection.current={role:target,platform:id};
   touchedRoles.current.add(target);hideKey();
   const next=platformDraft(target,id);
   setDrafts(old=>({...Object.fromEntries(Object.entries(old).map(([key,d])=>[key,{...d,secret:''}])),[target]:next}));
@@ -193,7 +215,7 @@ function AiModelSettingsScope({snapshot,cacheScope}:{snapshot?:AiSettingsSnapsho
   const secret=draft.secret.trim();
   if(/^•+$/.test(secret)){setError('请填写实际的 API Key。');return}
   if(!secret&&(draft.secret||!draft.credential)){setError('请先填写此服务平台的 API Key。');return}
-  const expected=current.current,version=generation.current,isCurrent=()=>mounted.current&&current.current===expected&&generation.current===version;
+  const expected=current.current,version=++generation.current,isCurrent=()=>mounted.current&&current.current===expected&&generation.current===version;
   let sent=false;pending.current=true;setBusy(true);setError('');
   touchedRoles.current.add(role);
   try{
@@ -207,7 +229,7 @@ function AiModelSettingsScope({snapshot,cacheScope}:{snapshot?:AiSettingsSnapsho
    sent=true;const receipt=await store.save({revision:saved.revision,services});
    if(!isCurrent())return;
    if(!receipt||receipt.revision!==saved.revision+1||!Array.isArray(receipt.services)||receipt.services.length!==services.length||receipt.services.some((s,i)=>signature(s)!==signature(services[i])))throw Error();
-   if(snapshot)snapshot.current={scope:cacheScope,settings:receipt};
+   if(snapshot){snapshot.pending=undefined;snapshot.current={scope:cacheScope,settings:receipt};}
    setSaved(receipt);setDrafts(old=>Object.fromEntries(Object.entries(old).map(([key,d])=>[key,{...d,secret:'',credential:key===role?credential:d.credential}])));publishAiSettings(store.scope);
   }catch{
    if(isCurrent()){
@@ -234,12 +256,12 @@ function AiModelSettingsScope({snapshot,cacheScope}:{snapshot?:AiSettingsSnapsho
   :null;
  const canCancel=!!saved&&!configured&&(!!draft?.secret||!!binding);
  return <section className="ai-model-settings" aria-label="模型服务设置">
-  {draft&&<fieldset id="ai-service-editor" className="ai-service-editor" aria-busy={loading||busy} disabled={loading||busy||testing||unknown||readFailed}>
-   <legend>模型设置</legend><div className="ai-model-heading"><h3 className="ai-section-title">服务商与模型</h3>{configured&&<span>已配置</span>}</div>
+  {draft&&<fieldset id="ai-service-editor" className="ai-service-editor" aria-busy={loading||busy} disabled={busy||testing||unknown||readFailed}>
+   <legend>模型设置</legend><div className="ai-model-heading"><h3 className="ai-section-title">服务商与模型</h3>{keyIsStored&&<span>服务商已配置</span>}</div>
    <div className="ai-provider-browser">
     <div className="ai-platform-rail" role="tablist" aria-label="服务平台" aria-orientation="vertical" onKeyDown={groupKeys}>{aiPlatforms.map(p=><button key={p.id} type="button" role="tab" aria-selected={platform===p.id} tabIndex={platform===p.id?0:-1} onClick={()=>selectPlatform(p.id)}><img src={`/ai-brands/${p.brand}.png`} alt=""/><span>{p.name}</span></button>)}</div>
     <div className="ai-platform-models" role="radiogroup" aria-label="设置模型" onKeyDown={groupKeys}>
-     {aiRoles.filter(item=>platform!=='DeepSeek'||'deepseek' in item).map(item=><button key={item.role} type="button" role="radio" aria-label={`${item.model} · ${item.name}`} aria-checked={!!saved&&item.role===role} tabIndex={item.role===role?0:-1} className="ai-model-option" onClick={()=>selectRole(item.role)}><input type="radio" aria-hidden="true" readOnly checked={!!saved&&item.role===role} tabIndex={-1}/><span><strong>{item.model}</strong><small>{item.name}</small></span></button>)}
+     {aiRoles.filter(item=>platform!=='DeepSeek'||'deepseek' in item).map(item=><button key={item.role} type="button" role="radio" aria-label={`${item.model} · ${item.name}`} aria-checked={(!!saved||!!coldSelection.current)&&item.role===role} tabIndex={item.role===role?0:-1} className="ai-model-option" onClick={()=>selectRole(item.role)}><input type="radio" aria-hidden="true" readOnly checked={(!!saved||!!coldSelection.current)&&item.role===role} tabIndex={-1}/><span><strong>{item.model}</strong><small>{item.name}</small></span></button>)}
     </div>
    </div>
    {outdatedPreset&&<div className="ai-legacy-model"><span>{draft.model}</span><button type="button" className="ai-cancel-edit" disabled={editingDisabled} onClick={()=>patch({model:info.slug})}>使用最新预设</button></div>}
@@ -259,7 +281,7 @@ function AiModelSettingsScope({snapshot,cacheScope}:{snapshot?:AiSettingsSnapsho
      aria-pressed={keyVisible} disabled={editingDisabled||!!savedCredential&&(!keyIsStored||!store?.reveal)&&!draft.secret}
      onClick={()=>void toggleKey()}><WorkspaceIcon name={keyVisible?'eye-off':'eye'}/></button>
    </div>
-   <AiConnectionTest compact onBusyChange={value=>{if(value)hideKey();setTesting(value)}} actions={<button type="button" className="ai-save-service" onClick={()=>void save()} disabled={editingDisabled||configured||!draft.model||(!draft.credential&&!draft.secret)}>保存</button>} store={loading||readFailed?undefined:store?.connection} scope={store?.scope??''} revision={saved?.revision??0} enabled={!disabled} service={testService}/>
+   <AiConnectionTest compact onBusyChange={value=>{if(value)hideKey();setTesting(value)}} actions={<button type="button" className="ai-save-service" onClick={()=>void save()} disabled={editingDisabled||configured||!draft.model||(!draft.credential&&!draft.secret)}>{keyIsStored&&!draft.secret?'保存线路':'保存'}</button>} store={loading||readFailed?undefined:store?.connection} scope={store?.scope??''} revision={saved?.revision??0} enabled={!disabled} service={testService}/>
    {canCancel&&<button type="button" className="ai-cancel-edit" disabled={editingDisabled} onClick={cancel}>取消修改</button>}
   </fieldset>}
   {error&&<p role="alert" className="ai-model-error">{error}</p>}

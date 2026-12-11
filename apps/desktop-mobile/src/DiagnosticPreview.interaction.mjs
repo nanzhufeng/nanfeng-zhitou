@@ -32,9 +32,9 @@ test('About shows the installed Android build number, local build time and proje
  await about(info,(container,rows)=>{
   assert.equal(rows.get('构建号')?.textContent,'1002');
   assert.equal(rows.get('构建时间')?.textContent,'2026-12-10 02:13');
-  assert.equal(rows.get('构建基准 Commit')?.textContent,'b'.repeat(40));
+  assert.equal(rows.get('构建基准')?.textContent,'b'.repeat(40));
   assert.equal(rows.get('源码与更新')?.querySelector('a')?.getAttribute('href'),'https://github.com/nanzhufeng/nanfeng-zhitou');
-  assert.match(rows.get('源码状态')?.textContent??'',/未提交改动/);
+  assert.equal(rows.has('源码状态'),false);
   assert.equal(container.querySelector('details, textarea'),null);
   assert.doesNotMatch(container.textContent,/诊断预览|运行本地自检/);
  });
@@ -43,9 +43,9 @@ test('About shows the installed Android build number, local build time and proje
 test('About rejects malformed metadata and does not show an Android build number on Windows',async()=>{
  const invalid='synthetic-private-value';
  for(const platform of ['android','windows'])await about({platform,appVersion:invalid,buildNumber:platform==='android'?1.5:1002,gitCommit:invalid,buildEpochSeconds:invalid},(container,rows)=>{
-  assert.equal(rows.get('版本')?.textContent,'不可用');
+  assert.equal(rows.get('版本')?.textContent,`${platform==='android'?'Android':'Windows'} · 不可用`);
   assert.equal(rows.get('构建时间')?.textContent,'未嵌入');
-  assert.equal(rows.get('构建基准 Commit')?.textContent,'未嵌入');
+  assert.equal(rows.get('构建基准')?.textContent,'未嵌入');
   assert.equal(rows.get('构建号')?.textContent,platform==='android'?'不可用':undefined);
   assert.doesNotMatch(container.textContent,/synthetic-private-value/);
  });

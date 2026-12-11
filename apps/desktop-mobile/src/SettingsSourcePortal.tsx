@@ -1,4 +1,4 @@
-import type {ServiceSettings} from './AiServiceConfiguration';
+import type {AiSettingsSnapshot} from './aiSettingsSnapshot';
 import {createContext,useContext,useState,type ReactNode} from 'react';
 import {WorkspaceMenuAction} from './WorkspaceEntryMenu';
 import {AssetSourceContext} from './AssetSourceContext';
@@ -7,10 +7,6 @@ import {createPortal} from 'react-dom';
 export const SourceFileReadingContext=createContext(false);
 export const SettingsSourceReturnContext=createContext(false);
 /** UI placement and permission read projection only. Ledger retains readers and authorization. */
-export type AiSettingsSnapshot = {
- epoch:string;
- current:{scope:string;settings:ServiceSettings}|null;
-};
 export const SettingsSourceHostContext=createContext<{target:HTMLElement|null;dataTarget?:HTMLElement|null;brokerTarget?:HTMLElement|null;sessionTarget?:HTMLElement|null;aiSnapshot?:AiSettingsSnapshot;onBrokerSettings?:(trigger:HTMLButtonElement)=>void;onNotificationPermission?:(permission:string)=>void}|null>(null);
 export function SettingsSourcePortal({children,enabled=true}:{children:ReactNode;enabled?:boolean}){
  const host=useContext(SettingsSourceHostContext);

@@ -59,26 +59,68 @@ try {
   assert.equal(await page.getByRole('button',{name:/功能审阅/}).count(),0);
 
   const about=page.getByRole('region',{name:'关于南枫智投',exact:true});
-  assert.deepEqual(await about.getByRole('heading',{level:2}).allTextContents(),['产品信息','版本信息','开发者信息']);
+  assert.deepEqual(await about.getByRole('heading',{level:2}).allTextContents(),['南枫智投','版本信息','开发者信息']);
   const heading=about.getByRole('heading',{name:'关于',exact:true});
   const headingBounds=await heading.boundingBox(),pageBounds=await about.boundingBox();
   assert.ok(Math.abs((headingBounds.x+headingBounds.width/2)-(pageBounds.x+pageBounds.width/2))<2);
   assert.equal(await about.locator('details,textarea').count(),0);
   assert.equal(await about.getByRole('button').count(),1);
+  const card=await about.locator('.workspace-about-card').evaluate(element=>{
+   const groups=[...element.children];
+   return {
+    radius:parseFloat(getComputedStyle(element).borderRadius),
+    surface:getComputedStyle(element).backgroundColor,
+    backgrounds:groups.map(group=>getComputedStyle(group).backgroundColor),
+    dividers:groups.map(group=>getComputedStyle(group).borderTopWidth),
+    headingLeft:groups.map(group=>group.querySelector('h2').getBoundingClientRect().left),
+    valueAlignment:[...element.querySelectorAll('dd')].map(value=>getComputedStyle(value).textAlign),
+   };
+  });
+  assert.ok(card.radius>=20,'about uses one shared rounded card');
+  assert.notEqual(card.surface,'rgba(0, 0, 0, 0)');
+  assert.deepEqual(card.backgrounds,Array(3).fill('rgba(0, 0, 0, 0)'));
+  assert.deepEqual(card.dividers,['0px','1px','1px']);
+  assert.ok(card.headingLeft.every(left=>left===card.headingLeft[0]));
+  assert.ok(card.valueAlignment.every(alignment=>alignment==='end'));
+
   const fields=await about.locator('dl > div').evaluateAll(items=>Object.fromEntries(items.map(row=>[
    row.querySelector('dt').textContent, row.querySelector('dd').textContent,
   ])));
-  assert.equal(fields['平台'],platform==='android'?'Android':'Windows');
-  assert.equal(fields['版本'],platform==='android'?'0.1.2':'0.2.1');
+  assert.equal(fields['平台'],undefined);
+  assert.equal(fields['版本'],platform==='android'?'Android · 0.1.2':'Windows · 0.2.1');
   assert.equal(fields['构建号'],platform==='android'?'1002':undefined);
   assert.equal(fields['构建时间'],'2026-12-10 02:13');
-  assert.equal(fields['构建基准 Commit'],'a'.repeat(40));
-  assert.match(fields['源码状态'],/含未提交改动/);
+  assert.equal(fields['构建基准'],'a'.repeat(40));
+  assert.equal(fields['源码状态'],undefined);
+  assert.equal(await about.getByText('南枫智投',{exact:true}).count(),1);
   assert.equal(fields['版权所有'],'© 2026 席瑞');
   const project=about.getByRole('link',{name:/GitHub/});
   assert.equal(await project.getAttribute('href'),'https://github.com/nanzhufeng/nanfeng-zhitou');
   assert.equal(await project.getAttribute('target'),'_blank');
-  assert.match(fields['源码与更新'],/需仓库访问权限/);
+  assert.equal(fields['源码与更新'],'GitHub · nanzhufeng/nanfeng-zhitou');
+  const typography=await about.locator('dl > div').evaluateAll(rows=>Object.fromEntries(rows.map(row=>{
+   const value=row.querySelector('dd');
+   const text=value.querySelector('code,a,time')??value;
+   const style=getComputedStyle(text),range=document.createRange();
+   range.selectNodeContents(text);
+   return [row.querySelector('dt').textContent,{
+    lines:new Set([...range.getClientRects()].map(rect=>Math.round(rect.top))).size,size:parseFloat(style.fontSize),family:style.fontFamily,
+    clipped:text.scrollWidth>text.clientWidth+1,
+   }];
+  })));
+  for(const key of ['构建基准','源码与更新']){
+   assert.equal(typography[key].lines,1,JSON.stringify({width,key,row:typography[key]}));
+   assert.ok(typography[key].size<typography['版本'].size);
+   if(width>=413)assert.equal(typography[key].clipped,false,JSON.stringify({width,key,row:typography[key]}));
+  }
+  for(const key of ['版本','构建时间'])assert.doesNotMatch(typography[key].family,/Nanfeng Numeric/);
+  const cdp=await page.context().newCDPSession(page);
+  await cdp.send('DOM.enable');await cdp.send('CSS.enable');await page.evaluate(()=>document.fonts.ready);
+  const {root:{nodeId}}=await cdp.send('DOM.getDocument');
+  const timeNode=await cdp.send('DOM.querySelector',{nodeId,selector:'.workspace-about time'});
+  const {fonts}=await cdp.send('CSS.getPlatformFontsForNode',timeNode);
+  assert.ok(fonts.length>0&&fonts.every(font=>!/DIN/i.test(font.familyName)),JSON.stringify(fonts));
+  await cdp.detach();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
 
   assert.equal(await page.getByRole('button',{name:'本机诊断',exact:true}).count(),0);
@@ -87,7 +129,7 @@ try {
   await aboutEntry.waitFor();
   assert.equal(await aboutEntry.evaluate(element=>element===document.activeElement),true);
   assert.deepEqual(pageErrors,[]);
-  receipts.push({width,height,platform,aboutMetadata:true,repositoryLink:true,directAboutWithNoOtherEntries:true});
+  receipts.push({width,height,platform,aboutMetadata:true,repositoryLink:true,directAboutWithNoOtherEntries:true,typography,renderedDateFonts:fonts.map(font=>font.familyName)});
   await page.close();
  }
  const result=JSON.stringify(receipts,null,2)+'\n';

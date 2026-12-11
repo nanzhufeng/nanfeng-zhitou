@@ -38,7 +38,7 @@ try{
   await back();assert.equal(await page.getByRole('button',{name:'通知设置',exact:true}).evaluate(e=>document.activeElement===e),true,'nested notification paths retain the parent index bookmark');await page.getByRole('button',{name:'返回个人中心',exact:true}).click();await page.getByRole('button',{name:'关于南枫智投',exact:true}).click();const about=page.getByRole('region',{name:'关于南枫智投',exact:true});
   assert.equal(await about.locator('.workspace-content-heading h2').count(),3);assert.deepEqual(await about.locator('.workspace-content-heading h2').evaluateAll(rows=>rows.map(e=>getComputedStyle(e).fontSize)),Array(3).fill(width>600?'18px':'16px'));
   assert.equal(await about.locator('details, textarea').count(),0);
-  assert.ok(await about.getByText('构建基准 Commit',{exact:true}).isVisible());
+  assert.ok(await about.getByText('构建基准',{exact:true}).isVisible());
   await main.evaluate(e=>e.scrollTop=0);await page.screenshot({path:out+`settings-about-${screen}.png`});
   await page.getByRole('button',{name:'返回个人中心',exact:true}).click();await page.getByRole('region',{name:'个人中心',exact:true}).waitFor();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.deepEqual(errors,[]);
   receipts.push({screen,appearanceCards,notificationCards,allThemes:true,actualDisplayWriterAndFailure:true,defaultRestored:true,notificationReturns:true,unknownPermission:true,aboutFieldsWithoutDiagnostics:true});await page.close();

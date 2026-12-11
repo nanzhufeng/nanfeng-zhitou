@@ -16,9 +16,17 @@ const market={tab:'波动环境',onTab:noop,period:'1月',onPeriod:noop,session:
 for(const [name,component,props,selector] of [['stock',StockOverviewView,stock,'.stock-price-chart'],['earnings',EarningsExpectationsView,earnings,'.earnings-step-chart'],['market',MarketPageView,market,'.market-volatility-chart']])test(`${name}: absent or invalid history has one honest empty state and no implied chart samples`,()=>{
  for(const series of [undefined,[],[{x:NaN,value:10}]]){const value=name==='market'?{vix:series??[],vxn:[]}:series;const root=render(component,{...props,series:value}),chart=root.querySelector(selector);assert.equal(chart.getAttribute('role'),'status');assert.ok(chart.classList.contains('is-empty'));assert.equal(chart.querySelectorAll('.workspace-series-empty').length,1);assert.equal(chart.querySelectorAll('line,polyline,.market-chart-y,.earnings-chart-y,.stock-chart-y').length,0);}
 });
-test('valid price and volatility samples retain their original coordinates',()=>{
+test('valid price samples keep the source order and a readable gutter above and below the line',()=>{
  const source=[{x:0,value:10},{x:1,value:20}],before=JSON.stringify(source);
- const stockRoot=render(StockOverviewView,{...stock,series:source,range:{min:10,max:20}});assert.equal(stockRoot.querySelector('.stock-price-plot polyline').getAttribute('points'),'0,277 1125,0');assert.equal(stockRoot.querySelector('.stock-price-chart').getAttribute('role'),'img');
+ const stockRoot=render(StockOverviewView,{...stock,series:source});
+ const points=stockRoot.querySelector('.stock-price-plot polyline').getAttribute('points').split(' ').map(point=>point.split(',').map(Number));
+ assert.deepEqual(points.map(point=>point[0]),[0,1000]);
+ assert.ok(points[0][1]<280&&points[0][1]>points[1][1]&&points[1][1]>0);
+ assert.equal(stockRoot.querySelector('.stock-price-chart').getAttribute('role'),'group');
+ assert.equal(JSON.stringify(source),before);
+});
+test('valid volatility samples retain their original coordinates',()=>{
+ const source=[{x:0,value:10},{x:1,value:20}],before=JSON.stringify(source);
  const marketRoot=render(MarketPageView,{...market,series:{vix:source,vxn:[]}});assert.equal(marketRoot.querySelector('.market-chart-plot polyline').getAttribute('points'),'0,220.5 1127,147');assert.equal(JSON.stringify(source),before);
 });
 test('valid earnings retain original step geometry and distinct window gaps',()=>{

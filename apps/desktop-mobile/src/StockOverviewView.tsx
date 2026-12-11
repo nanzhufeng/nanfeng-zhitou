@@ -1,30 +1,319 @@
-import {useMemo} from 'react';
+import {useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {useChartViewport} from './useChartViewport';
-import './stock-chart-viewport.css';
+import {averagePeriods,formatStockChartPrice,stockChartIndicators,stockPriceBounds,stockPriceGaps,nearestStockPoint,stockChartPeriods,isStockAdjustmentPeriod,stockInspectionTime,stockPointChange,type StockChartPoint,type StockPriceBasis} from './stockChartPresentation';
 import {WorkspaceSeriesEmpty} from './WorkspaceSeriesEmpty';
 import {WorkspaceIcon} from './WorkspaceIcon';
 import {WorkspaceSectionTabs} from './WorkspaceSectionTabs';
-export type StockChartPoint={x:number;value:number;time?:number;open?:number;high?:number;low?:number};
-export function StockOverviewView({period,onPeriod,onSources,series,range,labels,metrics,session='regular',onSession,sessionAvailability,usMarket=false,minuteSupported=false,emptyTitle='暂无价格历史',emptyDescription='可在公司资料与数据来源中核对。'}:{period:string;onPeriod:(period:string)=>void;onSources:()=>void;series?:StockChartPoint[];range?:{min:number;max:number};labels?:{label:string;x:number}[];metrics?:{label:string;value:string}[];session?:'regular'|'pre'|'post';onSession?:(value:'regular'|'pre'|'post')=>void;sessionAvailability?:{pre:boolean;post:boolean};usMarket?:boolean;minuteSupported?:boolean;emptyTitle?:string;emptyDescription?:string}){
- const available=series&&series.length>0&&range&&Number.isFinite(range.min)&&Number.isFinite(range.max)&&range.max>range.min&&series.every(p=>Number.isFinite(p.x)&&p.x>=0&&p.x<=1&&Number.isFinite(p.value));
- const viewport=useChartViewport(`${period}:${session}`,available?series.length:0),window=viewport.range;
- const visible=useMemo(()=>available?series.filter(p=>p.x>=window.start&&p.x<=window.end):[],[series,available,window.start,window.end]);
- const chartRange=useMemo(()=>{if(!range||!viewport.zoomed||!visible.length)return range;const low=Math.min(...visible.map(p=>p.low??p.value)),high=Math.max(...visible.map(p=>p.high??p.value)),pad=Math.max((high-low)*.04,Math.abs(high)*.001);return {min:low-pad,max:high+pad};},[range,visible,viewport.zoomed]);
- const chartY=(value:number)=>chartRange?277-(value-chartRange.min)/(chartRange.max-chartRange.min)*277:0;
- const chartX=(x:number)=>(x-window.start)/(window.end-window.start)*1125;
- const plotSeries=viewport.zoomed?visible:series;
- const plotLabels=viewport.zoomed?visible.filter(p=>p.time!==undefined).filter((_,i,a)=>i===0||i===a.length-1).map((p,i,a)=>({label:new Date(p.time!*1000).toLocaleDateString('zh-CN',{timeZone:usMarket?'America/New_York':'Asia/Shanghai'}),x:i===0?0:1})):labels;
- const axisLabels=chartRange?[0,1,2,3].map(i=>new Intl.NumberFormat('zh-CN',{maximumFractionDigits:Math.abs(chartRange.max)<1?4:Math.abs(chartRange.max)<10?3:2,notation:Math.abs(chartRange.max)>=1e9?'compact':'standard'}).format(chartRange.max-(chartRange.max-chartRange.min)*i/3)):[];
- const axisWidth=Math.max(48,...axisLabels.map(label=>label.length*7+4));
- return <div className="stock-overview-confirmed">
-  <div className="stock-overview-metrics">{(metrics??[{label:'市值',value:'暂无数据'},{label:'市盈率（TTM）',value:'暂无数据'},{label:'52周区间',value:'暂无数据'}]).map(({label,value})=><div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
-  <header className="stock-trend-heading stock-chart-controls" aria-label="走势图时段与周期"><label className="stock-session-control"><span className="sr-only">交易时段</span><select aria-label="交易时段" value={session} onChange={e=>{const value=e.target.value;if(value==='regular'||value==='pre'||value==='post'){onPeriod('1日');onSession?.(value)}}}><option value="regular">盘中</option>{usMarket&&<><option value="pre" disabled={!sessionAvailability?.pre}>盘前{!sessionAvailability?.pre?'（暂无报价）':''}</option><option value="post" disabled={!sessionAvailability?.post}>盘后{!sessionAvailability?.post?'（暂无报价）':''}</option><option disabled>夜盘（未接通）</option></>}</select></label><WorkspaceSectionTabs secondary label="K线周期" items={['日K','周K','月K']} value={period} onChange={onPeriod}/><label className="stock-minute-control"><span className="sr-only">分钟周期</span><select aria-label="分钟周期" value={period==='1日'?'1':period.endsWith('分K')?period.slice(0,-2):'none'} onChange={e=>onPeriod(e.target.value==='1'?'1日':e.target.value+'分K')}><option value="none" disabled>分钟</option><option value="1">1分</option>{['5','15','30','60'].map(m=><option key={m} value={m} disabled={!minuteSupported}>{m}分{!minuteSupported?'（未接通）':''}</option>)}</select></label><label className="stock-adjustment-control"><span className="sr-only">复权方式</span><select aria-label="复权方式" value={period==='1日'?'none':period.endsWith('分K')?'raw':'qfq'} disabled={period==='1日'||period.endsWith('分K')} onChange={()=>{}}><option value="none">分时</option><option value="raw">原始价</option><option value="qfq">前复权</option><option disabled>不复权（未接通）</option><option disabled>后复权（未接通）</option></select></label></header>
+import {WorkspaceConfirmDialog} from './WorkspaceConfirmDialog';
+import {useMobileBack} from './mobileBack';
+import {stockSessionLabels,type StockIntradaySeries,type StockTradingSession} from './stockIntradaySeries';
+import {StockAdjustmentSelect,StockChartSettings,readStockChartOptions,saveStockChartOptions,type StockChartOptions} from './StockChartSettings';
+import './stock-chart-viewport.css';
 
-  <div className={`stock-price-chart ${available?'':'is-empty'}`} role={available?'group':'status'} aria-label={available?'价格走势':'价格走势尚未读取'}>{available?<div ref={viewport.plotRef} className="stock-price-plot" style={{left:axisWidth+8}} tabIndex={available?0:undefined} aria-label="价格走势图，双指缩放、横拖平移，加减键缩放，0键重置" {...viewport.handlers} data-chart-start={window.start} data-chart-end={window.end}><svg style={{overflow:'hidden'}} viewBox="0 0 1125 277" preserveAspectRatio="none" aria-hidden="true">{[0,1,2,3].map(i=><line key={i} x1="0" x2="1125" y1={i*277/3} y2={i*277/3} stroke="#e9e9e9" vectorEffect="non-scaling-stroke"/>)}{available&&period.endsWith('K')?<g>{(plotSeries??[]).map((p,i)=>p.open!==undefined&&p.high!==undefined&&p.low!==undefined?<g key={i} stroke={p.value>=p.open?'#E5454D':'#169a65'} fill={p.value>=p.open?'#E5454D':'#169a65'}><line x1={chartX(p.x)} x2={chartX(p.x)} y1={chartY(p.high)} y2={chartY(p.low)} vectorEffect="non-scaling-stroke"/><rect x={chartX(p.x)-Math.min(viewport.zoomed?32:12,700/Math.max(1,plotSeries?.length??0))/2} y={Math.min(chartY(p.open),chartY(p.value))} width={Math.min(viewport.zoomed?32:12,700/Math.max(1,plotSeries?.length??0))} height={Math.max(1,Math.abs(chartY(p.open)-chartY(p.value)))} strokeWidth=".5" vectorEffect="non-scaling-stroke"/></g>:null)}</g>:<g stroke={(plotSeries?.at(-1)?.value??0)<(plotSeries?.[0]?.value??0)?"#169a65":"#E5454D"} fill="none"><polyline points={(plotSeries??[]).map(p=>`${chartX(p.x)},${chartY(p.value)}`).join(' ')} strokeWidth="1.2" vectorEffect="non-scaling-stroke"/><circle cx={chartX(plotSeries?.at(-1)?.x??0)} cy={chartY(plotSeries?.at(-1)?.value??0)} r="3" fill={(plotSeries?.at(-1)?.value??0)<(plotSeries?.[0]?.value??0)?"#169a65":"#E5454D"}/></g>}</svg>{viewport.zoomed&&<button type="button" className="stock-chart-reset" aria-label="恢复完整走势图" onClick={viewport.reset}><WorkspaceIcon name="sync"/>重置</button>}
-   {axisLabels.map((label,i)=><span className="stock-chart-y" key={i} style={{top:`${i/3*100}%`,width:axisWidth}}>{label}</span>)}{plotLabels?.map((label,i)=><span className="stock-chart-date" key={i} style={{left:`${label.x*100}%`,transform:label.x===0?'none':label.x===1?'translateX(-100%)':'translateX(-50%)'}}>{label.label}</span>)}
-  </div>:<WorkspaceSeriesEmpty title={emptyTitle} description={emptyDescription}/>}</div>
+export type {StockChartPoint} from './stockChartPresentation';
+type InspectionField={label:string;value:string;direction?:'up'|'down'|'flat';title?:string};
+type StockOverviewProps={
+ period:string;onPeriod:(period:string)=>void;onSources:()=>void;series?:StockChartPoint[];
+ range?:{min:number;max:number};labels?:{label:string;x:number}[];metrics?:{label:string;value:string}[];
+ session?:StockTradingSession;onSession?:(session:StockTradingSession,date?:string)=>void;sessionDates?:string[];sessionDate?:string;intraday?:StockIntradaySeries;
+ usMarket?:boolean;basis?:StockPriceBasis;adjustment?:StockPriceBasis;onAdjustment?:(basis:StockPriceBasis)=>void;baseline?:number;timeZone?:string;emptyTitle?:string;emptyDescription?:string;
+};
+const averageColors=['#a65d10','#296c9f','#8c578f'];
+const widthUnits=1000;
+const priceHeight=280;
+const compactNumber=new Intl.NumberFormat('zh-CN',{notation:'compact',maximumFractionDigits:2});
+const signedNumber=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2,signDisplay:'exceptZero',useGrouping:false});
+const signedPriceChange=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:4,signDisplay:'exceptZero',useGrouping:false});
 
+function ChartLegendValue({color,label,value}:{color:string;label:string;value:string}){
+ return <span style={{color}}>{label} {value}</span>;
+}
 
+export function StockOverviewView({period,onPeriod,onSources,series,labels,metrics,session='regular',onSession,sessionDates=[],sessionDate,intraday,usMarket=false,basis,adjustment=basis??'adjusted',onAdjustment,baseline,timeZone=usMarket?'America/New_York':'Asia/Shanghai',emptyTitle='暂无价格历史',emptyDescription='可在公司资料与数据来源中核对。'}:StockOverviewProps){
+ const candle=period.endsWith('K'),rawOnly=!isStockAdjustmentPeriod(period),intradayView=period==='1日';
+ const [options,setOptions]=useState(readStockChartOptions),[settingsOpen,setSettingsOpen]=useState(false);
+ const [sessionPicker,setSessionPicker]=useState(false);
+ useMobileBack(sessionPicker,()=>setSessionPicker(false),1100);
+ function updateOptions(next:StockChartOptions){setOptions(next);saveStockChartOptions(next);}
+ const wrapper=useRef<HTMLDivElement>(null);
+ const settingsOrigin=useRef<{main:HTMLElement|null;scroll:number;focus:HTMLButtonElement}|null>(null);
+ useLayoutEffect(()=>{
+  const origin=settingsOrigin.current;
+  if(settingsOpen||!origin)return;
+  settingsOrigin.current=null;
+  if(origin.main)origin.main.scrollTop=origin.scroll;
+  origin.focus.focus({preventScroll:true});
+ },[settingsOpen]);
+ const [chartWidth,setChartWidth]=useState(0);
+ useLayoutEffect(()=>{
+  const element=wrapper.current;
+  if(!element)return;
+  const measure=()=>setChartWidth(element.clientWidth);
+  measure();
+  const observer=new ResizeObserver(measure);
+  observer.observe(element);
+  return ()=>observer.disconnect();
+ },[]);
+ const signedPrices=candle&&basis==='adjusted';
+ const data=useMemo(()=>{
+  const valid=(series??[]).filter(point=>Number.isFinite(point.x)&&point.x>=0&&point.x<=1&&Number.isFinite(point.value)&&(signedPrices||point.value>0));
+  if(!candle)return stockChartIndicators(period==='5日'?valid.map((point,i)=>({...point,x:(i+.5)/valid.length})):valid);
+  const bars=valid.filter(point=>point.open!==undefined&&point.high!==undefined&&point.low!==undefined&&
+   Number.isFinite(point.open)&&Number.isFinite(point.high)&&Number.isFinite(point.low)&&(signedPrices||point.low>0)&&
+   point.high>=Math.max(point.open,point.value)&&point.low<=Math.min(point.open,point.value));
+  return stockChartIndicators(bars.map((point,i)=>({...point,x:(i+.5)/bars.length})));
+ },[series,candle,period,signedPrices]);
+ const defaultBars=Math.max(28,Math.floor(((chartWidth||390)-54)/5));
+ const viewport=useChartViewport(`${session}:${period}:${intraday?.date??sessionDate}:${rawOnly?'raw':adjustment}:${basis}`,data.length,{
+  start:candle&&data.length>defaultBars?1-defaultBars/data.length:0,end:1
+ });
+ const {start,end}=viewport.range;
+ const visible=useMemo(()=>data.filter(point=>point.x>=start&&point.x<=end),[data,start,end]);
+ const last=visible.at(-1);
+ const rangePoints=candle&&options.boll?visible.map(point=>point.boll?{...point,high:Math.max(point.high!,point.boll.upper),low:Math.min(point.low!,point.boll.lower)}:point):visible;
+ const rangeWithReference=intradayView&&baseline!==undefined?[...rangePoints,{x:0,value:baseline}]:rangePoints;
+ const bounds=last?stockPriceBounds(rangeWithReference):null;
+ const coordinate=viewport.inspection;
+ const inspected=coordinate?nearestStockPoint(visible,start+(end-start)*coordinate.x):undefined;
+ const inspectedIndex=inspected?data.indexOf(inspected):-1;
+ const inspectedPrice=bounds&&coordinate?bounds.max-(bounds.max-bounds.min)*coordinate.y:undefined;
+ const selectionTime=inspected?stockInspectionTime(inspected,period,timeZone):undefined;
+ const selectedX=inspected?(inspected.x-start)/(end-start):0;
+ const chartX=(x:number)=>(x-start)/(end-start)*widthUnits;
+ const chartY=(value:number)=>bounds?priceHeight*(bounds.max-value)/(bounds.max-bounds.min):0;
+ const timeWindow=intradayView?intraday:undefined;
+ const slot=widthUnits/(Math.max(1,timeWindow?(timeWindow.end-timeWindow.start)/60:data.length)*(end-start));
+ const referenceAt=intradayView&&baseline!==undefined&&bounds?(bounds.max-baseline)/(bounds.max-bounds.min):undefined;
+ const tickPositions=intradayView?[0,.5,1].filter(at=>referenceAt===undefined||Math.abs(at-referenceAt)>.14):[0,.25,.5,.75,1];
+ if(referenceAt!==undefined)tickPositions.push(referenceAt);
+ const yTicks=bounds?tickPositions.sort((a,b)=>a-b).map(at=>{
+  const value=bounds.max-(bounds.max-bounds.min)*at;
+  return {at,label:formatStockChartPrice(value,usMarket?'US':undefined),percent:at===referenceAt?0:baseline&&intradayView?(value/baseline-1)*100:undefined};
+ }):[];
+ const dateFormat=new Intl.DateTimeFormat('zh-CN',period==='1日'||period==='1分'||period.endsWith('分K')?{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone}:{month:'2-digit',day:'2-digit',timeZone});
+ const dateSlots=timeWindow?[0,.5,1]:visible.length>1?[0,.33,.67,1]:[.5];
+ const timePoints=dateSlots.map((slot,index)=>{
+  if(timeWindow)return {x:slot,label:dateFormat.format((timeWindow.start+(start+slot*(end-start))*(timeWindow.end-timeWindow.start))*1000)};
+  const point=nearestStockPoint(visible,start+slot*(end-start));
+  const x=point?(point.x-start)/(end-start):slot;
+  const label=point?.time?period==='季K'||period==='年K'?stockInspectionTime(point,period,timeZone):dateFormat.format(point.time*1000):labels?.[index]?.label;
+  return {x,label};
+ });
+ const edgeBand=42/(chartWidth||390);
+ const datedLabels=timePoints.filter((tick,index)=>tick.label&&timePoints.findIndex(other=>other.label===tick.label)===index);
+ const volumeRows=(candle&&options.volume||intradayView)?visible.filter(point=>point.volume!==undefined&&Number.isFinite(point.volume)&&point.volume>=0):[];
+ const volumeMax=Math.max(0,...volumeRows.map(point=>point.volume!));
+ const momentum=candle&&options.macd?visible.flatMap(point=>point.macd?[{x:point.x,...point.macd}]:[]):[];
+ const momentumMax=Math.max(.001,...momentum.flatMap(point=>[Math.abs(point.diff),Math.abs(point.signal),Math.abs(point.histogram)]));
+ const momentumY=(value:number)=>40-(value/momentumMax)*35;
+ const panelOrder=intradayView?(volumeRows.length?['volume']:[]):[...(volumeRows.length?['volume']:[]),...(momentum.length?['macd']:[])].slice(0,options.panels);
+ const direction=(value:number)=>value>0?'up':value<0?'down':'flat';
+ const color=(value:number)=>`var(--stock-chart-${direction(value)})`;
+ const reference=candle?data[inspectedIndex-1]?.value:baseline;
+ const change=inspected?stockPointChange(inspected,reference):null;
+ const comparison=candle?'较前周期':'较昨收';
+ const lineColor=color(last?last.value-(baseline??visible[0]?.value??last.value):0);
+ const currentSample=data.at(-1);
+ const currentMove=intradayView&&currentSample?stockPointChange(currentSample,baseline):null;
+ const minuteAverages=useMemo(()=>{
+  if(!intradayView)return [];
+  let volume=0,weighted=0;
+  return data.flatMap(point=>{
+   if(point.volume===undefined||point.volume<=0)return [];
+   volume+=point.volume;weighted+=point.value*point.volume;
+   return [{x:point.x,value:weighted/volume}];
+  });
+ },[data,intradayView]);
+ const observedVolume=intradayView?data.reduce((sum,point)=>sum+(point.volume??0),0):undefined;
+ const minuteDetails=useMemo(()=>intradayView?data.slice().reverse():[],[data,intradayView]);
+ const gaps=useMemo(()=>candle&&options.gaps?stockPriceGaps(data):[],[candle,options.gaps,data]);
+ function inspectionPrice(label:string,price?:number):InspectionField {
+  const value=formatStockChartPrice(price,usMarket?'US':undefined);
+  return {label,value,direction:change&&reference!==undefined&&price!==undefined&&value!=='—'?direction(price-reference):'flat'};
+ }
+ const inspectionFields:InspectionField[]=[];
+ if(inspected){
+  const changeDirection=direction(change?.amount??0);
+  const percent:InspectionField={label:'幅',title:`${comparison}涨跌幅`,value:change?`${signedNumber.format(change.percent)}%`:'—',direction:changeDirection};
+  const difference:InspectionField={label:'涨跌',title:`${comparison}涨跌额`,value:change?signedPriceChange.format(change.amount):'—',direction:changeDirection};
+  const volume=inspected.volume;
+  const tradedVolume={label:'量',title:'成交量',value:volume!==undefined&&Number.isFinite(volume)&&volume>=0?compactNumber.format(volume):'—'};
+  if(candle){
+   inspectionFields.push(
+    inspectionPrice('高',inspected.high),inspectionPrice('开',inspected.open),percent,
+    {label:'额',title:'来源未提供该周期成交额',value:'—'},
+    inspectionPrice('低',inspected.low),inspectionPrice('收',inspected.value),difference,tradedVolume,
+   );
+  }else{
+   inspectionFields.push(inspectionPrice('价',inspected.value),percent,difference,tradedVolume);
+  }
+ }
+ const minute=period==='1分'?'1':period.endsWith('分K')?period.slice(0,-2):'';
+ const fiveDaySegments:Record<string,typeof visible>={};
+ if(period==='5日'){
+  const sessionDay=new Intl.DateTimeFormat('sv-SE',{timeZone,year:'numeric',month:'2-digit',day:'2-digit'});
+  for(const point of visible){
+   const day=point.sessionDate??sessionDay.format((point.time??0)*1000);
+   (fiveDaySegments[day]??=[]).push(point);
+  }
+ }
+ return <div className="stock-overview-confirmed" ref={wrapper}>
+  <div className="stock-chart-main" hidden={settingsOpen} inert={settingsOpen}>
+  {!!metrics?.length&&<dl className="stock-overview-metrics">{metrics.map(({label,value})=>
+   <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+  )}</dl>}
+  <section className={`stock-chart-workbench${intradayView?' is-intraday':''}`} aria-label="行情走势">
+   <header className="stock-chart-controls" aria-label="走势图时段与周期">
+    <button type="button" className="stock-session-control" aria-pressed={intradayView}
+     aria-haspopup={intradayView?'dialog':undefined} aria-expanded={intradayView?sessionPicker:undefined}
+     onClick={()=>intradayView?setSessionPicker(true):onPeriod('1日')}>
+     {stockSessionLabels[session]}<span aria-hidden="true"/>
+    </button>
+    <WorkspaceSectionTabs secondary label="K线周期" items={stockChartPeriods.map(([,label])=>label)} value={stockChartPeriods.find(([id])=>id===period)?.[1]??''} onChange={label=>{
+     const next=stockChartPeriods.find(([,text])=>text===label);
+     if(next)onPeriod(next[0]);
+    }}/>
+    <select className="stock-minute-control" aria-label="分钟周期" value={minute} onChange={event=>onPeriod(event.target.value==='1'?'1分':event.target.value+'分K')}>
+     <option value="" disabled>分钟</option><option value="1">1分</option>
+     {['5','15','30','60'].map(minutes=><option key={minutes} value={minutes}>{minutes}分</option>)}
+    </select>
+   </header>
+   <div className={`stock-chart-readout${inspected?' has-inspection':''}`}>
+    {inspected?<div className="stock-chart-inspection" role="group" aria-label="选中行情明细">
+     <strong><span>{selectionTime}</span>{' '}<small>{period==='1日'?'分时':period==='5日'?'五日':period}{usMarket?' · 美东':''}</small></strong>
+     <dl>
+      {inspectionFields.map(({label,value,direction,title})=><div key={label} title={title} data-direction={direction}>
+       <dt>{label}</dt><dd title={value!=='—'?value:undefined}>{value}</dd>
+      </div>)}
+     </dl>
+    </div>:<div className="stock-chart-legend" aria-label={candle?'主图指标':'走势'}>
+     {intradayView&&currentSample&&<>
+      {minuteAverages.length>0&&<span className="stock-intraday-average" title="按已回报的分钟收盘价及成交量估算">均价估算 {formatStockChartPrice(minuteAverages.at(-1)?.value,usMarket?'US':undefined)}</span>}
+      <span style={{color:currentMove?color(currentMove.amount):undefined}}>最新 {formatStockChartPrice(currentSample.value,usMarket?'US':undefined)}
+       {currentMove&&` ${signedPriceChange.format(currentMove.amount)} ${signedNumber.format(currentMove.percent)}%`}</span>
+      {timeWindow&&<span className="stock-intraday-date">{timeWindow.date}</span>}
+     </>}
+     {candle&&options.averages&&last&&averagePeriods.map((days,i)=>last.averages[i]!==undefined&&
+      <ChartLegendValue key={days} color={averageColors[i]} label={`MA${days}`} value={formatStockChartPrice(last.averages[i],usMarket?'US':undefined)}/>)}
+     {candle&&options.boll&&last?.boll&&<span>BOLL (20,2)</span>}
+    </div>}
+    <div className="stock-chart-actions">
+     <button type="button" className="stock-chart-reset" aria-label="恢复默认走势图" title="重置走势" hidden={!viewport.changed&&!inspected} onClick={viewport.reset}><WorkspaceIcon name="sync"/></button>
+     <button type="button" className="stock-chart-settings-button" aria-label="K 线指标设置" title="K 线指标设置" onClick={event=>{
+      const main=wrapper.current?.closest<HTMLElement>('.investment-main')??null;
+      settingsOrigin.current={main,scroll:main?.scrollTop??0,focus:event.currentTarget};
+      setSettingsOpen(true);
+     }}><WorkspaceIcon name="settings"/></button>
+     {!intradayView&&<StockAdjustmentSelect value={adjustment} onChange={onAdjustment} rawOnly={rawOnly}/>}
+    </div>
+   </div>
+   {last&&bounds?<div className="stock-price-chart" role="group" aria-label="价格走势">
+    <div ref={viewport.plotRef} className="stock-price-plot" tabIndex={0} aria-label="价格走势图，长按查看明细，双指缩放、横拖平移，加减键缩放，0键重置"
+     {...viewport.handlers} data-chart-start={start} data-chart-end={end}>
+     <div className="stock-plot-price" ref={viewport.priceRef}>
+      <div className="stock-plot-axis" aria-hidden="true">{yTicks.map(tick=><span key={tick.at} style={{top:`${tick.at*100}%`,visibility:coordinate&&Math.abs(coordinate.y-tick.at)<.1?'hidden':undefined}}>
+       {tick.label}
+      </span>)}</div>
+      {intradayView&&baseline!==undefined&&<div className="stock-plot-axis stock-plot-percent-axis" aria-hidden="true">
+       {yTicks.map(tick=>tick.percent!==undefined&&<span key={tick.at} className="stock-intraday-axis-percent"
+        data-direction={direction(tick.percent)} style={{top:`${tick.at*100}%`}}>{signedNumber.format(tick.percent)}%</span>)}
+      </div>}
+      <svg className="stock-plot-svg" viewBox={`0 0 ${widthUnits} ${priceHeight}`} preserveAspectRatio="none" aria-hidden="true">
+       {yTicks.map(tick=><line className="stock-plot-grid" key={tick.at} x1="0" x2={widthUnits} y1={tick.at*priceHeight} y2={tick.at*priceHeight} vectorEffect="non-scaling-stroke"/>)}
+       {datedLabels.map(tick=><line className="stock-plot-grid" key={tick.x} x1={tick.x*widthUnits} x2={tick.x*widthUnits} y1="0" y2={priceHeight} vectorEffect="non-scaling-stroke"/>)}
+       {intradayView&&baseline!==undefined&&<line className="stock-intraday-reference" x1="0" x2={widthUnits} y1={chartY(baseline)} y2={chartY(baseline)} vectorEffect="non-scaling-stroke"/>}
+       {gaps.filter(gap=>gap.previous>=start&&gap.formed<=end&&gap.start<end&&gap.end>start).map(gap=>{
+        const left=chartX(Math.max(start,gap.start)),right=chartX(Math.min(end,gap.end));
+        const top=chartY(Math.min(bounds.max,gap.top)),bottom=chartY(Math.max(bounds.min,gap.bottom));
+        if(right<=left||bottom<=top)return null;
+        return <rect className="stock-price-gap" data-direction={gap.direction} key={`${gap.formed}:${gap.start}`} x={left} y={top} width={right-left} height={bottom-top}/>;
+       })}
+       {candle?<>
+        {visible.map(point=>{
+         const x=chartX(point.x),open=chartY(point.open!),close=chartY(point.value);
+         const bodyWidth=Math.min(50,slot*.66);
+         const difference=point.value-point.open!,stroke=color(difference);
+         return <g key={point.x} stroke={stroke}>
+          <line x1={x} x2={x} y1={chartY(point.high!)} y2={chartY(point.low!)} vectorEffect="non-scaling-stroke"/>
+          <rect data-candle="" x={x-bodyWidth/2} y={Math.min(open,close)} width={bodyWidth} height={Math.max(1.5,Math.abs(open-close))}
+           fill={difference>0&&options.style==='hollow'?'var(--stock-chart-surface)':stroke} data-direction={direction(difference)} vectorEffect="non-scaling-stroke"/>
+         </g>;
+        })}
+        {options.averages&&averagePeriods.map((days,index)=><polyline key={days} points={visible.flatMap(point=>point.averages[index]===undefined?[]:[`${chartX(point.x)},${chartY(point.averages[index]!)}`]).join(' ')}
+         stroke={averageColors[index]} strokeWidth="1.2" fill="none" vectorEffect="non-scaling-stroke"/>)}
+        {options.boll&&(['upper','middle','lower'] as const).map((band,index)=><polyline key={band} points={visible.flatMap(point=>point.boll?[`${chartX(point.x)},${chartY(point.boll[band])}`]:[]).join(' ')} stroke={averageColors[index]} strokeWidth="1.2" fill="none" vectorEffect="non-scaling-stroke"/>)}
+       </>:<>
+        {(period==='5日'?Object.values(fiveDaySegments):[visible]).map((segment,index)=><polyline key={index} className={intradayView?'stock-intraday-line':undefined} points={segment.map(point=>`${chartX(point.x)},${chartY(point.value)}`).join(' ')} stroke={intradayView?'var(--stock-intraday-price)':lineColor} strokeWidth="1.7" fill="none" vectorEffect="non-scaling-stroke"/>)}
+        {minuteAverages.length>0&&<polyline points={minuteAverages.filter(point=>point.x>=start&&point.x<=end).map(point=>`${chartX(point.x)},${chartY(point.value)}`).join(' ')} stroke="var(--stock-intraday-average)" strokeWidth="1.2" fill="none" vectorEffect="non-scaling-stroke"/>}
+        <circle cx={Math.max(4,Math.min(widthUnits-4,chartX(last.x)))} cy={chartY(last.value)} r="3" fill={intradayView?'var(--stock-intraday-price)':lineColor} strokeWidth="1.2" vectorEffect="non-scaling-stroke"/>
+       </>}
+      </svg>
+      {inspected&&coordinate&&<div className="stock-crosshair" aria-hidden="true">
+       <div className="stock-crosshair-x" style={{left:`${selectedX*100}%`}}/>
+       <div className="stock-crosshair-y" style={{top:`${coordinate.y*100}%`}}/>
+       <span className="stock-crosshair-price" style={{top:`clamp(9px, ${coordinate.y*100}%, calc(100% - 9px))`}}>{formatStockChartPrice(inspectedPrice,usMarket?'US':undefined)}</span>
+      </div>}
+     </div>
+     <div className="stock-plot-dates" aria-hidden="true">{datedLabels.map(tick=><span key={tick.x} data-edge={tick.x<edgeBand?'start':tick.x>1-edgeBand?'end':undefined} style={{left:`${tick.x*100}%`,visibility:inspected?'hidden':undefined}}>{tick.label}</span>)}{inspected&&<span className="stock-crosshair-date" style={{left:`clamp(68px, ${selectedX*100}%, calc(100% - 68px))`}}>{selectionTime}</span>}</div>
+     {panelOrder.includes('volume')&&<div className="stock-plot-panel" aria-label="成交量">
+      <div className="stock-chart-legend">成交量 {(intradayView?observedVolume:last.volume)!==undefined&&<strong>{compactNumber.format((intradayView?observedVolume:last.volume)!)}</strong>}</div>
+      <div className="stock-plot-axis" aria-hidden="true"><span>{compactNumber.format(volumeMax)}</span></div>
+      <svg className="stock-plot-svg" viewBox="0 0 1000 64" preserveAspectRatio="none" aria-hidden="true">
+       {volumeRows.map(point=>{
+        const height=volumeMax?point.volume!/volumeMax*60:0;
+        return <rect key={point.x} x={chartX(point.x)-slot*.3} y={64-height} width={Math.max(1.5,slot*.6)} height={height} fill={color(point.value-(point.open??baseline??point.value))} opacity=".86"/>;
+       })}
+      </svg>
+     </div>}
+     {panelOrder.includes('macd')&&<div className="stock-plot-panel" aria-label="MACD">
+      <div className="stock-chart-legend">MACD (12,26,9) {last.macd&&<>
+       <ChartLegendValue color={averageColors[0]} label="DIF" value={signedNumber.format(last.macd.diff)}/>
+       <ChartLegendValue color={averageColors[1]} label="DEA" value={signedNumber.format(last.macd.signal)}/>
+      </>}</div>
+      <div className="stock-plot-axis stock-macd-axis" aria-hidden="true"><span>0</span></div>
+      <svg className="stock-plot-svg" viewBox="0 0 1000 80" preserveAspectRatio="none" aria-hidden="true">
+       <line className="stock-plot-grid" x1="0" x2="1000" y1="40" y2="40" vectorEffect="non-scaling-stroke"/>
+       {momentum.map(point=><rect key={point.x} x={chartX(point.x)-slot*.26} y={Math.min(40,momentumY(point.histogram))}
+        width={slot*.52} height={Math.abs(40-momentumY(point.histogram))} fill={color(point.histogram)} opacity=".82"/>)}
+       {(['diff','signal'] as const).map((key,index)=><polyline key={key} points={momentum.map(point=>`${chartX(point.x)},${momentumY(point[key])}`).join(' ')}
+        stroke={averageColors[index]} strokeWidth="1.2" fill="none" vectorEffect="non-scaling-stroke"/>)}
+      </svg>
+     </div>}
+    </div>
+    {intradayView&&<aside className="stock-intraday-details" aria-label="分钟明细">
+     <div className="stock-intraday-detail-head"><span>时间</span><span>价格</span><span>量</span></div>
+     <div className="stock-intraday-detail-list">
+      {minuteDetails.map(point=>{
+       const distance=stockPointChange(point,baseline)?.amount??0;
+       const volume=point.volume===undefined?'—':compactNumber.format(point.volume);
+       return <div key={point.time??point.x} className="stock-intraday-detail-row">
+        <span>{point.time?dateFormat.format(point.time*1000):'—'}</span>
+        <span style={{color:color(distance)}}>{formatStockChartPrice(point.value,usMarket?'US':undefined)}</span>
+        <span title={volume}>{volume}</span>
+       </div>;
+      })}
+     </div>
+     <span className="stock-intraday-detail-caption">分钟明细</span>
+    </aside>}
+   </div>:<div className="stock-price-chart is-empty" role="status" aria-label="价格走势尚未读取"><WorkspaceSeriesEmpty title={emptyTitle} description={emptyDescription}/></div>}
+  </section>
   <button type="button" className="stock-sources-entry" onClick={onSources}><WorkspaceIcon name="file"/>公司资料与数据来源<WorkspaceIcon name="arrow"/></button>
+  </div>
+  {sessionPicker&&<WorkspaceConfirmDialog label="分时时段与日期" title="分时时段" onCancel={()=>setSessionPicker(false)} dismissOnBackdrop className="stock-session-picker">
+   <div className="stock-session-choices">
+    {(['regular',...(usMarket?['pre','post']:[])] as StockTradingSession[]).map(option=><button type="button" key={option}
+     aria-pressed={session===option} onClick={()=>{onSession?.(option,option===session?sessionDate:undefined);setSessionPicker(false);}}>
+     {stockSessionLabels[option]}
+    </button>)}
+   </div>
+   {(sessionDates.length>0||sessionDate)&&<label className="stock-session-date">交易日期
+    <select value={sessionDate??''} onChange={event=>{onSession?.(session,event.target.value||undefined);setSessionPicker(false);}}>
+     <option value="">{sessionDates[0]?`最近一日 · ${sessionDates[0]}`:'最近一日'}</option>
+     {sessionDate&&!sessionDates.includes(sessionDate)&&<option value={sessionDate}>{sessionDate}</option>}
+     {sessionDates.map(date=><option key={date} value={date}>{date}</option>)}
+    </select>
+   </label>}
+  </WorkspaceConfirmDialog>}
+  {settingsOpen&&<StockChartSettings options={options} onChange={updateOptions} adjustment={adjustment} onAdjustment={onAdjustment} rawOnly={rawOnly} onClose={()=>setSettingsOpen(false)}/>}
  </div>;
 }

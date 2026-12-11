@@ -3471,9 +3471,9 @@ test('settings About shows build source and retains the vault on return to the a
     const about = app.container.querySelector('[aria-label="关于南枫智投"]');
     assert.ok(about);
     const headings = [...about.querySelectorAll('h2')].map(node => node.textContent);
-    assert.deepEqual(headings, ['产品信息', '版本信息', '开发者信息']);
-    assert.match(about.textContent, /平台Android版本0\.1\.2构建号1002/);
-    assert.match(about.textContent, /构建基准 Commita{40}/);
+    assert.deepEqual(headings, ['南枫智投', '版本信息', '开发者信息']);
+    assert.match(about.textContent, /版本Android · 0\.1\.2构建号1002/);
+    assert.match(about.textContent, /构建基准a{40}/);
     assert.equal(about.querySelector('time').getAttribute('datetime'),'2026-09-28T00:00:00.000Z');
     assert.match(about.textContent, /联系邮箱nanzhufeng\.studio@gmail\.com/);
     assert.equal(about.querySelector('textarea, details, [aria-label="本地健康自检与导出"]'),null);

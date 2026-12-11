@@ -1,6 +1,7 @@
 import {useId} from 'react';
-import {WorkspaceListToolbar,WorkspaceListEmpty} from './WorkspaceListLayout';
+import {WorkspaceListToolbar,WorkspaceListEmpty,WorkspaceListQuery} from './WorkspaceListLayout';
 import {ResearchIndexFilter} from './ResearchIndexFilter';
+import {ResearchIndexHeader,ResearchWorkspaceTools,useResearchWorkspaceTools} from './ResearchWorkspaceTools';
 import {WorkspaceIcon} from './WorkspaceIcon';
 
 export type ResearchIndexItem={id:string;name:string;symbol:string;title:string;subtitle:string;evidence:number|null;status:string;date:string;dateTitle?:string;onOpen:(trigger?:HTMLButtonElement)=>void};
@@ -12,8 +13,27 @@ export function CompanyName({name,symbol,subtitle}:{name:string;symbol:string;su
 }
 
 /** Visual structure is shared by the approved-layout preview and real ordinary records. */
-export function ResearchIndexView({filterOpen,onFilter,query,onQuery,onNew,onTasks,loading,items}:{filterOpen:boolean;onFilter:()=>void;query:string;onQuery:(query:string)=>void;onNew:(trigger?:HTMLButtonElement)=>void;onTasks?:(trigger:HTMLButtonElement)=>void;loading:boolean;items:ResearchIndexItem[];recent?:RecentResearchItem[]}){
+export function ResearchIndexView({filterOpen,onFilter,query,onQuery,onNew,onTasks,onRead,loading,items}:{filterOpen:boolean;onFilter:()=>void;query:string;onQuery:(query:string)=>void;onNew:(trigger?:HTMLButtonElement)=>void;onTasks?:(trigger:HTMLButtonElement)=>void;onRead?:()=>void;loading:boolean;items:ResearchIndexItem[];recent?:RecentResearchItem[]}){
  const summaryId=useId();
+ const tools=useResearchWorkspaceTools();
+ if(tools)return <section className="research-directory-view research-index-redesigned" aria-label="公司研究索引">
+  <ResearchIndexHeader title="公司研究" action={<button className="research-index-primary" type="button" onClick={event=>onNew(event.currentTarget)}><WorkspaceIcon name="plus"/>新建研究</button>}>
+   {query.trim()&&<div className="research-index-scope"><span>搜索 · {query.trim()}</span><button type="button" onClick={()=>onQuery('')}>清除筛选</button></div>}
+  </ResearchIndexHeader>
+  <ResearchWorkspaceTools view="research">
+   <WorkspaceListQuery label="筛选研究" value={query} onChange={onQuery} placeholder="公司、代码或研究主题"/>
+   {onTasks&&<button type="button" onClick={event=>{onTasks(tools.trigger()??event.currentTarget);tools.close()}}>AI任务记录</button>}
+   {onRead&&<button type="button" disabled={loading} onClick={()=>{tools.close();onRead()}}>重新读取研究</button>}
+  </ResearchWorkspaceTools>
+  {items.length?<div className="research-index-list" role="group" aria-label="研究公司目录" aria-busy={loading}>{items.map(item=>
+   <button className="research-index-list-row research-directory-row research-index-row" type="button" key={item.id} aria-label={`查看${item.name}研究`} onClick={event=>item.onOpen(event.currentTarget)}>
+    <CompanyName name={item.name} symbol={item.symbol}/>
+    <span className="research-index-row-copy"><strong>{item.title}</strong><small>{item.status}{item.date!=='—'&&` · ${item.date}`}</small></span>
+    <WorkspaceIcon name="arrow"/>
+   </button>
+  )}</div>:<WorkspaceListEmpty className="research-directory-empty" icon="search"><p>{loading?'正在读取本机研究…':query?'没有匹配的研究。':'暂无公司研究。'}</p></WorkspaceListEmpty>}
+ </section>;
+
  return <section className="research-directory-view" aria-label="公司研究索引">
   <WorkspaceListToolbar className="research-directory-toolbar">
    <div className="research-directory-actions"><button type="button" onClick={event=>onNew(event.currentTarget)}><WorkspaceIcon name="plus"/><span>新建研究</span><WorkspaceIcon name="arrow"/></button><ResearchIndexFilter open={filterOpen} query={query} onChange={onQuery} onToggle={onFilter}/>{onTasks&&<button type="button" className="research-ai-records" onClick={event=>onTasks(event.currentTarget)}><WorkspaceIcon name="holdings"/><span>AI任务记录</span></button>}</div>

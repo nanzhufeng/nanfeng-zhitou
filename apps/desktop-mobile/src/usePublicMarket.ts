@@ -1,8 +1,9 @@
+import type {StockPriceBasis} from './stockChartPresentation';
 import {useVolatilityQuotes} from './useVolatilityQuotes';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {publicSnapshotKey,readPublicSnapshot,savePublicSnapshot} from './publicDisplaySnapshot';
 import type {OrdinarySecurity} from './ordinaryWatchlistStore';
-import {publicMarketRequest,createPublicSessionReader,createPublicChartReader,parseQuotes,parsePublicOvernightQuote,mergePublicQuotes,mergePublicSessionReceipts,mergePublicCharts,quoteKey,tencentSymbol,marketEpoch,type PublicChart,type PublicQuote,type PublicSessionQuote} from './publicMarket';
+import {publicMarketRequest,loadPublicChart,createPublicSessionReader,createPublicChartReader,parseQuotes,parsePublicOvernightQuote,mergePublicQuotes,mergePublicSessionReceipts,mergePublicCharts,quoteKey,tencentSymbol,marketEpoch,type PublicChart,type PublicQuote,type PublicSessionQuote} from './publicMarket';
 import {marketRefresh,chartRefreshMs,startMarketPolling} from './marketRefresh';
 import {selectPublicQuote} from './publicQuoteSelection';
 import {currentWatchlistSession,selectWatchlistSession,type WatchlistSession} from './watchlistSessions';
@@ -141,27 +142,34 @@ export function useWatchlistQuotes(entries:Pick<OrdinarySecurity,'symbol'|'venue
  },[active,key,phase]);
  return {...regular,overnight,sessionNow,phase};
 }
-export function usePublicCharts(symbols:string[],range='1mo',active=true,includeVolatilityEvents=false){
+export function usePublicCharts(symbols:string[],range='1mo',active=true,includeVolatilityEvents=false,adjustment?:StockPriceBasis){
  const readChart=useMemo(()=>createPublicChartReader(),[]);
  const key=JSON.stringify([...new Set(symbols)]),[revision,setRevision]=useState(0);
  const latest=useCombinedQuoteKeys(symbols.map(tencentSymbol),active),volatility=useVolatilityQuotes(symbols,active);
- const saved=useMemo(()=>{const result:Record<string,PublicChart>={};for(const symbol of JSON.parse(key) as string[]){const value=readPublicSnapshot(publicSnapshotKey('chart',[symbol],range),r=>readChart(r.body,symbol,r.fetchedMs,range));if(value)result[symbol]=value;}return result;},[key,range,readChart]);
+ const selectionKey=JSON.stringify([key,range,adjustment]);
+ const snapshotRange=adjustment?`${range}:${adjustment}`:range;
+ const saved=useMemo(()=>{const result:Record<string,PublicChart>={};for(const symbol of JSON.parse(key) as string[]){const value=readPublicSnapshot(publicSnapshotKey('chart',[symbol],snapshotRange),r=>readChart(r.body,symbol,r.fetchedMs,range,adjustment));if(value)result[symbol]=value;}return result;},[key,range,readChart,snapshotRange,adjustment]);
  const savedEvents=useMemo(()=>includeVolatilityEvents?[...cachedVolatilityEvents(),...cachedVolatilityAutoEvents()]:[],[includeVolatilityEvents]);
- const [state,set]=useState<{key:string;values:Record<string,PublicChart>;errors:Record<string,string>;loading:boolean;volatilityEvents:VolatilityEvent[]}>(()=>({key:key+range,values:saved,errors:{},loading:false,volatilityEvents:savedEvents}));
+ const [state,set]=useState<{key:string;values:Record<string,PublicChart>;errors:Record<string,string>;loading:boolean;volatilityEvents:VolatilityEvent[]}>(()=>({key:selectionKey,values:saved,errors:{},loading:false,volatilityEvents:savedEvents}));
  useEffect(()=>{
   if(!active||key==='[]')return;let current=true;
   const stop=startMarketPolling(async reason=>{
-   set(s=>({key:key+range,values:s.key===key+range?s.values:saved,errors:s.key===key+range?s.errors:{},loading:true,volatilityEvents:s.volatilityEvents}));
+   set(s=>({key:selectionKey,values:s.key===selectionKey?s.values:saved,errors:s.key===selectionKey?s.errors:{},loading:true,volatilityEvents:s.volatilityEvents}));
    const force=revision>0||reason==='resume';
    const pendingEvents=includeVolatilityEvents?readVolatilityEvents(force).catch(()=>undefined):undefined;
    const values:Record<string,PublicChart>={},errors:Record<string,string>={};
    await Promise.all((JSON.parse(key) as string[]).map(async symbol=>{
-    try{const r=await publicMarketRequest({action:'chart',symbol,range},force);values[symbol]=readChart(r.body,symbol,r.fetchedMs,range);const snapshotKey=publicSnapshotKey('chart',[symbol],range),prior=readPublicSnapshot(snapshotKey,r=>readChart(r.body,symbol,r.fetchedMs,range));if(mergePublicCharts(prior?{[symbol]:prior}:{},{[symbol]:values[symbol]})[symbol]===values[symbol])savePublicSnapshot(snapshotKey,r);
-     if(current&&!includeVolatilityEvents)set(s=>({...s,key:key+range,values:mergePublicCharts(s.key===key+range?s.values:saved,{[symbol]:values[symbol]}),errors:s.key===key+range?s.errors:{},loading:true}));
+    try{
+     const {receipt,chart}=await loadPublicChart(symbol,range,adjustment,force,readChart);
+     values[symbol]=chart;
+     const snapshotKey=publicSnapshotKey('chart',[symbol],snapshotRange);
+     const prior=readPublicSnapshot(snapshotKey,r=>readChart(r.body,symbol,r.fetchedMs,range,adjustment));
+     if(mergePublicCharts(prior?{[symbol]:prior}:{},{[symbol]:chart})[symbol]===chart)savePublicSnapshot(snapshotKey,receipt);
+     if(current&&!includeVolatilityEvents)set(s=>({...s,key:selectionKey,values:mergePublicCharts(s.key===selectionKey?s.values:saved,{[symbol]:values[symbol]}),errors:s.key===selectionKey?s.errors:{},loading:true}));
     }catch(e){errors[symbol]=message(e)}
    }));
    const fedEvents=await pendingEvents;
-   if(current)set(s=>({key:key+range,values:mergePublicCharts(s.key===key+range?s.values:{},values),errors,loading:false,
+   if(current)set(s=>({key:selectionKey,values:mergePublicCharts(s.key===selectionKey?s.values:{},values),errors,loading:false,
     volatilityEvents:fedEvents?[...fedEvents,...cachedVolatilityAutoEvents()]:s.volatilityEvents}));
    if(current&&document.visibilityState!=='hidden'&&includeVolatilityEvents&&(values['^VIX']||values['^VXN'])){
     const officialCloses=alignVolatility(values['^VIX']?.dailyHistory,values['^VXN']?.dailyHistory);
@@ -173,8 +181,8 @@ export function usePublicCharts(symbols:string[],range='1mo',active=true,include
    return !Object.keys(errors).length;
   },chartRefreshMs(JSON.parse(key),range));
   return()=>{current=false;stop()};
- },[key,range,active,revision,readChart,includeVolatilityEvents]);
- const display=state.key===key+range?state:{key:key+range,values:saved,errors:{},loading:active,volatilityEvents:savedEvents};
+ },[key,range,active,revision,readChart,includeVolatilityEvents,adjustment,selectionKey,snapshotRange]);
+ const display=state.key===selectionKey?state:{key:selectionKey,values:saved,errors:{},loading:active,volatilityEvents:savedEvents};
  const values={...display.values};
  // The live header refreshes independently of historical candles. Never invent intraday points.
  for(const symbol of symbols){

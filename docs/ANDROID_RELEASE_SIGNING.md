@@ -6,10 +6,21 @@
 
 后续覆盖安装始终复用此身份，不重新生成、不以 Debug／Probe／临时或其他 App 签名代替。安装前实际验签并核对既有安装；不匹配即停止，不卸载、不清数据绕过。仅适用于本 App，不作为其他产品的默认签名。
 
-从项目根执行 `scripts/android-release.ps1 -Mode Build`；依赖已缓存时可加 `-Offline`。它优先使用完整的 `NANFENG_ZHITOU_ANDROID_*` 进程环境变量；否则从用户级受保护签名目录载入本 App 身份并仅在当前构建进程解密。Gradle 受控备用为用户级 `~/.gradle/gradle.properties` 的 `nanfengZhitouAndroid.*` 命名空间。部分配置即失败，不混用凭据来源。普通模式不会生成或覆盖既有密钥。
+## 平台构建入口
 
-构建成功后实际检查签名、包名、ARM64、不可调试，再生成中文命名产物及 `.runtime/android-release-build.json` 收据。构建入口不枚举、安装或测试设备；所有环境禁止 `connected*AndroidTest`。真机安装必须有用户当前授权，按正式包安全覆盖流程独立执行与验证。
+| 环境 | 正式包构建 |
+|---|---|
+| macOS | 从根目录运行 `python3 scripts/android-build-mac.py --release --target aarch64`。Gradle 先读取完整的本 App 签名环境变量；环境变量均为空时，可使用用户级 Gradle 属性。 |
+| Windows | 从根目录运行 `scripts/android-release.ps1 -Mode Build`。缓存齐备时可用 `-Offline`。脚本可从本机受保护签名目录装载同一发行身份，解密仅限本次构建进程。 |
 
-签名材料位于用户级受保护目录，公开身份记录为 `C:/Users/Administrator/.nanfeng/signing/nanfeng-zhitou-android/identity.json`。独立[私有加密备份仓库](https://github.com/nanzhufeng/nanfeng-zhitou-android-signing)只保存加密 PKCS12 和公开描述，密码分离存 Actions Secret。2026-10-21已完成远端恢复演练：密钥库哈希相同、证书相同、恢复私钥签名验证通过；临时接收私钥与一次性恢复工件已清理。换电脑按该私有仓库 README 恢复，禁止新建替代发行身份。证据：`.runtime/ui-implementation-20261014/android-signing-private-backup-verification.json`。
+签名环境命名空间为 `NANFENG_ZHITOU_ANDROID_*`，Gradle 用户级备用位于 `~/.gradle/gradle.properties`，使用 `nanfengZhitouAndroid.*`。不完整的配置应按构建报错修复；签名材料和密码不得进入仓库和收据。
+
+## 包体与安装回执
+
+1. 对本次候选执行 [包体核验](../scripts/verify-android-package.py)，检查固定包名、ARM64、不可调试、签名及对齐。源码为工作区快照时另存输入指纹。
+2. 记录候选包与设备原包的身份。主设备只在用户当前授权下推送已验签 APK 至临时路径，以 `pm install -r --user 0` 同签名覆盖。
+3. 安装后回读 APK，核对包哈希、应用 UID、数据目录标识、首次安装时间，再清理本次临时 APK。发现签名或数据身份异常时停止。设备隔离按 [Android 验收政策](ANDROID_QA_RUNTIME_POLICY.md)，实际结果写入 [发布与安装状态](ANDROID_RELEASE_STATUS.md)。
+
+Windows 恢复材料位于用户级受保护目录，旧交付记录中的公开身份描述为 `C:/Users/Administrator/.nanfeng/signing/nanfeng-zhitou-android/identity.json`。独立[私有加密备份仓库](https://github.com/nanzhufeng/nanfeng-zhitou-android-signing)只保存加密 PKCS12 和公开描述，密码分离存 Actions Secret。2026-10-21已完成远端恢复演练：密钥库哈希相同、证书相同、恢复私钥签名验证通过；临时接收私钥与一次性恢复工件已清理。换电脑按该私有仓库 README 恢复，禁止新建替代发行身份。证据：`.runtime/ui-implementation-20261014/android-signing-private-backup-verification.json`。
 
 该文件不保存密码、未加密私钥或原始凭据。签名可恢复不等于某次安装或资料保真已通过；每次仍读取当前构建和安装收据。

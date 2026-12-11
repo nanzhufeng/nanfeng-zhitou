@@ -134,6 +134,13 @@ try{
    assert.ok(await loadingKey.isVisible(),'Key input must be visible before the first settings result');
    assert.equal(await loadingKey.inputValue(),'');
    assert.equal(await loadingKey.isDisabled(),true);
+   assert.equal(await loading.locator('fieldset').isDisabled(),false);
+   const preliminary=loading.getByRole('radio',{name:/初步分析/});
+   const core=loading.getByRole('radio',{name:/核心判断/});
+   await core.click();
+   assert.equal(await core.getAttribute('aria-checked'),'true');
+   await preliminary.click();
+   assert.equal(await preliminary.getAttribute('aria-checked'),'true');
    assert.ok(await loading.getByRole('button',{name:'测试连接'}).isVisible());
    assert.ok(await loading.getByRole('button',{name:'保存',exact:true}).isDisabled());
    loadingHeight=(await loading.locator('.ai-provider-browser').boundingBox()).height;
@@ -211,7 +218,7 @@ try{
    if(width===320){
     await page.waitForFunction(()=>!!window.finishSettingsRead);
     await expectMasked();
-    assert.equal(await eye.isDisabled(),true);
+    assert.equal(await eye.isDisabled(),false,'a delayed refresh does not disable the confirmed settings');
     await page.evaluate(()=>window.finishSettingsRead());
    }
    await field.waitFor();await expectMasked();
@@ -222,7 +229,8 @@ try{
     await page.evaluate(()=>window.dispatchEvent(new Event('nanfeng:android-back',{cancelable:true})));
     await page.evaluate(()=>window.dispatchEvent(new Event('nanfeng:android-back',{cancelable:true})));
     await page.getByRole('button',{name:'研究',exact:true}).click();
-    await page.getByText('私人公司研究',{exact:true}).click();
+    await page.getByRole('button',{name:'研究更多',exact:true}).click();
+    await page.getByRole('dialog',{name:'研究更多',exact:true}).getByRole('button',{name:'私人公司研究',exact:true}).click();
     const taskArea=page.getByRole('region',{name:'私人 AI 分析'});
     await taskArea.getByText('AI 分析任务',{exact:true}).click();
     await taskArea.getByText('分析模式与模型',{exact:true}).click();

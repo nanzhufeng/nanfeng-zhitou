@@ -14,16 +14,18 @@ try{
   const page=await browser.newPage({viewport:{width,height}}),errors=[];page.setDefaultTimeout(10000);page.on('pageerror',e=>errors.push(e.message));
   await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/ai-model-service${off?'?off':''}`);
   await page.locator('.mobile-bottom-nav').getByRole('button',{name:'资产',exact:true}).click();await page.getByRole('button',{name:'打开个人中心',exact:true}).click().catch(async error=>{console.log(JSON.stringify({errors,text:(await page.locator('body').innerText()).slice(0,1800)}));throw error});await page.getByRole('button',{name:'设置',exact:true}).click();
-  assert.equal(await page.evaluate(()=>window.aiCalls.length),0);
+  await page.waitForFunction(()=>window.aiCalls.includes('read'));
+  assert.ok(await page.evaluate(()=>window.aiCalls.every(action=>action==='route'||action==='read')),'initial prefetch only reads in-scope metadata');
   await page.locator('[data-settings-entry="ai"]').click();
   const root=page.getByRole('region',{name:'模型服务设置',exact:true});
+  assert.equal(await root.locator('fieldset').isDisabled(),false,'warmed settings do not gray out on entry');
   await root.getByRole('radio',{name:'DeepSeek V4 Pro 0813 · 初步分析',exact:true}).waitFor().catch(async error=>{console.log(JSON.stringify({errors,text:(await page.locator('body').innerText()).slice(-2400),calls:await page.evaluate(()=>window.aiCalls)}));throw error});
   assert.equal(await root.getByRole('radiogroup',{name:'设置模型'}).getByRole('radio').count(),5);
   const key=root.getByLabel('API Key',{exact:true});
   assert.equal(await key.getAttribute('type'),'password');assert.match(await key.inputValue(),/^•{32}$/);
   assert.deepEqual(await root.getByRole('tab').allTextContents(),['OpenRouter','DeepSeek']);
   const core=root.getByRole('radio',{name:'GPT-6.2 Sol · 核心判断',exact:true});
-  const save=root.getByRole('button',{name:'保存',exact:true});
+  const save=root.getByRole('button',{name:'保存线路',exact:true});
   const before=await page.evaluate(()=>JSON.stringify(window.aiSaved.services.find(s=>s.role==='background_evidence')));
   if(off){assert.equal(await key.isDisabled(),true);}
   else{
@@ -36,6 +38,8 @@ try{
    assert.equal(await page.evaluate(()=>window.aiSaved.services.at(-1).provider.model_id),'openai/gpt-6.2-sol');
    assert.equal(await page.evaluate(()=>JSON.stringify(window.aiSaved.services.find(s=>s.role==='background_evidence'))),before);
    await root.getByRole('radio',{name:'Claude Fable 5.2 · 极致审查',exact:true}).click();
+   assert.equal(await root.locator('.ai-model-heading > span').textContent(),'服务商已配置');
+   assert.match(await key.inputValue(),/^•{32}$/);
    await page.evaluate(()=>window.badReceipt=true);
    await save.click();
    await root.getByRole('alert').filter({hasText:'保存结果待核对'}).waitFor();
@@ -43,7 +47,7 @@ try{
    await root.getByRole('button',{name:'重新读取模型设置',exact:true}).click();
    await page.waitForFunction(()=>!document.querySelector('.ai-model-error'));
    assert.equal(await root.getByRole('radio',{name:/极致审查/}).getAttribute('aria-checked'),'true');
-   assert.equal(await root.locator('.ai-model-heading > span').textContent(),'已配置');
+   assert.equal(await root.locator('.ai-model-heading > span').textContent(),'服务商已配置');
    assert.match(await key.inputValue(),/^•{32}$/);
    const rail=root.getByRole('tablist',{name:'服务平台'});await rail.getByRole('tab',{name:'OpenRouter',exact:true}).focus();await page.keyboard.press('ArrowDown');assert.equal(await rail.getByRole('tab',{name:'DeepSeek',exact:true}).getAttribute('aria-selected'),'true');
    await rail.getByRole('tab',{name:'OpenRouter',exact:true}).click();

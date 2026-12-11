@@ -2,7 +2,7 @@
 export const marketRefresh = {quotes:5_000,intraday:15_000,overnight:60_000,minutes:30_000,history:300_000,rankings:30_000,sectors:300_000,daily:900_000,search:300_000} as const;
 export function chartRefreshMs(symbols:string[],range:string){
  if(symbols.length&&symbols.every(s=>s==='^VIX'||s==='^VXN'))return marketRefresh.daily;
- return range==='1d'?marketRefresh.intraday:/^m\d+$/.test(range)?marketRefresh.minutes:marketRefresh.history;
+ return range==='1d'||range==='intraday'?marketRefresh.intraday:/^m\d+$/.test(range)?marketRefresh.minutes:marketRefresh.history;
 }
 /** Completion-based scheduling prevents overlapping requests. Resume and reconnect fetch immediately. */
 export type MarketPollReason='initial'|'interval'|'resume';

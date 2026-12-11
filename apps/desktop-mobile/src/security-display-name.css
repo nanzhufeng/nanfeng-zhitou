@@ -1,0 +1,19 @@
+body .workspace-product .security-display-name {
+ display:block;
+ min-width:0;
+ white-space:normal;
+ overflow-wrap:anywhere;
+ text-overflow:clip;
+}
+
+.security-display-name .security-name-short {display:none;}
+
+@media(max-width:600px){
+ body .workspace-product .security-display-name {
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+ }
+ .security-display-name .security-name-full {display:none;}
+ .security-display-name .security-name-short {display:inline;}
+}

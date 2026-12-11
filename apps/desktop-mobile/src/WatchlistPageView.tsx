@@ -6,6 +6,7 @@ import {sortWatchlistRows,type WatchlistSort} from './watchlistSort';
 import {WorkspaceModuleHeading} from './WorkspaceModuleHeading';
 import {WorkspaceIcon} from './WorkspaceIcon';
 import {CompanyLogo} from './CompanyLogo';
+import {SecurityDisplayName} from './SecurityDisplayName';
 import {WatchlistSparkline} from './WatchlistSparkline';
 import type {WatchlistSession} from './watchlistSessions';
 import './watchlist-confirmed.css';
@@ -42,9 +43,13 @@ function WatchlistOpenButton({row,active,namespace,children}:{row:WatchlistVisua
   onClick={event=>{if(held.current){event.preventDefault();held.current=false;return;}row.onOpen()}}>{children}</button>;
 }
 function WatchlistIdentity({name,symbol,subtitle,venue,kind}:{name:string;symbol:string;subtitle:string;venue?:string;kind?:'stock'|'etf'}){
- const isNasdaq100Fund=symbol.toUpperCase()==='QQQM'&&/^(纳斯达克\s*100(?:指数)?\s*ETF|Invesco\s+NASDAQ\s*100\s*ETF)/i.test(name.trim());
- const displayName=isNasdaq100Fund?'纳指100ETF':name;
- return <span className="research-company-identity watchlist-company-identity"><CompanyLogo name={name} symbol={symbol} venue={venue} kind={kind}/><span className="watchlist-company-copy"><strong title={name}>{displayName}</strong><small>{subtitle}</small></span></span>;
+ return <span className="research-company-identity watchlist-company-identity">
+  <CompanyLogo name={name} symbol={symbol} venue={venue} kind={kind}/>
+  <span className="watchlist-company-copy">
+   <SecurityDisplayName name={name} symbol={symbol} venue={venue}/>
+   <small>{subtitle}</small>
+  </span>
+ </span>;
 }
 export function WatchlistPageView({market,onMarket,rows,managing,onManage,onAdd,onNotes,onSort,children,state,namespace,active=true,empty=false}:{market:string;onMarket:(value:string)=>void;rows:WatchlistVisualRow[];managing:boolean;onManage:()=>void;onAdd:()=>void;onNotes?:(trigger:HTMLButtonElement)=>void;onSort?:(key:'price'|'change')=>void;children?:ReactNode;state?:ReactNode;namespace?:string;indicatorReadActive?:boolean;active?:boolean;empty?:boolean}){
  const [sorting,setSorting]=useState<{namespace:string|undefined;value:WatchlistSort}>({namespace,value:null});

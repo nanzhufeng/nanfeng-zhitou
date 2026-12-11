@@ -1,6 +1,7 @@
 import {isBenchmarkMarketClosed,usCashEquitySessionEnds} from './accountBenchmarkMarketCalendar';
 import {marketEpoch,marketStamp,type PublicChart} from './publicMarket';
 import type {OrdinarySecurity} from './ordinaryWatchlistStore';
+import type {StockIntradaySeries} from './stockIntradaySeries';
 
 const width=184, height=60;
 const splitDate=(stamp:string)=>stamp.slice(0,4)+'-'+stamp.slice(4,6)+'-'+stamp.slice(6,8);
@@ -16,6 +17,19 @@ function tradingWindows(venue:OrdinarySecurity['venue'],date:string){
   open:marketEpoch(date,toClock(open),venue==='US'),
   close:marketEpoch(date,toClock(close),venue==='US'),
  }));
+}
+
+export function regularStockSession(chart:PublicChart,venue:OrdinarySecurity['venue']):StockIntradaySeries|undefined {
+ const observed=chart.series.filter(point=>point.time<=chart.fetchedMs/1000);
+ const last=observed.at(-1);
+ if(!last)return;
+ const date=splitDate(marketStamp(last.time,venue==='US'));
+ const windows=tradingWindows(venue,date),start=windows[0]?.open,end=windows.at(-1)?.close;
+ if(start===undefined||end===undefined)return;
+ const series=observed.filter(point=>windows.some(window=>point.time>=window.open&&point.time<=window.close))
+  .map(point=>({...point,x:(point.time-start)/(end-start)}));
+ if(!series.length)return;
+ return {session:'regular',date,start,end,baseline:chart.seriesBaseline,series};
 }
 
 /** The width represents a whole regular session. Every plotted point keeps its

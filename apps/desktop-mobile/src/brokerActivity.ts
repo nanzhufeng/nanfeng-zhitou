@@ -13,3 +13,8 @@ export function validateActivitySources(value:ActivitySources){
   const info=r.instrument_information;if(info!=null){if(info.version!=="ibkr-activity-instrument-evidence-v1"||!Array.isArray(info.rows)||!Array.isArray(info.unreadable)||info.rows.some(c=>!/^\d+$/.test(c.conid)||!c.symbol)||[...info.rows,...info.unreadable].some(c=>c.source?.sha256!==a.sha256||!Number.isSafeInteger(c.source.page)||c.source.page<1||!Number.isSafeInteger(c.source.line)||c.source.line<1||!Number.isSafeInteger(c.source.end_line)||c.source.end_line<c.source.line||!Array.isArray(c.source.raw_lines)||c.source.raw_lines.length!==c.source.end_line-c.source.line+1||c.source.raw_lines.some(v=>typeof v!=="string")))throw Error("BROKER_ACTIVITY_SOURCE_INVALID");}const h=r.source_history;if(h!=null){if(h.version!=='ibkr-activity-history-evidence-v1'||![h.trades,h.cash,h.unreadable].every(Array.isArray))throw Error('BROKER_ACTIVITY_SOURCE_INVALID');for(const row of [...h.trades,...h.cash,...h.unreadable]){const o=row.source;if(!o||o.sha256!==a.sha256||!Number.isSafeInteger(o.page)||o.page<1||!Number.isSafeInteger(o.line)||o.line<1||!Number.isSafeInteger(o.end_line)||o.end_line<o.line||!Array.isArray(o.raw_lines)||o.raw_lines.some(v=>typeof v!=='string')||o.raw_lines.length!==o.end_line-o.line+1)throw Error('BROKER_ACTIVITY_SOURCE_INVALID')}}seen.add(a.id);
  }return value;
 }
+
+export function activityInstrumentForSymbol(report:ActivityReport,symbol:string){
+ const matches=report.instrument_information?.rows.filter(instrument=>instrument.symbol===symbol);
+ return matches?.length===1?matches[0]:undefined;
+}

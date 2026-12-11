@@ -20,11 +20,14 @@ production=['BrokerMonthSettings.tsx','BrokerTokenSettings.tsx','BrokerMonthPars
 paths=[root/'apps/desktop-mobile/src'/f for f in [*tests,*production]]+[dto,*[Path(env[k]) for k in env if k.startswith('NANFENG_M3_') and k!='NANFENG_M3_HISTORY_DTO'],Path(__file__)]
 before={str(p):sha(p) for p in paths};log=qa/(tag+'.log');tslog=qa/(tag+'-ts.log')
 with log.open('xb') as stream:
- p=subprocess.run(['node','--max-old-space-size=2048','--test','--test-concurrency=1',*[str(Path('src')/t) for t in tests]],cwd=root/'apps/desktop-mobile',env=env,stdout=stream,stderr=subprocess.STDOUT,creationflags=subprocess.CREATE_NO_WINDOW)
+ p=subprocess.run(['node',str(root/'scripts/run-node-test.mjs'),'--','--test','--test-concurrency=1',*[str(Path('src')/t) for t in tests]],cwd=root/'apps/desktop-mobile',env=env,stdout=stream,stderr=subprocess.STDOUT,creationflags=subprocess.CREATE_NO_WINDOW)
 with tslog.open('xb') as stream:
  ts=subprocess.run(['node','--max-old-space-size=2048','node_modules/typescript/bin/tsc','--noEmit'],cwd=root/'apps/desktop-mobile',env=env,stdout=stream,stderr=subprocess.STDOUT,creationflags=subprocess.CREATE_NO_WINDOW)
 after={str(p):sha(p) for p in paths};text=log.read_text(encoding='utf-8')
-counts={name:int(re.search(r'(?:ℹ|#) '+name+r' (\d+)',text).group(1)) for name in ['tests','pass','fail','skipped']}
+counts={}
+for name in ('tests','pass','fail','skipped'):
+ match=re.search(r'(?:ℹ|#) '+name+r' (\d+)',text)
+ counts[name]=int(match.group(1)) if match else None
 result={'scope':'normal Ledger bounded monthly history Native DTO + necessary adjacent component contracts','before':before,'after':after,'directDeclaredInputsStable':before==after,'notFullCompilerGraph':True,'counts':counts,'testExit':p.returncode,'typescriptExit':ts.returncode,'log':str(log),'logSha256':sha(log),'typescriptLog':str(tslog),'typescriptLogSha256':sha(tslog),'reusedHistoricalDtosNotNewNativeRuns':list(reuse.values()),'currentNativeDto':{'path':str(dto),'sha256':sha(dto)},'NodeHeapMiB':2048,'testConcurrency':1,'androidIpcMeasured':False,'AppRebuilt':False}
 result['pass']=p.returncode==0 and ts.returncode==0 and before==after and counts['fail']==counts['skipped']==0 and counts['tests']==counts['pass']
 out.write_text(json.dumps(result,indent=2),encoding='utf-8');print(json.dumps({k:result[k] for k in ['pass','counts','testExit','typescriptExit','directDeclaredInputsStable']}));sys.exit(0 if result['pass'] else 1)

@@ -1,7 +1,7 @@
 import {WatchlistQuickEdit} from './WatchlistQuickEdit';
 import {useWatchlistManagement} from './useWatchlistManagement';
 import {currentWatchlistManagement,orderedWatchlist} from './watchlistManagementStore';
-import {WatchlistManagementPage} from './WatchlistManagementPage';
+import {WatchlistManagementPage,type WatchlistManagementTab} from './WatchlistManagementPage';
 import {SecuritySearchAdd} from './SecuritySearchAdd';
 import {useWatchlistQuotes} from './usePublicMarket';
 import {watchlistExtendedDisplay} from './watchlistSessions';
@@ -39,12 +39,13 @@ export function OrdinaryWatchlist({namespace,watchlist,onResearch,onNotes,onRemi
    const target=previous.focus&&element.contains(previous.focus)?previous.focus:[...element.querySelectorAll<HTMLElement>('[data-security-id]')].find(node=>node.dataset.securityId===previous.security.id);
    if(target&&!target.closest('[hidden]')&&!target.matches(':disabled'))target.focus({preventScroll:true});
   },[active,namespace,selected?.id,retainReadingOrigin]);
-  const [quick,setQuick]=useState<{namespace:string|undefined;security:OrdinarySecurity;changedMs:number;listRevision:number;layoutRevision:number;initialPinned:boolean;initialGroups:string[];pinned:boolean;groups:string[];error:string}|null>(null);
+  const [quick,setQuick]=useState<{namespace:string|undefined;security:OrdinarySecurity;changedMs:number;listRevision:number;layoutRevision:number;pinned:boolean;initialNote:string;note:string;error:string}|null>(null);
   useEffect(()=>{setQuick(previous=>previous?.namespace===namespace?previous:null)},[namespace]);
   const quickEntry=quick&&quick.namespace===namespace?watchlist.state.view?.entries.find(entry=>sameOrdinaryDeclaration(entry,quick.security)&&entry.changed_ms===quick.changedMs):undefined;
   useEffect(()=>{if(quick&&!quickEntry)setQuick(null)},[quick,quickEntry]);
   const [market,setMarket]=useState('全部');
-  const [managing,setManaging]=useState(false);
+  const [managementTab,setManagementTab]=useState<WatchlistManagementTab|null>(null);
+  const managing=managementTab!==null;
   const [addOpen,setAddOpen]=useState(false);
   function closeSearch(){setAddOpen(false);onSearchClose?.();}
   useMobileBack(active&&addOpen&&!selected,closeSearch,securityBackLayers.detail);
@@ -52,16 +53,19 @@ export function OrdinaryWatchlist({namespace,watchlist,onResearch,onNotes,onRemi
   useLayoutEffect(()=>{if(active&&searchEntry&&appliedSearch.current!==searchEntry.revision){appliedSearch.current=searchEntry.revision;setSelection(null);setAddOpen(true)}},[active,namespace,searchEntry?.revision]);
   useLayoutEffect(()=>{
    if(!active||managementEntry===undefined)return;
-   reading.current=null;returning.current=false;setSelection(null);setManaging(true);
+   reading.current=null;returning.current=false;setSelection(null);setManagementTab('编辑自选');
   },[active,managementEntry]);
-  const dirty=!!quick&&(quick.pinned!==quick.initialPinned||JSON.stringify([...quick.groups].sort())!==JSON.stringify([...quick.initialGroups].sort()));
+  const dirty=!!quick&&quick.note.trim()!==quick.initialNote;
   useEffect(()=>{onDraftChange?.(dirty);},[dirty,onDraftChange]);
   useEffect(()=>()=>onDraftChange?.(false),[onDraftChange]);
   const {state,refresh,setFollowed}=watchlist;
   const management=useWatchlistManagement(namespace??'guest',state.view,watchlist.readonly||state.busy||!!state.error);
-  function openQuick(security:OrdinarySecurity){if(!state.view||!management.layout||watchlist.readonly||state.busy||state.error||management.busy||management.error)return;const canonical=state.view.entries.find(entry=>sameOrdinaryDeclaration(entry,security));if(!canonical)return;const current=currentWatchlistManagement(management.layout,state.view),groups=current.members[security.id]??[],pinned=current.pinned.includes(security.id);setQuick({namespace,security:{...security},changedMs:canonical.changed_ms,listRevision:state.view.revision,layoutRevision:management.layout.revision,initialPinned:pinned,initialGroups:[...groups],pinned,groups:[...groups],error:''})}
+  function openQuick(security:OrdinarySecurity){if(!state.view||!management.layout||watchlist.readonly||state.busy||state.error||management.busy||management.error)return;const canonical=state.view.entries.find(entry=>sameOrdinaryDeclaration(entry,security));if(!canonical)return;const current=currentWatchlistManagement(management.layout,state.view),pinned=current.pinned.includes(security.id);setQuick({namespace,security:{...security},changedMs:canonical.changed_ms,listRevision:state.view.revision,layoutRevision:management.layout.revision,pinned,initialNote:current.notes?.[security.id]??'',note:current.notes?.[security.id]??'',error:''})}
   function quickCurrent(){if(!quick||!quickEntry||watchlist.readonly||state.busy||management.busy||state.error||management.error)return false;if(state.view?.revision!==quick.listRevision||management.layout?.revision!==quick.layoutRevision){setQuick(q=>q?{...q,error:'自选已变化，请关闭后重新编辑。'}:q);return false;}return true;}
-  async function saveQuick(){if(!quickCurrent()||!quick)return;const saved=await management.save({type:'quick-edit',id:quick.security.id,pinned:quick.pinned,groups:quick.groups});if(saved)setQuick(null)}
+  async function pinQuick(){if(quickCurrent()&&quick&&await management.save({type:'pin',id:quick.security.id}))setQuick(null)}
+  async function saveQuickNote(){if(quickCurrent()&&quick&&await management.save({type:'note',id:quick.security.id,text:quick.note}))setQuick(null)}
+  function resetQuickFields(){setQuick(value=>value?{...value,note:value.initialNote}:null)}
+  function manageFromQuick(tab:WatchlistManagementTab){setQuick(null);setManagementTab(tab)}
   async function removeQuick(){if(!quickCurrent()||!quick)return;if(await watchlist.removeMany([quick.security.id]))setQuick(null)}
   const [group,setGroup]=useState('');
   const selectedGroup=management.layout?.groups.some(g=>g.id===group)?group:'';
@@ -80,15 +84,23 @@ export function OrdinaryWatchlist({namespace,watchlist,onResearch,onNotes,onRemi
       onRemove:()=>void setFollowed(e,false),removeDisabled:watchlist.readonly||state.busy||!!state.error};
   });
   return <section ref={root} className={`securities-watchlist ordinary-watchlist watchlist-workspace ${selected?'has-overview':''}`} aria-label="证券自选"><div className="ordinary-watchlist-directory" hidden={addOpen||managing}>
-    <WatchlistPageView empty={!!state.view&&!state.view.entries.length} active={active&&!selected&&!addOpen&&!managing} onNotes={onNotes} namespace={namespace} market={market} onMarket={value=>setMarket(value===market?'全部':value)} managing={managing} onManage={()=>setManaging(true)} onAdd={()=>setAddOpen(v=>!v)}
+    <WatchlistPageView empty={!!state.view&&!state.view.entries.length} active={active&&!selected&&!addOpen&&!managing} onNotes={onNotes} namespace={namespace} market={market} onMarket={value=>setMarket(value===market?'全部':value)} managing={managing} onManage={()=>setManagementTab('编辑自选')} onAdd={()=>setAddOpen(v=>!v)}
      rows={rows}
      state={<>{state.error&&<p role="alert">{state.error}</p>}{state.view&&state.view.entries.length>0&&!visible.length&&<p role="status">没有匹配的自选证券，请调整筛选。</p>}</>}>
       {!!management.layout?.groups.length&&<nav className="watchlist-custom-groups" aria-label="自选分组"><button type="button" aria-pressed={!selectedGroup} onClick={()=>setGroup('')}>全部分组</button>{management.layout.groups.map(g=><button type="button" key={g.id} aria-pressed={selectedGroup===g.id} onClick={()=>setGroup(g.id)}>{g.name}</button>)}</nav>}
 
     </WatchlistPageView></div>
-    {managing&&active&&(state.view&&management.layout?<WatchlistManagementPage key={namespace} view={state.view} layout={management.layout} visibleIds={visible.map(e=>e.id)} blocked={watchlist.readonly} busy={state.busy||management.busy} error={state.error||management.error} onSave={management.save} onRemove={ids=>watchlist.removeMany(ids)} onRefresh={()=>{refresh();management.refresh()}} onClose={()=>setManaging(false)}/>:<section data-viewport-surface="page" className="watchlist-management-page"><button type="button" onClick={()=>setManaging(false)}>返回自选</button><p role="alert">{state.error||management.error}</p><button type="button" onClick={()=>{refresh();management.refresh()}}>重试</button></section>)}
+    {managing&&active&&(state.view&&management.layout?<WatchlistManagementPage key={namespace} initialTab={managementTab} view={state.view} layout={management.layout} visibleIds={visible.map(e=>e.id)} blocked={watchlist.readonly} busy={state.busy||management.busy} error={state.error||management.error} onSave={management.save} onRemove={ids=>watchlist.removeMany(ids)} onRefresh={()=>{refresh();management.refresh()}} onClose={()=>setManagementTab(null)}/>:<section data-viewport-surface="page" className="watchlist-management-page"><button type="button" onClick={()=>setManagementTab(null)}>返回自选</button><p role="alert">{state.error||management.error}</p><button type="button" onClick={()=>{refresh();management.refresh()}}>重试</button></section>)}
       <SecuritySearchAdd queryRequest={searchEntry} namespace={namespace} active={active&&addOpen&&!selected} entries={state.view?.entries??[]} disabled={watchlist.readonly||state.busy||!state.view||!!state.error} onAdd={entry=>setFollowed(entry,true)} onOpen={entry=>openSecurity(state.view?.entries.find(saved=>quoteKey(saved)===quoteKey(entry))??entry,true)} onClose={closeSearch}/>
-    {active&&quick&&quickEntry&&management.layout&&<WatchlistQuickEdit entry={quickEntry} pinned={quick.pinned} groups={quick.groups} options={management.layout.groups} busy={state.busy||management.busy} disabled={watchlist.readonly||!!state.error||!!management.error} dirty={dirty} error={quick.error||state.error||management.error} onPinned={pinned=>setQuick(q=>q?{...q,pinned,error:''}:q)} onGroups={groups=>setQuick(q=>q?{...q,groups,error:''}:q)} onSave={()=>void saveQuick()} onRemove={()=>void removeQuick()} onRefresh={()=>{refresh();management.refresh()}} onClose={()=>setQuick(null)}/>}
+    {active&&quick&&quickEntry&&management.layout&&<WatchlistQuickEdit entry={quickEntry}
+     pinned={quick.pinned} note={quick.note}
+     busy={state.busy||management.busy} disabled={watchlist.readonly||!!state.error||!!management.error}
+     noteChanged={quick.note.trim()!==quick.initialNote} error={quick.error||state.error||management.error}
+     onPin={()=>void pinQuick()}
+     onNote={note=>setQuick(q=>q?{...q,note,error:''}:q)}
+     onSaveNote={()=>void saveQuickNote()}
+     onManage={()=>manageFromQuick('编辑自选')} onManageGroups={()=>manageFromQuick('管理分组')} onReset={resetQuickFields} onRemove={()=>void removeQuick()}
+     onRefresh={()=>{refresh();management.refresh()}} onClose={()=>setQuick(null)}/>}
     {selected&&namespace&&<SecurityOverview key={`${namespace}:${selected.id}`} namespace={namespace} entry={selected} initialPage={selection?.page} backLabel={selection?.fromSearch?'返回搜索结果':undefined} active={active} readBlocked={readBlocked} onBack={returnToList} onSearch={()=>{setSelection(null);setAddOpen(true)}} onResearch={onResearch} onReminders={onReminders} onOpenModule={onOpenModule}/>}
   </section>;
 }

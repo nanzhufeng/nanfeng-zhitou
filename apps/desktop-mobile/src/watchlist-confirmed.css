@@ -17,6 +17,7 @@ body .workspace-product .watchlist-toolbar-actions > button { display:flex; alig
 body .workspace-product .watchlist-quotes-columns button { display:flex; align-items:center; gap:10px; min-height:24px; padding:0; border:0; border-radius:8px; color:var(--skin-muted,#737373); background:transparent; font-size:inherit; font-weight:400; }
 .watchlist-quotes-columns button > span { line-height:6px; font-size:13px; }
 body .workspace-product .watchlist-confirmed-page .watchlist-quote-entry { margin:0; padding:0; border:0; border-top:1px solid #e8e8e8; border-radius:0; background:transparent; box-shadow:none; }
+body .workspace-product .watchlist-confirmed-page .watchlist-quote-entry + .watchlist-quote-entry { border-top-color:rgb(232 232 232 / 40%); }
 body .workspace-product .watchlist-confirmed-page .watchlist-quote-entry:last-child { border-bottom:1px solid #e8e8e8; }
 .watchlist-confirmed-page .research-company-identity > span:last-child { min-width:0; overflow-wrap:anywhere; }
 body .workspace-product .watchlist-confirmed-page .watchlist-quote-row { min-height:var(--watchlist-row-height); padding:14px 0; border:0; border-radius:0; background:var(--skin-surface,#fff); color:var(--skin-foreground,#242424); box-shadow:none; text-align:left; font-weight:400; white-space:normal; }
@@ -153,15 +154,15 @@ body .workspace-product .watchlist-confirmed-page :is(.ordinary-watchlist-remove
 body .workspace-product .watchlist-notes-context {padding:12px 16px;border:0;border-radius:16px;background:#f6f6f6;box-shadow:none;}
 body .workspace-product .watchlist-notes-context > .workspace-section-heading {margin:0;}
 
-/* Keep a consistent name line and leave the symbol on its own line. */
+/* Keep the full name readable on expanded screens and the symbol on its own line. */
 body .workspace-product .watchlist-confirmed-page .watchlist-company-identity {display:flex;align-items:center;gap:8px;padding:0 8px 0 0;min-width:0;}
 body .workspace-product .watchlist-confirmed-page .watchlist-company-identity > :is(img,.research-company-monogram) {width:30px;height:30px;min-width:30px;flex-shrink:0;object-fit:contain;font-size:12px;}
 .watchlist-company-copy {display:block;flex:1;min-width:0;}
-body .workspace-product .watchlist-confirmed-page .watchlist-company-copy > strong {
- display:block;width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
-}
 .watchlist-company-copy > small {overflow-wrap:anywhere;}
-@media(max-width:600px){body .workspace-product .watchlist-confirmed-page .watchlist-company-identity {gap:5px;padding-right:5px;}body .workspace-product .watchlist-confirmed-page .watchlist-company-identity > :is(img,.research-company-monogram) {width:18px;height:18px;min-width:18px;}}
+@media(max-width:600px){
+ body .workspace-product .watchlist-confirmed-page .watchlist-company-identity {gap:5px;padding-right:5px;}
+ body .workspace-product .watchlist-confirmed-page .watchlist-company-identity > :is(img,.research-company-monogram) {width:18px;height:18px;min-width:18px;}
+}
 .watchlist-row-trend {min-width:0;}
 .watchlist-row-trend > .watchlist-sparkline {width:100%;height:38px;margin:0;overflow:hidden;}
 .watchlist-row-trend > span {width:100%;font-size:11px;}
