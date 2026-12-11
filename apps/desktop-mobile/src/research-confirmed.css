@@ -45,6 +45,7 @@ body .workspace-product .research-directory-view .research-directory-row small,
 .research-company-identity small { margin-top:5px; color:var(--skin-muted,#737373); font-size:clamp(10px,1.07vw,14px); line-height:1.4; font-weight:400; }
 .research-topic small,.research-company-identity small:not(.security-market-code) {display:block;}
 .research-topic { padding-right:18px; }
+body .investment-workspace.workspace-product .research-index-row[data-empty-research] :is(.research-index-row-copy,.research-topic) > strong {font-weight:400;}
 .research-directory-view .research-evidence { display:flex; align-items:center; justify-content:center; gap:8px; }
 .research-evidence .workspace-icon { width:16px; height:16px; color:#78539e; }
 .research-directory-row .research-status-cell { display:flex; justify-content:center; }
