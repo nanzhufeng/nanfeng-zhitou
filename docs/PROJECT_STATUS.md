@@ -1,5 +1,11 @@
 ## 2026-12-10 Android 本地 checkpoint
 
+## 2026-12-11 Android 0.1.3 正式交付
+
+- Code baseline `292c5dffc8825b167684f9b6a3d35939e9192c33`。原签名 Android ARM64 正式包 0.1.3（1003），固定包名、不可调试与 16 KB 对齐均核验通过。[发布与安装状态](ANDROID_RELEASE_STATUS.md)
+- 63 项定向回归通过，Chromium 覆盖研究、自选、K 线缺口、关于和 AI 设置。隔离 Android 模拟器验证同一正式 APK 启动、研究页签与导航及关于版本显示。
+- 扩大合同回归保留两组基线已知失败，涉及登录工作区旧夹具与市场波动图。OPPO 未安装本版。
+
 - Last verified: 2026-12-10T19:23+08:00，main，Code baseline `24281394ce0f9e74e1ece5189bbf8111be810a04`，COMMIT，LOCAL ONLY。补充回归夹具见 `4ef2602`。
 - 同服务商保存一次 Key 后，七个预设各自可直接测试，无需保存模型线路。自选恢复原尺寸，QQQM 显示「纳指100ETF」。
 - 92 项前端定向、9 项 AI 存储及独立冻结任务、Chromium 流程和 Android ARM64 原签名核验通过。扩大范围仍有旧自选、功能审阅、跨币种费用和定存用例失败，大型基金用例结果未出。

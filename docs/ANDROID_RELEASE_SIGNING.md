@@ -15,6 +15,8 @@
 
 签名环境命名空间为 `NANFENG_ZHITOU_ANDROID_*`，Gradle 用户级备用位于 `~/.gradle/gradle.properties`，使用 `nanfengZhitouAndroid.*`。不完整的配置应按构建报错修复；签名材料和密码不得进入仓库和收据。
 
+新检出复用 macOS Cargo 缓存时，核对当前 Android 工程已生成 `TauriActivity.kt` 和 `app/proguard-tauri.pro`。缺件时用本检出专用的 `CARGO_TARGET_DIR` 重新生成，随后用同一正式 APK 在隔离模拟器验证启动。R8 缺少这份保留规则时，静态验签仍可能通过，启动会因 `getPluginManager` 被移除而退出。
+
 ## 包体与安装回执
 
 1. 对本次候选执行 [包体核验](../scripts/verify-android-package.py)，检查固定包名、ARM64、不可调试、签名及对齐。源码为工作区快照时另存输入指纹。
